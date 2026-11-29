@@ -23,9 +23,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,23 +55,23 @@ import com.symphonysimper.launcher.ui.searchBarBottom
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
 
 class MainActivity : ComponentActivity() {
-    private var resetSignal by mutableIntStateOf(0)
+    private var closeSheet: () -> Unit = {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         edgeToEdge()
         followPortraitOnly()
-        setContent { LauncherTheme { LauncherRoot(resetSignal) } }
+        setContent { LauncherTheme { LauncherRoot(registerCloseSheet = { closeSheet = it }) } }
     }
 
     override fun onStop() {
         super.onStop()
-        resetSignal++
+        closeSheet()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) resetSignal++
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) closeSheet()
     }
 
     /**
@@ -108,7 +108,7 @@ private const val ScrimAlpha = 0.28f
 private val SheetCorner = 28.dp
 
 @Composable
-private fun LauncherRoot(resetSignal: Int) {
+private fun LauncherRoot(registerCloseSheet: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val prefs = LauncherApp.instance.prefs
@@ -118,7 +118,14 @@ private fun LauncherRoot(resetSignal: Int) {
     val searchFocus = remember { FocusRequester() }
     var focusOnOpen by remember { mutableStateOf(false) }
 
-    LaunchedEffect(resetSignal) { drawer.snapTo(false) }
+    DisposableEffect(drawer, focusManager) {
+        registerCloseSheet {
+            drawer.snapTo(false)
+            query = ""
+            focusManager.clearFocus()
+        }
+        onDispose { registerCloseSheet {} }
+    }
     BackHandler(drawer.open) { drawer.animateTo(false) }
     LaunchedEffect(drawer.open) {
         if (drawer.open) {
