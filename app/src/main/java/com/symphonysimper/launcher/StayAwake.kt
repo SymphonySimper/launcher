@@ -33,9 +33,9 @@ object StayAwake {
         if (isOn(context)) watchScreenOff(context, true)
     }
 
-    // Locking the phone turns Stay awake off. Screen off is only sent to receivers registered at run
-    // time, so this one lives in the app, not on screen, but only while Stay awake is on: it does
-    // nothing until the screen goes off, once.
+    // Locking the phone turns Stay awake off. Android only sends screen off to receivers registered
+    // at run time. So this one lives in the app, not on screen, and only while Stay awake is on. It
+    // does nothing until the screen goes off, once.
     private var screenOff: BroadcastReceiver? = null
 
     private fun watchScreenOff(context: Context, on: Boolean) {

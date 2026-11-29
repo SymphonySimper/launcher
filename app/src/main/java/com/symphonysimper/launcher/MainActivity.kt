@@ -68,8 +68,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        // An app that opens with a focused text field keeps the keyboard up, and the launcher would only
-        // learn it closed once it's back on screen, drawing its first frames laid out above it.
+        // An app that opens with a focused text field keeps the keyboard up. The launcher only learns
+        // that it closed once it's back on screen, so its first frames would be laid out above it.
         WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
     }
 
@@ -173,9 +173,9 @@ private fun LauncherRoot(resetSignal: Int) {
             Modifier.fillMaxSize().graphicsLayer {
                 val p = drawer.progress
                 translationY = (1f - p) * size.height
-                // Round top corners that square off as the sheet reaches the top. All four corners are
-                // rounded, which keeps the fast round-rect clip: the bottom two are below the screen
-                // until the sheet is fully open, when the radius is 0.
+                // The top corners square off as the sheet reaches the top. All four corners are rounded
+                // to keep the fast round-rect clip. The bottom two stay below the screen until the
+                // sheet is fully open, and by then the radius is 0.
                 shape = RoundedCornerShape(SheetCorner.toPx() * (1f - p))
                 clip = true
             },

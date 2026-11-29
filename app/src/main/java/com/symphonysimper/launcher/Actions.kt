@@ -154,7 +154,7 @@ fun Context.reportBug() {
 
 /**
  * Pulls down the notification shade. There's no public API for this, so it calls the hidden
- * StatusBarManager.expandNotificationsPanel(), the way other launchers do; it needs EXPAND_STATUS_BAR.
+ * StatusBarManager.expandNotificationsPanel(), the way other launchers do. It needs EXPAND_STATUS_BAR.
  */
 fun Context.expandNotifications() {
     runCatching {

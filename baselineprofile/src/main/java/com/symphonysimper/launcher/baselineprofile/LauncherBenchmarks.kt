@@ -37,8 +37,9 @@ class LauncherBenchmarks {
         metrics = listOf(FrameTimingMetric()),
         compilationMode = mode,
         iterations = 8,
-        // A fresh process each time, so this is the first drawer open after the launcher starts, when
-        // uncompiled code would still be interpreted. (StartupMode.COLD would kill it after this block.)
+        // Start a fresh process each time. Then this is the first drawer open after the launcher
+        // starts, while uncompiled code is still interpreted. StartupMode.COLD would kill it after
+        // this block.
         setupBlock = {
             killProcess()
             pressHome()

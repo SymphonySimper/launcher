@@ -59,7 +59,7 @@ object Pebbles {
         paint.shader = null
         paint.color = BACK.toInt()
         // The system takes the wallpaper's main colour from this flat blue. Edge pixels blended into
-        // white or black shift it by a step between light and dark, and any change re-themes the phone.
+        // white or black shift it by a step between light and dark. Any change re-themes the phone.
         paint.isAntiAlias = false
         canvas.save()
         canvas.translate(-7f, -6f)

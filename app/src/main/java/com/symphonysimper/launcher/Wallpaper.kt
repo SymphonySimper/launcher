@@ -57,8 +57,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
         val image = photo ?: pebbles(dark)
         val crop = photo?.let(::centreCrop)
-        // The system forgets the old wallpaper's colours as soon as a set starts, and re-reads them
-        // from the old image if anyone asks before the new one is in, so hand it a finished file.
+        // The system forgets the old wallpaper's colours as soon as a set starts. If anyone asks for
+        // them before the new image is in, it reads them from the old image again. So hand it a
+        // finished file.
         val id = try {
             image.inputStream().use { manager.setStream(it, crop, true, which) }
         } finally {

@@ -77,8 +77,8 @@ fun Home(
     val windowInfo = LocalWindowInfo.current
     LaunchedEffect(shadePulled) {
         if (!shadePulled) return@LaunchedEffect
-        // SystemUI opens the shade asynchronously, so for a moment after the call, swipes still land on
-        // home; it takes window focus once it's shown and hands it back when it closes.
+        // SystemUI opens the shade asynchronously, so swipes still land on home for a moment after the
+        // call. The shade takes window focus once it's shown and hands it back when it closes.
         withTimeoutOrNull(ShadeOpenTimeout) { snapshotFlow { windowInfo.isWindowFocused }.first { !it } }
         snapshotFlow { windowInfo.isWindowFocused }.first { it }
         shadePulled = false
@@ -92,8 +92,8 @@ fun Home(
                 rememberDraggableState { dy ->
                     drawer.drag(dy)
                     if (drawer.progress > 0f) canPullShade = false
-                    // Android only lets the system drag the shade with a finger, so the next best thing is
-                    // to start it the moment the swipe is known to be downward (past the touch slop).
+                    // Android only lets the system drag the shade with a finger. The next best thing is to
+                    // open it as soon as the swipe is known to go down (past the touch slop).
                     if (canPullShade && dy > 0f) {
                         canPullShade = false
                         shadePulled = true

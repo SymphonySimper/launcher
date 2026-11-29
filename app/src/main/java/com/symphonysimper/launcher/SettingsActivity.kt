@@ -310,8 +310,8 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
     }
     val contactsAccess = remember(resumes) { context.hasContactsPermission() }
 
-    // The role dialog needs to know who is asking, which it only learns when started for a result.
-    // If it's dismissed or Android won't show it (after two refusals), open the system's home app picker.
+    // The role dialog needs to know who is asking. It only learns that when started for a result.
+    // If it's dismissed, or Android won't show it after two refusals, open the system's home app picker.
     val askHome = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (!roles.isRoleHeld(RoleManager.ROLE_HOME)) context.start(Intent(Settings.ACTION_HOME_SETTINGS))
     }
@@ -561,7 +561,7 @@ private fun HiddenPage(onBack: () -> Unit) {
 
         fun toggle(app: App) {
             // A lazy list keeps its first visible row in place. When that row is the one moving, the list
-            // would follow it to the other section, so pin the view to a row that stays put instead.
+            // would follow it to the other section. So pin the view to a row that stays put instead.
             val info = state.layoutInfo
             val atTop = state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
             val anchor = info.visibleItemsInfo.firstOrNull { it.key != app.key }

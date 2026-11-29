@@ -5,67 +5,56 @@
 <h1 align="center">Launcher</h1>
 
 <p align="center">
-  A small, fast home screen for Android. Use the search bar to open apps and contacts.<br>
-  The launcher uses Material 3 Expressive and Material You colors. You can use it with one hand.
+  A small, fast Android home screen where search is how you open things.<br>
+  Material 3 Expressive, Material You colours, built for one hand.
 </p>
 
-## Functions
+## Features
 
-- **Search first.** The search bar is at the bottom of the screen. It finds apps and contacts while
-  you type. Push Enter to open the best result. Each contact has a WhatsApp button and a Call
-  button. You can also use the search bar to search the web or the Play Store.
-- **A clean home screen.** The home screen shows a clock, the date and a dock. The dock contains a
-  maximum of four apps. Tap the clock to open your alarms. Tap the date to open the current day in
-  your calendar.
-- **App drawer.** Swipe up from any position on the screen to open the app drawer. The drawer moves
-  with your finger. Swipe down to open the notifications.
-- **Notification dots.** A dot shows on an app that has notifications. The dot does not show a
-  number, and the dot is not red.
-- **Themed icons.** The dock and the app drawer show themed icons, the same as on Pixel phones.
-- **Hidden apps.** You can keep apps out of the app drawer and out of the search results.
-- **Stay awake.** Touch and hold the home screen to keep the screen on. The screen remains on until
-  you lock the phone.
-- **Pebbles.** This wallpaper changes when the phone changes between light mode and dark mode. You
-  can also select your own image for light mode and your own image for dark mode.
-- **Back up and restore.** You can save your settings to a file. You can then restore your settings
-  from that file.
-- **No internet access.** The launcher does not have permission to use the internet. Thus, it
-  cannot record what you do, and it cannot show advertisements.
+- **Search first.** One search bar at the bottom finds apps and contacts as you type, and Enter opens
+  the best match. Contacts come with WhatsApp and Call buttons, and you can search the web or the
+  Play Store from the same bar.
+- **A quiet home screen.** A clock, the date and a dock of up to four apps. Tap the clock to open
+  your alarms, or the date to open today in your calendar.
+- **App drawer.** Swipe up anywhere and it follows your finger. Swipe down for notifications.
+- **Notification dots** on apps that have notifications, with no counts and no red.
+- **Themed icons** in the dock and the drawer, the way Pixel does them.
+- **Hidden apps**, kept out of the drawer and search.
+- **Stay awake.** Long-press home to keep the screen on until you lock the phone.
+- **Pebbles,** a wallpaper that switches with light and dark mode. You can also pick your own light and dark images.
+- **Back up and restore** your settings to a file.
+- **No internet access.** The launcher doesn't have the permission, so it can't track you or show ads.
 
-The launcher operates on Android 13 and later versions.
+Needs Android 13 or newer.
 
-## Functions that we will not add
+## Won't be added
 
-We will not add these functions. This keeps the launcher fast, light and easy to use.
+These are left out on purpose, to keep the launcher fast, light and simple:
 
 - Widgets
-- App icons or shortcuts on the home screen, other than the dock
+- App icons or shortcuts on the home screen, beyond the dock
 - Folders
 - More than one home page
 - Icon packs
 - A news feed or a Google Discover page
-- App shortcuts in the touch-and-hold menu
-- The number of notifications on icons
+- App shortcuts in the long-press menu
+- Notification counts on icons
 
-## Installation
+## Install
 
-1. Download the APK from the [latest release](https://github.com/SymphonySimper/launcher/releases/latest).
-2. Install the APK.
-3. Select Launcher as your home app.
+Download the APK from the [latest release](https://github.com/SymphonySimper/launcher/releases/latest),
+install it, then choose Launcher as your home app. Each release installs over the last one.
 
-Each new release installs over the previous release.
+To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-To build the launcher from the source code, refer to [CONTRIBUTING.md](CONTRIBUTING.md).
+## Thanks
 
-## Credits
+This launcher borrows ideas from these open-source apps:
 
-This launcher uses ideas from these open-source apps:
-
-- [Lawnchair](https://github.com/LawnchairLauncher/lawnchair): the home screen and the touch-and-hold
-  menus
-- [KISS](https://github.com/Neamar/KISS): search as the main method to open apps and contacts
-- [Coffee](https://github.com/mueller-ma/Coffee): the function that keeps the screen on (Stay awake)
-- [Doodle](https://github.com/patzly/doodle-android): the live wallpaper for light mode and dark mode
+- [Lawnchair](https://github.com/LawnchairLauncher/lawnchair): the home screen and long-press menus
+- [KISS](https://github.com/Neamar/KISS): search as the main way to open apps and contacts
+- [Coffee](https://github.com/mueller-ma/Coffee): keeping the screen on (Stay awake)
+- [Doodle](https://github.com/patzly/doodle-android): the light and dark live wallpaper
 
 ## License
 
