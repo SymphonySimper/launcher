@@ -38,6 +38,9 @@ launcher fast, lean and idle when nothing is happening:
 - **No comments that explain our own code.** Make names and types say it instead: an enum, not a
   nullable `Boolean`; `suspend` on IO, not "call off the main thread". Only comment on behaviour of
   Android or a library that the code can't show.
+- **Write comments in [ASD-STE100](https://www.asd-ste100.org/) Simplified Technical English**, like
+  the README: one fact per sentence, at most 20 words, active voice, present tense, no contractions
+  and no "-ing" words. Names of APIs, classes and system parts are fine as they are.
 - **No dead code.** Remove unused parameters, defaults every caller overrides, and branches that can't
   run, rather than keeping them for later.
 
