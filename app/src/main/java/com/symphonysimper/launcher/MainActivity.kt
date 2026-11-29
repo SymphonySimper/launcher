@@ -44,6 +44,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.symphonysimper.launcher.ui.Drawer
 import com.symphonysimper.launcher.ui.Home
 import com.symphonysimper.launcher.ui.SearchField
@@ -62,6 +64,13 @@ class MainActivity : ComponentActivity() {
         edgeToEdge()
         followPortraitOnly()
         setContent { LauncherTheme { LauncherRoot(registerCloseSheet = { closeSheet = it }) } }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // An app that opens with a focused text field keeps the keyboard up, and the launcher would only
+        // learn it closed once it's back on screen, drawing its first frames laid out above it.
+        WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
     }
 
     override fun onStop() {
