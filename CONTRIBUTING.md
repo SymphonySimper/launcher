@@ -6,7 +6,7 @@ before changing anything visible.
 ## Building
 
 The [justfile](justfile) has the common tasks; run `just` to list them. `just install` puts the
-optimised release build on a connected phone, and `just backup` / `just restore` save and bring back
+optimized release build on a connected phone, and `just backup` / `just restore` save and bring back
 the launcher's settings over adb. It uses Android Studio's bundled JDK when `JAVA_HOME` isn't set.
 
 ## Releasing

@@ -2,7 +2,7 @@
 
 ## Design
 
-Before changing anything visible, read [DESIGN.md](DESIGN.md): colours, sizes, shapes, components and
+Before changing anything visible, read [DESIGN.md](DESIGN.md): colors, sizes, shapes, components and
 motion the launcher already uses. Follow it, and add to it when you settle a new pattern.
 
 ## Performance
@@ -36,7 +36,7 @@ launcher fast, lean and idle when nothing is happening:
 ## Code
 
 - **No comments that explain our own code.** Make names and types say it instead: an enum, not a
-  nullable `Boolean`; `suspend` on IO, not "call off the main thread". Only comment on behaviour of
+  nullable `Boolean`; `suspend` on IO, not "call off the main thread". Only comment on behavior of
   Android or a library that the code can't show.
 - **Write comments in short, plain sentences**: one fact per sentence, about 20 words at most. Split
   a long sentence instead of chaining clauses with commas, semicolons or colons.

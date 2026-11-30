@@ -56,8 +56,8 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         if (takeover == Takeover.OnlyIfOurs && (shown == prefs.wallpaperShown || !isOurs)) return
         val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
         val image = photo ?: pebbles(dark)
-        val crop = photo?.let(::centreCrop)
-        // The system forgets the old wallpaper's colours as soon as a set starts. If anyone asks for
+        val crop = photo?.let(::centerCrop)
+        // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
         // them before the new image is in, it reads them from the old image again. So hand it a
         // finished file.
         val id = try {
@@ -83,7 +83,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return file
     }
 
-    private fun centreCrop(file: File): Rect {
+    private fun centerCrop(file: File): Rect {
         val image = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, image)
         val screen = screenSize()

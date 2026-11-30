@@ -4,7 +4,7 @@ How the launcher looks and behaves, so new UI matches what's already built. Read
 touching anything visible. When it doesn't cover a case, copy the nearest existing screen rather
 than inventing something, and add the new rule here.
 
-The look is **Material 3 Expressive with Material You colours**: soft, rounded, flat surfaces on a
+The look is **Material 3 Expressive with Material You colors**: soft, rounded, flat surfaces on a
 tinted page, with controls sized and placed for one-handed use.
 
 ## Principles
@@ -14,16 +14,16 @@ tinted page, with controls sized and placed for one-handed use.
 2. **Thumb first.** Things people tap often sit near the bottom. Search results grow upwards from
    the search bar, floating bottom controls are lifted above the gesture bar, and the result that
    Enter would open is the one nearest the thumb.
-3. **Follow the system.** Colours come from the phone's wallpaper palette and dark mode. Never
-   hard-code a UI colour.
+3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode. Never
+   hard-code a UI color.
 4. **Calm surfaces.** Flat by default. Shadows only where something floats over content that could
-   be the same colour as it.
+   be the same color as it.
 5. **Fast.** Opening the drawer, dragging and launching must stay smooth. Animated values are read
    while drawing, not during composition.
 
-## Colour
+## Color
 
-Use `MaterialTheme.colorScheme` roles only (`ui/theme/Theme.kt` sets up dynamic colour). The roles
+Use `MaterialTheme.colorScheme` roles only (`ui/theme/Theme.kt` sets up dynamic color). The roles
 have fixed jobs:
 
 | Role | Used for |
@@ -40,9 +40,9 @@ have fixed jobs:
 tonal: `secondaryContainer` with its icon, text and clear button in `onSecondaryContainer`. It sits
 straight on the wallpaper, and `surfaceBright` is almost the same white as Pebbles, so it vanished.
 Tonal follows Material You, so it also suits a photo wallpaper. Search bars on settings pages stay
-on the default colours.
+on the default colors.
 
-`ColorScheme.isDark` tells you which mode you're in. The only hard-coded colours in the app are the
+`ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
 Pebbles wallpaper palette (see [Wallpaper](#wallpaper)).
 
 ## Type
@@ -111,7 +111,7 @@ The user describes UI with these names:
 
 ## Elevation
 
-Flat by default: surfaces are told apart by colour (`surfaceBright` on `pageBackground`), not
+Flat by default: surfaces are told apart by color (`surfaceBright` on `pageBackground`), not
 shadow. Add a shadow only when something floats over content that might match it:
 
 | What | Shadow |
@@ -120,7 +120,7 @@ shadow. Add a shadow only when something floats over content that might match it
 | Controls over the wallpaper preview (`FloatShadow`) | 3dp |
 | A row being dragged | 6dp, animated in with the lift |
 
-The drawer sheet has no shadow. It's told apart from home by its solid colour and the flat black scrim
+The drawer sheet has no shadow. It's told apart from home by its solid color and the flat black scrim
 it pulls over home (up to 28%).
 
 The shadow's shape must be the exact outline that's drawn. For a shape with extra parts (the menu
@@ -220,7 +220,7 @@ only for failures in `Actions.kt`, which runs outside Compose.
   when closed to square as it reaches the top. Home doesn't fade: it lifts 40dp and shrinks 4% as the
   sheet covers it, under a flat black scrim that rises to 28%. Don't fade home or the drawer's
   contents: fading a layer of content shows the wallpaper through every icon and looks muddy. A flat
-  single-colour scrim is the only fade allowed (`LauncherRoot` in `MainActivity.kt`).
+  single-color scrim is the only fade allowed (`LauncherRoot` in `MainActivity.kt`).
 - The drawer's progress is read only inside `graphicsLayer` and draw lambdas, so following the finger
   never recomposes. Do the same for anything animated every frame. Closed, the sheet sits fully off
   screen so it can't catch touches meant for home.
@@ -234,7 +234,7 @@ only for failures in `Actions.kt`, which runs outside Compose.
   at the top so wallpaper never peeks under the search bar).
 - Apps open with a clip reveal from their icon.
 - Menus fade and scale in over 160ms from where the arrow points.
-- The launcher's own screens open with `startWithPlainSplash`, on a plain window in the page's colour, not the
+- The launcher's own screens open with `startWithPlainSplash`, on a plain window in the page's color, not the
   splash screen with the launcher's icon that Android shows for app launches.
 - Settings pages crossfade.
 - Rows that move between sections (Hidden apps) glide there with `animateItem` while the rows on
@@ -270,12 +270,12 @@ with the real font on the phone), the dock and the search bar.
 
 The launcher sets Pebbles, or the user's light and dark images, as an ordinary still wallpaper
 (`Wallpaper.kt`) and swaps it when the mode changes, as long as it's still the wallpaper the launcher
-set. The system then takes Material You colours from the image itself, which works the same with
+set. The system then takes Material You colors from the image itself, which works the same with
 every maker's theming. It isn't a live wallpaper because Motorola's SystemUI ignores a live
-wallpaper's colours, so the phone's theme never followed Pebbles. Keep the main colour identical in light and dark: the system re-themes the
+wallpaper's colors, so the phone's theme never followed Pebbles. Keep the main color identical in light and dark: the system re-themes the
 phone, and relaunches whatever is on screen, whenever it changes. That's why the blues are shared and
 `back`, the flat blue the system picks, is drawn without anti-aliasing (blended edges shift it by a
-step). After changing the art, check that both modes report the same first colour in SystemUI's
+step). After changing the art, check that both modes report the same first color in SystemUI's
 `ThemeOverlayController: got new colors` log line.
 
 When the mode flips on home, `WallpaperFade` fades the new Pebbles in over the old wallpaper with

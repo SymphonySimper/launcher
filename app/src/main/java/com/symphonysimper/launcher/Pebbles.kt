@@ -58,7 +58,7 @@ object Pebbles {
     private fun pebble(canvas: Canvas, paint: Paint, shape: Path) {
         paint.shader = null
         paint.color = BACK.toInt()
-        // The system takes the wallpaper's main colour from this flat blue. Edge pixels blended into
+        // The system takes the wallpaper's main color from this flat blue. Edge pixels blended into
         // white or black shift it by a step between light and dark. Any change re-themes the phone.
         paint.isAntiAlias = false
         canvas.save()

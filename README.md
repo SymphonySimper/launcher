@@ -6,7 +6,7 @@
 
 <p align="center">
   A small, fast Android home screen where search is how you open things.<br>
-  Material 3 Expressive, Material You colours, built for one hand.
+  Material 3 Expressive, Material You colors, built for one hand.
 </p>
 
 ## Features
