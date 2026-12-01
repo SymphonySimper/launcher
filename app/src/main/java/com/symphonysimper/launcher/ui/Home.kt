@@ -178,8 +178,8 @@ private fun DockIcon(app: App, squish: Squish) {
         if (menu) {
             LauncherMenu(
                 listOf(
-                    MenuEntry(Ic.info, "App info") { context.appInfo(app) },
                     MenuEntry(Ic.dock, "Edit dock") { context.openDockSettings() },
+                    MenuEntry(Ic.info, "App info") { context.appInfo(app) },
                 ),
                 arrow = true,
                 onDismiss = {
