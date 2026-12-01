@@ -1,6 +1,9 @@
 package com.symphonysimper.launcher
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Base64
@@ -99,10 +102,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (!intent.hasCategory(Intent.CATEGORY_HOME)) return
-        // The home gesture hides the launcher's window while it runs, then sends this intent as the window
-        // fades back in. The drawer is shut out of sight there. Only a key press can watch it close.
-        if (intent.getBooleanExtra(FromHomeKey, false)) homeSignal++ else resetSignal++
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeSignal++
     }
 
     /**
@@ -136,8 +136,10 @@ class MainActivity : ComponentActivity() {
 
 private const val ScrimAlpha = 0.28f
 
-// Android adds this hidden extra to the home intent when the home key sends it.
-private const val FromHomeKey = "android.intent.extra.FROM_HOME_KEY"
+// Android broadcasts this as the home key is pressed and as the home or recents gesture starts.
+// The gesture's home intent only comes once the finger lifts.
+private const val CloseReason = "reason"
+private val HomeReasons = setOf("homekey", "recentapps")
 
 @Composable
 private fun StatusBarIcons(drawer: DrawerState) {
@@ -172,7 +174,16 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
     var focusOnOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(resetSignal) { drawer.snapTo(false) }
-    LaunchedEffect(homeSignal) { drawer.animateTo(false) }
+    LaunchedEffect(homeSignal) { if (drawer.open) drawer.snapTo(false) }
+    LifecycleStartEffect(drawer) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                if (i.getStringExtra(CloseReason) in HomeReasons) drawer.animateTo(false)
+            }
+        }
+        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), Context.RECEIVER_NOT_EXPORTED)
+        onStopOrDispose { context.unregisterReceiver(receiver) }
+    }
     val wallpaper = LauncherApp.instance.wallpaper
     LifecycleStartEffect(wallpaper) {
         val stopWatching = wallpaper.watchColors()

@@ -249,10 +249,12 @@ only for failures in `Actions.kt`, which runs outside Compose.
   there goes into the grid's overscroll stretch at the bottom edge, so the grid stretches up and
   relaxes, as any Android list does when a fling hits its end. Pixel's launcher does the same with
   its app list. The grid uses `DrawerState.overscroll` as its `overscrollEffect`.
-- Pressing the home key with the drawer open closes it the way back does, with the same spring. The
-  home gesture hides the launcher's window while it runs, so the drawer snaps shut out of sight and
-  home fades back in clean. Springing it there showed the drawer sliding down as the window faded in.
-  The home key's intent carries `FROM_HOME_KEY`; the gesture's doesn't.
+- Going home with the drawer open closes it the way back does, with the same spring. The key and the
+  gesture both send `ACTION_CLOSE_SYSTEM_DIALOGS` (reasons `homekey` and `recentapps`) as they start,
+  and the drawer closes on that. For the gesture this is while the finger still moves, so the drawer
+  slides down inside the window the system shrinks. The gesture's home intent only comes on release,
+  as the window fades back in. Springing there showed a ghost drawer and keyboard, so that intent only
+  snaps a drawer that is still open.
 - Apps open with a clip reveal from their icon.
 - **App icons squish when pressed.** The icon and its badge shrink to 90% on a fast spatial spring
   and spring back on release. Use `rememberSquish()` (`ui/Squish.kt`) as the indication on the
