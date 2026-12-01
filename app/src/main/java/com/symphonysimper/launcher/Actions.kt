@@ -180,13 +180,20 @@ fun Context.expandNotifications() {
     }
 }
 
-fun Context.requestAddStayAwakeTile() {
+fun Context.requestAddStayAwakeTile(onResult: (Int) -> Unit = {}) {
     getSystemService(StatusBarManager::class.java)?.requestAddTileService(
         ComponentName(this, StayAwakeTile::class.java),
         getString(R.string.stay_awake_label),
         Icon.createWithResource(this, R.drawable.ic_stay_awake),
         mainExecutor,
-    ) { }
+    ) { result ->
+        if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+            result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+        ) {
+            LauncherApp.instance.prefs.stayAwakeTileAdded = true
+        }
+        onResult(result)
+    }
 }
 
 fun ComponentActivity.followPortraitOnly() {

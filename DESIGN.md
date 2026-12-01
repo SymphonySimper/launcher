@@ -174,6 +174,9 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
+- A row that adds something outside the app (the Stay awake tile) is not a `NavRow`: it has no
+  chevron, a one-line description, and a tonal "Add" button. Once it's added, the button becomes a
+  check and "Added". Every result gets a snackbar, except the user saying no.
 - `Lead`: 40dp circle in `secondaryContainer` behind a row's icon.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
@@ -184,7 +187,8 @@ Reuse these before building anything new.
 - A new settings page is a `Page` enum entry with its parent (back goes to the parent) and a case in
   `SettingsRoot`.
 - The main page is grouped by what a setting changes: **Wallpaper & style** (wallpaper, themed
-  icons, badges), **Home & drawer** (dock, hidden apps, orientation), **Search**, **Backup**. A
+  icons, badges), **Home & drawer** (dock, hidden apps, orientation), **Search**, **Quick Settings**
+  (the Stay awake tile), **Backup**. A
   one-off action that fits no group stands alone without a header: Set as default launcher at the
   top (only while it isn't), Report a bug at the bottom. No catch-all "More" or "General" group, and
   no two rows with the same title.

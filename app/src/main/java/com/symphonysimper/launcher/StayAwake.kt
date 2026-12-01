@@ -120,8 +120,19 @@ object StayAwake {
 }
 
 class StayAwakeTile : TileService() {
+    override fun onTileAdded() {
+        super.onTileAdded()
+        LauncherApp.instance.prefs.stayAwakeTileAdded = true
+    }
+
+    override fun onTileRemoved() {
+        super.onTileRemoved()
+        LauncherApp.instance.prefs.stayAwakeTileAdded = false
+    }
+
     override fun onStartListening() {
         super.onStartListening()
+        LauncherApp.instance.prefs.stayAwakeTileAdded = true
         if (!StayAwake.isOn(this)) StayAwake.sync(this)
         refresh()
     }

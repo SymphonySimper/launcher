@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntSize
 import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.ui.theme.isDark
+import android.app.StatusBarManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Intent
@@ -374,10 +375,12 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
                     }
                 })
             }
+            Group("Quick Settings") {
+                StayAwakeTileRow()
+            }
             Group("Backup") {
-                NavRow(0, 3, Ic.coffee, "Add Stay awake tile") { context.requestAddStayAwakeTile() }
-                NavRow(1, 3, Ic.download, "Back up settings") { export.launch("launcher-backup.json") }
-                NavRow(2, 3, Ic.upload, "Restore settings") { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+                NavRow(0, 2, Ic.download, "Back up settings") { export.launch("launcher-backup.json") }
+                NavRow(1, 2, Ic.upload, "Restore settings") { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
             }
             Spacer(Modifier.height(24.dp))
             Group {
@@ -385,6 +388,46 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun StayAwakeTileRow() {
+    val context = LocalContext.current
+    val notify = LocalNotify.current
+    val added = LauncherApp.instance.prefs.stayAwakeTileAdded
+    SegmentedListItem(
+        shapes = ListItemDefaults.segmentedShapes(0, 1),
+        colors = itemColors,
+        leadingContent = { Lead(Ic.coffee) },
+        supportingContent = { Text("Keeps the screen on until you lock the phone") },
+        trailingContent = {
+            if (added) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(Ic.check, null, Modifier.size(18.dp))
+                    Text("Added", style = MaterialTheme.typography.labelLarge)
+                }
+            } else {
+                FilledTonalButton(
+                    onClick = {
+                        context.requestAddStayAwakeTile { result ->
+                            when (result) {
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> notify("Stay awake is in Quick Settings now")
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> notify("Stay awake is already in Quick Settings")
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
+                                else -> notify("Couldn't add it from here. Edit Quick Settings and drag Stay awake in.")
+                            }
+                        }
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.height(Sizes.MinTouch),
+                ) {
+                    Icon(Ic.add, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Add")
+                }
+            }
+        },
+    ) { Title("Stay awake") }
 }
 
 private class DockReorder(initial: List<String>, private val list: LazyListState, private val save: (List<String>) -> Unit) {

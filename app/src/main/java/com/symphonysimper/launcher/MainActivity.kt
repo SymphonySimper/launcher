@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val prefs = LauncherApp.instance.prefs
-        if (!prefs.stayAwakeTileOffered) {
+        if (!prefs.stayAwakeTileOffered && !prefs.stayAwakeTileAdded) {
             prefs.stayAwakeTileOffered = true
             requestAddStayAwakeTile()
         }

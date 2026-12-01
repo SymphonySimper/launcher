@@ -31,6 +31,7 @@ class Prefs(context: Context) {
     var stayAwake by bool("stay_awake", false)
     var savedTimeout by int("saved_timeout", DEFAULT_TIMEOUT)
     var stayAwakeTileOffered by bool("stay_awake_tile_offered", false)
+    var stayAwakeTileAdded by bool("stay_awake_tile_added", false)
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true)
     var themedDock by bool("themed_dock", true)
