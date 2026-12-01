@@ -45,8 +45,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -218,7 +216,6 @@ class MenuEntry(val icon: ImageVector, val text: String, val onClick: () -> Unit
 
 private val MenuMinWidth = 200.dp
 
-private val PillGap = 8.dp
 private val ArrowSize = DpSize(22.dp, 10.dp)
 
 private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val top: Int) : PopupPositionProvider {
@@ -255,8 +252,6 @@ fun LauncherMenu(
     entries: List<MenuEntry>,
     arrow: Boolean,
     onDismiss: () -> Unit,
-    pill: MenuEntry? = null,
-    pillOn: Boolean = false,
 ) {
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
@@ -287,10 +282,6 @@ fun LauncherMenu(
                 },
             verticalArrangement = Arrangement.spacedBy(SplitGap),
         ) {
-            if (pill != null && position.below) {
-                MenuPill(pill, pillOn, color, onDismiss)
-                Spacer(Modifier.height(PillGap - SplitGap * 2))
-            }
             entries.forEachIndexed { i, entry ->
                 val shape = splitShape(top = i == 0, bottom = i == entries.lastIndex)
                 val cardArrow = when {
@@ -302,19 +293,7 @@ fun LauncherMenu(
                     MenuRow(entry)
                 }
             }
-            if (pill != null && !position.below) {
-                Spacer(Modifier.height(PillGap - SplitGap * 2))
-                MenuPill(pill, pillOn, color, onDismiss)
-            }
         }
-    }
-}
-
-@Composable
-private fun MenuPill(entry: MenuEntry, on: Boolean, color: Color, onDismiss: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    MenuCard(CircleShape, if (on) colors.primary else color, Modifier.toggleable(on, role = Role.Switch) { onDismiss(); entry.onClick() }) {
-        MenuRow(entry, if (on) colors.onPrimary else colors.onSurface)
     }
 }
 
@@ -372,7 +351,8 @@ private class ArrowShape(private val base: Shape, private val arrowX: Float, pri
 }
 
 @Composable
-private fun MenuRow(entry: MenuEntry, color: Color = MaterialTheme.colorScheme.onSurface) {
+private fun MenuRow(entry: MenuEntry) {
+    val color = MaterialTheme.colorScheme.onSurface
     Row(
         Modifier
             .fillMaxWidth()

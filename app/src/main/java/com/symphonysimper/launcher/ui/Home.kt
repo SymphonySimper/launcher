@@ -5,11 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.text.format.DateFormat
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,7 +78,6 @@ fun Home(
         snapshotFlow { windowInfo.isWindowFocused }.first { it }
         shadePulled = false
     }
-    val stayAwake = rememberStayAwake()
     Box(
         Modifier
             .fillMaxSize()
@@ -118,15 +112,6 @@ fun Home(
         ) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
                 Clock(Modifier.padding(start = ClockStart - ClockTapPadding, top = 36.dp))
-                AnimatedVisibility(
-                    stayAwake.on,
-                    enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                        expandVertically(MaterialTheme.motionScheme.fastSpatialSpec(), expandFrom = Alignment.Top),
-                    exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                        shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Top),
-                ) {
-                    StayAwakeChip(onTurnOff = { stayAwake.set(false) }, Modifier.padding(start = ClockStart + DateIndent))
-                }
                 Spacer(Modifier.weight(1f))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp),
@@ -154,10 +139,6 @@ fun Home(
                         ),
                         arrow = false,
                         onDismiss = { menuAt = null },
-                        pill = MenuEntry(if (stayAwake.on) Ic.coffee else Ic.coffeeOutline, "Stay awake") {
-                            stayAwake.set(!stayAwake.on)
-                        },
-                        pillOn = stayAwake.on,
                     )
                 }
             }

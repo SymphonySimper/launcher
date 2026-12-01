@@ -65,7 +65,6 @@ is missing, add a token there.
 | `Control` | 56dp | Buttons, toggles, menu rows, the search field. |
 | `ControlLarge` | 64dp | Search result rows and controls floating over content. |
 | `Icon` | 24dp | Icons. |
-| `Chip` | 32dp | A chip's visible height; its touch area still grows to 48dp. |
 | `AppIcon` | 60dp | App icons in the dock and the drawer, the same size in both so nothing jumps when the drawer opens (40dp inside settings rows). Icons are rendered at this size. |
 | `ThumbLift` | 40dp | Extra space under bottom floating controls, above the gesture bar. |
 
@@ -155,13 +154,7 @@ Reuse these before building anything new.
   when not.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It fades and scales
-  in from the arrow. A quick action can sit beside the group as a `pill`: a fully rounded card of the
-  same width, 8dp away on the side nearest the finger (under the group when the menu opens above
-  it, over it when it opens below), its icon and label lined up with the rows. It's a toggle:
-  `surfaceBright` with an outlined icon while off, filled `primary` with `onPrimary` content and a
-  filled icon while on, with the same label in both states, read out as a switch.
-  Home's menu (long-press empty space) is Launcher settings and System settings, with the Stay
-  awake pill nearest the finger.
+  in from the arrow. Home's menu (long-press empty space) is Launcher settings and System settings.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
@@ -170,11 +163,6 @@ Reuse these before building anything new.
   behind `system_neutral2_700` in light, `system_neutral1_800` behind `system_accent1_100` in dark.
   Apps without one keep their normal icon. Settings turn it on for the dock (default) and the drawer
   (off by default); only the icons shown themed are loaded.
-- `StayAwakeChip` (`StayAwakeChip.kt`): a tonal chip under the date, only while Stay awake is on, so
-  home looks unchanged when it's off. `secondaryContainer` with `onSecondaryContainer` content: coffee
-  icon (18dp), "Stay awake on" in `labelLarge`, a small close icon (16dp). `Sizes.Chip` (32dp) to look
-  at, 48dp to hit. Its start lines up with the date's text. It fades and expands in, and tapping it
-  turns Stay awake off. Locking the phone turns it off too, so there's no notification for it.
 - `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
   a clip reveal from that icon.
 - Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Where a piece opens another app

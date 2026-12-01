@@ -11,8 +11,6 @@ object Sizes {
 
     val Icon = 24.dp
 
-    val Chip = 32.dp
-
     val AppIcon = 60.dp
 
     val ThumbLift = 40.dp
