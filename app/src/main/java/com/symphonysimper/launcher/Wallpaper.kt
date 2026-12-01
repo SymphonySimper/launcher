@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher
 
+import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.app.WallpaperManager.FLAG_LOCK
 import android.app.WallpaperManager.FLAG_SYSTEM
@@ -7,11 +8,19 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
+import android.graphics.Color
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.RectF
 import android.hardware.display.DisplayManager
+import android.os.Handler
+import android.os.Looper
 import android.util.Size
 import android.view.Display
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +44,28 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
         if (key in SOURCE_KEYS) follow()
     }
+
+    var darkText by mutableStateOf<Boolean?>(null)
+        private set
+
+    fun watchColors(): () -> Unit {
+        val listener = WallpaperManager.OnColorsChangedListener { colors, which ->
+            if (which and FLAG_SYSTEM != 0) readDarkText(colors)
+        }
+        manager.addOnColorsChangedListener(listener, Handler(Looper.getMainLooper()))
+        readDarkText(null)
+        return { manager.removeOnColorsChangedListener(listener) }
+    }
+
+    private fun readDarkText(changed: WallpaperColors?) {
+        scope.launch {
+            val value = if (isOurs) prefs.clockDarkText else (changed ?: manager.getWallpaperColors(FLAG_SYSTEM)).supportsDarkText()
+            withContext(Dispatchers.Main) { darkText = value }
+        }
+    }
+
+    private fun WallpaperColors?.supportsDarkText() =
+        this?.let { it.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 }
 
     val isOurs get() = manager.getWallpaperId(FLAG_SYSTEM) == prefs.wallpaperId
 
@@ -78,6 +109,11 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
         val image = photo ?: pebbles(dark)
         val crop = photo?.let(::centerCrop)
+        val clockDarkText = if (photo != null && crop != null) {
+            runCatching { darkTextBehindClock(photo, crop) }.getOrDefault(!dark)
+        } else {
+            !dark
+        }
         // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
         // them before the new image is in, it reads them from the old image again. So hand it a
         // finished file.
@@ -87,6 +123,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
             if (photo == null) image.delete()
         }
         check(id > 0)
+        prefs.clockDarkText = clockDarkText
         prefs.wallpaperId = id
         prefs.wallpaperShown = shown
     }
@@ -103,6 +140,34 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         }
         return file
     }
+
+    private fun darkTextBehindClock(photo: File, crop: Rect): Boolean {
+        fun onScreen(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
+        val area = Rect(
+            crop.left + (crop.width() * onScreen(ClockArea.left)).toInt(),
+            crop.top + (crop.height() * onScreen(ClockArea.top)).toInt(),
+            crop.left + (crop.width() * onScreen(ClockArea.right)).toInt(),
+            crop.top + (crop.height() * onScreen(ClockArea.bottom)).toInt(),
+        )
+        val decoder = BitmapRegionDecoder.newInstance(photo.path)
+        val bitmap = try {
+            val sample = max(1, area.width() / ClockSamples)
+            decoder.decodeRegion(area, BitmapFactory.Options().apply { inSampleSize = sample })
+        } finally {
+            decoder.recycle()
+        }
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        bitmap.recycle()
+        val dark = Color.luminance(context.getColor(android.R.color.system_neutral1_900))
+        val light = Color.luminance(context.getColor(android.R.color.system_neutral1_100))
+        val behind = pixels.map(Color::luminance).sorted()
+        val darkest = behind[behind.size / 10]
+        val lightest = behind[behind.size - 1 - behind.size / 10]
+        return contrast(darkest, dark) > contrast(light, lightest)
+    }
+
+    private fun contrast(lighter: Float, darker: Float) = (lighter + 0.05f) / (darker + 0.05f)
 
     private fun centerCrop(file: File): Rect {
         val image = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -125,8 +190,14 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     private companion object {
         val SOURCE_KEYS = setOf("wallpaper_images", "same_image")
+        val ClockArea = RectF(0.03f, 0.08f, 0.6f, 0.2f)
+        const val ClockSamples = 96
     }
 }
+
+// The system draws a still wallpaper zoomed in on home (Android's default, 110%) and
+// zooms out only while the shade is open.
+const val SystemZoom = 1.1f
 
 fun Context.isDarkMode() = resources.configuration.isNightModeActive
 

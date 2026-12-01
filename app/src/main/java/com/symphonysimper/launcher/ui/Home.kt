@@ -43,6 +43,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +55,7 @@ import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.ui.theme.Sizes
+import com.symphonysimper.launcher.ui.theme.isDark
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -176,18 +181,27 @@ private fun Clock(modifier: Modifier) {
         now = System.currentTimeMillis()
         onStopOrDispose { context.unregisterReceiver(receiver) }
     }
+    val wallpaper = LauncherApp.instance.wallpaper
+    LifecycleStartEffect(wallpaper) {
+        val stopWatching = wallpaper.watchColors()
+        onStopOrDispose { stopWatching() }
+    }
     val locale = Locale.getDefault()
     val is24 = DateFormat.is24HourFormat(context)
     val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    val color = MaterialTheme.colorScheme.onSurface
+    val darkText = wallpaper.darkText ?: !MaterialTheme.colorScheme.isDark
+    val color = colorResource(if (darkText) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_100)
+    val halo = colorResource(if (darkText) android.R.color.system_neutral1_100 else android.R.color.system_neutral1_900)
+    val blur = with(LocalDensity.current) { ClockHalo.toPx() }
+    val shadow = Shadow(halo.copy(alpha = HaloAlpha), blurRadius = blur)
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
     Column(modifier) {
         Text(
             time.format(now),
             color = color,
-            style = MaterialTheme.typography.displayLarge,
+            style = MaterialTheme.typography.displayLarge.copy(shadow = shadow),
             fontSize = 84.sp,
             lineHeight = 88.sp,
             letterSpacing = (-3).sp,
@@ -199,7 +213,8 @@ private fun Clock(modifier: Modifier) {
         )
         Text(
             date.format(now),
-            color = color.copy(alpha = 0.8f),
+            color = color,
+            style = TextStyle(shadow = shadow),
             fontSize = 19.sp,
             modifier = Modifier
                 .padding(start = DateIndent)
@@ -213,3 +228,7 @@ private fun Clock(modifier: Modifier) {
 }
 
 private val ClockTapShape = RoundedCornerShape(16.dp)
+
+private val ClockHalo = 6.dp
+
+private const val HaloAlpha = 0.9f

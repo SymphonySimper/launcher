@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Pebbles
+import com.symphonysimper.launcher.SystemZoom
 import com.symphonysimper.launcher.ui.theme.isDark
 import kotlinx.coroutines.flow.first
 
@@ -40,12 +41,8 @@ fun WallpaperFade() {
     Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }) {
         drawIntoCanvas {
             val canvas = it.nativeCanvas
-            // The system draws a still wallpaper zoomed in on home (Android's default, 110%) and
-            // zooms out only while the shade is open.
             canvas.scale(SystemZoom, SystemZoom, size.width / 2f, size.height / 2f)
             Pebbles.draw(canvas, size.width, size.height, showing)
         }
     }
 }
-
-private const val SystemZoom = 1.1f

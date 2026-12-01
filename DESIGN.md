@@ -42,6 +42,18 @@ straight on the wallpaper, and `surfaceBright` is almost the same white as Pebbl
 Tonal follows Material You, so it also suits a photo wallpaper. Search bars on settings pages stay
 on the default colors.
 
+**Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
+wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're
+`system_neutral1_900` (dark) or `system_neutral1_100` (light), with a 6dp halo of the other one at
+90% so a busy photo can't swallow them.
+
+- Pebbles: dark text in light mode, light text in dark mode.
+- A photo the launcher set: `Wallpaper` measures the area behind the clock (`ClockArea`, in screen
+  fractions, mapped through the 110% home zoom) when it sets the image. It picks the color whose
+  worst 10% of pixels still contrast more. Move `ClockArea` if the clock moves.
+- Any other wallpaper: the system's `HINT_SUPPORTS_DARK_TEXT`, which judges the whole image, so it's
+  only a fallback.
+
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
 Pebbles wallpaper palette (see [Wallpaper](#wallpaper)).
 
