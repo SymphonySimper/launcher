@@ -46,6 +46,10 @@ These are left out on purpose, to keep the launcher fast, light and simple:
 Download the APK from the [latest release](https://github.com/SymphonySimper/launcher/releases/latest),
 install it, then choose Launcher as your home app. Each release installs over the last one.
 
+Google Play and GitHub builds are signed with different keys, so one can't install over the other.
+To switch, use Back up settings in the launcher's settings, uninstall it, install the other build,
+then use Restore settings.
+
 To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Thanks
