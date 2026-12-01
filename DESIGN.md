@@ -258,8 +258,11 @@ only for failures in `Actions.kt`, which runs outside Compose.
   or grey overlay on icons.
 - **A held icon lifts.** When a long-press opens an icon's menu, the icon springs up to 110% and
   stays there until the menu closes. Send `MenuInteraction.Open` and `Close` to the icon's
-  interaction source. This is the only sign that a hold registered: there are no haptics, so it must
-  be visible.
+  interaction source. Many people turn touch feedback off, so a hold must show on screen as well as
+  vibrate.
+- Every hold that opens a menu gives the system's long-press haptic. `combinedClickable` does it for
+  icons. Home's empty-space hold calls `performHapticFeedback(LongPress)` itself. Android skips it
+  when touch feedback is off, so don't add a setting for it.
 - Holding an app icon never opens the app when the finger lifts. Use `combinedClickable` with an
   `onLongClick`.
 - **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size

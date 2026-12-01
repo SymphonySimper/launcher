@@ -46,6 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -86,6 +88,7 @@ fun Home(
     var canPullShade by remember { mutableStateOf(false) }
     var shadePulled by remember { mutableStateOf(false) }
     val windowInfo = LocalWindowInfo.current
+    val haptics = LocalHapticFeedback.current
     val squish = rememberSquish()
     val settle = rememberHomeSettle()
     LaunchedEffect(shadePulled) {
@@ -100,6 +103,7 @@ fun Home(
         Modifier
             .fillMaxSize()
             .pointerInput(Unit) { detectTapGestures(onLongPress = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     menuAt = it
                     menuOpen = true
                 }) }
