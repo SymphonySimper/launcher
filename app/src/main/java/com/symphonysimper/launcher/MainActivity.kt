@@ -99,7 +99,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeSignal++
+        if (!intent.hasCategory(Intent.CATEGORY_HOME)) return
+        // The home gesture hides the launcher's window while it runs, then sends this intent as the window
+        // fades back in. The drawer is shut out of sight there. Only a key press can watch it close.
+        if (intent.getBooleanExtra(FromHomeKey, false)) homeSignal++ else resetSignal++
     }
 
     /**
@@ -132,6 +135,9 @@ class MainActivity : ComponentActivity() {
 }
 
 private const val ScrimAlpha = 0.28f
+
+// Android adds this hidden extra to the home intent when the home key sends it.
+private const val FromHomeKey = "android.intent.extra.FROM_HOME_KEY"
 
 @Composable
 private fun StatusBarIcons(drawer: DrawerState) {
