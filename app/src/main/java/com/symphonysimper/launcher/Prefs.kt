@@ -20,7 +20,6 @@ class Prefs(context: Context) {
     var hidden by stringSet("hidden")
     var badges by bool("badges", true)
     var contacts by bool("contacts", false)
-    var playStore by bool("play_store", true)
     var engine by string("engine", "google")
     var customUrl by string("custom_url", "")
     var wallpaperImages by bool("wallpaper_images", false)
@@ -50,8 +49,7 @@ class Prefs(context: Context) {
                 JSONObject()
                     .put("engine", engine)
                     .put("customUrl", customUrl)
-                    .put("contacts", contacts)
-                    .put("playStore", playStore),
+                    .put("contacts", contacts),
             )
             .put(
                 "wallpaper",
@@ -78,7 +76,6 @@ class Prefs(context: Context) {
             engine = s.optString("engine", engine)
             customUrl = s.optString("customUrl", customUrl)
             contacts = s.optBoolean("contacts", contacts)
-            playStore = s.optBoolean("playStore", playStore)
         }
         json.optJSONObject("wallpaper")?.let { w ->
             wallpaperImages = w.optString("source") == "images"

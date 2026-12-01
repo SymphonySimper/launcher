@@ -365,9 +365,8 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 SwitchRow(2, 3, Ic.portrait, "Portrait only", prefs.portraitOnly, { prefs.portraitOnly = it })
             }
             Group("Search") {
-                NavRow(0, 3, Ic.globe, "Search engine") { open(Page.Engine) }
-                SwitchRow(1, 3, Ic.play, "Play Store button", prefs.playStore, { prefs.playStore = it })
-                SwitchRow(2, 3, Ic.person, "Contacts", prefs.contacts && contactsAccess, { on ->
+                NavRow(0, 2, Ic.globe, "Search engine") { open(Page.Engine) }
+                SwitchRow(1, 2, Ic.person, "Contacts", prefs.contacts && contactsAccess, { on ->
                     if (on && !contactsAccess) {
                         askContacts.launch(arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE))
                     } else {

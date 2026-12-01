@@ -133,12 +133,6 @@ fun webUrl(query: String): Uri? {
 
 fun Context.openUrl(url: Uri) = start(Intent(Intent.ACTION_VIEW, url))
 
-fun Context.playStoreSearch(query: String) {
-    val market = Intent(Intent.ACTION_VIEW, "market://search?q=${encode(query)}".toUri()).setPackage("com.android.vending")
-    if (market.resolveActivity(packageManager) != null) start(market)
-    else start(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/search?q=${encode(query)}".toUri()))
-}
-
 fun Context.openContact(contact: Contact) =
     start(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.getLookupUri(contact.id, contact.lookupKey)))
 

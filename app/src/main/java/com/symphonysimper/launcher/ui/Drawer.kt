@@ -69,7 +69,6 @@ import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openUrl
-import com.symphonysimper.launcher.playStoreSearch
 import com.symphonysimper.launcher.searchContacts
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.webSearch
@@ -237,10 +236,8 @@ private fun UrlRow(text: String, browser: ImageBitmap?, onClick: () -> Unit) {
 private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
-    val store = rememberAppIcon("com.android.vending")
-    val playStore = prefs.playStore
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
-        Segment(splitShape(end = !playStore), onClick = { context.webSearch(query) }, Modifier.weight(1f), highlight) {
+        Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.weight(1f), highlight) {
             ResultIcon(browser, Ic.globe, null)
             Text(
                 ENGINES[prefs.engine]?.first?.let { "Search $it" } ?: "Search the web",
@@ -249,9 +246,6 @@ private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-        if (playStore) {
-            IconSegment(splitShape(start = false), highlight = false, store, Ic.play, "Search Play Store") { context.playStoreSearch(query) }
         }
     }
 }
