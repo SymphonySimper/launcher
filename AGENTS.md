@@ -26,8 +26,7 @@ launcher fast, lean and idle when nothing is happening:
   `just bench` (`LauncherBenchmarks`) measures the gain.
 - **Test on the dev build, not the phone's real launcher.** The dev build
   (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
-  with Google's key, so a local release build can't install over a Play install. Installing another
-  home app clears the default home; the `just` tasks set it back.
+  with Google's key, so a local release build can't install over a Play install.
 - **Back up the phone's settings before** anything that reinstalls or resets the real launcher
   (`com.symphonysimper.launcher`), and restore them afterwards:
   `adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity export-settings` prints the

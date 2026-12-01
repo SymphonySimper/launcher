@@ -18,7 +18,6 @@ build:
 # Install the dev build next to the Play or GitHub copy (judge speed and smoothness on this one)
 install:
     ./gradlew :app:installDev
-    adb shell cmd package set-home-activity {{home}}
 
 # Install the release build; it only installs over a GitHub release, not over the Play copy
 install-release:
@@ -62,10 +61,8 @@ profile:
     ./gradlew :app:generateDevBaselineProfile {{keep_installed}}
     mv app/src/dev/generated/baselineProfiles/*.txt app/src/release/generated/baselineProfiles/
     rm -r app/src/dev/generated
-    adb shell cmd package set-home-activity {{home}}
 
 # Run the startup and scrolling benchmarks on the dev build
 bench:
     ./gradlew :baselineprofile:connectedBenchmarkDevAndroidTest {{keep_installed}} \
         -Pandroid.testInstrumentationRunnerArguments.class={{package}}.baselineprofile.LauncherBenchmarks
-    adb shell cmd package set-home-activity {{home}}
