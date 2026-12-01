@@ -67,12 +67,13 @@ import com.symphonysimper.launcher.ui.theme.isDark
 
 class MainActivity : ComponentActivity() {
     private var resetSignal by mutableIntStateOf(0)
+    private var homeSignal by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         edgeToEdge()
         followPortraitOnly()
-        setContent { LauncherTheme { LauncherRoot(resetSignal) } }
+        setContent { LauncherTheme { LauncherRoot(resetSignal, homeSignal) } }
     }
 
     override fun onPause() {
@@ -98,7 +99,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) resetSignal++
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeSignal++
     }
 
     /**
@@ -154,7 +155,7 @@ private fun StatusBarIcons(drawer: DrawerState) {
 private val SheetCorner = 28.dp
 
 @Composable
-private fun LauncherRoot(resetSignal: Int) {
+private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val prefs = LauncherApp.instance.prefs
@@ -165,6 +166,7 @@ private fun LauncherRoot(resetSignal: Int) {
     var focusOnOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(resetSignal) { drawer.snapTo(false) }
+    LaunchedEffect(homeSignal) { drawer.animateTo(false) }
     val wallpaper = LauncherApp.instance.wallpaper
     LifecycleStartEffect(wallpaper) {
         val stopWatching = wallpaper.watchColors()
