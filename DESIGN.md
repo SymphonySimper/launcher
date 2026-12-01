@@ -242,11 +242,12 @@ only for failures in `Actions.kt`, which runs outside Compose.
   opens the shade.
 - Tapping the home clock opens the clock app; tapping the date opens the calendar on today. Both grow
   out of the text, like apps from their icons.
-- Springs can overshoot, and that's what makes things land instead of stopping dead. Make room for
-  the overshoot rather than clamping it. The drawer sheet runs `SheetOvershoot` (64dp) below the
-  screen, so it can rise past the top and settle back without wallpaper peeking under the search
-  bar. Logic that cares whether the drawer is open reads `progress` (clamped to 0..1). Only the
-  sheet's position reads `sheetProgress`. Clamp only where there's no room to make.
+- Small things can overshoot: icons, menus, badge dots. Surfaces as big as the screen never do. A
+  full-screen sheet that rises past its rest and drops back reads as a layout shift, not a spring.
+- **The drawer lands with a stretch.** The sheet's spring stops where it reaches the top. Its speed
+  there goes into the grid's overscroll stretch at the bottom edge, so the grid stretches up and
+  relaxes, as any Android list does when a fling hits its end. Pixel's launcher does the same with
+  its app list. The grid uses `DrawerState.overscroll` as its `overscrollEffect`.
 - Apps open with a clip reveal from their icon.
 - **App icons squish when pressed.** The icon and its badge shrink to 90% on a fast spatial spring
   and spring back on release. Use `rememberSquish()` (`ui/Squish.kt`) as the indication on the

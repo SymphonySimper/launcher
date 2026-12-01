@@ -139,6 +139,7 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
         columns = GridCells.Fixed(COLUMNS),
         state = grid,
         modifier = Modifier.fillMaxSize().nestedScroll(drawer.pullToClose),
+        overscrollEffect = drawer.overscroll,
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = bottom + 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

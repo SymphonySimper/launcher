@@ -1,7 +1,10 @@
 package com.symphonysimper.launcher.ui
 
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.animateTo
+import androidx.compose.foundation.OverscrollEffect
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -26,13 +29,10 @@ class DrawerState(
     private val scope: CoroutineScope,
     private val spec: AnimationSpec<Float>,
     private val flingVelocity: Float,
-    private val overshootLimit: Float,
+    val overscroll: OverscrollEffect?,
 ) {
-    private var springValue by mutableFloatStateOf(0f)
-
-    val progress: Float get() = springValue.coerceIn(0f, 1f)
-
-    val sheetProgress: Float get() = springValue.coerceAtMost(1f + overshootLimit / range)
+    var progress by mutableFloatStateOf(0f)
+        private set
 
     var open by mutableStateOf(false)
         private set
@@ -44,8 +44,8 @@ class DrawerState(
     fun drag(dy: Float): Float {
         settling?.cancel()
         val before = progress
-        springValue = (before - dy / range).coerceIn(0f, 1f)
-        return (before - springValue) * range
+        progress = (before - dy / range).coerceIn(0f, 1f)
+        return (before - progress) * range
     }
 
     fun release(velocity: Float) = animateTo(
@@ -60,15 +60,26 @@ class DrawerState(
     fun animateTo(open: Boolean, velocity: Float = 0f) {
         this.open = open
         settling?.cancel()
+        val target = if (open) 1f else 0f
         settling = scope.launch {
-            animate(springValue, if (open) 1f else 0f, -velocity / range, spec) { value, _ -> springValue = value }
+            AnimationState(progress, -velocity / range).animateTo(target, spec) {
+                progress = value.coerceIn(0f, 1f)
+                if (progress == target) {
+                    if (open) land(this.velocity * range)
+                    cancelAnimation()
+                }
+            }
         }
+    }
+
+    private fun land(speed: Float) {
+        scope.launch { overscroll?.applyToFling(Velocity(0f, -speed)) { Velocity.Zero } }
     }
 
     fun snapTo(open: Boolean) {
         settling?.cancel()
         this.open = open
-        springValue = if (open) 1f else 0f
+        progress = if (open) 1f else 0f
     }
 
     val pullToClose = object : NestedScrollConnection {
@@ -88,14 +99,11 @@ class DrawerState(
     }
 }
 
-val SheetOvershoot = 64.dp
-
 @Composable
 fun rememberDrawerState(): DrawerState {
     val scope = rememberCoroutineScope()
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val density = LocalDensity.current
-    return remember {
-        with(density) { DrawerState(scope, spec, flingVelocity = 400.dp.toPx(), overshootLimit = SheetOvershoot.toPx()) }
-    }
+    val fling = with(LocalDensity.current) { 400.dp.toPx() }
+    val overscroll = rememberOverscrollEffect()
+    return remember { DrawerState(scope, spec, fling, overscroll) }
 }

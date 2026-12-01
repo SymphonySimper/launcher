@@ -38,9 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -63,8 +60,6 @@ import com.symphonysimper.launcher.ui.WallpaperFade
 import com.symphonysimper.launcher.ui.rankApps
 import com.symphonysimper.launcher.ui.rememberContacts
 import com.symphonysimper.launcher.ui.DrawerState
-import com.symphonysimper.launcher.ui.SheetOvershoot
-import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.ui.rememberDrawerState
 import com.symphonysimper.launcher.ui.searchBarBottom
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
@@ -217,32 +212,18 @@ private fun LauncherRoot(resetSignal: Int) {
                 if (p > 0f && p < 1f) drawRect(Color.Black, alpha = ScrimAlpha * p)
             },
         )
-        val sheetColor = MaterialTheme.colorScheme.pageBackground
         Box(
-            Modifier
-                .fillMaxSize()
-                .layout { measurable, constraints ->
-                    val height = constraints.maxHeight + SheetOvershoot.roundToPx()
-                    val sheet = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
-                    layout(constraints.maxWidth, constraints.maxHeight) { sheet.place(0, 0) }
-                }
-                .graphicsLayer {
-                    val p = drawer.sheetProgress
-                    translationY = (1f - p) * drawer.range
-                    // The top corners square off as the sheet reaches the top. All four corners are rounded
-                    // to keep the fast round-rect clip. The bottom two stay below the screen until the
-                    // sheet is fully open, and by then the radius is 0.
-                    shape = RoundedCornerShape(SheetCorner.toPx() * (1f - p).coerceIn(0f, 1f))
-                    clip = true
-                }
-                .drawBehind {
-                    val overshoot = SheetOvershoot.toPx()
-                    drawRect(sheetColor, Offset(0f, size.height - overshoot), Size(size.width, overshoot))
-                },
+            Modifier.fillMaxSize().graphicsLayer {
+                val p = drawer.progress
+                translationY = (1f - p) * size.height
+                // The top corners square off as the sheet reaches the top. All four corners are rounded
+                // to keep the fast round-rect clip. The bottom two stay below the screen until the
+                // sheet is fully open, and by then the radius is 0.
+                shape = RoundedCornerShape(SheetCorner.toPx() * (1f - p))
+                clip = true
+            },
         ) {
-            Box(Modifier.padding(bottom = SheetOvershoot)) {
-                Drawer(apps = visible, query = query, url = url, appResults = appResults, contacts = contacts, drawer = drawer)
-            }
+            Drawer(apps = visible, query = query, url = url, appResults = appResults, contacts = contacts, drawer = drawer)
         }
         SearchField(
             value = query,
