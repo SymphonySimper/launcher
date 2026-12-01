@@ -18,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.InputStream
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -43,11 +44,31 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     fun photo(dark: Boolean) = File(context.filesDir, if (dark) "wallpaper_dark" else "wallpaper_light")
 
+    private fun draft(dark: Boolean) = File(context.filesDir, "${photo(dark).name}.draft")
+
+    fun draftOrPhoto(dark: Boolean) = draft(dark).takeIf { it.exists() } ?: photo(dark)
+
+    fun saveDraft(dark: Boolean, image: InputStream) = draft(dark).outputStream().use { image.copyTo(it) }
+
+    fun hasDrafts() = draft(false).exists() || draft(true).exists()
+
+    fun discardDrafts() {
+        scope.launch { for (dark in listOf(false, true)) draft(dark).delete() }
+    }
+
     fun follow() {
         scope.launch { runCatching { show(Takeover.OnlyIfOurs) } }
     }
 
-    suspend fun set() = withContext(worker) { runCatching { show(Takeover.Always) }.isSuccess }
+    suspend fun set(images: Boolean, sameImage: Boolean) = withContext(worker) {
+        runCatching {
+            val picked = listOf(false, true).count { draft(it).renameTo(photo(it)) }
+            if (picked > 0) prefs.wallpaperVersion++
+            prefs.wallpaperImages = images
+            prefs.sameImage = sameImage
+            show(Takeover.Always)
+        }.isSuccess
+    }
 
     private fun show(takeover: Takeover) {
         val dark = context.isDarkMode()
@@ -103,7 +124,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     private enum class Takeover { Always, OnlyIfOurs }
 
     private companion object {
-        val SOURCE_KEYS = setOf("wallpaper_images", "same_image", "wallpaper_version")
+        val SOURCE_KEYS = setOf("wallpaper_images", "same_image")
     }
 }
 

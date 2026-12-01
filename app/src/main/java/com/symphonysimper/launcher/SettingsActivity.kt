@@ -52,6 +52,7 @@ import androidx.compose.foundation.layout.navigationBars
 import kotlinx.coroutines.launch
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -654,31 +655,42 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val ours = remember(resumes, prefs.wallpaperId) { wallpaper.isOurs }
     var showDark by rememberSaveable { mutableStateOf(context.isDarkMode()) }
-    val images = prefs.wallpaperImages
-    val linked = images && prefs.sameImage
+    var images by rememberSaveable { mutableStateOf(prefs.wallpaperImages) }
+    var sameImage by rememberSaveable { mutableStateOf(prefs.sameImage) }
+    var picks by rememberSaveable { mutableIntStateOf(0) }
+    var applying by remember { mutableStateOf(false) }
+    val linked = images && sameImage
     val slotDark = showDark && !linked
+
+    val activity = LocalActivity.current
+    DisposableEffect(Unit) {
+        onDispose { if (activity?.isChangingConfigurations != true) wallpaper.discardDrafts() }
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching {
-            context.contentResolver.openInputStream(uri)!!.use { input ->
-                wallpaper.photo(slotDark).outputStream().use { input.copyTo(it) }
-            }
+            context.contentResolver.openInputStream(uri)!!.use { wallpaper.saveDraft(slotDark, it) }
         }.onSuccess {
-            prefs.wallpaperVersion++
+            picks++
         }.onFailure { notify("Couldn't use that image") }
     }
     val pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 
     val window = LocalWindowInfo.current.containerSize
-    val lightImage = rememberWallpaperImage(dark = false, prefs.wallpaperVersion, window)
-    val darkImage = rememberWallpaperImage(dark = true, prefs.wallpaperVersion, window)
+    val version = prefs.wallpaperVersion
+    val lightImage = rememberWallpaperImage(dark = false, version, picks, window)
+    val darkImage = rememberWallpaperImage(dark = true, version, picks, window)
     val shown = if (images) Preview.Photo(slotDark, if (slotDark) darkImage else lightImage) else Preview.Pebbles(showDark)
     val previewDark = when (shown) {
         is Preview.Pebbles -> shown.dark
         is Preview.Photo -> if (shown.image != null) shown.image.isDarkUnderStatusBar() else MaterialTheme.colorScheme.isDark
     }
     SystemBarIcons(lightIcons = previewDark)
+
+    val hasDrafts = remember(picks, version) { wallpaper.hasDrafts() }
+    val changed = images != prefs.wallpaperImages || images && (sameImage != prefs.sameImage || hasDrafts)
+    val ready = shown !is Preview.Photo || shown.image != null
 
     Box(Modifier.fillMaxSize()) {
         WallpaperArt(shown, Modifier.fillMaxSize().then(if (images) Modifier.clickable(onClick = pick) else Modifier))
@@ -690,8 +702,8 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
         ) {
             RoundButton(Ic.back, "Back", size = Sizes.Control, onClick = onBack)
             PillGroup(Modifier.weight(1f).height(Sizes.Control)) {
-                SourceButton("Pebbles", Ic.shapes, checked = !images) { prefs.wallpaperImages = false }
-                SourceButton("My images", Ic.image, checked = images) { prefs.wallpaperImages = true }
+                SourceButton("Pebbles", Ic.shapes, checked = !images) { images = false }
+                SourceButton("My images", Ic.image, checked = images) { images = true }
             }
         }
 
@@ -713,7 +725,7 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
                     },
                     joinedEnd = images,
                 ) { slot ->
-                    if (images) prefs.sameImage = slot == Slot.Same
+                    if (images) sameImage = slot == Slot.Same
                     if (slot != Slot.Same) showDark = slot == Slot.Dark
                 }
                 if (images) {
@@ -722,14 +734,18 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
                     RoundButton(Ic.edit, "$verb $what", size = Sizes.ControlLarge, shape = splitPill(start = false), onClick = pick)
                 }
             }
-            if (!ours) {
+            if ((!ours || changed) && ready && !applying) {
                 RoundButton(
                     Ic.check, "Set wallpaper",
                     size = Sizes.ControlLarge,
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
-                    scope.launch { if (!wallpaper.set()) notify("Couldn't set the wallpaper") }
+                    applying = true
+                    scope.launch {
+                        if (!wallpaper.set(images, sameImage)) notify("Couldn't set the wallpaper")
+                        applying = false
+                    }
                 }
             }
         }
@@ -883,10 +899,10 @@ private sealed interface Preview {
 }
 
 @Composable
-private fun rememberWallpaperImage(dark: Boolean, version: Int, size: IntSize): ImageBitmap? {
-    val image by produceState<ImageBitmap?>(null, version, dark, size) {
+private fun rememberWallpaperImage(dark: Boolean, version: Int, picks: Int, size: IntSize): ImageBitmap? {
+    val image by produceState<ImageBitmap?>(null, version, picks, dark, size) {
         value = withContext(Dispatchers.IO) {
-            val file = LauncherApp.instance.wallpaper.photo(dark)
+            val file = LauncherApp.instance.wallpaper.draftOrPhoto(dark)
             decodeSampled(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.asImageBitmap()
         }
     }
