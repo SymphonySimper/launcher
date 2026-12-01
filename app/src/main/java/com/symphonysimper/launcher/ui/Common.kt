@@ -4,7 +4,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.colorResource
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.Column
@@ -88,7 +90,6 @@ import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.ui.theme.Sizes
-import kotlinx.coroutines.launch
 
 class LaunchSource(private val view: View) {
     private var icon: LayoutCoordinates? = null
@@ -251,10 +252,14 @@ val SplitGap = 2.dp
 
 @Composable
 fun LauncherMenu(
+    open: Boolean,
     entries: List<MenuEntry>,
     arrow: Boolean,
     onDismiss: () -> Unit,
 ) {
+    val shown = remember { MutableTransitionState(false) }
+    shown.targetState = open
+    if (!shown.currentState && !shown.targetState) return
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
     val position = remember(arrow, statusBar) {
@@ -268,14 +273,13 @@ fun LauncherMenu(
         }
     }
     val motion = MaterialTheme.motionScheme
-    val grow = remember { Animatable(MenuFrom) }
-    val fade = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        launch { grow.animateTo(1f, motion.fastSpatialSpec()) }
-        fade.animateTo(1f, motion.fastEffectsSpec())
+    val transition = rememberTransition(shown, label = "menu")
+    val grow = transition.animateFloat({ if (targetState) motion.fastSpatialSpec() else motion.fastEffectsSpec() }, label = "grow") {
+        if (it) 1f else MenuFrom
     }
+    val fade = transition.animateFloat({ motion.fastEffectsSpec() }, label = "fade") { if (it) 1f else 0f }
     val color = MaterialTheme.colorScheme.surfaceBright
-    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = open)) {
         Column(
             Modifier
                 .widthIn(min = MenuMinWidth)
@@ -296,7 +300,7 @@ fun LauncherMenu(
                     arrow && !position.below && i == entries.lastIndex -> MenuArrow.Down
                     else -> MenuArrow.None
                 }
-                MenuCard(shape, color, Modifier.clickable { onDismiss(); entry.onClick() }, cardArrow, position.arrowX) {
+                MenuCard(shape, color, Modifier.clickable(enabled = open) { onDismiss(); entry.onClick() }, cardArrow, position.arrowX) {
                     MenuRow(entry)
                 }
             }

@@ -261,7 +261,13 @@ only for failures in `Actions.kt`, which runs outside Compose.
 - **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size
   with `defaultSpatialSpec`, while the system shrinks the app away. Scale only, no fade.
 - Menus spring out of where the arrow points: scale from 80% on `fastSpatialSpec`, fading in on
-  `fastEffectsSpec`.
+  `fastEffectsSpec`. They close the same way in reverse, on `fastEffectsSpec` only, so they don't
+  bounce on the way out. `LauncherMenu` takes `open` and stays composed while it closes.
+- Typing the first letter of a search crossfades the app grid into the results, which rise 24dp
+  from the search bar. Clearing the search crossfades back. This happens on the opaque sheet, so
+  the fade never shows wallpaper.
+- Apps in the drawer grid glide to their new places with `animateItem` when an app is hidden,
+  installed or removed.
 - The launcher's own screens open with `startWithPlainSplash`, on a plain window in the page's color, not the
   splash screen with the launcher's icon that Android shows for app launches.
 - Settings pages crossfade.

@@ -80,7 +80,8 @@ fun Home(
     onLauncherSettings: () -> Unit,
     onSystemSettings: () -> Unit,
 ) {
-    var menuAt by remember { mutableStateOf<Offset?>(null) }
+    var menuAt by remember { mutableStateOf(Offset.Zero) }
+    var menuOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var canPullShade by remember { mutableStateOf(false) }
     var shadePulled by remember { mutableStateOf(false) }
@@ -98,7 +99,10 @@ fun Home(
     Box(
         Modifier
             .fillMaxSize()
-            .pointerInput(Unit) { detectTapGestures(onLongPress = { menuAt = it }) }
+            .pointerInput(Unit) { detectTapGestures(onLongPress = {
+                    menuAt = it
+                    menuOpen = true
+                }) }
             .draggable(
                 rememberDraggableState { dy ->
                     drawer.drag(dy)
@@ -139,17 +143,16 @@ fun Home(
                 Spacer(Modifier.height(18.dp + searchBarSpace()))
             }
 
-            menuAt?.let { at ->
-                Box(Modifier.offset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }) {
-                    LauncherMenu(
-                        listOf(
-                            MenuEntry(Ic.tune, "Launcher settings", onLauncherSettings),
-                            MenuEntry(Ic.settings, "System settings", onSystemSettings),
-                        ),
-                        arrow = false,
-                        onDismiss = { menuAt = null },
-                    )
-                }
+            Box(Modifier.offset { IntOffset(menuAt.x.roundToInt(), menuAt.y.roundToInt()) }) {
+                LauncherMenu(
+                    menuOpen,
+                    listOf(
+                        MenuEntry(Ic.tune, "Launcher settings", onLauncherSettings),
+                        MenuEntry(Ic.settings, "System settings", onSystemSettings),
+                    ),
+                    arrow = false,
+                    onDismiss = { menuOpen = false },
+                )
             }
         }
     }
@@ -175,19 +178,18 @@ private fun DockIcon(app: App, squish: Squish) {
             badge = true,
             themed = LauncherApp.instance.prefs.themedDock,
         )
-        if (menu) {
-            LauncherMenu(
-                listOf(
-                    MenuEntry(Ic.dock, "Edit dock") { context.openDockSettings() },
-                    MenuEntry(Ic.info, "App info") { context.appInfo(app) },
-                ),
-                arrow = true,
-                onDismiss = {
-                    menu = false
-                    press.tryEmit(MenuInteraction.Close)
-                },
-            )
-        }
+        LauncherMenu(
+            menu,
+            listOf(
+                MenuEntry(Ic.dock, "Edit dock") { context.openDockSettings() },
+                MenuEntry(Ic.info, "App info") { context.appInfo(app) },
+            ),
+            arrow = true,
+            onDismiss = {
+                menu = false
+                press.tryEmit(MenuInteraction.Close)
+            },
+        )
     }
 }
 

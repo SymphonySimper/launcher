@@ -4,6 +4,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.telecom.TelecomManager
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,6 +63,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -82,13 +88,26 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 private const val COLUMNS = 4
 private const val TYPING_SETTLE_MS = 60L
 
+private val ResultsRise = 24.dp
+
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
     Surface(color = MaterialTheme.colorScheme.pageBackground, modifier = Modifier.fillMaxSize()) {
         val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace()
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
-            if (query.isBlank()) AppGrid(apps, drawer, bottom)
-            else Results(query, url, appResults, contacts, bottom)
+            val motion = MaterialTheme.motionScheme
+            val rise = with(LocalDensity.current) { ResultsRise.roundToPx() }
+            AnimatedContent(
+                query.isBlank(),
+                transitionSpec = {
+                    val results = slideInVertically(motion.fastSpatialSpec()) { if (targetState) 0 else rise }
+                    fadeIn(motion.fastEffectsSpec()) + results togetherWith fadeOut(motion.fastEffectsSpec())
+                },
+                label = "search",
+            ) { blank ->
+                if (blank) AppGrid(apps, drawer, bottom)
+                else Results(query, url, appResults, contacts, bottom)
+            }
         }
     }
 }
@@ -112,6 +131,7 @@ fun rememberContacts(query: String): List<Contact> {
 @Composable
 private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
     val grid = rememberLazyGridState()
+    val motion = MaterialTheme.motionScheme
     LaunchedEffect(drawer) {
         snapshotFlow { drawer.progress <= 0f }.filter { it }.collect { grid.scrollToItem(0) }
     }
@@ -122,7 +142,16 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = bottom + 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(apps, key = { it.key }) { AppCell(it) }
+        items(apps, key = { it.key }) {
+            AppCell(
+                it,
+                Modifier.animateItem(
+                    fadeInSpec = motion.defaultEffectsSpec(),
+                    placementSpec = motion.defaultSpatialSpec(),
+                    fadeOutSpec = motion.defaultEffectsSpec(),
+                ),
+            )
+        }
     }
 }
 
@@ -287,22 +316,21 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
                 modifier = Modifier.padding(horizontal = 2.dp),
             )
         }
-        if (menu) {
-            LauncherMenu(
-                listOf(
-                    MenuEntry(Ic.hide, "Hide") {
-                        val prefs = LauncherApp.instance.prefs
-                        prefs.hidden = prefs.hidden + app.key
-                    },
-                    MenuEntry(Ic.info, "App info") { context.appInfo(app) },
-                ),
-                arrow = true,
-                onDismiss = {
-                    menu = false
-                    press.tryEmit(MenuInteraction.Close)
+        LauncherMenu(
+            menu,
+            listOf(
+                MenuEntry(Ic.hide, "Hide") {
+                    val prefs = LauncherApp.instance.prefs
+                    prefs.hidden = prefs.hidden + app.key
                 },
-            )
-        }
+                MenuEntry(Ic.info, "App info") { context.appInfo(app) },
+            ),
+            arrow = true,
+            onDismiss = {
+                menu = false
+                press.tryEmit(MenuInteraction.Close)
+            },
+        )
     }
 }
 
