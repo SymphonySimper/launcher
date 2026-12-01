@@ -26,10 +26,13 @@ class DrawerState(
     private val scope: CoroutineScope,
     private val spec: AnimationSpec<Float>,
     private val flingVelocity: Float,
+    private val overshootLimit: Float,
 ) {
     private var springValue by mutableFloatStateOf(0f)
 
     val progress: Float get() = springValue.coerceIn(0f, 1f)
+
+    val sheetProgress: Float get() = springValue.coerceAtMost(1f + overshootLimit / range)
 
     var open by mutableStateOf(false)
         private set
@@ -85,10 +88,14 @@ class DrawerState(
     }
 }
 
+val SheetOvershoot = 64.dp
+
 @Composable
 fun rememberDrawerState(): DrawerState {
     val scope = rememberCoroutineScope()
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val fling = with(LocalDensity.current) { 400.dp.toPx() }
-    return remember { DrawerState(scope, spec, fling) }
+    val density = LocalDensity.current
+    return remember {
+        with(density) { DrawerState(scope, spec, flingVelocity = 400.dp.toPx(), overshootLimit = SheetOvershoot.toPx()) }
+    }
 }

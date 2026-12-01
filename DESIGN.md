@@ -242,8 +242,11 @@ only for failures in `Actions.kt`, which runs outside Compose.
   opens the shade.
 - Tapping the home clock opens the clock app; tapping the date opens the calendar on today. Both grow
   out of the text, like apps from their icons.
-- Springs can overshoot. Clamp where an overshoot would show something it shouldn't (the sheet stops
-  at the top so wallpaper never peeks under the search bar).
+- Springs can overshoot, and that's what makes things land instead of stopping dead. Make room for
+  the overshoot rather than clamping it. The drawer sheet runs `SheetOvershoot` (64dp) below the
+  screen, so it can rise past the top and settle back without wallpaper peeking under the search
+  bar. Logic that cares whether the drawer is open reads `progress` (clamped to 0..1). Only the
+  sheet's position reads `sheetProgress`. Clamp only where there's no room to make.
 - Apps open with a clip reveal from their icon.
 - **App icons squish when pressed.** The icon and its badge shrink to 90% on a fast spatial spring
   and spring back on release. Use `rememberSquish()` (`ui/Squish.kt`) as the indication on the
