@@ -1,6 +1,7 @@
 package := "com.symphonysimper.launcher"
 home := package + "/.MainActivity"
 dev_package := package + ".dev"
+dev_home := dev_package + "/" + package + ".MainActivity"
 
 studio_jbr := `for d in "$(grep -o '/nix/store/[a-z0-9]*-android-studio-unwrapped[^/" ]*' "$(readlink -f "$(command -v android-studio)" 2>/dev/null)" 2>/dev/null | head -1)/jbr" /opt/android-studio/jbr "$HOME/android-studio/jbr" "/Applications/Android Studio.app/Contents/jbr/Contents/Home"; do [ -x "$d/bin/java" ] && echo "$d" && break; done; true`
 export JAVA_HOME := env("JAVA_HOME", studio_jbr)
@@ -16,8 +17,19 @@ build:
     ./gradlew :app:assembleRelease
 
 # Install the dev build next to the Play or GitHub copy (judge speed and smoothness on this one)
-install:
+install: && dev-home
     ./gradlew :app:installDev
+
+# Make the dev build the phone's default home app, installing it first if it's missing
+dev-home:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    current="$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | tr -d '\r')"
+    if [ "$current" = "{{dev_home}}" ]; then echo "Dev is the default home app"; exit 0; fi
+    adb shell pm path {{dev_package}} >/dev/null 2>&1 || ./gradlew :app:installDev
+    adb shell cmd package set-home-activity {{dev_home}}
+    adb shell input keyevent KEYCODE_HOME
+    echo "Dev is now the default home app (was $current)"
 
 # Install the release build; it only installs over a GitHub release, not over the Play copy
 install-release:
@@ -36,14 +48,14 @@ release:
 
 # Save the launcher's settings from the phone to a file
 backup file="launcher-settings.json":
-    adb shell input keyevent KEYCODE_HOME
+    adb shell am start -n {{home}} >/dev/null
     @sleep 1
     adb shell dumpsys activity {{home}} export-settings | sed -n '/^{/,/^}/p' > {{file}}
     @echo "Saved to {{file}}"
 
 # Put the launcher's settings back on the phone from a file
 restore file="launcher-settings.json":
-    adb shell input keyevent KEYCODE_HOME
+    adb shell am start -n {{home}} >/dev/null
     @sleep 1
     adb shell dumpsys activity {{home}} import-settings "$(base64 -w0 {{file}})"
 
