@@ -298,8 +298,8 @@ fun LauncherMenu(
                     arrow && !position.below && i == entries.lastIndex -> MenuArrow.Down
                     else -> MenuArrow.None
                 }
-                MenuCard(shape, color, cardArrow, position.arrowX) {
-                    MenuRow(entry, Modifier.clickable { onDismiss(); entry.onClick() })
+                MenuCard(shape, color, Modifier.clickable { onDismiss(); entry.onClick() }, cardArrow, position.arrowX) {
+                    MenuRow(entry)
                 }
             }
             if (pill != null && !position.below) {
@@ -313,12 +313,8 @@ fun LauncherMenu(
 @Composable
 private fun MenuPill(entry: MenuEntry, on: Boolean, color: Color, onDismiss: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    MenuCard(CircleShape, if (on) colors.primary else color) {
-        MenuRow(
-            entry,
-            Modifier.toggleable(on, role = Role.Switch) { onDismiss(); entry.onClick() },
-            if (on) colors.onPrimary else colors.onSurface,
-        )
+    MenuCard(CircleShape, if (on) colors.primary else color, Modifier.toggleable(on, role = Role.Switch) { onDismiss(); entry.onClick() }) {
+        MenuRow(entry, if (on) colors.onPrimary else colors.onSurface)
     }
 }
 
@@ -328,6 +324,7 @@ private enum class MenuArrow { None, Up, Down }
 private fun MenuCard(
     shape: Shape,
     color: Color,
+    interaction: Modifier,
     arrow: MenuArrow = MenuArrow.None,
     arrowX: Int = 0,
     content: @Composable ColumnScope.() -> Unit,
@@ -341,7 +338,7 @@ private fun MenuCard(
         MenuArrow.Up -> PaddingValues(top = ArrowSize.height)
         MenuArrow.Down -> PaddingValues(bottom = ArrowSize.height)
     }
-    Column(Modifier.fillMaxWidth().shadow(3.dp, outline).background(color, outline).clip(outline).padding(room), content = content)
+    Column(Modifier.fillMaxWidth().shadow(3.dp, outline).background(color, outline).clip(outline).then(interaction).padding(room), content = content)
 }
 
 private class ArrowShape(private val base: Shape, private val arrowX: Float, private val up: Boolean) : Shape {
@@ -375,12 +372,11 @@ private class ArrowShape(private val base: Shape, private val arrowX: Float, pri
 }
 
 @Composable
-private fun MenuRow(entry: MenuEntry, interaction: Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
+private fun MenuRow(entry: MenuEntry, color: Color = MaterialTheme.colorScheme.onSurface) {
     Row(
         Modifier
             .fillMaxWidth()
             .height(Sizes.Control)
-            .then(interaction)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
