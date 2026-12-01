@@ -78,11 +78,11 @@ android {
 }
 
 androidComponents {
-    // The baseline profile plugin copies release into this build type to record the profile from. It must
-    // keep real class names, or the profile won't match anything in the release build. This runs after the
-    // plugin has made the build type.
+    // The baseline profile plugin copies each build type into a nonMinified one to record the profile from.
+    // Those copies must keep real class names. Otherwise the profile won't match anything in the release
+    // build. This runs after the plugin has made them.
     finalizeDsl { android ->
-        android.buildTypes.findByName("nonMinifiedRelease")?.optimization?.enable = false
+        android.buildTypes.filter { it.name.startsWith("nonMinified") }.forEach { it.optimization.enable = false }
     }
 }
 
