@@ -243,6 +243,10 @@ only for failures in `Actions.kt`, which runs outside Compose.
   opens the shade.
 - Tapping the home clock opens the clock app; tapping the date opens the calendar on today. Both grow
   out of the text, like apps from their icons.
+- Only animate what people see. Record the real path on the phone before adding motion. The system
+  owns the home gesture: over home it shrinks the launcher's window and fades it out within about
+  150ms, then fades it back in with its own spring. Anything the launcher animates in that gap is
+  invisible, so there it only makes sure the window comes back in the right state.
 - Small things can overshoot: icons, menus, badge dots. Surfaces as big as the screen never do. A
   full-screen sheet that rises past its rest and drops back reads as a layout shift, not a spring.
 - **The drawer lands with a stretch.** The sheet's spring stops where it reaches the top. Its speed
