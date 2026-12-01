@@ -61,8 +61,6 @@ private sealed interface ThemedApps {
     }
 }
 
-private val DEFAULT_HIDDEN = setOf("com.android.vending", "com.android.settings", "com.android.stk")
-
 class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -143,7 +141,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     private fun applyDefaults(list: List<App>) {
-        val hide = DEFAULT_HIDDEN + context.packageName
+        val hide = setOf(context.packageName, "com.android.stk")
         prefs.hidden = list.filter { it.pkg in hide }.map { it.key }.toSet()
         prefs.dock = defaultDockPackages().mapNotNull { pkg -> list.firstOrNull { it.pkg == pkg }?.key }
             .distinct().take(MAX_DOCK)
