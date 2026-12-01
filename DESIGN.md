@@ -174,9 +174,10 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
-- A row that adds something outside the app (the Stay awake tile) is not a `NavRow`: it has no
-  chevron, a one-line description, and a tonal "Add" button. Once it's added, the button becomes a
-  check and "Added". Every result gets a snackbar, except the user saying no.
+- A row that adds something outside the app (the Stay awake tile) is not a `NavRow`: it has a
+  one-line description and a trailing add icon instead of a chevron, and the whole row adds it. Once
+  it's added, the row stops being tappable and the icon becomes a `primary` check. Every result gets
+  a snackbar, except the user saying no.
 - `Lead`: 40dp circle in `secondaryContainer` behind a row's icon.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.

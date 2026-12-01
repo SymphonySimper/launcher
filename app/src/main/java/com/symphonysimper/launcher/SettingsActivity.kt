@@ -395,39 +395,37 @@ private fun StayAwakeTileRow() {
     val context = LocalContext.current
     val notify = LocalNotify.current
     val added = LauncherApp.instance.prefs.stayAwakeTileAdded
-    SegmentedListItem(
-        shapes = ListItemDefaults.segmentedShapes(0, 1),
-        colors = itemColors,
-        leadingContent = { Lead(Ic.coffee) },
-        supportingContent = { Text("Keeps the screen on until you lock the phone") },
-        trailingContent = {
-            if (added) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Ic.check, null, Modifier.size(18.dp))
-                    Text("Added", style = MaterialTheme.typography.labelLarge)
+    val title = @Composable { Title("Stay awake") }
+    val description = @Composable { Text("Keeps the screen on until you lock the phone") }
+    if (added) {
+        SegmentedListItem(
+            shapes = ListItemDefaults.segmentedShapes(0, 1),
+            colors = itemColors,
+            leadingContent = { Lead(Ic.coffee) },
+            supportingContent = description,
+            trailingContent = { Icon(Ic.check, "Added", tint = MaterialTheme.colorScheme.primary) },
+            content = title,
+        )
+    } else {
+        SegmentedListItem(
+            onClick = {
+                context.requestAddStayAwakeTile { result ->
+                    when (result) {
+                        StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> notify("Stay awake is in Quick Settings now")
+                        StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> notify("Stay awake is already in Quick Settings")
+                        StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
+                        else -> notify("Couldn't add it from here. Edit Quick Settings and drag Stay awake in.")
+                    }
                 }
-            } else {
-                FilledTonalButton(
-                    onClick = {
-                        context.requestAddStayAwakeTile { result ->
-                            when (result) {
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> notify("Stay awake is in Quick Settings now")
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> notify("Stay awake is already in Quick Settings")
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
-                                else -> notify("Couldn't add it from here. Edit Quick Settings and drag Stay awake in.")
-                            }
-                        }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.height(Sizes.MinTouch),
-                ) {
-                    Icon(Ic.add, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Add")
-                }
-            }
-        },
-    ) { Title("Stay awake") }
+            },
+            shapes = ListItemDefaults.segmentedShapes(0, 1),
+            colors = itemColors,
+            leadingContent = { Lead(Ic.coffee) },
+            supportingContent = description,
+            trailingContent = { Icon(Ic.add, null) },
+            content = title,
+        )
+    }
 }
 
 private class DockReorder(initial: List<String>, private val list: LazyListState, private val save: (List<String>) -> Unit) {
