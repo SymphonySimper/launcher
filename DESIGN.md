@@ -178,6 +178,7 @@ Reuse these before building anything new.
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
   Put clips and clicks in `iconModifier` so they never clip the dot. No counts, no red.
+  The dot and its notch pop in on `fastSpatialSpec` and shrink away on `fastEffectsSpec`.
   With `themed = true` it shows the app's monochrome layer the way Pixel does: `system_accent1_100`
   behind `system_neutral2_700` in light, `system_neutral1_800` behind `system_accent1_100` in dark.
   Apps without one keep their normal icon. Settings turn it on for the dock (default) and the drawer

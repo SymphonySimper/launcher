@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.ui
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.ColorFilter
@@ -120,21 +121,27 @@ fun AppIcon(
 ) {
     val prefs = LauncherApp.instance.prefs
     val dot = badge && prefs.badges && (Badges.counts[app.pkg] ?: 0) > 0
+    val motion = MaterialTheme.motionScheme
+    val dotScale = animateFloatAsState(if (dot) 1f else 0f, if (dot) motion.fastSpatialSpec() else motion.fastEffectsSpec())
     val color = MaterialTheme.colorScheme.primary
     val mono = if (themed) LauncherApp.instance.apps.monochrome(app.key) else null
     Box(
         modifier.drawWithContent {
             drawContent()
-            if (dot) drawCircle(color, DotRadius * this.size.width, dotCenter())
+            val s = dotScale.value
+            if (s > 0f) drawCircle(color, DotRadius * this.size.width * s, dotCenter())
         },
     ) {
         val notched = iconModifier
             .size(size)
             // Its own layer, so the notch clears the icon only and shows what's behind.
-            .graphicsLayer { compositingStrategy = if (dot) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
+            .graphicsLayer {
+                compositingStrategy = if (dotScale.value > 0f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+            }
             .drawWithContent {
                 drawContent()
-                if (dot) drawCircle(Color.Black, (DotRadius + DotGap) * this.size.width, dotCenter(), blendMode = BlendMode.Clear)
+                val s = dotScale.value
+                if (s > 0f) drawCircle(Color.Black, (DotRadius + DotGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
         if (mono != null) {
             val dark = isSystemInDarkTheme()
