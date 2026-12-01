@@ -6,6 +6,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.unit.LayoutDirection
 import android.app.NotificationManager
@@ -802,9 +803,8 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RoundButton(Ic.back, "Back", size = Sizes.Control, onClick = onBack)
-            PillGroup(Modifier.weight(1f).height(Sizes.Control)) {
-                SourceButton("Pebbles", Ic.shapes, checked = !images) { images = false }
-                SourceButton("My images", Ic.image, checked = images) { images = true }
+            SourcePicker(if (images) Source.Images else Source.Pebbles, Modifier.weight(1f).height(Sizes.Control)) {
+                images = it == Source.Images
             }
         }
 
@@ -888,16 +888,35 @@ private fun RoundButton(
 
 private val PillPadding = 4.dp
 
+private enum class Source(val icon: ImageVector, val label: String) {
+    Pebbles(Ic.shapes, "Pebbles"),
+    Images(Ic.image, "My images"),
+}
+
 @Composable
-private fun PillGroup(modifier: Modifier = Modifier, shape: Shape = CircleShape, content: @Composable RowScope.() -> Unit) {
+private fun SourcePicker(selected: Source, modifier: Modifier, onSelect: (Source) -> Unit) {
+    val position = animateFloatAsState(selected.ordinal.toFloat(), MaterialTheme.motionScheme.defaultSpatialSpec())
+    val highlight = MaterialTheme.colorScheme.secondaryContainer
     Row(
         modifier
-            .shadow(FloatShadow, shape)
+            .shadow(FloatShadow, CircleShape)
             .background(MaterialTheme.colorScheme.surfaceBright)
+            .drawBehind {
+                val gap = PillPadding.toPx()
+                val count = Source.entries.size
+                val item = (size.width - gap * (count + 1)) / count
+                val start = gap + position.value.coerceIn(0f, count - 1f) * (item + gap)
+                val left = if (layoutDirection == LayoutDirection.Ltr) start else size.width - start - item
+                val height = size.height - 2 * gap
+                drawRoundRect(highlight, Offset(left, gap), Size(item, height), CornerRadius(height / 2))
+            }
             .padding(PillPadding),
         horizontalArrangement = Arrangement.spacedBy(PillPadding),
-        content = content,
-    )
+    ) {
+        Source.entries.forEach { source ->
+            SourceButton(source.label, source.icon, checked = source == selected) { onSelect(source) }
+        }
+    }
 }
 
 private enum class Slot(val icon: ImageVector, val label: String) {
@@ -960,10 +979,10 @@ private fun SystemBarIcons(lightIcons: Boolean) {
 private val PillShapes @Composable get() = ToggleButtonShapes(CircleShape, ToggleButtonDefaults.pressedShape, CircleShape)
 
 @Composable
-private fun pillColors(checkedColor: Color = MaterialTheme.colorScheme.secondaryContainer) = ToggleButtonDefaults.colors(
+private fun pillColors() = ToggleButtonDefaults.colors(
     containerColor = Color.Transparent,
     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    checkedContainerColor = checkedColor,
+    checkedContainerColor = Color.Transparent,
     checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
 )
 
@@ -988,7 +1007,7 @@ private fun PillToggle(icon: ImageVector, label: String, checked: Boolean, onCli
         checked = checked,
         onCheckedChange = { onClick() },
         shapes = PillShapes,
-        colors = pillColors(checkedColor = Color.Transparent),
+        colors = pillColors(),
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier.width(Sizes.Control).fillMaxHeight().semantics { role = Role.RadioButton },
     ) { Icon(icon, label, Modifier.size(Sizes.Icon)) }

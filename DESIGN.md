@@ -121,7 +121,8 @@ The user describes UI with these names:
   single `secondaryContainer` circle slides between the stops instead of each toggle filling its
   own. It's drawn behind the row and moved in the draw phase. Where the group meets a split, the
   circle's end turns to the 4dp join as it reaches the last stop. "Same image for both" is the
-  middle stop of Light · Same · Dark, not a modifier on the other two.
+  middle stop of Light · Same · Dark, not a modifier on the other two. The wallpaper page's
+  Pebbles · My images switch (`SourcePicker`) slides its highlight the same way.
 
 ## Elevation
 
@@ -207,7 +208,7 @@ Reuse these before building anything new.
   has a leading remove button.
 - `HiddenRow`: a split row, the app then one `VisibilityToggle` per state (Search only, Hidden).
   The chosen piece fills with `secondaryContainer` and rounds to 24dp on every corner.
-- Wallpaper page controls: `RoundButton`, `PillGroup`, `SlotPicker`, `PillToggle`, `SourceButton`. The single
+- Wallpaper page controls: `RoundButton`, `SourcePicker`, `SlotPicker`, `PillToggle`, `SourceButton`. The single
   `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while the
   current wallpaper isn't the one the launcher set. It hides once it is.
 - A photo preview pans sideways under the finger (`PannedImage`). There are no zoom or crop handles.
