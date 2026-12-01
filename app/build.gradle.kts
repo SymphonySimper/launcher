@@ -58,6 +58,12 @@ android {
             }
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+        create("dev") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            matchingFallbacks += "release"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -65,6 +71,9 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    sourceSets {
+        getByName("dev").baselineProfiles.directories += "src/release/generated/baselineProfiles"
     }
 }
 

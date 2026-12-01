@@ -19,6 +19,10 @@ android {
 
     targetProjectPath = ":app"
 
+    buildTypes {
+        create("dev")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -27,6 +31,13 @@ android {
 
 baselineProfile {
     useConnectedDevices = true
+}
+
+androidComponents {
+    onVariants { variant ->
+        val suffix = if (variant.name.endsWith("Dev")) ".dev" else ""
+        variant.instrumentationRunnerArguments.put("targetAppId", "com.symphonysimper.launcher$suffix")
+    }
 }
 
 dependencies {

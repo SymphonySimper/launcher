@@ -273,7 +273,7 @@ fade, the zoom no longer matches. Photos switch without a fade.
 
 ## Checking UI work
 
-- Install the release build (`./gradlew -q :app:installRelease`) and look at the change on the
+- Install the dev build (`just install`, optimized like release) and look at the change on the
   phone. Debug builds are much slower and misjudge smoothness.
 - Check light and dark mode, and an empty and a full state where there is one.
 - Check nothing tappable is under 48dp and nothing has a sharp corner.

@@ -3,9 +3,10 @@ package com.symphonysimper.launcher.baselineprofile
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.Until
 
-const val PACKAGE = "com.symphonysimper.launcher"
+val PACKAGE: String = InstrumentationRegistry.getArguments().getString("targetAppId")!!
 
 fun MacrobenchmarkScope.useLauncher() {
     openAndScrollDrawer()

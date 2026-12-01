@@ -1,5 +1,6 @@
 package := "com.symphonysimper.launcher"
 home := package + "/.MainActivity"
+dev_package := package + ".dev"
 
 studio_jbr := `for d in "$(grep -o '/nix/store/[a-z0-9]*-android-studio-unwrapped[^/" ]*' "$(readlink -f "$(command -v android-studio)" 2>/dev/null)" 2>/dev/null | head -1)/jbr" /opt/android-studio/jbr "$HOME/android-studio/jbr" "/Applications/Android Studio.app/Contents/jbr/Contents/Home"; do [ -x "$d/bin/java" ] && echo "$d" && break; done; true`
 export JAVA_HOME := env("JAVA_HOME", studio_jbr)
@@ -14,8 +15,13 @@ default:
 build:
     ./gradlew :app:assembleRelease
 
-# Install the release build on the connected phone (judge speed and smoothness on this one)
+# Install the dev build next to the Play or GitHub copy (judge speed and smoothness on this one)
 install:
+    ./gradlew :app:installDev
+    adb shell cmd package set-home-activity {{home}}
+
+# Install the release build; it only installs over a GitHub release, not over the Play copy
+install-release:
     ./gradlew :app:installRelease
 
 # Install the debug build
@@ -42,23 +48,24 @@ restore file="launcher-settings.json":
     @sleep 1
     adb shell dumpsys activity {{home}} import-settings "$(base64 -w0 {{file}})"
 
-# Show the launcher's memory and frame stats
+# Show the dev build's memory and frame stats
 stats:
-    adb shell dumpsys meminfo {{package}} | sed -n '/App Summary/,/TOTAL SWAP/p'
-    adb shell dumpsys gfxinfo {{package}} | sed -n '/Total frames/,/Number Frame deadline missed/p'
+    adb shell dumpsys meminfo {{dev_package}} | sed -n '/App Summary/,/TOTAL SWAP/p'
+    adb shell dumpsys gfxinfo {{dev_package}} | sed -n '/Total frames/,/Number Frame deadline missed/p'
 
-# Follow the launcher's log
+# Follow the dev build's log
 log:
-    adb logcat --pid="$(adb shell pidof {{package}})"
+    adb logcat --pid="$(adb shell pidof {{dev_package}})"
 
-# Regenerate the baseline profile; settings are backed up first and restored after
-profile: (backup "build/profile-backup.json")
-    ./gradlew :app:generateBaselineProfile {{keep_installed}}
-    just restore build/profile-backup.json
-    @echo "Set the wallpaper and default home app again if they were reset."
+# Regenerate the baseline profile on the dev build and save it for release
+profile:
+    ./gradlew :app:generateDevBaselineProfile {{keep_installed}}
+    mv app/src/dev/generated/baselineProfiles/*.txt app/src/release/generated/baselineProfiles/
+    rm -r app/src/dev/generated
+    adb shell cmd package set-home-activity {{home}}
 
-# Run the startup and scrolling benchmarks; settings are backed up first and restored after
-bench: (backup "build/bench-backup.json")
-    ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest {{keep_installed}} \
+# Run the startup and scrolling benchmarks on the dev build
+bench:
+    ./gradlew :baselineprofile:connectedBenchmarkDevAndroidTest {{keep_installed}} \
         -Pandroid.testInstrumentationRunnerArguments.class={{package}}.baselineprofile.LauncherBenchmarks
-    just restore build/bench-backup.json
+    adb shell cmd package set-home-activity {{home}}

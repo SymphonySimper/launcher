@@ -17,16 +17,19 @@ launcher fast, lean and idle when nothing is happening:
   or draw lambdas, never during composition.
 - **Bitmaps are GPU-only** (`Bitmap.Config.HARDWARE`) unless their pixels must be read, and decoded no
   larger than they're shown.
-- **Prove it on the release build** (`./gradlew -q :app:installRelease`): compare `dumpsys meminfo`
+- **Prove it on the dev build** (`just install`, optimized like release): compare `dumpsys meminfo`
   and `dumpsys gfxinfo` before and after anything that might cost memory or frames.
 - **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer and
   search run, so it's compiled ahead of time; the result is committed in `app/src/release/generated`.
   After adding a screen or reworking a main path, extend `Journeys.kt` and regenerate with
-  `./gradlew :app:generateBaselineProfile -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true`
-  (the flag keeps Gradle from uninstalling the launcher and wiping its settings). It restarts the app,
-  so set the default home again afterwards. `LauncherBenchmarks` measures the gain.
-- **Back up the phone's settings before testing** anything that might reinstall or reset the
-  launcher (baseline profile, benchmarks, connected tests), and restore them afterwards:
+  `just profile`. It records on the dev build and saves the result for release.
+  `just bench` (`LauncherBenchmarks`) measures the gain.
+- **Test on the dev build, not the phone's real launcher.** The dev build
+  (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
+  with Google's key, so a local release build can't install over a Play install. Installing another
+  home app clears the default home; the `just` tasks set it back.
+- **Back up the phone's settings before** anything that reinstalls or resets the real launcher
+  (`com.symphonysimper.launcher`), and restore them afterwards:
   `adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity export-settings` prints the
   backup JSON (keep the part from `{` to `}`), and `... import-settings $(base64 -w0 backup.json)`
   restores it. The launcher must be on screen for both. An uninstall also drops notification access
