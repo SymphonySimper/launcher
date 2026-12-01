@@ -11,6 +11,7 @@ import kotlin.reflect.KProperty
 
 const val MAX_DOCK = 4
 const val DEFAULT_TIMEOUT = 60_000
+const val CENTERED = 0.5f
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
@@ -28,6 +29,8 @@ class Prefs(context: Context) {
     var wallpaperImages by bool("wallpaper_images", false)
     var sameImage by bool("same_image", false)
     var wallpaperVersion by int("wallpaper_version", 0)
+    var lightPan by float("light_pan", CENTERED)
+    var darkPan by float("dark_pan", CENTERED)
     var wallpaperId by int("wallpaper_id", 0)
     var wallpaperShown by string("wallpaper_shown", "")
     var clockDarkText by bool("clock_dark_text", true)
@@ -111,6 +114,9 @@ class Prefs(context: Context) {
 
     private fun int(key: String, default: Int) =
         pref(key, sp.getInt(key, default)) { putInt(key, it) }
+
+    private fun float(key: String, default: Float) =
+        pref(key, sp.getFloat(key, default)) { putFloat(key, it) }
 
     private fun string(key: String, default: String) =
         pref(key, sp.getString(key, default) ?: default) { putString(key, it) }

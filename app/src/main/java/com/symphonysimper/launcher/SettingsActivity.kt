@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher
 
+import android.graphics.Bitmap
 import android.Manifest
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Path
@@ -20,10 +21,20 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.geometry.Size
+import kotlin.math.roundToInt
+import kotlin.math.ceil
+import kotlin.math.max
 import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.ui.theme.isDark
 import android.app.StatusBarManager
@@ -67,7 +78,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -137,7 +147,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
@@ -745,6 +754,10 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     var images by rememberSaveable { mutableStateOf(prefs.wallpaperImages) }
     var sameImage by rememberSaveable { mutableStateOf(prefs.sameImage) }
     var picks by rememberSaveable { mutableIntStateOf(0) }
+    val lightPan = rememberSaveable { mutableFloatStateOf(prefs.lightPan) }
+    val darkPan = rememberSaveable { mutableFloatStateOf(prefs.darkPan) }
+    val panOf = { dark: Boolean -> if (dark) darkPan else lightPan }
+    val moved by remember { derivedStateOf { lightPan.floatValue != prefs.lightPan || darkPan.floatValue != prefs.darkPan } }
     var applying by remember { mutableStateOf(false) }
     val linked = images && sameImage
     val slotDark = showDark && !linked
@@ -759,6 +772,7 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
         runCatching {
             context.contentResolver.openInputStream(uri)!!.use { wallpaper.saveDraft(slotDark, it) }
         }.onSuccess {
+            panOf(slotDark).floatValue = CENTERED
             picks++
         }.onFailure { notify("Couldn't use that image") }
     }
@@ -771,16 +785,16 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     val shown = if (images) Preview.Photo(slotDark, if (slotDark) darkImage else lightImage) else Preview.Pebbles(showDark)
     val previewDark = when (shown) {
         is Preview.Pebbles -> shown.dark
-        is Preview.Photo -> if (shown.image != null) shown.image.isDarkUnderStatusBar() else MaterialTheme.colorScheme.isDark
+        is Preview.Photo -> shown.image?.darkUnderStatusBar ?: MaterialTheme.colorScheme.isDark
     }
     SystemBarIcons(lightIcons = previewDark)
 
     val hasDrafts = remember(picks, version) { wallpaper.hasDrafts() }
-    val changed = images != prefs.wallpaperImages || images && (sameImage != prefs.sameImage || hasDrafts)
+    val changed = images != prefs.wallpaperImages || images && (sameImage != prefs.sameImage || hasDrafts || moved)
     val ready = shown !is Preview.Photo || shown.image != null
 
     Box(Modifier.fillMaxSize()) {
-        WallpaperArt(shown, Modifier.fillMaxSize().then(if (images) Modifier.clickable(onClick = pick) else Modifier))
+        WallpaperArt(shown, panOf, onChoose = pick, Modifier.fillMaxSize())
 
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 8.dp),
@@ -830,7 +844,7 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
                 ) {
                     applying = true
                     scope.launch {
-                        if (!wallpaper.set(images, sameImage)) notify("Couldn't set the wallpaper")
+                        if (!wallpaper.set(images, sameImage, lightPan.floatValue, darkPan.floatValue)) notify("Couldn't set the wallpaper")
                         applying = false
                     }
                 }
@@ -982,26 +996,32 @@ private fun PillToggle(icon: ImageVector, label: String, checked: Boolean, onCli
 
 private sealed interface Preview {
     data class Pebbles(val dark: Boolean) : Preview
-    data class Photo(val dark: Boolean, val image: ImageBitmap?) : Preview
+    data class Photo(val dark: Boolean, val image: PreviewImage?) : Preview
 }
 
+private class PreviewImage(val bitmap: ImageBitmap, val darkUnderStatusBar: Boolean)
+
 @Composable
-private fun rememberWallpaperImage(dark: Boolean, version: Int, picks: Int, size: IntSize): ImageBitmap? {
-    val image by produceState<ImageBitmap?>(null, version, picks, dark, size) {
+private fun rememberWallpaperImage(dark: Boolean, version: Int, picks: Int, size: IntSize): PreviewImage? {
+    val image by produceState<PreviewImage?>(null, version, picks, dark, size) {
         value = withContext(Dispatchers.IO) {
             val file = LauncherApp.instance.wallpaper.draftOrPhoto(dark)
-            decodeSampled(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.asImageBitmap()
+            decodeSampled(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.let { decoded ->
+                val darkUnderStatusBar = decoded.isDarkUnderStatusBar()
+                val onGpu = decoded.copy(Bitmap.Config.HARDWARE, false)
+                decoded.recycle()
+                PreviewImage(onGpu.asImageBitmap(), darkUnderStatusBar)
+            }
         }
     }
     return image
 }
 
-private fun ImageBitmap.isDarkUnderStatusBar(): Boolean {
-    val bitmap = asAndroidBitmap()
+private fun Bitmap.isDarkUnderStatusBar(): Boolean {
     var sum = 0f
     var n = 0
     for (x in 0 until 8) for (y in 0 until 3) {
-        val c = bitmap.getPixel(bitmap.width * (2 * x + 1) / 16, bitmap.height * (2 * y + 1) / 60)
+        val c = getPixel(width * (2 * x + 1) / 16, height * (2 * y + 1) / 60)
         sum += Color(c).luminance()
         n++
     }
@@ -1009,17 +1029,20 @@ private fun ImageBitmap.isDarkUnderStatusBar(): Boolean {
 }
 
 @Composable
-private fun WallpaperArt(shown: Preview, modifier: Modifier) {
+private fun WallpaperArt(shown: Preview, panOf: (Boolean) -> MutableFloatState, onChoose: () -> Unit, modifier: Modifier) {
     Crossfade(shown, modifier, label = "wallpaper") { state ->
         when (state) {
             is Preview.Pebbles -> Canvas(Modifier.fillMaxSize()) {
                 drawIntoCanvas { Pebbles.draw(it.nativeCanvas, size.width, size.height, state.dark) }
             }
             is Preview.Photo -> if (state.image != null) {
-                Image(state.image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                PannedImage(state.image.bitmap, panOf(state.dark))
             } else {
                 Column(
-                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .clickable(onClick = onChoose),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -1034,4 +1057,47 @@ private fun WallpaperArt(shown: Preview, modifier: Modifier) {
             }
         }
     }
+}
+
+private const val PanStep = 0.1f
+
+@Composable
+private fun PannedImage(image: ImageBitmap, pan: MutableFloatState) {
+    fun move(by: Float) {
+        pan.floatValue = (pan.floatValue + by).coerceIn(0f, 1f)
+    }
+    Canvas(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(image, pan) {
+                detectHorizontalDragGestures { change, dx ->
+                    val spare = image.coverSize(size.toSize()).width - size.width
+                    if (spare > 0f) {
+                        change.consume()
+                        move(-dx / spare)
+                    }
+                }
+            }
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction("Move image left") { move(PanStep); true },
+                    CustomAccessibilityAction("Move image right") { move(-PanStep); true },
+                )
+            },
+    ) {
+        val cover = image.coverSize(size)
+        drawImage(
+            image,
+            dstOffset = IntOffset(
+                ((size.width - cover.width) * pan.floatValue).roundToInt(),
+                ((size.height - cover.height) / 2).roundToInt(),
+            ),
+            dstSize = IntSize(ceil(cover.width).toInt(), ceil(cover.height).toInt()),
+        )
+    }
+}
+
+private fun ImageBitmap.coverSize(box: Size): Size {
+    val scale = max(box.width / width, box.height / height)
+    return Size(width * scale, height * scale)
 }

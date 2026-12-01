@@ -71,7 +71,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         if (prefs.tonesFor == prefs.wallpaperShown) return storedTones()
         val now = current()
         if (now.key != prefs.wallpaperShown) return unknownTones(now.dark)
-        return measureTones(now, now.photo?.let(::centerCrop)).also { store(it, now.key) }
+        return measureTones(now, now.photo?.let { crop(it, now.pan) }).also { store(it, now.key) }
     }
 
     private fun storedTones() = WallpaperTones(tone(prefs.clockDarkText), tone(prefs.statusBarDarkIcons), prefs.clockHalo)
@@ -119,22 +119,28 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         scope.launch { runCatching { show(Takeover.OnlyIfOurs) } }
     }
 
-    suspend fun set(images: Boolean, sameImage: Boolean) = withContext(worker) {
+    fun pan(dark: Boolean) = if (dark) prefs.darkPan else prefs.lightPan
+
+    suspend fun set(images: Boolean, sameImage: Boolean, lightPan: Float, darkPan: Float) = withContext(worker) {
         runCatching {
             val picked = listOf(false, true).count { draft(it).renameTo(photo(it)) }
-            if (picked > 0) prefs.wallpaperVersion++
+            val moved = lightPan != prefs.lightPan || darkPan != prefs.darkPan
+            prefs.lightPan = lightPan
+            prefs.darkPan = darkPan
+            if (picked > 0 || moved) prefs.wallpaperVersion++
             prefs.wallpaperImages = images
             prefs.sameImage = sameImage
             show(Takeover.Always)
         }.isSuccess
     }
 
-    private class Shown(val key: String, val photo: File?, val dark: Boolean)
+    private class Shown(val key: String, val photo: File?, val pan: Float, val dark: Boolean)
 
     private fun current(): Shown {
         val dark = context.isDarkMode()
-        val photo = photo(dark && !prefs.sameImage).takeIf { prefs.wallpaperImages && it.exists() }
-        return Shown(if (photo != null) "${photo.name}:${prefs.wallpaperVersion}" else pebblesKey(dark), photo, dark)
+        val slot = dark && !prefs.sameImage
+        val photo = photo(slot).takeIf { prefs.wallpaperImages && it.exists() }
+        return Shown(if (photo != null) "${photo.name}:${prefs.wallpaperVersion}" else pebblesKey(dark), photo, pan(slot), dark)
     }
 
     private fun show(takeover: Takeover) {
@@ -143,7 +149,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         if (takeover == Takeover.OnlyIfOurs && (now.key == prefs.wallpaperShown || !isOurs)) return
         val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
         val image = photo ?: pebbles(now.dark)
-        val crop = photo?.let(::centerCrop)
+        val crop = photo?.let { crop(it, now.pan) }
         val measured = measureTones(now, crop)
         // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
         // them before the new image is in, it reads them from the old image again. So hand it a
@@ -220,14 +226,14 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     private fun contrast(lighter: Float, darker: Float) = (lighter + 0.05f) / (darker + 0.05f)
 
-    private fun centerCrop(file: File): Rect {
+    private fun crop(file: File, pan: Float): Rect {
         val image = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, image)
         val screen = screenSize()
         val scale = min(image.outWidth / screen.width.toFloat(), image.outHeight / screen.height.toFloat())
         val width = (screen.width * scale).toInt()
         val height = (screen.height * scale).toInt()
-        val left = (image.outWidth - width) / 2
+        val left = ((image.outWidth - width) * pan).toInt()
         val top = (image.outHeight - height) / 2
         return Rect(left, top, left + width, top + height)
     }

@@ -210,6 +210,10 @@ Reuse these before building anything new.
 - Wallpaper page controls: `RoundButton`, `PillGroup`, `SlotPicker`, `PillToggle`, `SourceButton`. The single
   `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while the
   current wallpaper isn't the one the launcher set. It hides once it is.
+- A photo preview pans sideways under the finger (`PannedImage`). There are no zoom or crop handles.
+  Each image keeps its own position, which `Wallpaper` uses to crop it. A new image starts centered.
+  Only the empty "Choose an image" preview takes a tap. A ripple over a full-screen photo doubled
+  the GPU time of every drag frame.
 - A new settings page is a `Page` enum entry with its parent (back goes to the parent) and a case in
   `SettingsRoot`.
 - The main page is grouped by what a setting changes: **Wallpaper & style** (wallpaper, themed
