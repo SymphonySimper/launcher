@@ -143,10 +143,12 @@ private fun LauncherRoot(resetSignal: Int) {
     val dock = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find) }
     val appResults = remember(visible, query) { rankApps(visible, query) }
     val contacts = rememberContacts(query)
+    val url = remember(query) { webUrl(query) }
 
     fun onEnter() {
         when {
             query.isBlank() -> Unit
+            url != null -> context.openUrl(url)
             appResults.isNotEmpty() -> context.launch(appResults.first())
             contacts.isNotEmpty() -> context.openContact(contacts.first())
             else -> context.webSearch(query)
@@ -180,7 +182,7 @@ private fun LauncherRoot(resetSignal: Int) {
                 clip = true
             },
         ) {
-            Drawer(apps = visible, query = query, appResults = appResults, contacts = contacts, drawer = drawer)
+            Drawer(apps = visible, query = query, url = url, appResults = appResults, contacts = contacts, drawer = drawer)
         }
         SearchField(
             value = query,

@@ -26,6 +26,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.core.net.toUri
 import android.net.Uri
+import android.util.Patterns
 import java.net.URLEncoder
 
 val ENGINES = linkedMapOf(
@@ -115,6 +116,20 @@ fun Context.webSearch(query: String) {
     val url = template.replace("%s", encode(query))
     start(Intent(Intent.ACTION_VIEW, url.toUri()))
 }
+
+private val WEB_SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
+
+fun webUrl(query: String): Uri? {
+    val text = query.trim()
+    if (!Patterns.WEB_URL.matcher(text).matches()) return null
+    return when {
+        WEB_SCHEME.containsMatchIn(text) -> text.toUri()
+        "://" in text -> null
+        else -> "https://$text".toUri()
+    }
+}
+
+fun Context.openUrl(url: Uri) = start(Intent(Intent.ACTION_VIEW, url))
 
 fun Context.playStoreSearch(query: String) {
     val market = Intent(Intent.ACTION_VIEW, "market://search?q=${encode(query)}".toUri()).setPackage("com.android.vending")

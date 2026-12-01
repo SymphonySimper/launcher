@@ -2,6 +2,7 @@ package com.symphonysimper.launcher.ui
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.telecom.TelecomManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,6 +68,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.openContact
+import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.playStoreSearch
 import com.symphonysimper.launcher.searchContacts
 import com.symphonysimper.launcher.ui.theme.pageBackground
@@ -80,12 +82,12 @@ private const val COLUMNS = 4
 private const val TYPING_SETTLE_MS = 60L
 
 @Composable
-fun Drawer(apps: List<App>, query: String, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
+fun Drawer(apps: List<App>, query: String, url: Uri?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
     Surface(color = MaterialTheme.colorScheme.pageBackground, modifier = Modifier.fillMaxSize()) {
         val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace()
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             if (query.isBlank()) AppGrid(apps, drawer, bottom)
-            else Results(query, appResults, contacts, bottom)
+            else Results(query, url, appResults, contacts, bottom)
         }
     }
 }
@@ -124,8 +126,9 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
 }
 
 @Composable
-private fun Results(query: String, apps: List<App>, contacts: List<Contact>, bottom: Dp) {
+private fun Results(query: String, url: Uri?, apps: List<App>, contacts: List<Contact>, bottom: Dp) {
     val context = LocalContext.current
+    val browser = rememberAppIcon(rememberBrowserPackage())
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
             Modifier
@@ -133,7 +136,7 @@ private fun Results(query: String, apps: List<App>, contacts: List<Contact>, bot
                 .padding(start = 12.dp, end = 12.dp, bottom = bottom),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            WebRow(query, highlight = apps.isEmpty() && contacts.isEmpty())
+            WebRow(query, browser, highlight = url == null && apps.isEmpty() && contacts.isEmpty())
             if (contacts.isNotEmpty()) {
                 val whatsApp = rememberAppIcon("com.whatsapp")
                 val phone = rememberAppIcon(remember { context.getSystemService(TelecomManager::class.java).defaultDialerPackage })
@@ -143,7 +146,7 @@ private fun Results(query: String, apps: List<App>, contacts: List<Contact>, bot
                             contact = contact,
                             whatsAppIcon = whatsApp,
                             phoneIcon = phone,
-                            highlight = apps.isEmpty() && i == contacts.lastIndex,
+                            highlight = url == null && apps.isEmpty() && i == contacts.lastIndex,
                             top = i == 0,
                             bottom = i == contacts.lastIndex,
                             onOpen = { context.openContact(contact) },
@@ -155,10 +158,11 @@ private fun Results(query: String, apps: List<App>, contacts: List<Contact>, bot
             }
             apps.chunked(COLUMNS).forEach { row ->
                 Row(Modifier.fillMaxWidth()) {
-                    row.forEach { AppCell(it, Modifier.weight(1f), highlight = it === apps.first()) }
+                    row.forEach { AppCell(it, Modifier.weight(1f), highlight = url == null && it === apps.first()) }
                     repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
+            if (url != null) UrlRow(query.trim(), browser) { context.openUrl(url) }
         }
     }
 }
@@ -206,15 +210,33 @@ private fun ResultIcon(image: ImageBitmap?, fallback: ImageVector, label: String
 }
 
 @Composable
-private fun WebRow(query: String, highlight: Boolean) {
+private fun rememberBrowserPackage(): String? {
     val context = LocalContext.current
-    val prefs = LauncherApp.instance.prefs
-    val browserPkg = remember {
+    return remember {
         context.packageManager
             .resolveActivity(Intent(Intent.ACTION_VIEW, "https://example.com".toUri()), PackageManager.MATCH_DEFAULT_ONLY)
             ?.activityInfo?.packageName
     }
-    val browser = rememberAppIcon(browserPkg)
+}
+
+@Composable
+private fun UrlRow(text: String, browser: ImageBitmap?, onClick: () -> Unit) {
+    Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
+        ResultIcon(browser, Ic.globe, null)
+        Text(
+            "Open $text",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
+    val context = LocalContext.current
+    val prefs = LauncherApp.instance.prefs
     val store = rememberAppIcon("com.android.vending")
     val playStore = prefs.playStore
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
