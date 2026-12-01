@@ -186,16 +186,17 @@ private fun Clock(modifier: Modifier) {
     val is24 = DateFormat.is24HourFormat(context)
     val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    val darkText = LauncherApp.instance.wallpaper.tones.clock == Tone.Dark
+    val tones = LauncherApp.instance.wallpaper.tones
+    val darkText = tones.clock == Tone.Dark
     val color = colorResource(if (darkText) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_100)
     val halo = colorResource(if (darkText) android.R.color.system_neutral1_100 else android.R.color.system_neutral1_900)
     val blur = with(LocalDensity.current) { ClockHalo.toPx() }
-    val shadow = Shadow(halo.copy(alpha = HaloAlpha), blurRadius = blur)
+    val shadow = if (tones.clockHalo) Shadow(halo.copy(alpha = HaloAlpha), blurRadius = blur) else Shadow.None
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
     // A blurred text shadow is redrawn every frame while home scales under the drawer.
     // In an offscreen layer it's drawn once and the layer is reused.
-    Column(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+    Column(if (tones.clockHalo) modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else modifier) {
         Text(
             time.format(now),
             color = color,

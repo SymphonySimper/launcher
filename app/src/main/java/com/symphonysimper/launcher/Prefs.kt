@@ -29,6 +29,7 @@ class Prefs(context: Context) {
     var wallpaperShown by string("wallpaper_shown", "")
     var clockDarkText by bool("clock_dark_text", true)
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
+    var clockHalo by bool("clock_halo", true)
     var tonesFor by string("tones_for", "")
     var stayAwake by bool("stay_awake", false)
     var savedTimeout by int("saved_timeout", DEFAULT_TIMEOUT)
