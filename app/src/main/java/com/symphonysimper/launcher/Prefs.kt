@@ -28,6 +28,7 @@ class Prefs(context: Context) {
     var wallpaperId by int("wallpaper_id", 0)
     var wallpaperShown by string("wallpaper_shown", "")
     var clockDarkText by bool("clock_dark_text", true)
+    var clockTextFor by string("clock_text_for", "")
     var stayAwake by bool("stay_awake", false)
     var savedTimeout by int("saved_timeout", DEFAULT_TIMEOUT)
     var stayAwakeTileOffered by bool("stay_awake_tile_offered", false)

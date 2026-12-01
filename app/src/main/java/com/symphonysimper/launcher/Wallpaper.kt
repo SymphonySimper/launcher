@@ -45,27 +45,49 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         if (key in SOURCE_KEYS) follow()
     }
 
-    var darkText by mutableStateOf<Boolean?>(null)
+    var clockText by mutableStateOf(if (prefs.clockTextFor == prefs.wallpaperShown) storedClockText() else modeClockText())
         private set
 
+    private val main = Handler(Looper.getMainLooper())
+
+    private val colorsListener = WallpaperManager.OnColorsChangedListener { colors, which ->
+        if (which and FLAG_SYSTEM != 0) readClockText(colors)
+    }
+
     fun watchColors(): () -> Unit {
-        val listener = WallpaperManager.OnColorsChangedListener { colors, which ->
-            if (which and FLAG_SYSTEM != 0) readDarkText(colors)
-        }
-        manager.addOnColorsChangedListener(listener, Handler(Looper.getMainLooper()))
-        readDarkText(null)
-        return { manager.removeOnColorsChangedListener(listener) }
+        scope.launch { manager.addOnColorsChangedListener(colorsListener, main) }
+        readClockText(null)
+        return { scope.launch { manager.removeOnColorsChangedListener(colorsListener) } }
     }
 
-    private fun readDarkText(changed: WallpaperColors?) {
+    private fun readClockText(changed: WallpaperColors?) {
         scope.launch {
-            val value = if (isOurs) prefs.clockDarkText else (changed ?: manager.getWallpaperColors(FLAG_SYSTEM)).supportsDarkText()
-            withContext(Dispatchers.Main) { darkText = value }
+            val text = if (isOurs) ourClockText() else (changed ?: manager.getWallpaperColors(FLAG_SYSTEM)).clockText()
+            withContext(Dispatchers.Main) { clockText = text }
         }
     }
 
-    private fun WallpaperColors?.supportsDarkText() =
-        this?.let { it.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 }
+    private fun ourClockText(): ClockText {
+        if (prefs.clockTextFor == prefs.wallpaperShown) return storedClockText()
+        val now = current()
+        if (now.key != prefs.wallpaperShown) return modeClockText()
+        return measureClockText(now, now.photo?.let(::centerCrop)).also { store(it, now.key) }
+    }
+
+    private fun storedClockText() = if (prefs.clockDarkText) ClockText.Dark else ClockText.Light
+
+    private fun store(text: ClockText, key: String) {
+        prefs.clockDarkText = text == ClockText.Dark
+        prefs.clockTextFor = key
+    }
+
+    private fun modeClockText() = if (context.isDarkMode()) ClockText.Light else ClockText.Dark
+
+    private fun WallpaperColors?.clockText() = when {
+        this == null -> modeClockText()
+        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> ClockText.Dark
+        else -> ClockText.Light
+    }
 
     val isOurs get() = manager.getWallpaperId(FLAG_SYSTEM) == prefs.wallpaperId
 
@@ -101,19 +123,22 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         }.isSuccess
     }
 
-    private fun show(takeover: Takeover) {
+    private class Shown(val key: String, val photo: File?, val dark: Boolean)
+
+    private fun current(): Shown {
         val dark = context.isDarkMode()
         val photo = photo(dark && !prefs.sameImage).takeIf { prefs.wallpaperImages && it.exists() }
-        val shown = if (photo != null) "${photo.name}:${prefs.wallpaperVersion}" else pebblesKey(dark)
-        if (takeover == Takeover.OnlyIfOurs && (shown == prefs.wallpaperShown || !isOurs)) return
+        return Shown(if (photo != null) "${photo.name}:${prefs.wallpaperVersion}" else pebblesKey(dark), photo, dark)
+    }
+
+    private fun show(takeover: Takeover) {
+        val now = current()
+        val photo = now.photo
+        if (takeover == Takeover.OnlyIfOurs && (now.key == prefs.wallpaperShown || !isOurs)) return
         val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
-        val image = photo ?: pebbles(dark)
+        val image = photo ?: pebbles(now.dark)
         val crop = photo?.let(::centerCrop)
-        val clockDarkText = if (photo != null && crop != null) {
-            runCatching { darkTextBehindClock(photo, crop) }.getOrDefault(!dark)
-        } else {
-            !dark
-        }
+        val text = measureClockText(now, crop)
         // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
         // them before the new image is in, it reads them from the old image again. So hand it a
         // finished file.
@@ -123,9 +148,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
             if (photo == null) image.delete()
         }
         check(id > 0)
-        prefs.clockDarkText = clockDarkText
+        store(text, now.key)
         prefs.wallpaperId = id
-        prefs.wallpaperShown = shown
+        prefs.wallpaperShown = now.key
     }
 
     private fun pebbles(dark: Boolean): File {
@@ -141,7 +166,13 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return file
     }
 
-    private fun darkTextBehindClock(photo: File, crop: Rect): Boolean {
+    private fun measureClockText(shown: Shown, crop: Rect?): ClockText {
+        val mode = if (shown.dark) ClockText.Light else ClockText.Dark
+        if (shown.photo == null || crop == null) return mode
+        return runCatching { clockTextBehind(shown.photo, crop) }.getOrDefault(mode)
+    }
+
+    private fun clockTextBehind(photo: File, crop: Rect): ClockText {
         fun onScreen(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
         val area = Rect(
             crop.left + (crop.width() * onScreen(ClockArea.left)).toInt(),
@@ -161,10 +192,10 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         bitmap.recycle()
         val dark = Color.luminance(context.getColor(android.R.color.system_neutral1_900))
         val light = Color.luminance(context.getColor(android.R.color.system_neutral1_100))
-        val behind = pixels.map(Color::luminance).sorted()
+        val behind = FloatArray(pixels.size) { Color.luminance(pixels[it]) }.apply { sort() }
         val darkest = behind[behind.size / 10]
         val lightest = behind[behind.size - 1 - behind.size / 10]
-        return contrast(darkest, dark) > contrast(light, lightest)
+        return if (contrast(darkest, dark) > contrast(light, lightest)) ClockText.Dark else ClockText.Light
     }
 
     private fun contrast(lighter: Float, darker: Float) = (lighter + 0.05f) / (darker + 0.05f)
@@ -198,6 +229,8 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 // The system draws a still wallpaper zoomed in on home (Android's default, 110%) and
 // zooms out only while the shade is open.
 const val SystemZoom = 1.1f
+
+enum class ClockText { Dark, Light }
 
 fun Context.isDarkMode() = resources.configuration.isNightModeActive
 

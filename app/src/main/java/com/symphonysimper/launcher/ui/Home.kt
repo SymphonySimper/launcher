@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -52,10 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
+import com.symphonysimper.launcher.ClockText
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.ui.theme.Sizes
-import com.symphonysimper.launcher.ui.theme.isDark
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -190,14 +191,16 @@ private fun Clock(modifier: Modifier) {
     val is24 = DateFormat.is24HourFormat(context)
     val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    val darkText = wallpaper.darkText ?: !MaterialTheme.colorScheme.isDark
+    val darkText = wallpaper.clockText == ClockText.Dark
     val color = colorResource(if (darkText) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_100)
     val halo = colorResource(if (darkText) android.R.color.system_neutral1_100 else android.R.color.system_neutral1_900)
     val blur = with(LocalDensity.current) { ClockHalo.toPx() }
     val shadow = Shadow(halo.copy(alpha = HaloAlpha), blurRadius = blur)
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
-    Column(modifier) {
+    // A blurred text shadow is redrawn every frame while home scales under the drawer.
+    // In an offscreen layer it's drawn once and the layer is reused.
+    Column(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         Text(
             time.format(now),
             color = color,
