@@ -61,7 +61,9 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.expandNotifications
+import com.symphonysimper.launcher.openDockSettings
 import com.symphonysimper.launcher.ui.theme.Sizes
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -132,17 +134,7 @@ fun Home(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp),
                     horizontalArrangement = Arrangement.SpaceAround,
                 ) {
-                    dock.forEach { app ->
-                        val source = rememberLaunchSource()
-                        val press = remember { MutableInteractionSource() }
-                        AppIcon(
-                            app, Sizes.AppIcon, source.modifier.indication(press, squish),
-                            // combinedClickable only stops a long hold from counting as a tap when onLongClick is set.
-                            iconModifier = Modifier.combinedClickable(press, indication = null, onLongClick = {}) { source.launch(app) },
-                            badge = true,
-                            themed = LauncherApp.instance.prefs.themedDock,
-                        )
-                    }
+                    dock.forEach { DockIcon(it, squish) }
                 }
                 Spacer(Modifier.height(18.dp + searchBarSpace()))
             }
@@ -159,6 +151,42 @@ fun Home(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DockIcon(app: App, squish: Squish) {
+    val context = LocalContext.current
+    val source = rememberLaunchSource()
+    val press = remember { MutableInteractionSource() }
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        AppIcon(
+            app, Sizes.AppIcon, source.modifier.indication(press, squish),
+            iconModifier = Modifier.combinedClickable(
+                press,
+                indication = null,
+                onLongClick = {
+                    menu = true
+                    press.tryEmit(MenuInteraction.Open)
+                },
+            ) { source.launch(app) },
+            badge = true,
+            themed = LauncherApp.instance.prefs.themedDock,
+        )
+        if (menu) {
+            LauncherMenu(
+                listOf(
+                    MenuEntry(Ic.info, "App info") { context.appInfo(app) },
+                    MenuEntry(Ic.dock, "Edit dock") { context.openDockSettings() },
+                ),
+                arrow = true,
+                onDismiss = {
+                    menu = false
+                    press.tryEmit(MenuInteraction.Close)
+                },
+            )
         }
     }
 }

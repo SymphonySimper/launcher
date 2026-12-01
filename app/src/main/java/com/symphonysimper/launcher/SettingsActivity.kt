@@ -28,6 +28,7 @@ import com.symphonysimper.launcher.ui.theme.isDark
 import android.app.StatusBarManager
 import android.app.role.RoleManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -151,7 +152,8 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         followPortraitOnly()
-        setContent { LauncherTheme { SettingsRoot(resumes) } }
+        val start = intent.getStringExtra(StartPage)?.let(Page::valueOf) ?: Page.Main
+        setContent { LauncherTheme { SettingsRoot(resumes, start) } }
     }
 
     private var resumes by mutableIntStateOf(0)
@@ -164,11 +166,21 @@ class SettingsActivity : ComponentActivity() {
 
 private enum class Page(val parent: Page?) { Main(null), Dock(Main), AddApp(Dock), Hidden(Main), Engine(Main), Wallpaper(Main) }
 
+private const val StartPage = "page"
+
+private fun Context.openSettings(page: Page) = startWithPlainSplash(
+    Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra(StartPage, page.name),
+)
+
+fun Context.openLauncherSettings() = openSettings(Page.Main)
+
+fun Context.openDockSettings() = openSettings(Page.Dock)
+
 private val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 @Composable
-private fun SettingsRoot(resumes: Int) {
-    var page by rememberSaveable { mutableStateOf(Page.Main) }
+private fun SettingsRoot(resumes: Int, start: Page) {
+    var page by rememberSaveable { mutableStateOf(start) }
     val back = { page = page.parent ?: page }
     BackHandler(page != Page.Main, back)
     val snackbar = remember { SnackbarHostState() }

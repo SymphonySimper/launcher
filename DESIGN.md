@@ -170,8 +170,10 @@ Reuse these before building anything new.
 - `SearchField` (`Common.kt`): pill search bar, `Control` high, search icon when empty, clear button
   when not.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
-  card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It fades and scales
-  in from the arrow. Home's menu (long-press empty space) is Launcher settings and System settings.
+  card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
+  the arrow. Home's menu (long-press empty space) is Launcher settings and System settings. A dock
+  icon's menu is App info and Edit dock, which opens settings on the Dock page. A drawer icon's
+  menu is Hide and App info.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
@@ -247,11 +249,16 @@ only for failures in `Actions.kt`, which runs outside Compose.
   and spring back on release. Use `rememberSquish()` (`ui/Squish.kt`) as the indication on the
   icon, with `indication = null` on the clickable, so a drawer cell's label stays still. No ripple
   or grey overlay on icons.
+- **A held icon lifts.** When a long-press opens an icon's menu, the icon springs up to 110% and
+  stays there until the menu closes. Send `MenuInteraction.Open` and `Close` to the icon's
+  interaction source. This is the only sign that a hold registered: there are no haptics, so it must
+  be visible.
 - Holding an app icon never opens the app when the finger lifts. Use `combinedClickable` with an
-  `onLongClick`, even an empty one on the dock.
+  `onLongClick`.
 - **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size
   with `defaultSpatialSpec`, while the system shrinks the app away. Scale only, no fade.
-- Menus fade and scale in over 160ms from where the arrow points.
+- Menus spring out of where the arrow points: scale from 80% on `fastSpatialSpec`, fading in on
+  `fastEffectsSpec`.
 - The launcher's own screens open with `startWithPlainSplash`, on a plain window in the page's color, not the
   splash screen with the launcher's icon that Android shows for app launches.
 - Settings pages crossfade.

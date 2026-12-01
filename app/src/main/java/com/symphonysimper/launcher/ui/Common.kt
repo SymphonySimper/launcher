@@ -5,7 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.colorResource
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.Column
@@ -89,6 +88,7 @@ import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.ui.theme.Sizes
+import kotlinx.coroutines.launch
 
 class LaunchSource(private val view: View) {
     private var icon: LayoutCoordinates? = null
@@ -216,6 +216,8 @@ class MenuEntry(val icon: ImageVector, val text: String, val onClick: () -> Unit
 
 private val MenuMinWidth = 200.dp
 
+private const val MenuFrom = 0.8f
+
 private val ArrowSize = DpSize(22.dp, 10.dp)
 
 private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val top: Int) : PopupPositionProvider {
@@ -265,8 +267,13 @@ fun LauncherMenu(
             )
         }
     }
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { progress.animateTo(1f, tween(160)) }
+    val motion = MaterialTheme.motionScheme
+    val grow = remember { Animatable(MenuFrom) }
+    val fade = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        launch { grow.animateTo(1f, motion.fastSpatialSpec()) }
+        fade.animateTo(1f, motion.fastEffectsSpec())
+    }
     val color = MaterialTheme.colorScheme.surfaceBright
     Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
         Column(
@@ -275,8 +282,8 @@ fun LauncherMenu(
                 .width(IntrinsicSize.Max)
                 .padding(vertical = 4.dp)
                 .graphicsLayer {
-                    alpha = progress.value
-                    scaleX = 0.92f + 0.08f * progress.value
+                    alpha = fade.value
+                    scaleX = grow.value
                     scaleY = scaleX
                     transformOrigin = TransformOrigin(position.arrowX / size.width, if (position.below) 0f else 1f)
                 },

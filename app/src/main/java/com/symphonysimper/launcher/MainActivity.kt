@@ -203,9 +203,7 @@ private fun LauncherRoot(resetSignal: Int) {
         Home(
             dock = dock,
             drawer = drawer,
-            onLauncherSettings = {
-                context.startWithPlainSplash(Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))
-            },
+            onLauncherSettings = { context.openLauncherSettings() },
             onSystemSettings = { context.openSystemSettings() },
         )
         Box(

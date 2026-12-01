@@ -265,7 +265,14 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
             Modifier
                 .fillMaxWidth()
                 .background(if (highlight) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, CellShape)
-                .combinedClickable(press, indication = null, onLongClick = { menu = true }) { source.launch(app) }
+                .combinedClickable(
+                    press,
+                    indication = null,
+                    onLongClick = {
+                        menu = true
+                        press.tryEmit(MenuInteraction.Open)
+                    },
+                ) { source.launch(app) }
                 .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -290,7 +297,10 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
                     MenuEntry(Ic.info, "App info") { context.appInfo(app) },
                 ),
                 arrow = true,
-                onDismiss = { menu = false },
+                onDismiss = {
+                    menu = false
+                    press.tryEmit(MenuInteraction.Close)
+                },
             )
         }
     }
