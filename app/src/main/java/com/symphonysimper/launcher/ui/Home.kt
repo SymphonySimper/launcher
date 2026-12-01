@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
-import com.symphonysimper.launcher.ClockText
+import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -182,16 +182,11 @@ private fun Clock(modifier: Modifier) {
         now = System.currentTimeMillis()
         onStopOrDispose { context.unregisterReceiver(receiver) }
     }
-    val wallpaper = LauncherApp.instance.wallpaper
-    LifecycleStartEffect(wallpaper) {
-        val stopWatching = wallpaper.watchColors()
-        onStopOrDispose { stopWatching() }
-    }
     val locale = Locale.getDefault()
     val is24 = DateFormat.is24HourFormat(context)
     val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    val darkText = wallpaper.clockText == ClockText.Dark
+    val darkText = LauncherApp.instance.wallpaper.tones.clock == Tone.Dark
     val color = colorResource(if (darkText) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_100)
     val halo = colorResource(if (darkText) android.R.color.system_neutral1_100 else android.R.color.system_neutral1_900)
     val blur = with(LocalDensity.current) { ClockHalo.toPx() }

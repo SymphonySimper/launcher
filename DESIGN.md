@@ -51,7 +51,7 @@ while the drawer moves.
 - Pebbles: dark text in light mode, light text in dark mode.
 - A photo the launcher set: `Wallpaper` measures the area behind the clock (`ClockArea`, in screen
   fractions, mapped through the 110% home zoom) when it sets the image, or the first time home
-  shows a wallpaper it hasn't measured (`clockTextFor`). It picks the color whose
+  shows a wallpaper it hasn't measured (`tonesFor`). It picks the color whose
   worst 10% of pixels still contrast more. Move `ClockArea` if the clock moves.
 - Any other wallpaper: the system's `HINT_SUPPORTS_DARK_TEXT`, which judges the whole image, so it's
   only a fallback.
@@ -156,7 +156,9 @@ covers both with no seam.
 - **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
-  as `SystemBarIcons()` does.
+  as `SystemBarIcons()` does. On home the status bar icons follow the wallpaper's top strip
+  (`StatusBarArea`), measured the same way as the clock (see [Color](#color)). Once the drawer
+  sheet reaches the status bar they follow dark mode again (`StatusBarIcons` in `MainActivity.kt`).
 
 ## Components
 

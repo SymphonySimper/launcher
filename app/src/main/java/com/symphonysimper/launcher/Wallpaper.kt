@@ -45,48 +45,51 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         if (key in SOURCE_KEYS) follow()
     }
 
-    var clockText by mutableStateOf(if (prefs.clockTextFor == prefs.wallpaperShown) storedClockText() else modeClockText())
+    var tones by mutableStateOf(if (prefs.tonesFor == prefs.wallpaperShown) storedTones() else modeTones(context.isDarkMode()))
         private set
 
     private val main = Handler(Looper.getMainLooper())
 
     private val colorsListener = WallpaperManager.OnColorsChangedListener { colors, which ->
-        if (which and FLAG_SYSTEM != 0) readClockText(colors)
+        if (which and FLAG_SYSTEM != 0) readTones(colors)
     }
 
     fun watchColors(): () -> Unit {
         scope.launch { manager.addOnColorsChangedListener(colorsListener, main) }
-        readClockText(null)
+        readTones(null)
         return { scope.launch { manager.removeOnColorsChangedListener(colorsListener) } }
     }
 
-    private fun readClockText(changed: WallpaperColors?) {
+    private fun readTones(changed: WallpaperColors?) {
         scope.launch {
-            val text = if (isOurs) ourClockText() else (changed ?: manager.getWallpaperColors(FLAG_SYSTEM)).clockText()
-            withContext(Dispatchers.Main) { clockText = text }
+            val read = if (isOurs) ourTones() else (changed ?: manager.getWallpaperColors(FLAG_SYSTEM)).tones()
+            withContext(Dispatchers.Main) { tones = read }
         }
     }
 
-    private fun ourClockText(): ClockText {
-        if (prefs.clockTextFor == prefs.wallpaperShown) return storedClockText()
+    private fun ourTones(): WallpaperTones {
+        if (prefs.tonesFor == prefs.wallpaperShown) return storedTones()
         val now = current()
-        if (now.key != prefs.wallpaperShown) return modeClockText()
-        return measureClockText(now, now.photo?.let(::centerCrop)).also { store(it, now.key) }
+        if (now.key != prefs.wallpaperShown) return modeTones(now.dark)
+        return measureTones(now, now.photo?.let(::centerCrop)).also { store(it, now.key) }
     }
 
-    private fun storedClockText() = if (prefs.clockDarkText) ClockText.Dark else ClockText.Light
+    private fun storedTones() = WallpaperTones(tone(prefs.clockDarkText), tone(prefs.statusBarDarkIcons))
 
-    private fun store(text: ClockText, key: String) {
-        prefs.clockDarkText = text == ClockText.Dark
-        prefs.clockTextFor = key
+    private fun tone(dark: Boolean) = if (dark) Tone.Dark else Tone.Light
+
+    private fun store(tones: WallpaperTones, key: String) {
+        prefs.clockDarkText = tones.clock == Tone.Dark
+        prefs.statusBarDarkIcons = tones.statusBar == Tone.Dark
+        prefs.tonesFor = key
     }
 
-    private fun modeClockText() = if (context.isDarkMode()) ClockText.Light else ClockText.Dark
+    private fun modeTones(dark: Boolean) = tone(!dark).let { WallpaperTones(it, it) }
 
-    private fun WallpaperColors?.clockText() = when {
-        this == null -> modeClockText()
-        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> ClockText.Dark
-        else -> ClockText.Light
+    private fun WallpaperColors?.tones() = when {
+        this == null -> modeTones(context.isDarkMode())
+        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> WallpaperTones(Tone.Dark, Tone.Dark)
+        else -> WallpaperTones(Tone.Light, Tone.Light)
     }
 
     val isOurs get() = manager.getWallpaperId(FLAG_SYSTEM) == prefs.wallpaperId
@@ -138,7 +141,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
         val image = photo ?: pebbles(now.dark)
         val crop = photo?.let(::centerCrop)
-        val text = measureClockText(now, crop)
+        val measured = measureTones(now, crop)
         // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
         // them before the new image is in, it reads them from the old image again. So hand it a
         // finished file.
@@ -148,7 +151,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
             if (photo == null) image.delete()
         }
         check(id > 0)
-        store(text, now.key)
+        store(measured, now.key)
         prefs.wallpaperId = id
         prefs.wallpaperShown = now.key
     }
@@ -166,27 +169,29 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return file
     }
 
-    private fun measureClockText(shown: Shown, crop: Rect?): ClockText {
-        val mode = if (shown.dark) ClockText.Light else ClockText.Dark
+    private fun measureTones(shown: Shown, crop: Rect?): WallpaperTones {
+        val mode = modeTones(shown.dark)
         if (shown.photo == null || crop == null) return mode
-        return runCatching { clockTextBehind(shown.photo, crop) }.getOrDefault(mode)
+        return runCatching {
+            val decoder = BitmapRegionDecoder.newInstance(shown.photo.path)
+            try {
+                WallpaperTones(toneBehind(decoder, crop, ClockArea), toneBehind(decoder, crop, StatusBarArea))
+            } finally {
+                decoder.recycle()
+            }
+        }.getOrDefault(mode)
     }
 
-    private fun clockTextBehind(photo: File, crop: Rect): ClockText {
-        fun onScreen(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
+    private fun toneBehind(decoder: BitmapRegionDecoder, crop: Rect, onScreen: RectF): Tone {
+        fun zoomed(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
         val area = Rect(
-            crop.left + (crop.width() * onScreen(ClockArea.left)).toInt(),
-            crop.top + (crop.height() * onScreen(ClockArea.top)).toInt(),
-            crop.left + (crop.width() * onScreen(ClockArea.right)).toInt(),
-            crop.top + (crop.height() * onScreen(ClockArea.bottom)).toInt(),
+            crop.left + (crop.width() * zoomed(onScreen.left)).toInt(),
+            crop.top + (crop.height() * zoomed(onScreen.top)).toInt(),
+            crop.left + (crop.width() * zoomed(onScreen.right)).toInt(),
+            crop.top + (crop.height() * zoomed(onScreen.bottom)).toInt(),
         )
-        val decoder = BitmapRegionDecoder.newInstance(photo.path)
-        val bitmap = try {
-            val sample = max(1, area.width() / ClockSamples)
-            decoder.decodeRegion(area, BitmapFactory.Options().apply { inSampleSize = sample })
-        } finally {
-            decoder.recycle()
-        }
+        val sample = max(1, area.width() / AreaSamples)
+        val bitmap = decoder.decodeRegion(area, BitmapFactory.Options().apply { inSampleSize = sample })
         val pixels = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         bitmap.recycle()
@@ -195,7 +200,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         val behind = FloatArray(pixels.size) { Color.luminance(pixels[it]) }.apply { sort() }
         val darkest = behind[behind.size / 10]
         val lightest = behind[behind.size - 1 - behind.size / 10]
-        return if (contrast(darkest, dark) > contrast(light, lightest)) ClockText.Dark else ClockText.Light
+        return if (contrast(darkest, dark) > contrast(light, lightest)) Tone.Dark else Tone.Light
     }
 
     private fun contrast(lighter: Float, darker: Float) = (lighter + 0.05f) / (darker + 0.05f)
@@ -222,7 +227,8 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     private companion object {
         val SOURCE_KEYS = setOf("wallpaper_images", "same_image")
         val ClockArea = RectF(0.03f, 0.08f, 0.6f, 0.2f)
-        const val ClockSamples = 96
+        val StatusBarArea = RectF(0f, 0f, 1f, 0.045f)
+        const val AreaSamples = 96
     }
 }
 
@@ -230,7 +236,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 // zooms out only while the shade is open.
 const val SystemZoom = 1.1f
 
-enum class ClockText { Dark, Light }
+enum class Tone { Dark, Light }
+
+data class WallpaperTones(val clock: Tone, val statusBar: Tone)
 
 fun Context.isDarkMode() = resources.configuration.isNightModeActive
 

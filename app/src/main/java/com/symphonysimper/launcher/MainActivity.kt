@@ -9,12 +9,14 @@ import java.io.PrintWriter
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
@@ -23,7 +25,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,9 +46,12 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.core.view.WindowInsetsCompat
 import com.symphonysimper.launcher.ui.Drawer
 import com.symphonysimper.launcher.ui.Home
@@ -52,9 +59,11 @@ import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.WallpaperFade
 import com.symphonysimper.launcher.ui.rankApps
 import com.symphonysimper.launcher.ui.rememberContacts
+import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
 import com.symphonysimper.launcher.ui.searchBarBottom
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
+import com.symphonysimper.launcher.ui.theme.isDark
 
 class MainActivity : ComponentActivity() {
     private var resetSignal by mutableIntStateOf(0)
@@ -123,6 +132,25 @@ class MainActivity : ComponentActivity() {
 
 private const val ScrimAlpha = 0.28f
 
+@Composable
+private fun StatusBarIcons(drawer: DrawerState) {
+    val activity = LocalActivity.current ?: return
+    val configuration = LocalConfiguration.current
+    val statusBarTop = WindowInsets.statusBars.getTop(LocalDensity.current)
+    val sheetUnderStatusBar by remember(statusBarTop) {
+        derivedStateOf { (1f - drawer.progress) * drawer.range < statusBarTop }
+    }
+    val dark = if (sheetUnderStatusBar) {
+        !MaterialTheme.colorScheme.isDark
+    } else {
+        LauncherApp.instance.wallpaper.tones.statusBar == Tone.Dark
+    }
+    DisposableEffect(dark, configuration) {
+        WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = dark
+        onDispose {}
+    }
+}
+
 private val SheetCorner = 28.dp
 
 @Composable
@@ -137,6 +165,12 @@ private fun LauncherRoot(resetSignal: Int) {
     var focusOnOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(resetSignal) { drawer.snapTo(false) }
+    val wallpaper = LauncherApp.instance.wallpaper
+    LifecycleStartEffect(wallpaper) {
+        val stopWatching = wallpaper.watchColors()
+        onStopOrDispose { stopWatching() }
+    }
+    StatusBarIcons(drawer)
     BackHandler(drawer.open) { drawer.animateTo(false) }
     LaunchedEffect(drawer.open) {
         if (drawer.open) {
