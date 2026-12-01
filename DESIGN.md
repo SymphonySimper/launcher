@@ -202,6 +202,11 @@ Reuse these before building anything new.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - `AppListPage`: searchable app list with the search field at the bottom.
+- A page that collects apps (Dock, Hidden apps) lists only the apps it holds, ending in an
+  `AddAppButton`. That opens `AddAppPage`, a picker of the apps it can still take. Each held app
+  has a leading remove button.
+- `HiddenRow`: a split row, the app then one `VisibilityToggle` per state (Search only, Hidden).
+  The chosen piece fills with `secondaryContainer` and rounds to 24dp on every corner.
 - Wallpaper page controls: `RoundButton`, `PillGroup`, `SlotPicker`, `PillToggle`, `SourceButton`. The single
   `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while the
   current wallpaper isn't the one the launcher set. It hides once it is.
@@ -286,8 +291,8 @@ only for failures in `Actions.kt`, which runs outside Compose.
 - The launcher's own screens open with `startWithPlainSplash`, on a plain window in the page's color, not the
   splash screen with the launcher's icon that Android shows for app launches.
 - Settings pages crossfade.
-- Rows that move between sections (Hidden apps) glide there with `animateItem` while the rows on
-  screen stay put, so it's clear where the row went.
+- Rows that join or leave a list (Dock, Hidden apps) fade in or out with `animateItem`, and the
+  rows around them glide to make room.
 - Reordering a list: other rows glide to their places with `animateItem`. The dragged row follows
   the finger exactly, grows 3% and gains a shadow.
 

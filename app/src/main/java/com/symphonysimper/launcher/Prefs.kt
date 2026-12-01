@@ -12,12 +12,15 @@ import kotlin.reflect.KProperty
 const val MAX_DOCK = 4
 const val DEFAULT_TIMEOUT = 60_000
 
+enum class Visibility { Drawer, SearchOnly, Hidden }
+
 class Prefs(context: Context) {
     val sp: SharedPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
 
     var initialized by bool("initialized", false)
     var dock by stringList("dock")
     var hidden by stringSet("hidden")
+    var searchOnly by stringSet("search_only")
     var badges by bool("badges", true)
     var contacts by bool("contacts", false)
     var engine by string("engine", "google")
@@ -45,6 +48,7 @@ class Prefs(context: Context) {
             .put("version", 1)
             .put("dock", JSONArray(dock))
             .put("hiddenApps", JSONArray(hidden.sorted()))
+            .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
             .put("notificationBadges", badges)
             .put("portraitOnly", portraitOnly)
             .put("themedIcons", JSONObject().put("dock", themedDock).put("drawer", themedDrawer))
@@ -70,6 +74,8 @@ class Prefs(context: Context) {
         require(json.optInt("version") == 1) { "Unknown backup version" }
         json.optJSONArray("dock")?.let { dock = it.strings().take(MAX_DOCK) }
         json.optJSONArray("hiddenApps")?.let { hidden = it.strings().toSet() }
+        json.optJSONArray("searchOnlyApps")?.let { searchOnly = it.strings().toSet() }
+        searchOnly -= hidden
         if (json.has("notificationBadges")) badges = json.getBoolean("notificationBadges")
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         json.optJSONObject("themedIcons")?.let { t ->
@@ -85,6 +91,17 @@ class Prefs(context: Context) {
             wallpaperImages = w.optString("source") == "images"
             sameImage = w.optBoolean("sameImageForBoth", sameImage)
         }
+    }
+
+    fun visibility(key: String) = when (key) {
+        in hidden -> Visibility.Hidden
+        in searchOnly -> Visibility.SearchOnly
+        else -> Visibility.Drawer
+    }
+
+    fun setVisibility(key: String, visibility: Visibility) {
+        hidden = if (visibility == Visibility.Hidden) hidden + key else hidden - key
+        searchOnly = if (visibility == Visibility.SearchOnly) searchOnly + key else searchOnly - key
     }
 
     private fun JSONArray.strings() = List(length()) { getString(it) }

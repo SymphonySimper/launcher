@@ -19,7 +19,7 @@
 - **App drawer.** Swipe up anywhere and it follows your finger. Swipe down for notifications.
 - **Notification dots** on apps that have notifications, with no counts and no red.
 - **Themed icons** in the dock and the drawer, the way Pixel does them.
-- **Hidden apps**, kept out of the drawer and search.
+- **Hidden apps**, kept out of the drawer. Each one can still show up in search, or stay out of it too.
 - **Stay awake,** a Quick Settings tile that keeps the screen on until you lock the phone. A
   notification shows while it's on, with a button to turn it off.
 - **Pebbles,** a wallpaper that switches with light and dark mode. You can also pick your own light and dark images.

@@ -201,9 +201,10 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
         focusOnOpen = false
     }
 
-    val visible = remember(repo.all, prefs.hidden) { repo.all.filter { it.key !in prefs.hidden } }
+    val searchable = remember(repo.all, prefs.hidden) { repo.all.filter { it.key !in prefs.hidden } }
+    val inDrawer = remember(searchable, prefs.searchOnly) { searchable.filter { it.key !in prefs.searchOnly } }
     val dock = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find) }
-    val appResults = remember(visible, query) { rankApps(visible, query) }
+    val appResults = remember(searchable, query) { rankApps(searchable, query) }
     val contacts = rememberContacts(query)
     val url = remember(query) { webUrl(query) }
 
@@ -242,7 +243,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
                 clip = true
             },
         ) {
-            Drawer(apps = visible, query = query, url = url, appResults = appResults, contacts = contacts, drawer = drawer)
+            Drawer(apps = inDrawer, query = query, url = url, appResults = appResults, contacts = contacts, drawer = drawer)
         }
         SearchField(
             value = query,

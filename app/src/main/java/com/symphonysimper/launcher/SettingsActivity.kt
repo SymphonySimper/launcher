@@ -15,6 +15,7 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.graphics.Shape
 import com.symphonysimper.launcher.ui.SplitGap
+import com.symphonysimper.launcher.ui.splitShape
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.runtime.DisposableEffect
@@ -96,6 +97,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -164,7 +166,7 @@ class SettingsActivity : ComponentActivity() {
     }
 }
 
-private enum class Page(val parent: Page?) { Main(null), Dock(Main), AddApp(Dock), Hidden(Main), Engine(Main), Wallpaper(Main) }
+private enum class Page(val parent: Page?) { Main(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Wallpaper(Main) }
 
 private const val StartPage = "page"
 
@@ -180,6 +182,7 @@ private val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 @Composable
 private fun SettingsRoot(resumes: Int, start: Page) {
+    val prefs = LauncherApp.instance.prefs
     var page by rememberSaveable { mutableStateOf(start) }
     val back = { page = page.parent ?: page }
     BackHandler(page != Page.Main, back)
@@ -197,8 +200,13 @@ private fun SettingsRoot(resumes: Int, start: Page) {
                 when (it) {
                     Page.Main -> MainPage(resumes) { page = it }
                     Page.Dock -> DockPage(back) { page = Page.AddApp }
-                    Page.AddApp -> AddAppPage(back)
-                    Page.Hidden -> HiddenPage(back)
+                    Page.AddApp -> AddAppPage(back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
+                        prefs.dock = (prefs.dock + it.key).take(MAX_DOCK)
+                    }
+                    Page.Hidden -> HiddenPage(back) { page = Page.HideApp }
+                    Page.HideApp -> AddAppPage(back, offer = { prefs.visibility(it.key) == Visibility.Drawer }) {
+                        prefs.setVisibility(it.key, Visibility.SearchOnly)
+                    }
                     Page.Engine -> EnginePage(back)
                     Page.Wallpaper -> WallpaperPage(resumes, back)
                 }
@@ -544,17 +552,7 @@ private fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                 ) { Title(app.label) }
             }
             if (order.size < MAX_DOCK) {
-                item(key = "add") {
-                    FilledTonalButton(
-                        onClick = onAdd,
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.animateItem().fillMaxWidth().padding(vertical = 12.dp).height(Sizes.Control),
-                    ) {
-                        Icon(Ic.add, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Add app")
-                    }
-                }
+                item(key = AddKey) { AddAppButton(onAdd) }
             }
         }
     }
@@ -564,7 +562,6 @@ private fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
 private fun AppListPage(
     title: String,
     onBack: () -> Unit,
-    state: LazyListState = rememberLazyListState(),
     list: LazyListScope.(query: String) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
@@ -575,7 +572,6 @@ private fun AppListPage(
         },
     ) {
         LazyColumn(
-            state = state,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) { list(query) }
@@ -586,14 +582,13 @@ private fun List<App>.matching(query: String) =
     if (query.isBlank()) this else filter { it.label.contains(query.trim(), ignoreCase = true) }
 
 @Composable
-private fun AddAppPage(onBack: () -> Unit) {
-    val prefs = LauncherApp.instance.prefs
+private fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (App) -> Unit) {
     val all = LauncherApp.instance.apps.all
     AppListPage("Add app", onBack) { query ->
-        val apps = all.filter { it.key !in prefs.dock && it.key !in prefs.hidden }.matching(query)
+        val apps = all.filter(offer).matching(query)
         itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
             AppRow(app, ListItemDefaults.segmentedShapes(i, apps.size)) {
-                prefs.dock = (prefs.dock + app.key).take(MAX_DOCK)
+                onPick(app)
                 onBack()
             }
         }
@@ -601,57 +596,96 @@ private fun AddAppPage(onBack: () -> Unit) {
 }
 
 @Composable
-private fun HiddenPage(onBack: () -> Unit) {
+private fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val all = LauncherApp.instance.apps.all
-    val state = rememberLazyListState()
-    AppListPage("Hidden apps", onBack, state) { query ->
-        val apps = all.matching(query)
-        fun rows(hiddenKeys: Set<String>): List<String> {
-            val (hidden, shown) = apps.partition { it.key in hiddenKeys }
-            val header = if (hidden.isNotEmpty() && shown.isNotEmpty()) listOf(VisibleHeader) else emptyList()
-            return hidden.map { it.key } + header + shown.map { it.key }
-        }
-
-        fun toggle(app: App) {
-            // A lazy list keeps its first visible row in place. When that row is the one moving, the list
-            // would follow it to the other section. So pin the view to a row that stays put instead.
-            val info = state.layoutInfo
-            val atTop = state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
-            val anchor = info.visibleItemsInfo.firstOrNull { it.key != app.key }
-            prefs.hidden = if (app.key in prefs.hidden) prefs.hidden - app.key else prefs.hidden + app.key
-            when {
-                atTop -> state.requestScrollToItem(0)
-                anchor != null -> state.requestScrollToItem(
-                    rows(prefs.hidden).indexOf(anchor.key).coerceAtLeast(0),
-                    -anchor.offset,
-                )
-            }
-        }
-
-        val hidden = apps.filter { it.key in prefs.hidden }
-        val shown = apps.filter { it.key !in prefs.hidden }
-        fun section(items: List<App>) = itemsIndexed(items, key = { _, app -> app.key }) { i, app ->
-            SegmentedListItem(
-                onClick = { toggle(app) },
-                shapes = ListItemDefaults.segmentedShapes(i, items.size),
-                colors = itemColors,
+    AppListPage("Hidden apps", onBack) { query ->
+        val apps = all.filter { prefs.visibility(it.key) != Visibility.Drawer }.matching(query)
+        itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
+            HiddenRow(
+                app,
+                prefs.visibility(app.key),
+                top = i == 0,
+                bottom = i == apps.lastIndex,
                 modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-                leadingContent = { AppIcon(app, 40.dp) },
-                trailingContent = { MonoSwitch(app.key in prefs.hidden) },
-            ) { Title(app.label) }
+            ) { prefs.setVisibility(app.key, it) }
         }
-        section(hidden)
-        if (hidden.isNotEmpty() && shown.isNotEmpty()) {
-            item(key = VisibleHeader) {
-                SectionHeader("Visible", Modifier.animateItem().padding(start = 16.dp, top = 14.dp, bottom = 6.dp))
-            }
-        }
-        section(shown)
+        item(key = AddKey) { AddAppButton(onAdd) }
     }
 }
 
-private const val VisibleHeader = "visible-header"
+@Composable
+private fun HiddenRow(
+    app: App,
+    visibility: Visibility,
+    top: Boolean,
+    bottom: Boolean,
+    modifier: Modifier,
+    onChange: (Visibility) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
+        Row(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(splitShape(top, bottom, end = false))
+                .background(colors.surfaceBright)
+                .padding(start = 4.dp, end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = { onChange(Visibility.Drawer) },
+                shapes = IconButtonDefaults.shapes(),
+                modifier = Modifier.size(Sizes.MinTouch),
+            ) {
+                Icon(Ic.remove, "Show in drawer")
+            }
+            AppIcon(app, 40.dp)
+            Spacer(Modifier.width(16.dp))
+            Text(app.label, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        VisibilityToggle(Ic.search, "Search only", visibility == Visibility.SearchOnly, splitShape(top, bottom, start = false, end = false)) {
+            onChange(Visibility.SearchOnly)
+        }
+        VisibilityToggle(Ic.hide, "Hidden", visibility == Visibility.Hidden, splitShape(top, bottom, start = false)) {
+            onChange(Visibility.Hidden)
+        }
+    }
+}
+
+@Composable
+private fun VisibilityToggle(icon: ImageVector, label: String, checked: Boolean, shape: Shape, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = { onClick() },
+        shapes = ToggleButtonShapes(shape, splitShape(), splitShape()),
+        colors = ToggleButtonDefaults.colors(
+            containerColor = colors.surfaceBright,
+            contentColor = colors.onSurfaceVariant,
+            checkedContainerColor = colors.secondaryContainer,
+            checkedContentColor = colors.onSecondaryContainer,
+        ),
+        contentPadding = PaddingValues(0.dp),
+        modifier = Modifier.width(Sizes.Control).fillMaxHeight().semantics { role = Role.RadioButton },
+    ) { Icon(icon, label, Modifier.size(Sizes.Icon)) }
+}
+
+@Composable
+private fun LazyItemScope.AddAppButton(onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.animateItem().fillMaxWidth().padding(vertical = 12.dp).height(Sizes.Control),
+    ) {
+        Icon(Ic.add, null)
+        Spacer(Modifier.width(8.dp))
+        Text("Add app")
+    }
+}
+
+private const val AddKey = "add"
 
 @Composable
 private fun AppRow(app: App, shapes: ListItemShapes, onClick: () -> Unit) {

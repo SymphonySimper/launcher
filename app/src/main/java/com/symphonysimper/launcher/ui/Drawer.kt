@@ -78,6 +78,7 @@ import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.searchContacts
+import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.webSearch
 import com.symphonysimper.launcher.whatsApp
@@ -322,7 +323,7 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
             listOf(
                 MenuEntry(Ic.hide, "Hide") {
                     val prefs = LauncherApp.instance.prefs
-                    prefs.hidden = prefs.hidden + app.key
+                    prefs.setVisibility(app.key, Visibility.Hidden)
                 },
                 MenuEntry(Ic.info, "App info") { context.appInfo(app) },
             ),
