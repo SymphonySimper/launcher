@@ -8,6 +8,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -250,22 +252,24 @@ private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
     }
 }
 
+private val CellShape = RoundedCornerShape(20.dp)
+
 @Composable
 private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean = false) {
     val context = LocalContext.current
     val source = rememberLaunchSource()
     var menu by remember { mutableStateOf(false) }
+    val press = remember { MutableInteractionSource() }
     Box(modifier) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(if (highlight) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                .combinedClickable(onClick = { source.launch(app) }, onLongClick = { menu = true })
+                .background(if (highlight) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, CellShape)
+                .combinedClickable(press, indication = null, onLongClick = { menu = true }) { source.launch(app) }
                 .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AppIcon(app, Sizes.AppIcon, source.modifier, badge = true, themed = LauncherApp.instance.prefs.themedDrawer)
+            AppIcon(app, Sizes.AppIcon, source.modifier.indication(press, rememberSquish()), badge = true, themed = LauncherApp.instance.prefs.themedDrawer)
             Spacer(Modifier.height(10.dp))
             Text(
                 app.label,

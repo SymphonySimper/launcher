@@ -6,7 +6,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.text.format.DateFormat
 import androidx.compose.ui.Alignment
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.symphonysimper.launcher.calendarAppIntent
 import com.symphonysimper.launcher.calendarDayIntent
@@ -34,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -62,6 +68,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
@@ -76,6 +83,8 @@ fun Home(
     var canPullShade by remember { mutableStateOf(false) }
     var shadePulled by remember { mutableStateOf(false) }
     val windowInfo = LocalWindowInfo.current
+    val squish = rememberSquish()
+    val settle = rememberHomeSettle()
     LaunchedEffect(shadePulled) {
         if (!shadePulled) return@LaunchedEffect
         // SystemUI opens the shade asynchronously, so swipes still land on home for a moment after the
@@ -110,7 +119,7 @@ fun Home(
             Modifier.fillMaxSize().graphicsLayer {
                 val p = drawer.progress
                 translationY = -HomeLift.toPx() * p
-                scaleX = 1f - HomeShrink * p
+                scaleX = (1f - HomeShrink * p) * settle.value
                 scaleY = scaleX
                 // The open drawer covers home, and a layer at zero alpha isn't drawn at all.
                 alpha = if (p < 1f) 1f else 0f
@@ -125,9 +134,11 @@ fun Home(
                 ) {
                     dock.forEach { app ->
                         val source = rememberLaunchSource()
+                        val press = remember { MutableInteractionSource() }
                         AppIcon(
-                            app, Sizes.AppIcon, source.modifier,
-                            iconModifier = Modifier.clip(SquircleShape).clickable { source.launch(app) },
+                            app, Sizes.AppIcon, source.modifier.indication(press, squish),
+                            // combinedClickable only stops a long hold from counting as a tap when onLongClick is set.
+                            iconModifier = Modifier.combinedClickable(press, indication = null, onLongClick = {}) { source.launch(app) },
                             badge = true,
                             themed = LauncherApp.instance.prefs.themedDock,
                         )
@@ -153,6 +164,24 @@ fun Home(
 }
 
 private val ShadeOpenTimeout = 1.seconds
+
+private const val SettleFrom = 0.94f
+
+// Android starts the launcher as the home gesture ends, while the app's window is still shrinking away.
+@Composable
+private fun rememberHomeSettle(): Animatable<Float, AnimationVector1D> {
+    val settle = remember { Animatable(1f) }
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val scope = rememberCoroutineScope()
+    LifecycleStartEffect(spec) {
+        scope.launch {
+            settle.snapTo(SettleFrom)
+            settle.animateTo(1f, spec)
+        }
+        onStopOrDispose {}
+    }
+    return settle
+}
 
 private val HomeLift = 40.dp
 private const val HomeShrink = 0.04f

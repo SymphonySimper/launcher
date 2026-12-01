@@ -98,14 +98,14 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
 | `splitPill(start, end)` | The same idea for pills: fully round outside, 4dp at the join. Wallpaper page split button. | `SettingsActivity.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
-| `SquircleShape` | Clipping touch ripples on app icons, matching the icon shape. | `ui/Icons.kt` |
+| `SquircleShape` | The plate behind themed icons, matching the icon shape. | `ui/Icons.kt` |
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
 
 Buttons use Material's expressive press shapes so they squish when pressed: pass
 `shapes = IconButtonDefaults.shapes()` / `ButtonDefaults.shapes()`, and `ToggleButton` with
-`PillShapes`.
+`PillShapes`. App icons have no ripple. They squish instead (see Motion).
 
 ### Vocabulary
 
@@ -243,6 +243,14 @@ only for failures in `Actions.kt`, which runs outside Compose.
 - Springs can overshoot. Clamp where an overshoot would show something it shouldn't (the sheet stops
   at the top so wallpaper never peeks under the search bar).
 - Apps open with a clip reveal from their icon.
+- **App icons squish when pressed.** The icon and its badge shrink to 90% on a fast spatial spring
+  and spring back on release. Use `rememberSquish()` (`ui/Squish.kt`) as the indication on the
+  icon, with `indication = null` on the clickable, so a drawer cell's label stays still. No ripple
+  or grey overlay on icons.
+- Holding an app icon never opens the app when the finger lifts. Use `combinedClickable` with an
+  `onLongClick`, even an empty one on the dock.
+- **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size
+  with `defaultSpatialSpec`, while the system shrinks the app away. Scale only, no fade.
 - Menus fade and scale in over 160ms from where the arrow points.
 - The launcher's own screens open with `startWithPlainSplash`, on a plain window in the page's color, not the
   splash screen with the launcher's icon that Android shows for app launches.
