@@ -73,6 +73,15 @@ class MainActivity : ComponentActivity() {
         WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
     }
 
+    override fun onResume() {
+        super.onResume()
+        val prefs = LauncherApp.instance.prefs
+        if (!prefs.stayAwakeTileOffered) {
+            prefs.stayAwakeTileOffered = true
+            requestAddStayAwakeTile()
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         resetSignal++

@@ -13,12 +13,14 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.app.StatusBarManager
+import android.graphics.drawable.Icon
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
@@ -176,6 +178,15 @@ fun Context.expandNotifications() {
         val manager = getSystemService(StatusBarManager::class.java)
         StatusBarManager::class.java.getMethod("expandNotificationsPanel").invoke(manager)
     }
+}
+
+fun Context.requestAddStayAwakeTile() {
+    getSystemService(StatusBarManager::class.java)?.requestAddTileService(
+        ComponentName(this, StayAwakeTile::class.java),
+        getString(R.string.stay_awake_label),
+        Icon.createWithResource(this, R.drawable.ic_stay_awake),
+        mainExecutor,
+    ) { }
 }
 
 fun ComponentActivity.followPortraitOnly() {
