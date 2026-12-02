@@ -196,10 +196,12 @@ private var welcomeWaitsForHome = false
 
 // Android brings up the new home app as soon as it gets the role, which hides the welcome page.
 fun Context.reopenWelcomeAfterHomeRole() {
-    if (!welcomeWaitsForHome || !getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)) return
+    if (!welcomeWaitsForHome || !isHome()) return
     welcomeWaitsForHome = false
     openWelcome()
 }
+
+private fun Context.isHome() = getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
 
 private val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }
 
@@ -306,12 +308,13 @@ private fun Lead(icon: ImageVector) {
 }
 
 @Composable
-private fun NavRow(i: Int, n: Int, icon: ImageVector, title: String, onClick: () -> Unit) {
+private fun NavRow(i: Int, n: Int, icon: ImageVector, title: String, description: String? = null, onClick: () -> Unit) {
     SegmentedListItem(
         onClick = onClick,
         shapes = ListItemDefaults.segmentedShapes(i, n),
         colors = itemColors,
         leadingContent = { Lead(icon) },
+        supportingContent = description?.let { { Text(it) } },
         trailingContent = { Icon(Ic.chevron, null) },
     ) { Title(title) }
 }
@@ -351,18 +354,21 @@ private class Access(
     val askHome: () -> Unit,
     val askBadges: () -> Unit,
     val askContacts: () -> Unit,
-)
+) {
+    private val prefs get() = LauncherApp.instance.prefs
+    val badgesOn get() = prefs.badges && badges
+    val contactsOn get() = prefs.contacts && contacts
+}
 
 @Composable
 private fun rememberAccess(resumes: Int): Access {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
-    val roles = context.getSystemService(RoleManager::class.java)
 
     // The role dialog needs to know who is asking. It only learns that when started for a result.
     // If it's dismissed, or Android won't show it after two refusals, open the system's home app picker.
     val home = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (!roles.isRoleHeld(RoleManager.ROLE_HOME)) context.start(Intent(Settings.ACTION_HOME_SETTINGS))
+        if (!context.isHome()) context.start(Intent(Settings.ACTION_HOME_SETTINGS))
     }
     val contacts = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         prefs.contacts = it[Manifest.permission.READ_CONTACTS] == true
@@ -370,10 +376,10 @@ private fun rememberAccess(resumes: Int): Access {
     return remember(resumes) {
         val badgeService = ComponentName(context, BadgeService::class.java)
         Access(
-            isDefault = roles.isRoleHeld(RoleManager.ROLE_HOME),
+            isDefault = context.isHome(),
             badges = context.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(badgeService),
             contacts = context.hasContactsPermission(),
-            askHome = { home.launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME)) },
+            askHome = { home.launch(context.getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_HOME)) },
             askBadges = {
                 context.start(
                     Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
@@ -408,7 +414,7 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             if (!access.isDefault) {
                 Group {
-                    NavRow(0, 1, Ic.home, "Set as default launcher", access.askHome)
+                    NavRow(0, 1, Ic.home, "Set as default launcher", onClick = access.askHome)
                 }
                 Spacer(Modifier.height(12.dp))
             }
@@ -416,7 +422,7 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 NavRow(0, 4, Ic.image, "Wallpaper") { open(Page.Wallpaper) }
                 SwitchRow(1, 4, Ic.dock, "Themed dock icons", prefs.themedDock, { prefs.themedDock = it })
                 SwitchRow(2, 4, Ic.apps, "Themed drawer icons", prefs.themedDrawer, { prefs.themedDrawer = it })
-                SwitchRow(3, 4, Ic.bell, "Notification badges", prefs.badges && access.badges, { on ->
+                SwitchRow(3, 4, Ic.bell, "Notification badges", access.badgesOn, { on ->
                     prefs.badges = on
                     if (on && !access.badges) access.askBadges()
                 })
@@ -428,7 +434,7 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
             Group("Search") {
                 NavRow(0, 2, Ic.globe, "Search engine") { open(Page.Engine) }
-                SwitchRow(1, 2, Ic.person, "Contacts", prefs.contacts && access.contacts, { on ->
+                SwitchRow(1, 2, Ic.person, "Contacts", access.contactsOn, { on ->
                     if (on && !access.contacts) {
                         access.askContacts()
                     } else {
@@ -497,7 +503,8 @@ private fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val activity = LocalActivity.current
     val access = rememberAccess(resumes)
-    val askAgain = "On in your backup. Allow it on this phone."
+    fun about(wanted: Boolean, allowed: Boolean, usual: String) =
+        if (prefs.restoredFromAccount && wanted && !allowed) "On in your backup. Allow it on this phone." else usual
     val leave: () -> Unit = {
         welcomeWaitsForHome = false
         activity?.finish()
@@ -538,30 +545,21 @@ private fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                     welcomeWaitsForHome = true
                     access.askHome()
                 }
-                val contactsAgain = prefs.restoredFromAccount && prefs.contacts && !access.contacts
                 SetupRow(
                     1, 5, Ic.person, "Contacts in search",
-                    if (contactsAgain) askAgain else "Call or message people from search",
-                    prefs.contacts && access.contacts, access.askContacts,
+                    about(prefs.contacts, access.contacts, "Call or message people from search"),
+                    access.contactsOn, access.askContacts,
                 )
-                val badgesAgain = prefs.restoredFromAccount && prefs.badges && !access.badges
                 SetupRow(
                     2, 5, Ic.bell, "Notification badges",
-                    if (badgesAgain) askAgain else "A dot on apps with something new",
-                    prefs.badges && access.badges,
+                    about(prefs.badges, access.badges, "A dot on apps with something new"),
+                    access.badgesOn,
                 ) {
                     prefs.badges = true
                     access.askBadges()
                 }
                 StayAwakeTileRow(3, 5)
-                SegmentedListItem(
-                    onClick = { open(Page.Wallpaper) },
-                    shapes = ListItemDefaults.segmentedShapes(4, 5),
-                    colors = itemColors,
-                    leadingContent = { Lead(Ic.image) },
-                    supportingContent = { Text("Pebbles, or your own images") },
-                    trailingContent = { Icon(Ic.chevron, null) },
-                ) { Title("Wallpaper") }
+                NavRow(4, 5, Ic.image, "Wallpaper", "Pebbles, or your own images") { open(Page.Wallpaper) }
             }
         }
     }
