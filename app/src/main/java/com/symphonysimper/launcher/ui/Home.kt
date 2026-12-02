@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.text.format.DateFormat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
@@ -42,13 +43,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -128,6 +127,7 @@ fun Home(
                 onDragStopped = { drawer.release(it) },
             ),
     ) {
+        ClockScrim(drawer)
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 val p = drawer.progress
@@ -249,22 +249,14 @@ private fun Clock(modifier: Modifier) {
     val is24 = DateFormat.is24HourFormat(context)
     val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    val tones = LauncherApp.instance.wallpaper.tones
-    val darkText = tones.clock == Tone.Dark
-    val neutral = LocalTones.current
-    val color = if (darkText) neutral.neutral10 else neutral.neutral90
-    val halo = if (darkText) neutral.neutral90 else neutral.neutral10
-    val blur = with(LocalDensity.current) { ClockHalo.toPx() }
-    val shadow = if (tones.clockHalo) Shadow(halo.copy(alpha = HaloAlpha), blurRadius = blur) else Shadow.None
+    val color = toneColor(LauncherApp.instance.wallpaper.tones.clock)
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
-    // A blurred text shadow is redrawn every frame while home scales under the drawer.
-    // In an offscreen layer it's drawn once and the layer is reused.
-    Column(if (tones.clockHalo) modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else modifier) {
+    Column(modifier) {
         Text(
             time.format(now),
             color = color,
-            style = MaterialTheme.typography.displayLarge.copy(shadow = shadow),
+            style = MaterialTheme.typography.displayLarge,
             fontSize = 84.sp,
             lineHeight = 88.sp,
             letterSpacing = (-3).sp,
@@ -277,7 +269,7 @@ private fun Clock(modifier: Modifier) {
         Text(
             date.format(now),
             color = color,
-            style = TextStyle(shadow = shadow),
+            style = TextStyle.Default,
             fontSize = 19.sp,
             modifier = Modifier
                 .padding(start = DateIndent)
@@ -292,6 +284,29 @@ private fun Clock(modifier: Modifier) {
 
 private val ClockTapShape = RoundedCornerShape(16.dp)
 
-private val ClockHalo = 6.dp
+@Composable
+private fun toneColor(tone: Tone) = when (tone) {
+    Tone.Dark -> LocalTones.current.neutral10
+    Tone.Light -> LocalTones.current.neutral90
+}
 
-private const val HaloAlpha = 0.9f
+@Composable
+private fun ClockScrim(drawer: DrawerState) {
+    val tones = LauncherApp.instance.wallpaper.tones
+    if (!tones.clockScrim) return
+    val color = toneColor(if (tones.clock == Tone.Dark) Tone.Light else Tone.Dark)
+    val fade = remember(color) {
+        Brush.verticalGradient(*ScrimFade.map { (at, alpha) -> at to color.copy(alpha = alpha) }.toTypedArray())
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(ClockScrimHeight)
+            .graphicsLayer { alpha = if (drawer.progress < 1f) 1f else 0f }
+            .background(fade),
+    )
+}
+
+private val ClockScrimHeight = 300.dp
+
+private val ScrimFade = listOf(0f to 0.55f, 0.65f to 0.45f, 0.8f to 0.2f, 0.92f to 0.05f, 1f to 0f)

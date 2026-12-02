@@ -46,19 +46,20 @@ on the default colors.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
 wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're
-`neutral10` (dark) or `neutral90` (light) from `LocalTones`. A busy photo also gets a 6dp halo
-of the other one at 90%, so it can't swallow them. The halo sits in an offscreen layer, so the blur
-isn't redrawn while the drawer moves. The blur adds 10–20ms of render work to a cold start, so it's
-drawn only where it's needed.
+`neutral10` (dark) or `neutral90` (light) from `LocalTones`. Over a busy photo a soft scrim of the
+other one, 55% at the top edge and gone 300dp down, lies behind them (`ClockScrim`), so it can't
+swallow them. The scrim takes the opposite tone of the text. A dark scrim with light text turns a
+bright photo grey. It's one gradient that stays put while home moves, with no blur and no offscreen
+layer. Don't use a text shadow instead: it reads as a smudge around the letters.
 
-- Pebbles: dark text in light mode, light text in dark mode, no halo.
+- Pebbles: dark text in light mode, light text in dark mode, no scrim.
 - A photo the launcher set: `Wallpaper` measures the area behind the clock (`ClockArea`, in screen
   fractions, mapped through the 110% home zoom) when it sets the image, or the first time home
   shows a wallpaper it hasn't measured (`tonesFor`). It picks the color whose
-  worst 10% of pixels still contrast more. The halo stays off when even the worst 1% reach 4.5:1
+  worst 10% of pixels still contrast more. The scrim stays off when even the worst 1% reach 4.5:1
   (`ReadableContrast`). Move `ClockArea` if the clock moves.
 - Any other wallpaper: the system's `HINT_SUPPORTS_DARK_TEXT`, which judges the whole image, so it's
-  only a fallback. The halo is always on.
+  only a fallback. The scrim is always on.
 
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
 Pebbles wallpaper palette (see [Wallpaper](#wallpaper)) and the seeds of the basic colors
@@ -179,8 +180,8 @@ covers both with no seam.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
   as `SystemBarIcons()` does. On home they follow the wallpaper's top and bottom strips
   (`StatusBarArea`, `NavigationBarArea`), measured the same way as the clock (see [Color](#color)).
-  Once the drawer sheet reaches a bar, its icons follow dark mode again (`SystemBarIcons` in
-  `MainActivity.kt`).
+  Under the clock's scrim the status bar icons take the clock's tone. Once the drawer sheet reaches a
+  bar, its icons follow dark mode again (`SystemBarIcons` in `MainActivity.kt`).
 - **The navigation bar is always transparent**, 3-button navigation included. Call
   `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
   asks Android for a scrim behind the buttons, and asks again on every configuration change.
