@@ -207,11 +207,13 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
     val appResults = remember(searchable, query) { rankApps(searchable, query) }
     val contacts = rememberContacts(query)
     val url = remember(query) { webUrl(query) }
+    val answer = remember(query) { calculate(query) }
 
     fun onEnter() {
         when {
             query.isBlank() -> Unit
             url != null -> context.openUrl(url)
+            answer != null -> context.copy(answer)
             appResults.isNotEmpty() -> context.launch(appResults.first())
             contacts.isNotEmpty() -> context.openContact(contacts.first())
             else -> context.webSearch(query)
@@ -243,7 +245,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
                 clip = true
             },
         ) {
-            Drawer(apps = inDrawer, query = query, url = url, appResults = appResults, contacts = contacts, drawer = drawer)
+            Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, drawer = drawer)
         }
         SearchField(
             value = query,

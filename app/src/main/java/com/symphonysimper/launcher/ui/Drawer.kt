@@ -74,6 +74,7 @@ import com.symphonysimper.launcher.Contact
 import com.symphonysimper.launcher.ENGINES
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.appInfo
+import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openUrl
@@ -92,7 +93,7 @@ private const val TYPING_SETTLE_MS = 60L
 private val ResultsRise = 24.dp
 
 @Composable
-fun Drawer(apps: List<App>, query: String, url: Uri?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
+fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
     Surface(color = MaterialTheme.colorScheme.pageBackground, modifier = Modifier.fillMaxSize()) {
         val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace()
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
@@ -107,7 +108,7 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, appResults: List<App>, con
                 label = "search",
             ) { blank ->
                 if (blank) AppGrid(apps, drawer, bottom)
-                else Results(query, url, appResults, contacts, bottom)
+                else Results(query, url, answer, appResults, contacts, bottom)
             }
         }
     }
@@ -158,8 +159,9 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
 }
 
 @Composable
-private fun Results(query: String, url: Uri?, apps: List<App>, contacts: List<Contact>, bottom: Dp) {
+private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, contacts: List<Contact>, bottom: Dp) {
     val context = LocalContext.current
+    val enterOpensBottomRow = url != null || answer != null
     val browser = rememberAppIcon(rememberBrowserPackage())
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
@@ -168,7 +170,7 @@ private fun Results(query: String, url: Uri?, apps: List<App>, contacts: List<Co
                 .padding(start = 12.dp, end = 12.dp, bottom = bottom),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            WebRow(query, browser, highlight = url == null && apps.isEmpty() && contacts.isEmpty())
+            WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
             if (contacts.isNotEmpty()) {
                 val whatsApp = rememberAppIcon("com.whatsapp")
                 val phone = rememberAppIcon(remember { context.getSystemService(TelecomManager::class.java).defaultDialerPackage })
@@ -178,7 +180,7 @@ private fun Results(query: String, url: Uri?, apps: List<App>, contacts: List<Co
                             contact = contact,
                             whatsAppIcon = whatsApp,
                             phoneIcon = phone,
-                            highlight = url == null && apps.isEmpty() && i == contacts.lastIndex,
+                            highlight = !enterOpensBottomRow && apps.isEmpty() && i == contacts.lastIndex,
                             top = i == 0,
                             bottom = i == contacts.lastIndex,
                             onOpen = { context.openContact(contact) },
@@ -190,11 +192,12 @@ private fun Results(query: String, url: Uri?, apps: List<App>, contacts: List<Co
             }
             apps.chunked(COLUMNS).forEach { row ->
                 Row(Modifier.fillMaxWidth()) {
-                    row.forEach { AppCell(it, Modifier.weight(1f), highlight = url == null && it === apps.first()) }
+                    row.forEach { AppCell(it, Modifier.weight(1f), highlight = !enterOpensBottomRow && it === apps.first()) }
                     repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
             if (url != null) UrlRow(query.trim(), browser) { context.openUrl(url) }
+            else if (answer != null) AnswerRow(answer) { context.copy(answer) }
         }
     }
 }
@@ -258,6 +261,19 @@ private fun UrlRow(text: String, browser: ImageBitmap?, onClick: () -> Unit) {
         Text(
             "Open $text",
             style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun AnswerRow(answer: String, onClick: () -> Unit) {
+    Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
+        Text(
+            "= $answer",
+            style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

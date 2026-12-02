@@ -13,6 +13,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Context
@@ -95,6 +97,9 @@ fun calendarDayIntent(time: Long) =
     Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath(time.toString()).build())
 
 fun calendarAppIntent(): Intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
+
+fun Context.copy(text: String) =
+    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(text, text))
 
 fun Context.appInfo(app: App) =
     getSystemService(LauncherApps::class.java).startAppDetailsActivity(app.component, app.user, null, null)

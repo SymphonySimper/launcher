@@ -150,10 +150,15 @@ covers both with no seam.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). Its gap above the gesture bar shrinks when the keyboard is up
   (`searchBarBottom()`).
-- **Results grow upwards.** Order from the top: web search, contacts, then apps nearest the thumb.
-  Contacts run best match last, so the best one sits nearest the thumb. The best match is
-  highlighted with `secondaryContainer`, because Enter opens it. When nothing else matches, the web
-  search row lights up, since Enter searches the web.
+- **Results grow upwards.** Order from the top: web search, contacts, apps, then a link or an answer
+  nearest the thumb. Contacts run best match last, so the best one sits nearest the thumb. The best
+  match is highlighted with `secondaryContainer`, because Enter opens it. A link or an answer takes
+  the highlight when there is one. When nothing else matches, the web search row lights up, since
+  Enter searches the web.
+- **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
+  (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
+  drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
+  take an expression, so nothing opens it.
 - **Muscle memory.** Things stay in the same place: Call is always the last piece of a contact row,
   even when WhatsApp is missing.
 - **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
