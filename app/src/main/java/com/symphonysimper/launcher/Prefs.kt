@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
+import com.symphonysimper.launcher.Storage.BackedUp
+import com.symphonysimper.launcher.Storage.Local
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
@@ -15,6 +17,8 @@ const val CENTERED = 0.5f
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
+private enum class Storage { Local, BackedUp }
+
 class Prefs(context: Context) {
     private val backup = BackupManager(context)
     val sp: SharedPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
@@ -22,15 +26,15 @@ class Prefs(context: Context) {
     var initialized by bool("initialized", false)
     var welcomed by bool("welcomed", initialized)
     var restoredFromAccount by bool("restored_from_account", false)
-    var dock by stringList("dock")
-    var hidden by stringSet("hidden")
-    var searchOnly by stringSet("search_only")
-    var badges by bool("badges", true)
-    var contacts by bool("contacts", false)
-    var engine by string("engine", "google")
-    var customUrl by string("custom_url", "")
-    var wallpaperImages by bool("wallpaper_images", false)
-    var sameImage by bool("same_image", false)
+    var dock by stringList("dock", BackedUp)
+    var hidden by stringSet("hidden", BackedUp)
+    var searchOnly by stringSet("search_only", BackedUp)
+    var badges by bool("badges", true, BackedUp)
+    var contacts by bool("contacts", false, BackedUp)
+    var engine by string("engine", "google", BackedUp)
+    var customUrl by string("custom_url", "", BackedUp)
+    var wallpaperImages by bool("wallpaper_images", false, BackedUp)
+    var sameImage by bool("same_image", false, BackedUp)
     var wallpaperVersion by int("wallpaper_version", 0)
     var lightPan by float("light_pan", CENTERED)
     var darkPan by float("dark_pan", CENTERED)
@@ -40,8 +44,8 @@ class Prefs(context: Context) {
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
     var clockHalo by bool("clock_halo", true)
     var tonesFor by string("tones_for", "")
-    var portraitOnly by bool("portrait_only", true)
-    var themedDock by bool("themed_dock", true)
+    var portraitOnly by bool("portrait_only", true, BackedUp)
+    var themedDock by bool("themed_dock", true, BackedUp)
 
     init {
         if (!sp.contains("welcomed")) sp.edit { putBoolean("welcomed", welcomed) }
@@ -110,28 +114,29 @@ class Prefs(context: Context) {
 
     private fun JSONArray.strings() = List(length()) { getString(it) }
 
-    private fun bool(key: String, default: Boolean) =
-        pref(key, sp.getBoolean(key, default)) { putBoolean(key, it) }
+    private fun bool(key: String, default: Boolean, storage: Storage = Local) =
+        pref(key, storage, sp.getBoolean(key, default)) { putBoolean(key, it) }
 
     private fun int(key: String, default: Int) =
-        pref(key, sp.getInt(key, default)) { putInt(key, it) }
+        pref(key, Local, sp.getInt(key, default)) { putInt(key, it) }
 
     private fun float(key: String, default: Float) =
-        pref(key, sp.getFloat(key, default)) { putFloat(key, it) }
+        pref(key, Local, sp.getFloat(key, default)) { putFloat(key, it) }
 
-    private fun string(key: String, default: String) =
-        pref(key, sp.getString(key, default) ?: default) { putString(key, it) }
+    private fun string(key: String, default: String, storage: Storage = Local) =
+        pref(key, storage, sp.getString(key, default) ?: default) { putString(key, it) }
 
-    private fun stringSet(key: String) =
-        pref(key, sp.getStringSet(key, null)?.toSet() ?: emptySet()) { putStringSet(key, it) }
+    private fun stringSet(key: String, storage: Storage) =
+        pref(key, storage, sp.getStringSet(key, null)?.toSet() ?: emptySet()) { putStringSet(key, it) }
 
-    private fun stringList(key: String) =
-        pref(key, sp.getString(key, null)?.let { JSONArray(it).strings() } ?: emptyList()) {
+    private fun stringList(key: String, storage: Storage) =
+        pref(key, storage, sp.getString(key, null)?.let { JSONArray(it).strings() } ?: emptyList()) {
             putString(key, JSONArray(it).toString())
         }
 
     private fun <T> pref(
         key: String,
+        storage: Storage,
         initial: T,
         write: SharedPreferences.Editor.(T) -> Unit,
     ) = object : ReadWriteProperty<Any?, T> {
@@ -141,7 +146,7 @@ class Prefs(context: Context) {
             if (state.value == value) return
             state.value = value
             sp.edit { write(value) }
-            backup.dataChanged()
+            if (storage == BackedUp) backup.dataChanged()
         }
     }
 }
