@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher
 
+import android.app.backup.BackupManager
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +17,7 @@ const val CENTERED = 0.5f
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
 class Prefs(context: Context) {
+    private val backup = BackupManager(context)
     val sp: SharedPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
 
     var initialized by bool("initialized", false)
@@ -94,6 +96,7 @@ class Prefs(context: Context) {
             wallpaperImages = w.optString("source") == "images"
             sameImage = w.optBoolean("sameImageForBoth", sameImage)
         }
+        initialized = true
     }
 
     fun visibility(key: String) = when (key) {
@@ -140,6 +143,7 @@ class Prefs(context: Context) {
             if (state.value == value) return
             state.value = value
             sp.edit { write(value) }
+            backup.dataChanged()
         }
     }
 }
