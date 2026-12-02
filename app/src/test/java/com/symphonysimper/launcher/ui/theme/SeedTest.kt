@@ -73,6 +73,13 @@ class SeedTest {
         assertEquals(listOf(blue, yellow), distinctSeeds(listOf(blue, yellow)))
     }
 
+    @Test fun grayWallpaperColorsAreNotSeeds() {
+        val white = 0xFFFFFFFF.toInt()
+        val gray = 0xFF777777.toInt()
+        val black = 0xFF000000.toInt()
+        assertEquals(listOf(blue), distinctSeeds(listOf(white, blue, gray, black)))
+    }
+
     private fun assertRoles(
         scheme: ColorScheme,
         primary: Long, onPrimary: Long, primaryContainer: Long, secondaryContainer: Long, onSecondaryContainer: Long,

@@ -87,11 +87,12 @@ private fun Hct.color(tone: Int) = Color(tone(tone.toDouble()))
 fun distinctSeeds(colors: List<Int>): List<Int> {
     val hues = mutableListOf<Double>()
     return colors.filter { color ->
-        val hue = Hct.of(color).hue
-        val distinct = hues.none { abs((hue - it + 540) % 360 - 180) < MinHueGap }
-        if (distinct) hues += hue
+        val seed = Hct.of(color)
+        val distinct = seed.chroma >= MinChroma && hues.none { abs((seed.hue - it + 540) % 360 - 180) < MinHueGap }
+        if (distinct) hues += seed.hue
         distinct
     }
 }
 
+private const val MinChroma = 5.0
 private const val MinHueGap = 15.0

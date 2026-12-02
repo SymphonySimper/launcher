@@ -246,7 +246,8 @@ Reuse these before building anything new.
 - **Colors** (`ColorsPage`): a System radio row, then swatch cards, Wallpaper colors and Basic colors,
   four to a row. A swatch is a `Control` circle: primary on top, secondary and tertiary below. The
   chosen one shrinks inside a 3dp `primary` ring on `fastSpatialSpec`. Wallpaper colors with nearly
-  the same hue are shown once, since they'd make the same scheme.
+  the same hue are shown once, since they'd make the same scheme. Near grays are left out, since they
+  have no hue to build one from.
 - `AppListPage`: searchable app list with the search field at the bottom.
 - A page that collects apps (Dock, Hidden apps) lists only the apps it holds, ending in an
   `AddAppButton`. That opens `AddAppPage`, a picker of the apps it can still take. Each held app
