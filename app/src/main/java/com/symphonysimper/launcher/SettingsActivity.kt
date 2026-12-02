@@ -749,7 +749,6 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val notify = LocalNotify.current
     val wallpaper = LauncherApp.instance.wallpaper
-    val scope = rememberCoroutineScope()
     val ours = remember(resumes, prefs.wallpaperId) { wallpaper.isOurs }
     var showDark by rememberSaveable { mutableStateOf(context.isDarkMode()) }
     var images by rememberSaveable { mutableStateOf(prefs.wallpaperImages) }
@@ -759,7 +758,6 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     val darkPan = rememberSaveable { mutableFloatStateOf(prefs.darkPan) }
     val panOf = { dark: Boolean -> if (dark) darkPan else lightPan }
     val moved by remember { derivedStateOf { lightPan.floatValue != prefs.lightPan || darkPan.floatValue != prefs.darkPan } }
-    var applying by remember { mutableStateOf(false) }
     val linked = images && sameImage
     val slotDark = showDark && !linked
 
@@ -835,18 +833,16 @@ private fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
                     RoundButton(Ic.edit, "$verb $what", size = Sizes.ControlLarge, shape = splitPill(start = false), onClick = pick)
                 }
             }
-            if ((!ours || changed) && ready && !applying) {
+            if ((!ours || changed) && ready) {
                 RoundButton(
                     Ic.check, "Set wallpaper",
                     size = Sizes.ControlLarge,
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
-                    applying = true
-                    scope.launch {
-                        if (!wallpaper.set(images, sameImage, lightPan.floatValue, darkPan.floatValue)) notify("Couldn't set the wallpaper")
-                        applying = false
-                    }
+                    wallpaper.set(images, sameImage, lightPan.floatValue, darkPan.floatValue)
+                    context.goHome()
+                    activity?.finish()
                 }
             }
         }

@@ -210,7 +210,10 @@ Reuse these before building anything new.
   The chosen piece fills with `secondaryContainer` and rounds to 24dp on every corner.
 - Wallpaper page controls: `RoundButton`, `SourcePicker`, `SlotPicker`, `PillToggle`, `SourceButton`. The single
   `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while the
-  current wallpaper isn't the one the launcher set. It hides once it is.
+  current wallpaper isn't the one the launcher set. It hides once it is. Tapping it goes straight
+  home while the wallpaper is set in the background. New colors re-theme the phone and relaunch
+  whatever is on screen. On Motorola's Android 13, a home swipe during that relaunch can freeze the
+  whole display.
 - A photo preview pans sideways under the finger (`PannedImage`). There are no zoom or crop handles.
   Each image keeps its own position, which `Wallpaper` uses to crop it. A new image starts centered.
   Only the empty "Choose an image" preview takes a tap. A ripple over a full-screen photo doubled

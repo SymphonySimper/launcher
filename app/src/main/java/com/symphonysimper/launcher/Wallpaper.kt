@@ -121,7 +121,15 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     fun pan(dark: Boolean) = if (dark) prefs.darkPan else prefs.lightPan
 
-    suspend fun set(images: Boolean, sameImage: Boolean, lightPan: Float, darkPan: Float) = withContext(worker) {
+    fun set(images: Boolean, sameImage: Boolean, lightPan: Float, darkPan: Float) {
+        scope.launch {
+            install(images, sameImage, lightPan, darkPan).onFailure {
+                withContext(Dispatchers.Main) { context.toast("Couldn't set the wallpaper") }
+            }
+        }
+    }
+
+    private fun install(images: Boolean, sameImage: Boolean, lightPan: Float, darkPan: Float) =
         runCatching {
             val picked = listOf(false, true).count { draft(it).renameTo(photo(it)) }
             val moved = lightPan != prefs.lightPan || darkPan != prefs.darkPan
@@ -131,8 +139,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
             prefs.wallpaperImages = images
             prefs.sameImage = sameImage
             show(Takeover.Always)
-        }.isSuccess
-    }
+        }
 
     private class Shown(val key: String, val photo: File?, val pan: Float, val dark: Boolean)
 

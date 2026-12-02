@@ -42,6 +42,10 @@ const val WHATSAPP_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.profile"
 
 fun Context.toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
+fun Context.goHome() = startActivity(
+    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+)
+
 fun Context.start(intent: Intent, options: Bundle? = null) {
     try {
         startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
