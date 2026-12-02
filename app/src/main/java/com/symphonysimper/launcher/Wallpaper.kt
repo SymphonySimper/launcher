@@ -21,6 +21,9 @@ import android.view.Display
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.luminance
+import com.symphonysimper.launcher.ui.theme.Tones
+import com.symphonysimper.launcher.ui.theme.tones
 import java.io.File
 import java.io.InputStream
 import kotlin.math.ceil
@@ -190,12 +193,13 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return runCatching {
             val decoder = BitmapRegionDecoder.newInstance(shown.photo.path)
             try {
+                val text = tones(context, prefs.seedColor)
                 val clock = luminanceBehind(decoder, crop, ClockArea)
-                val clockTone = clock.bestTone()
+                val clockTone = clock.bestTone(text)
                 WallpaperTones(
                     clock = clockTone,
-                    statusBar = luminanceBehind(decoder, crop, StatusBarArea).bestTone(),
-                    clockHalo = clock.contrastWith(clockTone, ignoring = HaloOutliers) < ReadableContrast,
+                    statusBar = luminanceBehind(decoder, crop, StatusBarArea).bestTone(text),
+                    clockHalo = clock.contrastWith(clockTone, text, ignoring = HaloOutliers) < ReadableContrast,
                 )
             } finally {
                 decoder.recycle()
@@ -219,15 +223,15 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return FloatArray(pixels.size) { Color.luminance(pixels[it]) }.apply { sort() }
     }
 
-    private fun FloatArray.bestTone() =
-        if (contrastWith(Tone.Dark, ignoring = ToneOutliers) > contrastWith(Tone.Light, ignoring = ToneOutliers)) Tone.Dark else Tone.Light
+    private fun FloatArray.bestTone(text: Tones) =
+        if (contrastWith(Tone.Dark, text, ToneOutliers) > contrastWith(Tone.Light, text, ToneOutliers)) Tone.Dark else Tone.Light
 
-    private fun FloatArray.contrastWith(text: Tone, ignoring: Float): Float {
+    private fun FloatArray.contrastWith(tone: Tone, text: Tones, ignoring: Float): Float {
         val skipped = (size * ignoring).toInt()
-        return if (text == Tone.Dark) {
-            contrast(this[skipped], Color.luminance(context.getColor(android.R.color.system_neutral1_900)))
+        return if (tone == Tone.Dark) {
+            contrast(this[skipped], text.neutral10.luminance())
         } else {
-            contrast(Color.luminance(context.getColor(android.R.color.system_neutral1_100)), this[size - 1 - skipped])
+            contrast(text.neutral90.luminance(), this[size - 1 - skipped])
         }
     }
 

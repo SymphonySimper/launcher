@@ -73,7 +73,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Density
@@ -92,6 +91,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
+import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 class LaunchSource(private val view: View) {
@@ -147,8 +147,9 @@ fun AppIcon(
             }
         if (mono != null) {
             val dark = isSystemInDarkTheme()
-            val background = colorResource(if (dark) android.R.color.system_neutral1_800 else android.R.color.system_accent1_100)
-            val foreground = colorResource(if (dark) android.R.color.system_accent1_100 else android.R.color.system_neutral2_700)
+            val tones = LocalTones.current
+            val background = if (dark) tones.neutral20 else tones.primary90
+            val foreground = if (dark) tones.primary90 else tones.neutralVariant30
             Image(
                 mono,
                 contentDescription = null,

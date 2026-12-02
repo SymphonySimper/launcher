@@ -52,7 +52,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +70,7 @@ import com.symphonysimper.launcher.calendarDayIntent
 import com.symphonysimper.launcher.clockIntent
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.openDockSettings
+import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Sizes
 import java.text.SimpleDateFormat
 import kotlin.math.roundToInt
@@ -251,8 +251,9 @@ private fun Clock(modifier: Modifier) {
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
     val tones = LauncherApp.instance.wallpaper.tones
     val darkText = tones.clock == Tone.Dark
-    val color = colorResource(if (darkText) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_100)
-    val halo = colorResource(if (darkText) android.R.color.system_neutral1_100 else android.R.color.system_neutral1_900)
+    val neutral = LocalTones.current
+    val color = if (darkText) neutral.neutral10 else neutral.neutral90
+    val halo = if (darkText) neutral.neutral90 else neutral.neutral10
     val blur = with(LocalDensity.current) { ClockHalo.toPx() }
     val shadow = if (tones.clockHalo) Shadow(halo.copy(alpha = HaloAlpha), blurRadius = blur) else Shadow.None
     val clockSource = rememberLaunchSource()
