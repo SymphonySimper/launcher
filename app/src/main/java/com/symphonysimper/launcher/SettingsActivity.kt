@@ -39,7 +39,6 @@ import kotlin.math.ceil
 import kotlin.math.max
 import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.ui.theme.isDark
-import android.app.StatusBarManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
@@ -442,9 +441,6 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
                     }
                 })
             }
-            Group("Quick Settings") {
-                StayAwakeTileRow(0, 1)
-            }
             Group("Backup") {
                 NavRow(0, 2, Ic.download, "Back up settings") { export.launch("launcher-backup.json") }
                 NavRow(1, 2, Ic.upload, "Restore settings") { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
@@ -452,22 +448,6 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
             Spacer(Modifier.height(24.dp))
             Group {
                 NavRow(0, 1, Ic.bug, "Report a bug") { context.reportBug() }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StayAwakeTileRow(i: Int, n: Int) {
-    val context = LocalContext.current
-    val notify = LocalNotify.current
-    SetupRow(i, n, Ic.coffee, "Stay awake", "Keeps the screen on until you lock the phone", LauncherApp.instance.prefs.stayAwakeTileAdded) {
-        context.requestAddStayAwakeTile { result ->
-            when (result) {
-                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> notify("Stay awake is in Quick Settings now")
-                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> notify("Stay awake is already in Quick Settings")
-                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
-                else -> notify("Couldn't add it from here. Edit Quick Settings and drag Stay awake in.")
             }
         }
     }
@@ -541,25 +521,24 @@ private fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
             Group {
-                SetupRow(0, 5, Ic.home, "Set as default launcher", "Press Home to come back here", access.isDefault) {
+                SetupRow(0, 4, Ic.home, "Set as default launcher", "Press Home to come back here", access.isDefault) {
                     welcomeWaitsForHome = true
                     access.askHome()
                 }
                 SetupRow(
-                    1, 5, Ic.person, "Contacts in search",
+                    1, 4, Ic.person, "Contacts in search",
                     about(prefs.contacts, access.contacts, "Call or message people from search"),
                     access.contactsOn, access.askContacts,
                 )
                 SetupRow(
-                    2, 5, Ic.bell, "Notification badges",
+                    2, 4, Ic.bell, "Notification badges",
                     about(prefs.badges, access.badges, "A dot on apps with something new"),
                     access.badgesOn,
                 ) {
                     prefs.badges = true
                     access.askBadges()
                 }
-                StayAwakeTileRow(3, 5)
-                NavRow(4, 5, Ic.image, "Wallpaper", "Pebbles, or your own images") { open(Page.Wallpaper) }
+                NavRow(3, 4, Ic.image, "Wallpaper", "Pebbles, or your own images") { open(Page.Wallpaper) }
             }
         }
     }

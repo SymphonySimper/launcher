@@ -200,16 +200,15 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
-- A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
-  awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and a trailing
-  add icon instead of a chevron, and the whole row adds it. Once it's added, the row stops being
-  tappable and the icon becomes a `primary` check. Stay awake gives every result a snackbar, except
-  the user saying no. On the welcome page the check is the only feedback.
+- A row that asks Android for something (`SetupRow`, the welcome checklist) is not a `NavRow`. It
+  has a one-line description and a trailing add icon instead of a chevron, and the whole row adds
+  it. Once it's done, the row stops being tappable and the icon becomes a `primary` check. The
+  check is the only feedback.
 - **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
-  checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake) and a Wallpaper row with a
+  checklist of `SetupRow`s (default launcher, contacts, badges) and a Wallpaper row with a
   chevron. Done is the page's one `primary` button, full width and lifted by `ThumbLift`. Done or
-  back closes it. It takes the place of home's one-time Stay awake tile prompt. Android brings up the
-  new home app as soon as it gets the role, so home reopens the welcome page once after that.
+  back closes it. Android brings up the new home app as soon as it gets the role, so home reopens
+  the welcome page once after that.
 - When the settings came back from the Google account backup, a "Settings restored" card leads the
   welcome page. A row whose setting was on in the backup, but which Android hasn't allowed on this
   phone yet, says "On in your backup. Allow it on this phone."
@@ -235,8 +234,7 @@ Reuse these before building anything new.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page is grouped by what a setting changes: **Wallpaper & style** (wallpaper, themed
-  icons, badges), **Home & drawer** (dock, hidden apps, orientation), **Search**, **Quick Settings**
-  (the Stay awake tile), **Backup**. A
+  icons, badges), **Home & drawer** (dock, hidden apps, orientation), **Search**, **Backup**. A
   one-off action that fits no group stands alone without a header: Set as default launcher at the
   top (only while it isn't), Report a bug at the bottom. No catch-all "More" or "General" group, and
   no two rows with the same title.

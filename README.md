@@ -20,8 +20,6 @@
 - **Notification dots** on apps that have notifications, with no counts and no red.
 - **Themed icons** in the dock and the drawer, the way Pixel does them.
 - **Hidden apps**, kept out of the drawer. Each one can still show up in search, or stay out of it too.
-- **Stay awake,** a Quick Settings tile that keeps the screen on until you lock the phone. A
-  notification shows while it's on, with a button to turn it off.
 - **Pebbles,** a wallpaper that switches with light and dark mode. You can also pick your own light and dark images.
 - **Back up and restore** your settings to a file. With Android backup on, they also come back on
   their own when you install Launcher on a new phone.
@@ -59,7 +57,6 @@ This launcher borrows ideas from these open-source apps:
 
 - [Lawnchair](https://github.com/LawnchairLauncher/lawnchair): the home screen and long-press menus
 - [KISS](https://github.com/Neamar/KISS): search as the main way to open apps and contacts
-- [Coffee](https://github.com/mueller-ma/Coffee): the Stay awake tile and its notification
 - [Doodle](https://github.com/patzly/doodle-android): the light and dark live wallpaper
 
 ## License

@@ -11,7 +11,6 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 const val MAX_DOCK = 4
-const val DEFAULT_TIMEOUT = 60_000
 const val CENTERED = 0.5f
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
@@ -41,11 +40,6 @@ class Prefs(context: Context) {
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
     var clockHalo by bool("clock_halo", true)
     var tonesFor by string("tones_for", "")
-    var stayAwake by bool("stay_awake", false)
-    var savedTimeout by int("saved_timeout", DEFAULT_TIMEOUT)
-    var stayAwakeTileOffered by bool("stay_awake_tile_offered", false)
-    var stayAwakeTileAdded by bool("stay_awake_tile_added", false)
-    var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true)
     var themedDock by bool("themed_dock", true)
     var themedDrawer by bool("themed_drawer", false)

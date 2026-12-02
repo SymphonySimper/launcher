@@ -19,7 +19,6 @@ class LauncherApp : Application() {
         apps.start()
         wallpaper = Wallpaper(this, prefs)
         wallpaper.follow()
-        StayAwake.resume(this)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
