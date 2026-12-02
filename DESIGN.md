@@ -177,7 +177,7 @@ Reuse these before building anything new.
   when not.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
-  the arrow. Home's menu (long-press empty space) is Launcher settings and System settings. An app
+  the arrow. Home's menu (long-press empty space) is Launcher settings. An app
   icon's menu ends with App info, so it's always in the same place: Edit dock then App info on the
   dock (Edit dock opens settings on the Dock page), Hide then App info in the drawer.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with

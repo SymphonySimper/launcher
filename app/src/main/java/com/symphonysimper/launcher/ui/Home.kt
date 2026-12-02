@@ -80,7 +80,6 @@ fun Home(
     dock: List<App>,
     drawer: DrawerState,
     onLauncherSettings: () -> Unit,
-    onSystemSettings: () -> Unit,
 ) {
     var menuAt by remember { mutableStateOf(Offset.Zero) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -150,10 +149,7 @@ fun Home(
             Box(Modifier.offset { IntOffset(menuAt.x.roundToInt(), menuAt.y.roundToInt()) }) {
                 LauncherMenu(
                     menuOpen,
-                    listOf(
-                        MenuEntry(Ic.tune, "Launcher settings", onLauncherSettings),
-                        MenuEntry(Ic.settings, "System settings", onSystemSettings),
-                    ),
+                    listOf(MenuEntry(Ic.tune, "Launcher settings", onLauncherSettings)),
                     arrow = false,
                     onDismiss = { menuOpen = false },
                 )

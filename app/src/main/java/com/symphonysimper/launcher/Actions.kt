@@ -23,7 +23,6 @@ import android.app.StatusBarManager
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
-import android.provider.Settings
 import android.widget.Toast
 import androidx.core.net.toUri
 import android.net.Uri
@@ -159,8 +158,6 @@ fun Context.whatsApp(contact: Contact) {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
     )
 }
-
-fun Context.openSystemSettings() = start(Intent(Settings.ACTION_SETTINGS))
 
 fun Context.reportBug() {
     val url = "https://github.com/SymphonySimper/launcher/issues/new".toUri().buildUpon()
