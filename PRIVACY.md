@@ -1,6 +1,6 @@
 # Privacy policy
 
-Launcher, by SymphonySimper. Last updated 28 November 2026.
+Launcher, by SymphonySimper. Last updated 2 December 2026.
 
 Launcher doesn't collect, store or share any of your data. It has no internet permission, no
 accounts, no analytics and no ads, so nothing it sees can leave your phone through it.
@@ -18,8 +18,9 @@ You can turn contacts and badges off in the launcher's settings or in Android's 
 ## Settings
 
 Your launcher settings (dock, hidden apps and so on) are stored on your phone. If you use **Back up
-settings**, they're saved to a file you choose. If Android backup is on, Android may include them in
-your Google account's backup.
+settings**, they're saved to a file you choose. If backup is on in Android's settings, Android saves
+them in your Google account's backup. Launcher doesn't send them anywhere itself. Wallpaper photos
+aren't included.
 
 ## Other apps
 

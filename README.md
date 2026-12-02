@@ -23,7 +23,8 @@
 - **Stay awake,** a Quick Settings tile that keeps the screen on until you lock the phone. A
   notification shows while it's on, with a button to turn it off.
 - **Pebbles,** a wallpaper that switches with light and dark mode. You can also pick your own light and dark images.
-- **Back up and restore** your settings to a file.
+- **Back up and restore** your settings to a file. With Android backup on, they also come back on
+  their own when you install Launcher on a new phone.
 - **No internet access.** The launcher doesn't have the permission, so it can't track you or show ads.
 
 Needs Android 13 or newer.
