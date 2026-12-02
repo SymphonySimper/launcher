@@ -184,6 +184,8 @@ covers both with no seam.
 - **The navigation bar is always transparent**, 3-button navigation included. Call
   `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
   asks Android for a scrim behind the buttons, and asks again on every configuration change.
+- An activity that only asks Android for something uses `Theme.Launcher.Invisible`. The platform's
+  translucent theme paints black bars that slide with the window.
 
 ## Components
 
