@@ -192,8 +192,8 @@ Reuse these before building anything new.
   The dot and its notch pop in on `fastSpatialSpec` and shrink away on `fastEffectsSpec`.
   With `themed = true` it shows the app's monochrome layer the way Pixel does: `system_accent1_100`
   behind `system_neutral2_700` in light, `system_neutral1_800` behind `system_accent1_100` in dark.
-  Apps without one keep their normal icon. Settings turn it on for the dock (default) and the drawer
-  (off by default); only the icons shown themed are loaded.
+  Apps without one keep their normal icon. Only the dock can be themed (on by default), and only
+  its icons are loaded themed.
 - `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
   a clip reveal from that icon.
 - Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Where a piece opens another app
