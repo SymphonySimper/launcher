@@ -1,0 +1,88 @@
+package com.symphonysimper.launcher.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.ui.Ic
+
+internal val itemColors @Composable get() = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
+
+@Composable
+private fun SectionHeader(text: String, modifier: Modifier) =
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
+
+@Composable
+internal fun Group(header: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    if (header != null) SectionHeader(header, Modifier.padding(start = 28.dp, top = 18.dp, bottom = 8.dp))
+    Column(
+        Modifier.padding(horizontal = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        content = content,
+    )
+}
+
+@Composable
+internal fun Lead(icon: ImageVector) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
+}
+
+@Composable
+internal fun NavRow(i: Int, n: Int, icon: ImageVector, title: String, description: String? = null, onClick: () -> Unit) {
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.segmentedShapes(i, n),
+        colors = itemColors,
+        leadingContent = { Lead(icon) },
+        supportingContent = description?.let { { Text(it) } },
+        trailingContent = { Icon(Ic.chevron, null) },
+    ) { Title(title) }
+}
+
+@Composable
+internal fun SwitchRow(
+    i: Int,
+    n: Int,
+    icon: ImageVector,
+    title: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    // Plain onClick, not the checked variant: that one tints the whole row when on.
+    SegmentedListItem(
+        onClick = { onChange(!checked) },
+        shapes = ListItemDefaults.segmentedShapes(i, n),
+        colors = itemColors,
+        leadingContent = { Lead(icon) },
+        trailingContent = { MonoSwitch(checked) },
+    ) { Title(title) }
+}
+
+@Composable
+private fun MonoSwitch(checked: Boolean) = Switch(
+    checked = checked,
+    onCheckedChange = null,
+    thumbContent = if (checked) {
+        { Icon(Ic.check, null, Modifier.size(SwitchDefaults.IconSize)) }
+    } else null,
+)

@@ -97,7 +97,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 |---|---|---|
 | Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
 | `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
-| `splitPill(start, end)` | The same idea for pills: fully round outside, 4dp at the join. Wallpaper page split button. | `SettingsActivity.kt` |
+| `splitPill(start, end)` | The same idea for pills: fully round outside, 4dp at the join. Wallpaper page split button. | `settings/WallpaperControls.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
 | `SquircleShape` | The plate behind themed icons, matching the icon shape. | `ui/Icons.kt` |
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
@@ -205,7 +205,7 @@ Reuse these before building anything new.
   (WhatsApp, Phone, browser), show that app's own icon, with an `Ic` fallback if it
   isn't installed.
 
-**Settings (`SettingsActivity.kt`)**
+**Settings (`settings/`)**
 - `PageScaffold`: page background, large collapsing top app bar, back button, optional bottom bar.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on

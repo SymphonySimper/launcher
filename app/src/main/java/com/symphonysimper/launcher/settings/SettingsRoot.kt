@@ -1,0 +1,129 @@
+package com.symphonysimper.launcher.settings
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextOverflow
+import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.MAX_DOCK
+import com.symphonysimper.launcher.Visibility
+import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.theme.Sizes
+import com.symphonysimper.launcher.ui.theme.pageBackground
+import kotlinx.coroutines.launch
+
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Wallpaper(Main) }
+
+internal val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }
+
+@Composable
+internal fun SettingsRoot(resumes: Int, start: Page) {
+    val prefs = LauncherApp.instance.prefs
+    var trail by rememberSaveable { mutableStateOf(listOf(start)) }
+    val page = trail.last()
+    val open = { next: Page -> trail = trail + next }
+    val back = { trail = if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page) }
+    BackHandler(trail.size > 1 || page.parent != null, back)
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val notify: (String) -> Unit = { message ->
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(message)
+        }
+    }
+    CompositionLocalProvider(LocalNotify provides notify) {
+        Box(Modifier.fillMaxSize()) {
+            AnimatedContent(page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "page") {
+                when (it) {
+                    Page.Main -> MainPage(resumes, open)
+                    Page.Welcome -> WelcomePage(resumes, open)
+                    Page.Dock -> DockPage(back) { open(Page.AddApp) }
+                    Page.AddApp -> AddAppPage(back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
+                        prefs.dock = (prefs.dock + it.key).take(MAX_DOCK)
+                    }
+                    Page.Hidden -> HiddenPage(back) { open(Page.HideApp) }
+                    Page.HideApp -> AddAppPage(back, offer = { prefs.visibility(it.key) == Visibility.Drawer }) {
+                        prefs.setVisibility(it.key, Visibility.SearchOnly)
+                    }
+                    Page.Engine -> EnginePage(back)
+                    Page.Wallpaper -> WallpaperPage(resumes, back)
+                }
+            }
+            SnackbarHost(
+                snackbar,
+                Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun PageScaffold(
+    title: String,
+    onBack: (() -> Unit)?,
+    bottom: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val background = MaterialTheme.colorScheme.pageBackground
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(background)
+            .nestedScroll(scroll.nestedScrollConnection)
+            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
+    ) {
+        LargeFlexibleTopAppBar(
+            title = { Text(title) },
+            navigationIcon = {
+                if (onBack != null) {
+                    IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(Sizes.MinTouch)) {
+                        Icon(Ic.back, "Back")
+                    }
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),
+            scrollBehavior = scroll,
+        )
+        Column(Modifier.weight(1f), content = content)
+        bottom?.invoke()
+    }
+}
+
+@Composable
+internal fun Title(text: String) = Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
