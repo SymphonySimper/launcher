@@ -1,6 +1,11 @@
 # Signing needs four repository secrets: SIGNING_KEYSTORE_BASE64 (the .jks file, base64-encoded),
 # SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS and SIGNING_KEY_PASSWORD. Every release must be signed with
 # the same key, or phones can't update from one release to the next.
+#
+# The play job uploads each release to Play's closed test. It signs in through Workload Identity
+# Federation, so no Google key is stored here. Google only trusts this workflow file, run from the
+# release branch of this repository. Its service account can release to testing tracks, never to
+# production.
 name: Release
 
 on:
@@ -12,12 +17,15 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
     env:
       HAS_KEY: ${{ secrets.SIGNING_KEYSTORE_BASE64 != '' }}
     steps:
@@ -55,6 +63,7 @@ jobs:
           rm "$SIGNING_KEYSTORE"
 
       - name: Publish release
+        id: publish
         if: env.HAS_KEY == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,3 +74,81 @@ jobs:
           cp "$out/$(jq -r '.elements[0].outputFile' "$out/output-metadata.json")" "$apk"
           cp app/build/outputs/bundle/release/app-release.aab "launcher-$version.aab"
           gh release create "v$version" "$apk" "launcher-$version.aab" --target "$GITHUB_SHA" --title "Launcher $version" --generate-notes
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  play:
+    needs: release
+    if: needs.release.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/1043726404875/locations/global/workloadIdentityPools/github/providers/launcher-release
+          service_account: play-upload@launcher-play-516507.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Upload to the closed test
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          VERSION: ${{ needs.release.outputs.version }}
+          PACKAGE: com.symphonysimper.launcher
+          TRACK: alpha
+        run: |
+          base="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE"
+          upload="https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$PACKAGE"
+          aab="launcher-$VERSION.aab"
+
+          api() {
+            local out code
+            out=$(curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" "$@") || return
+            code=${out##*$'\n'}
+            out=${out%$'\n'*}
+            if [ "$code" -ge 300 ]; then echo "$out" >&2; return 1; fi
+            echo "$out"
+          }
+
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$aab"
+
+          edit=$(api -X POST "$base/edits" | jq -er .id)
+          on_play=$(api "$base/edits/$edit/tracks" | jq -r '[.tracks[].releases[]?.versionCodes[]? | tonumber] | max // empty')
+          api -X DELETE "$base/edits/$edit" > /dev/null
+          tags=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --json tagName --jq '.[].tagName')
+          last=$(grep -m1 "\.$on_play\$" <<< "$tags" || true)
+          [ -n "$on_play" ] && [ -n "$last" ] || last=$(sed -n 2p <<< "$tags")
+          notes=""
+          if [ -n "$last" ]; then
+            notes=$(gh api "repos/$GITHUB_REPOSITORY/compare/$last...v$VERSION" | jq -r '
+              [.commits[].commit.message | split("\n")[0] | capture("^(app|ui): (?<m>.+)") | .m
+                | "• " + (.[:1] | ascii_upcase) + .[1:]]
+              | reverse
+              | reduce .[] as $line (""; if (. + $line + "\n" | length) <= 500 then . + $line + "\n" else . end)
+              | rtrimstr("\n")')
+          fi
+          [ -n "$notes" ] || notes="Small fixes and improvements."
+          printf 'Release notes:\n%s\n' "$notes"
+
+          release() {
+            local edit code
+            edit=$(api -X POST "$base/edits" | jq -er .id) || return
+            code=$(api -X POST -H "Content-Type: application/octet-stream" --data-binary "@$aab" \
+              "$upload/edits/$edit/bundles?uploadType=media" | jq -er .versionCode) || return
+            jq -n --arg name "$VERSION" --arg code "$code" --arg notes "$notes" --arg status "$1" \
+              '{releases: [{name: "\($code) (\($name))", versionCodes: [$code], status: $status, releaseNotes: [{language: "en-US", text: $notes}]}]}' \
+              | api -X PUT -H "Content-Type: application/json" --data-binary @- "$base/edits/$edit/tracks/$TRACK" > /dev/null || return
+            api -X POST "$base/edits/$edit:commit" > /dev/null
+          }
+
+          # Play only accepts draft releases until the app's first release is rolled out in Play Console.
+          if ! release completed 2> error.txt; then
+            if ! grep -qi "draft app" error.txt; then cat error.txt; exit 1; fi
+            release draft
+            echo "::notice::Play saved $VERSION as a draft. Roll it out from Play Console once."
+          fi

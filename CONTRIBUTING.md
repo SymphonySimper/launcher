@@ -27,6 +27,13 @@ count makes every release install over the one before it. The count needs the fu
 build fails on a shallow clone (`git fetch --unshallow` fixes it). Signing uses the secrets listed
 at the top of [release.yml](.github/workflows/release.yml).
 
+The workflow then uploads the app bundle to Play's closed test (the `alpha` track) and rolls it out
+to testers. Its release notes list the `app:` and `ui:` commits since the newest build on Play, so
+write those subjects for testers. Play signs in through Workload Identity Federation, so no Google
+key lives in the repository. Google only trusts release.yml running from the `release` branch, and
+its service account can't release to production. Production stays a manual promotion in Play
+Console.
+
 The Build workflow only runs when started by hand (Actions → Build → Run workflow, or
 `gh workflow run build.yml`). It builds a release APK signed with the debug key, since it has no
 secrets, and keeps it as a workflow artifact for 7 days. It doesn't publish anything.
