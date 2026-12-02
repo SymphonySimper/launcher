@@ -100,4 +100,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
+    testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }

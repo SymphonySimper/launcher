@@ -25,6 +25,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Test
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
       - name: Build
         run: ./gradlew --no-daemon :app:assembleRelease
 

@@ -1,6 +1,7 @@
 package com.symphonysimper.launcher
 
 import android.app.Application
+import android.app.backup.BackupManager
 import android.content.res.Configuration
 
 class LauncherApp : Application() {
@@ -14,7 +15,7 @@ class LauncherApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        prefs = Prefs(this)
+        prefs = Prefs(getSharedPreferences("launcher", MODE_PRIVATE), BackupManager(this)::dataChanged)
         apps = AppRepository(this, prefs)
         apps.start()
         wallpaper = Wallpaper(this, prefs)

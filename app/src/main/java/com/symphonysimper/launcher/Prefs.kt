@@ -1,7 +1,5 @@
 package com.symphonysimper.launcher
 
-import android.app.backup.BackupManager
-import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
@@ -20,9 +18,7 @@ enum class Visibility { Drawer, SearchOnly, Hidden }
 
 private enum class Storage { Local, BackedUp }
 
-class Prefs(context: Context) {
-    private val backup = BackupManager(context)
-    val sp: SharedPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
+class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) {
 
     var initialized by bool("initialized", false)
     var welcomed by bool("welcomed", initialized)
@@ -152,7 +148,7 @@ class Prefs(context: Context) {
             if (state.value == value) return
             state.value = value
             sp.edit { write(value) }
-            if (storage == BackedUp) backup.dataChanged()
+            if (storage == BackedUp) backedUpChanged()
         }
     }
 }

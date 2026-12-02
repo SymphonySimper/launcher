@@ -16,6 +16,10 @@ default:
 build:
     ./gradlew :app:assembleRelease
 
+# Run the unit tests
+test:
+    ./gradlew :app:testDebugUnitTest
+
 # Install the dev build next to the Play or GitHub copy (judge speed and smoothness on this one)
 install: && dev-home
     ./gradlew :app:installDev
