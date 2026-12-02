@@ -85,7 +85,8 @@ is missing, add a token there.
 | `ThumbLift` | 40dp | Extra space under bottom floating controls, above the gesture bar. |
 
 The drawer is roomy, matched to Lawnchair's: 60dp icons, a 10dp gap to the label, 8dp padding inside
-each cell and 12dp between rows (about 120dp a row), with 24dp above the first row.
+each cell and 12dp between rows (about 120dp a row), with 24dp above the first row. It has four
+columns, or more on wide screens, where each cell gets at least 100dp.
 
 Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp padding inside rows,
 `SplitGap` (2dp) between joined pieces, `ListItemDefaults.SegmentedGap` between settings rows.

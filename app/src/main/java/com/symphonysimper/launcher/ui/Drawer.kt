@@ -63,6 +63,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -87,6 +88,14 @@ import kotlinx.coroutines.flow.filter
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 private const val COLUMNS = 4
+private val MinCell = 100.dp
+
+private object DrawerColumns : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val count = maxOf(COLUMNS, (availableSize + spacing) / (MinCell.roundToPx() + spacing))
+        return with(GridCells.Fixed(count)) { calculateCrossAxisCellSizes(availableSize, spacing) }
+    }
+}
 private const val TYPING_SETTLE_MS = 60L
 
 private val ResultsRise = 24.dp
@@ -141,7 +150,7 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
     val place = motion.defaultSpatialSpec<IntOffset>()
     val space = LauncherApp.instance.apps.privateSpace
     LazyVerticalGrid(
-        columns = GridCells.Fixed(COLUMNS),
+        columns = DrawerColumns,
         state = grid,
         modifier = Modifier.fillMaxSize().nestedScroll(drawer.pullToClose),
         overscrollEffect = drawer.overscroll,
