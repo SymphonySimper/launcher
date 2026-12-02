@@ -51,16 +51,6 @@ class App(
     val pkg: String get() = component.packageName
 }
 
-private sealed interface ThemedApps {
-    data object All : ThemedApps
-    data class Only(val keys: Set<String>) : ThemedApps
-
-    fun of(apps: List<App>): List<App> = when (this) {
-        All -> apps
-        is Only -> apps.filter { it.key in keys }
-    }
-}
-
 class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -76,17 +66,13 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
         reload()
         scope.launch(Dispatchers.Main) {
-            snapshotFlow { themedApps() }.drop(1).collectLatest { syncMonochromes(it, all) }
+            snapshotFlow { themedKeys() }.drop(1).collectLatest { syncMonochromes(it, all) }
         }
     }
 
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
 
-    private fun themedApps(): ThemedApps = when {
-        prefs.themedDrawer -> ThemedApps.All
-        prefs.themedDock -> ThemedApps.Only(prefs.dock.toSet())
-        else -> ThemedApps.Only(emptySet())
-    }
+    private fun themedKeys(): Set<String> = if (prefs.themedDock) prefs.dock.toSet() else emptySet()
 
     fun find(key: String): App? = all.firstOrNull { it.key == key }
 
@@ -95,7 +81,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         loadJob = scope.launch {
             val list = load()
             withContext(Dispatchers.Main) {
-                syncMonochromes(themedApps(), list)
+                syncMonochromes(themedKeys(), list)
                 all = list
                 if (!prefs.initialized) applyDefaults(list)
             }
@@ -123,10 +109,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             .sortedWith { a, b -> collator.compare(a.label, b.label) }
     }
 
-    private suspend fun syncMonochromes(themed: ThemedApps, apps: List<App>) {
-        val wanted = themed.of(apps)
-        val keep = wanted.mapTo(HashSet()) { it.key }
-        (monochromes.keys - keep).forEach { monochromes.remove(it) }
+    private suspend fun syncMonochromes(themed: Set<String>, apps: List<App>) {
+        val wanted = apps.filter { it.key in themed }
+        (monochromes.keys - themed).forEach { monochromes.remove(it) }
         val missing = wanted.filter { it.key !in monochromes && it.key !in noMonochrome }
         if (missing.isEmpty()) return
         val rendered = withContext(Dispatchers.Default) {

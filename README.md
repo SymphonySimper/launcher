@@ -18,7 +18,7 @@
   your alarms, or the date to open today in your calendar.
 - **App drawer.** Swipe up anywhere and it follows your finger. Swipe down for notifications.
 - **Notification dots** on apps that have notifications, with no counts and no red.
-- **Themed icons** in the dock and the drawer, the way Pixel does them.
+- **Themed icons** in the dock, the way Pixel does them.
 - **Hidden apps**, kept out of the drawer. Each one can still show up in search, or stay out of it too.
 - **Pebbles,** a wallpaper that switches with light and dark mode. You can also pick your own light and dark images.
 - **Back up and restore** your settings to a file. With Android backup on, they also come back on

@@ -42,7 +42,6 @@ class Prefs(context: Context) {
     var tonesFor by string("tones_for", "")
     var portraitOnly by bool("portrait_only", true)
     var themedDock by bool("themed_dock", true)
-    var themedDrawer by bool("themed_drawer", false)
 
     init {
         if (!sp.contains("welcomed")) sp.edit { putBoolean("welcomed", welcomed) }
@@ -56,7 +55,7 @@ class Prefs(context: Context) {
             .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
             .put("notificationBadges", badges)
             .put("portraitOnly", portraitOnly)
-            .put("themedIcons", JSONObject().put("dock", themedDock).put("drawer", themedDrawer))
+            .put("themedIcons", JSONObject().put("dock", themedDock))
             .put(
                 "search",
                 JSONObject()
@@ -85,7 +84,6 @@ class Prefs(context: Context) {
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         json.optJSONObject("themedIcons")?.let { t ->
             themedDock = t.optBoolean("dock", themedDock)
-            themedDrawer = t.optBoolean("drawer", themedDrawer)
         }
         json.optJSONObject("search")?.let { s ->
             engine = s.optString("engine", engine)
