@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
@@ -47,7 +49,7 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val all = LauncherApp.instance.apps.all
-    AppListPage("Hidden apps", onBack) { query ->
+    AppListPage(stringResource(R.string.hidden_apps), onBack) { query ->
         val apps = all.filter { prefs.visibility(it.key) != Visibility.Drawer }.matching(query)
         itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
             HiddenRow(
@@ -87,16 +89,16 @@ private fun HiddenRow(
                 shapes = IconButtonDefaults.shapes(),
                 modifier = Modifier.size(Sizes.MinTouch),
             ) {
-                Icon(Ic.remove, "Show in drawer")
+                Icon(Ic.remove, stringResource(R.string.show_in_drawer))
             }
             AppIcon(app, 40.dp)
             Spacer(Modifier.width(16.dp))
             Text(app.label, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        VisibilityToggle(Ic.search, "Search only", visibility == Visibility.SearchOnly, splitShape(top, bottom, start = false, end = false)) {
+        VisibilityToggle(Ic.search, stringResource(R.string.search_only), visibility == Visibility.SearchOnly, splitShape(top, bottom, start = false, end = false)) {
             onChange(Visibility.SearchOnly)
         }
-        VisibilityToggle(Ic.hide, "Hidden", visibility == Visibility.Hidden, splitShape(top, bottom, start = false)) {
+        VisibilityToggle(Ic.hide, stringResource(R.string.hidden), visibility == Visibility.Hidden, splitShape(top, bottom, start = false)) {
             onChange(Visibility.Hidden)
         }
     }

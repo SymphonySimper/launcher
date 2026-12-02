@@ -11,16 +11,18 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ENGINES
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.searchUrlProblem
 
 @Composable
 internal fun EnginePage(onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
-    val options = ENGINES.map { (key, value) -> key to value.first } + ("custom" to "Custom")
-    PageScaffold("Search engine", onBack) {
+    val options = ENGINES.map { (key, value) -> key to value.first } + ("custom" to stringResource(R.string.custom_engine))
+    PageScaffold(stringResource(R.string.search_engine), onBack) {
         Group {
             options.forEachIndexed { i, (key, name) ->
                 SegmentedListItem(
@@ -39,7 +41,7 @@ internal fun EnginePage(onBack: () -> Unit) {
                                 },
                                 placeholder = { Text("https://…?q=%s") },
                                 isError = problem != null,
-                                supportingText = problem?.let { { Text(it.message) } },
+                                supportingText = problem?.let { { Text(stringResource(it.message)) } },
                                 singleLine = true,
                                 shape = RoundedCornerShape(16.dp),
                                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),

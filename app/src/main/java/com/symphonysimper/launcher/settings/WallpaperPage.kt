@@ -31,9 +31,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.CENTERED
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.goHome
 import com.symphonysimper.launcher.isDarkMode
 import com.symphonysimper.launcher.ui.Ic
@@ -72,7 +74,7 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
         }.onSuccess {
             panOf(slotDark).floatValue = CENTERED
             picks++
-        }.onFailure { notify("Couldn't use that image") }
+        }.onFailure { notify(R.string.image_failed) }
     }
     val pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 
@@ -99,7 +101,7 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundButton(Ic.back, "Back", size = Sizes.Control, onClick = onBack)
+            RoundButton(Ic.back, stringResource(R.string.back), size = Sizes.Control, onClick = onBack)
             SourcePicker(if (images) Source.Images else Source.Pebbles, Modifier.weight(1f).height(Sizes.Control)) {
                 images = it == Source.Images
             }
@@ -127,14 +129,18 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
                     if (slot != Slot.Same) showDark = slot == Slot.Dark
                 }
                 if (images) {
-                    val what = if (linked) "image" else if (slotDark) "dark image" else "light image"
-                    val verb = if (shown is Preview.Photo && shown.image == null) "Choose" else "Change"
-                    RoundButton(Ic.edit, "$verb $what", size = Sizes.ControlLarge, shape = splitPill(start = false), onClick = pick)
+                    val choose = shown is Preview.Photo && shown.image == null
+                    val label = when {
+                        linked -> if (choose) R.string.choose_image else R.string.change_image
+                        slotDark -> if (choose) R.string.choose_dark_image else R.string.change_dark_image
+                        else -> if (choose) R.string.choose_light_image else R.string.change_light_image
+                    }
+                    RoundButton(Ic.edit, stringResource(label), size = Sizes.ControlLarge, shape = splitPill(start = false), onClick = pick)
                 }
             }
             if ((!ours || changed) && ready) {
                 RoundButton(
-                    Ic.check, "Set wallpaper",
+                    Ic.check, stringResource(R.string.set_wallpaper),
                     size = Sizes.ControlLarge,
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,

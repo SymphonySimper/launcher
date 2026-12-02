@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Pebbles
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.decodeSampled
 import com.symphonysimper.launcher.ui.Ic
 import kotlin.math.ceil
@@ -102,7 +104,7 @@ internal fun WallpaperArt(shown: Preview, panOf: (Boolean) -> MutableFloatState,
                     Icon(Ic.add, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        if (state.dark) "Choose a dark image" else "Choose an image",
+                        stringResource(if (state.dark) R.string.choose_dark_image else R.string.choose_image),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -119,6 +121,8 @@ private fun PannedImage(image: ImageBitmap, pan: MutableFloatState) {
     fun move(by: Float) {
         pan.floatValue = (pan.floatValue + by).coerceIn(0f, 1f)
     }
+    val left = stringResource(R.string.move_image_left)
+    val right = stringResource(R.string.move_image_right)
     Canvas(
         Modifier
             .fillMaxSize()
@@ -133,8 +137,8 @@ private fun PannedImage(image: ImageBitmap, pan: MutableFloatState) {
             }
             .semantics {
                 customActions = listOf(
-                    CustomAccessibilityAction("Move image left") { move(PanStep); true },
-                    CustomAccessibilityAction("Move image right") { move(-PanStep); true },
+                    CustomAccessibilityAction(left) { move(PanStep); true },
+                    CustomAccessibilityAction(right) { move(-PanStep); true },
                 )
             },
     ) {

@@ -1,6 +1,7 @@
 package com.symphonysimper.launcher.settings
 
 import android.app.Activity
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -48,6 +50,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.core.view.WindowCompat
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
 
@@ -86,9 +89,9 @@ internal fun RoundButton(
 
 private val PillPadding = 4.dp
 
-internal enum class Source(val icon: ImageVector, val label: String) {
-    Pebbles(Ic.shapes, "Pebbles"),
-    Images(Ic.image, "My images"),
+internal enum class Source(val icon: ImageVector, @StringRes val label: Int) {
+    Pebbles(Ic.shapes, R.string.pebbles),
+    Images(Ic.image, R.string.my_images),
 }
 
 @Composable
@@ -112,15 +115,15 @@ internal fun SourcePicker(selected: Source, modifier: Modifier, onSelect: (Sourc
         horizontalArrangement = Arrangement.spacedBy(PillPadding),
     ) {
         Source.entries.forEach { source ->
-            SourceButton(source.label, source.icon, checked = source == selected) { onSelect(source) }
+            SourceButton(stringResource(source.label), source.icon, checked = source == selected) { onSelect(source) }
         }
     }
 }
 
-internal enum class Slot(val icon: ImageVector, val label: String) {
-    Light(Ic.sun, "Light"),
-    Same(Ic.link, "Same image for both"),
-    Dark(Ic.moon, "Dark"),
+internal enum class Slot(val icon: ImageVector, @StringRes val label: Int) {
+    Light(Ic.sun, R.string.light),
+    Same(Ic.link, R.string.same_image),
+    Dark(Ic.moon, R.string.dark),
 }
 
 @Composable
@@ -153,7 +156,7 @@ internal fun SlotPicker(slots: List<Slot>, selected: Slot, joinedEnd: Boolean, o
             .padding(PillPadding),
         horizontalArrangement = Arrangement.spacedBy(PillPadding),
     ) {
-        slots.forEach { slot -> PillToggle(slot.icon, slot.label, checked = slot == selected) { onSelect(slot) } }
+        slots.forEach { slot -> PillToggle(slot.icon, stringResource(slot.label), checked = slot == selected) { onSelect(slot) } }
     }
 }
 

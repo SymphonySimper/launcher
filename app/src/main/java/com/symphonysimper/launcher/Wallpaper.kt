@@ -9,8 +9,8 @@ import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
-import android.graphics.Color
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.RectF
 import android.hardware.display.DisplayManager
@@ -21,16 +21,16 @@ import android.view.Display
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStream
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class Wallpaper(private val context: Context, private val prefs: Prefs) : SharedPreferences.OnSharedPreferenceChangeListener {
     private val manager = context.getSystemService(WallpaperManager::class.java)
@@ -124,7 +124,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     fun set(images: Boolean, sameImage: Boolean, lightPan: Float, darkPan: Float) {
         scope.launch {
             install(images, sameImage, lightPan, darkPan).onFailure {
-                withContext(Dispatchers.Main) { context.toast("Couldn't set the wallpaper") }
+                withContext(Dispatchers.Main) { context.toast(R.string.wallpaper_failed) }
             }
         }
     }

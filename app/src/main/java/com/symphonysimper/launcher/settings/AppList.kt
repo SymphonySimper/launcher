@@ -25,9 +25,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.searchQuery
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
@@ -62,7 +64,7 @@ internal fun List<App>.matching(query: String): List<App> {
 @Composable
 internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (App) -> Unit) {
     val all = LauncherApp.instance.apps.all
-    AppListPage("Add app", onBack) { query ->
+    AppListPage(stringResource(R.string.add_app), onBack) { query ->
         val apps = all.filter(offer).matching(query)
         itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
             AppRow(app, ListItemDefaults.segmentedShapes(i, apps.size)) {
@@ -82,7 +84,7 @@ internal fun LazyItemScope.AddAppButton(onClick: () -> Unit) {
     ) {
         Icon(Ic.add, null)
         Spacer(Modifier.width(8.dp))
-        Text("Add app")
+        Text(stringResource(R.string.add_app))
     }
 }
 

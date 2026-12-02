@@ -32,10 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MAX_DOCK
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -85,7 +87,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val drag = remember { DockReorder(prefs.dock.filter { repo.find(it) != null }, list) { prefs.dock = it } }
     val order = drag.order
 
-    PageScaffold("Dock", onBack) {
+    PageScaffold(stringResource(R.string.dock), onBack) {
         LazyColumn(
             state = list,
             contentPadding = PaddingValues(horizontal = 12.dp),
@@ -124,14 +126,14 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                                 shapes = IconButtonDefaults.shapes(),
                                 modifier = Modifier.size(Sizes.MinTouch),
                             ) {
-                                Icon(Ic.remove, "Remove")
+                                Icon(Ic.remove, stringResource(R.string.remove))
                             }
                             AppIcon(app, 40.dp)
                         }
                     },
                     trailingContent = {
                         Icon(
-                            Ic.drag, "Drag to reorder",
+                            Ic.drag, stringResource(R.string.drag_to_reorder),
                             Modifier.size(Sizes.MinTouch).wrapContentSize().pointerInput(key) {
                                 detectVerticalDragGestures(
                                     onDragStart = { drag.start(key) },

@@ -2,6 +2,7 @@ package com.symphonysimper.launcher.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,8 +21,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.welcomeWaitsForHome
@@ -37,7 +40,7 @@ private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, descripti
             colors = itemColors,
             leadingContent = lead,
             supportingContent = support,
-            trailingContent = { Icon(Ic.check, "Added", tint = MaterialTheme.colorScheme.primary) },
+            trailingContent = { Icon(Ic.check, stringResource(R.string.added), tint = MaterialTheme.colorScheme.primary) },
         ) { Title(title) }
     } else {
         SegmentedListItem(
@@ -56,8 +59,9 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val activity = LocalActivity.current
     val access = rememberAccess(resumes)
-    fun about(wanted: Boolean, allowed: Boolean, usual: String) =
-        if (prefs.restoredFromAccount && wanted && !allowed) "On in your backup. Allow it on this phone." else usual
+    @Composable
+    fun about(wanted: Boolean, allowed: Boolean, @StringRes usual: Int) =
+        stringResource(if (prefs.restoredFromAccount && wanted && !allowed) R.string.allow_on_phone else usual)
     val leave: () -> Unit = {
         welcomeWaitsForHome = false
         activity?.finish()
@@ -65,7 +69,7 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
     BackHandler(onBack = leave)
     LaunchedEffect(access.isDefault) { if (access.isDefault) welcomeWaitsForHome = false }
 
-    PageScaffold("Welcome", onBack = null, bottom = {
+    PageScaffold(stringResource(R.string.welcome), onBack = null, bottom = {
         Button(
             onClick = leave,
             shapes = ButtonDefaults.shapes(),
@@ -73,11 +77,11 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = Sizes.ThumbLift)
                 .fillMaxWidth()
                 .height(Sizes.Control),
-        ) { Text("Done") }
+        ) { Text(stringResource(R.string.done)) }
     }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Text(
-                "Set up what you need now. You can change all of it later in Launcher settings.",
+                stringResource(R.string.welcome_intro),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -88,30 +92,30 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                         shapes = ListItemDefaults.segmentedShapes(0, 1),
                         colors = itemColors,
                         leadingContent = { Lead(Ic.cloudDone) },
-                        supportingContent = { Text("Your dock, hidden apps and search came back from your Google account.") },
-                    ) { Title("Settings restored") }
+                        supportingContent = { Text(stringResource(R.string.restored_from_account)) },
+                    ) { Title(stringResource(R.string.settings_restored)) }
                 }
                 Spacer(Modifier.height(12.dp))
             }
             Group {
-                SetupRow(0, 4, Ic.home, "Set as default launcher", "Press Home to come back here", access.isDefault) {
+                SetupRow(0, 4, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
                     welcomeWaitsForHome = true
                     access.askHome()
                 }
                 SetupRow(
-                    1, 4, Ic.person, "Contacts in search",
-                    about(prefs.contacts, access.contacts, "Call or message people from search"),
+                    1, 4, Ic.person, stringResource(R.string.contacts_in_search),
+                    about(prefs.contacts, access.contacts, R.string.contacts_about),
                     access.contactsOn, access.askContacts,
                 )
                 SetupRow(
-                    2, 4, Ic.bell, "Notification badges",
-                    about(prefs.badges, access.badges, "A dot on apps with something new"),
+                    2, 4, Ic.bell, stringResource(R.string.notification_badges),
+                    about(prefs.badges, access.badges, R.string.badges_about),
                     access.badgesOn,
                 ) {
                     prefs.badges = true
                     access.askBadges()
                 }
-                NavRow(3, 4, Ic.image, "Wallpaper", "Pebbles, or your own images") { open(Page.Wallpaper) }
+                NavRow(3, 4, Ic.image, stringResource(R.string.wallpaper), stringResource(R.string.wallpaper_about)) { open(Page.Wallpaper) }
             }
         }
     }

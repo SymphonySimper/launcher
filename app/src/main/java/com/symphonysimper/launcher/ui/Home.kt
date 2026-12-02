@@ -5,21 +5,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.text.format.DateFormat
-import androidx.compose.ui.Alignment
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.symphonysimper.launcher.calendarAppIntent
-import com.symphonysimper.launcher.calendarDayIntent
-import com.symphonysimper.launcher.clockIntent
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,20 +38,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -64,9 +62,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
-import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.appInfo
+import com.symphonysimper.launcher.calendarAppIntent
+import com.symphonysimper.launcher.calendarDayIntent
+import com.symphonysimper.launcher.clockIntent
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.openDockSettings
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -151,7 +153,7 @@ fun Home(
             Box(Modifier.offset { IntOffset(menuAt.x.roundToInt(), menuAt.y.roundToInt()) }) {
                 LauncherMenu(
                     menuOpen,
-                    listOf(MenuEntry(Ic.tune, "Launcher settings", onLauncherSettings)),
+                    listOf(MenuEntry(Ic.tune, stringResource(R.string.settings_label), onLauncherSettings)),
                     arrow = false,
                     onDismiss = { menuOpen = false },
                 )
@@ -183,8 +185,8 @@ private fun DockIcon(app: App, squish: Squish) {
         LauncherMenu(
             menu,
             listOf(
-                MenuEntry(Ic.dock, "Edit dock") { context.openDockSettings() },
-                MenuEntry(Ic.info, "App info") { context.appInfo(app) },
+                MenuEntry(Ic.dock, stringResource(R.string.edit_dock)) { context.openDockSettings() },
+                MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
             ),
             arrow = true,
             onDismiss = {

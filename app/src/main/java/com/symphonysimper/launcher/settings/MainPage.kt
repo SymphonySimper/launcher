@@ -11,8 +11,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.reportBug
 import com.symphonysimper.launcher.ui.Ic
 import kotlinx.coroutines.launch
@@ -26,40 +28,40 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching { context.contentResolver.openOutputStream(uri)!!.use { it.write(prefs.toJson().toByteArray()) } }
-            .onSuccess { notify("Settings saved") }
-            .onFailure { notify("Couldn't save the file") }
+            .onSuccess { notify(R.string.settings_saved) }
+            .onFailure { notify(R.string.save_failed) }
     }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching { prefs.fromJson(context.contentResolver.openInputStream(uri)!!.use { it.reader().readText() }) }
-            .onSuccess { notify("Settings restored") }
-            .onFailure { notify("That isn't a launcher backup") }
+            .onSuccess { notify(R.string.settings_restored) }
+            .onFailure { notify(R.string.not_a_backup) }
     }
 
-    PageScaffold("Launcher", onBack = null) {
+    PageScaffold(stringResource(R.string.app_name), onBack = null) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             if (!access.isDefault) {
                 Group {
-                    NavRow(0, 1, Ic.home, "Set as default launcher", onClick = access.askHome)
+                    NavRow(0, 1, Ic.home, stringResource(R.string.set_default), onClick = access.askHome)
                 }
                 Spacer(Modifier.height(12.dp))
             }
-            Group("Wallpaper & style") {
-                NavRow(0, 3, Ic.image, "Wallpaper") { open(Page.Wallpaper) }
-                SwitchRow(1, 3, Ic.dock, "Themed dock icons", prefs.themedDock, { prefs.themedDock = it })
-                SwitchRow(2, 3, Ic.bell, "Notification badges", access.badgesOn, { on ->
+            Group(stringResource(R.string.wallpaper_style)) {
+                NavRow(0, 3, Ic.image, stringResource(R.string.wallpaper)) { open(Page.Wallpaper) }
+                SwitchRow(1, 3, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
+                SwitchRow(2, 3, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
                     prefs.badges = on
                     if (on && !access.badges) access.askBadges()
                 })
             }
-            Group("Home & drawer") {
-                NavRow(0, 3, Ic.dock, "Dock") { open(Page.Dock) }
-                NavRow(1, 3, Ic.hide, "Hidden apps") { open(Page.Hidden) }
-                SwitchRow(2, 3, Ic.portrait, "Portrait only", prefs.portraitOnly, { prefs.portraitOnly = it })
+            Group(stringResource(R.string.home_drawer)) {
+                NavRow(0, 3, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
+                NavRow(1, 3, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
+                SwitchRow(2, 3, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
             }
-            Group("Search") {
-                NavRow(0, 2, Ic.globe, "Search engine") { open(Page.Engine) }
-                SwitchRow(1, 2, Ic.person, "Contacts", access.contactsOn, { on ->
+            Group(stringResource(R.string.search)) {
+                NavRow(0, 2, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
+                SwitchRow(1, 2, Ic.person, stringResource(R.string.contacts), access.contactsOn, { on ->
                     if (on && !access.contacts) {
                         access.askContacts()
                     } else {
@@ -67,13 +69,13 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                     }
                 })
             }
-            Group("Backup") {
-                NavRow(0, 2, Ic.download, "Back up settings") { export.launch("launcher-backup.json") }
-                NavRow(1, 2, Ic.upload, "Restore settings") { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+            Group(stringResource(R.string.backup)) {
+                NavRow(0, 2, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.json") }
+                NavRow(1, 2, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
             }
             Spacer(Modifier.height(24.dp))
             Group {
-                NavRow(0, 1, Ic.bug, "Report a bug") { context.reportBug() }
+                NavRow(0, 1, Ic.bug, stringResource(R.string.report_bug)) { context.reportBug() }
             }
         }
     }

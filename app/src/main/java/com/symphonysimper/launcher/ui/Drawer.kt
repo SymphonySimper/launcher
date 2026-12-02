@@ -26,10 +26,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -50,8 +50,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -73,19 +74,20 @@ import com.symphonysimper.launcher.Contact
 import com.symphonysimper.launcher.ENGINES
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PrivateSpace
+import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.appInfo
-import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.call
+import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.searchContacts
-import com.symphonysimper.launcher.Visibility
+import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.webSearch
 import com.symphonysimper.launcher.whatsApp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
-import com.symphonysimper.launcher.ui.theme.Sizes
 
 private const val COLUMNS = 4
 private val MinCell = 100.dp
@@ -177,8 +179,8 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
         highlight = false,
     ) {
         Icon(if (space.locked) Ic.lock else Ic.lockOpen, null, tint = colors.onSurface)
-        Text("Private space", Modifier.weight(1f), colors.onSurface, style = MaterialTheme.typography.bodyLarge)
-        Text(if (space.locked) "Unlock" else "Lock", color = colors.primary, style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.private_space), Modifier.weight(1f), colors.onSurface, style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(if (space.locked) R.string.unlock else R.string.lock), color = colors.primary, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -274,7 +276,7 @@ private fun UrlRow(text: String, browser: ImageBitmap?, onClick: () -> Unit) {
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
         ResultIcon(browser, Ic.globe, null)
         Text(
-            "Open $text",
+            stringResource(R.string.open_url, text),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -304,7 +306,7 @@ private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
         Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.weight(1f), highlight) {
             ResultIcon(browser, Ic.globe, null)
             Text(
-                ENGINES[prefs.engine]?.first?.let { "Search $it" } ?: "Search the web",
+                ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -352,11 +354,11 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
         LauncherMenu(
             menu,
             listOf(
-                MenuEntry(Ic.hide, "Hide") {
+                MenuEntry(Ic.hide, stringResource(R.string.hide)) {
                     val prefs = LauncherApp.instance.prefs
                     prefs.setVisibility(app.key, Visibility.Hidden)
                 },
-                MenuEntry(Ic.info, "App info") { context.appInfo(app) },
+                MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
             ),
             arrow = true,
             onDismiss = {
@@ -395,6 +397,6 @@ private fun ContactRow(
         if (hasWhatsApp) {
             IconSegment(splitShape(top, bottom, start = false, end = !hasCall), highlight, whatsAppIcon, Ic.chat, "WhatsApp", onWhatsApp)
         }
-        if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneIcon, Ic.phone, "Call", onCall)
+        if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneIcon, Ic.phone, stringResource(R.string.call), onCall)
     }
 }

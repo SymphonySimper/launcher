@@ -2,32 +2,33 @@ package com.symphonysimper.launcher
 
 import android.Manifest
 import android.app.ActivityOptions
-import android.window.SplashScreen
-import android.content.pm.ActivityInfo
-import androidx.activity.ComponentActivity
-import androidx.compose.runtime.snapshotFlow
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
-import android.graphics.Rect
-import android.os.Build
-import android.os.Bundle
-import android.view.View
+import android.app.StatusBarManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
-import android.app.StatusBarManager
+import android.graphics.Rect
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
-import android.widget.Toast
-import androidx.core.net.toUri
-import android.net.Uri
 import android.util.Patterns
+import android.view.View
+import android.widget.Toast
+import android.window.SplashScreen
+import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
+import androidx.compose.runtime.snapshotFlow
+import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import java.net.URLEncoder
+import kotlinx.coroutines.launch
 
 val ENGINES = linkedMapOf(
     "google" to ("Google" to "https://www.google.com/search?q=%s"),
@@ -38,7 +39,7 @@ val ENGINES = linkedMapOf(
 private const val WHATSAPP = "com.whatsapp"
 const val WHATSAPP_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.profile"
 
-fun Context.toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+fun Context.toast(@StringRes text: Int, vararg args: Any) = Toast.makeText(this, getString(text, *args), Toast.LENGTH_SHORT).show()
 
 fun Context.goHome() = startActivity(
     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -48,9 +49,9 @@ fun Context.start(intent: Intent, options: Bundle? = null) {
     try {
         startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
     } catch (_: ActivityNotFoundException) {
-        toast("No app can open this")
+        toast(R.string.no_app)
     } catch (_: SecurityException) {
-        toast("Not allowed")
+        toast(R.string.not_allowed)
     }
 }
 
@@ -69,7 +70,7 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
         getSystemService(LauncherApps::class.java).startMainActivity(app.component, app.user, source, options)
         LauncherApp.instance.prefs.recordLaunch(app.key)
     } catch (_: Exception) {
-        toast("Can't open ${app.label}")
+        toast(R.string.cant_open, app.label)
     }
 }
 
@@ -85,7 +86,7 @@ fun Context.open(intent: Intent, fallback: Intent?, view: View?, bounds: Rect?) 
         } catch (_: SecurityException) {
         }
     }
-    toast("No app can open this")
+    toast(R.string.no_app)
 }
 
 fun clockIntent() = Intent(AlarmClock.ACTION_SHOW_ALARMS)
@@ -103,9 +104,9 @@ fun Context.appInfo(app: App) =
 
 private fun encode(query: String) = URLEncoder.encode(query.trim(), "UTF-8")
 
-enum class SearchUrlProblem(val message: String) {
-    NoPlaceholder("Put %s where the search words go"),
-    NotWeb("Start with https://"),
+enum class SearchUrlProblem(@StringRes val message: Int) {
+    NoPlaceholder(R.string.url_needs_placeholder),
+    NotWeb(R.string.url_needs_https),
 }
 
 fun searchUrlProblem(template: String): SearchUrlProblem? {

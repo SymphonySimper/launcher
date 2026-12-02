@@ -2,4 +2,89 @@
     <string name="app_name">Launcher</string>
     <string name="settings_label">Launcher settings</string>
     <string name="badges_label">Launcher notification badges</string>
+
+    <!-- Home and drawer -->
+    <string name="edit_dock">Edit dock</string>
+    <string name="app_info">App info</string>
+    <string name="hide">Hide</string>
+    <string name="clear">Clear</string>
+    <string name="private_space">Private space</string>
+    <string name="unlock">Unlock</string>
+    <string name="lock">Lock</string>
+    <string name="open_url">Open %1$s</string>
+    <string name="search_with">Search %1$s</string>
+    <string name="search_web">Search the web</string>
+    <string name="call">Call</string>
+
+    <!-- Messages -->
+    <string name="no_app">No app can open this</string>
+    <string name="not_allowed">Not allowed</string>
+    <string name="cant_open">Can\'t open %1$s</string>
+    <string name="wallpaper_failed">Couldn\'t set the wallpaper</string>
+
+    <!-- Settings -->
+    <string name="back">Back</string>
+    <string name="set_default">Set as default launcher</string>
+    <string name="wallpaper_style">Wallpaper &amp; style</string>
+    <string name="wallpaper">Wallpaper</string>
+    <string name="themed_dock">Themed dock icons</string>
+    <string name="notification_badges">Notification badges</string>
+    <string name="home_drawer">Home &amp; drawer</string>
+    <string name="dock">Dock</string>
+    <string name="hidden_apps">Hidden apps</string>
+    <string name="portrait_only">Portrait only</string>
+    <string name="search">Search</string>
+    <string name="search_engine">Search engine</string>
+    <string name="contacts">Contacts</string>
+    <string name="backup">Backup</string>
+    <string name="back_up_settings">Back up settings</string>
+    <string name="restore_settings">Restore settings</string>
+    <string name="report_bug">Report a bug</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="save_failed">Couldn\'t save the file</string>
+    <string name="settings_restored">Settings restored</string>
+    <string name="not_a_backup">That isn\'t a launcher backup</string>
+
+    <!-- Welcome -->
+    <string name="welcome">Welcome</string>
+    <string name="welcome_intro">Set up what you need now. You can change all of it later in Launcher settings.</string>
+    <string name="restored_from_account">Your dock, hidden apps and search came back from your Google account.</string>
+    <string name="added">Added</string>
+    <string name="done">Done</string>
+    <string name="press_home">Press Home to come back here</string>
+    <string name="contacts_in_search">Contacts in search</string>
+    <string name="contacts_about">Call or message people from search</string>
+    <string name="badges_about">A dot on apps with something new</string>
+    <string name="wallpaper_about">Pebbles, or your own images</string>
+    <string name="allow_on_phone">On in your backup. Allow it on this phone.</string>
+
+    <!-- Dock and hidden apps -->
+    <string name="remove">Remove</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="add_app">Add app</string>
+    <string name="show_in_drawer">Show in drawer</string>
+    <string name="search_only">Search only</string>
+    <string name="hidden">Hidden</string>
+
+    <!-- Search engine -->
+    <string name="custom_engine">Custom</string>
+    <string name="url_needs_placeholder" formatted="false">Put %s where the search words go</string>
+    <string name="url_needs_https">Start with https://</string>
+
+    <!-- Wallpaper -->
+    <string name="pebbles">Pebbles</string>
+    <string name="my_images">My images</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="same_image">Same image for both</string>
+    <string name="choose_image">Choose an image</string>
+    <string name="choose_dark_image">Choose a dark image</string>
+    <string name="choose_light_image">Choose a light image</string>
+    <string name="change_image">Change image</string>
+    <string name="change_dark_image">Change dark image</string>
+    <string name="change_light_image">Change light image</string>
+    <string name="set_wallpaper">Set wallpaper</string>
+    <string name="image_failed">Couldn\'t use that image</string>
+    <string name="move_image_left">Move image left</string>
+    <string name="move_image_right">Move image right</string>
 </resources>

@@ -37,9 +37,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MAX_DOCK
+import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -48,7 +51,7 @@ import kotlinx.coroutines.launch
 
 internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Wallpaper(Main) }
 
-internal val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }
+internal val LocalNotify = staticCompositionLocalOf<(Int) -> Unit> { {} }
 
 @Composable
 internal fun SettingsRoot(resumes: Int, start: Page) {
@@ -60,10 +63,11 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     BackHandler(trail.size > 1 || page.parent != null, back)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val notify: (String) -> Unit = { message ->
+    val context = LocalContext.current
+    val notify: (Int) -> Unit = { message ->
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(message)
+            snackbar.showSnackbar(context.getString(message))
         }
     }
     CompositionLocalProvider(LocalNotify provides notify) {
@@ -113,7 +117,7 @@ internal fun PageScaffold(
             navigationIcon = {
                 if (onBack != null) {
                     IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(Sizes.MinTouch)) {
-                        Icon(Ic.back, "Back")
+                        Icon(Ic.back, stringResource(R.string.back))
                     }
                 }
             },
