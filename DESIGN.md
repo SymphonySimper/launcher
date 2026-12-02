@@ -185,7 +185,9 @@ Reuse these before building anything new.
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
   the arrow. Home's menu (long-press empty space) is Launcher settings. An app
   icon's menu ends with App info, so it's always in the same place: Edit dock then App info on the
-  dock (Edit dock opens settings on the Dock page), Hide then App info in the drawer.
+  dock (Edit dock opens settings on the Dock page), Hide then App info in the drawer. Hide keeps the
+  app in search. In search results the menu adds Hide from search, which hides it everywhere. Hide is
+  left out there for an app that's already out of the drawer.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
@@ -233,6 +235,10 @@ Reuse these before building anything new.
   has a leading remove button.
 - `HiddenRow`: a split row, the app then one `VisibilityToggle` per state (Search only, Hidden).
   The chosen piece fills with `secondaryContainer` and rounds to 24dp on every corner.
+  The leading remove button is `onSurfaceVariant`, like the Dock page's. Above the rows, `AllRow`
+  is the same split with a "select all" toggle per column. A toggle fills only when every app shown
+  has that state. Its text says how many are in search ("2 of 5 in search"), so a mixed list reads
+  at a glance.
 - Wallpaper page controls: `RoundButton`, `SourcePicker`, `SlotPicker`, `PillToggle`, `SourceButton`. The single
   `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while the
   current wallpaper isn't the one the launcher set. It hides once it is. Tapping it goes straight

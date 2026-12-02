@@ -218,7 +218,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
             }
             apps.chunked(COLUMNS).forEach { row ->
                 Row(Modifier.fillMaxWidth()) {
-                    row.forEach { AppCell(it, Modifier.weight(1f), highlight = !enterOpensBottomRow && it === apps.first()) }
+                    row.forEach { AppCell(it, Modifier.weight(1f), inResults = true, highlight = !enterOpensBottomRow && it === apps.first()) }
                     repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -319,7 +319,7 @@ private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
 private val CellShape = RoundedCornerShape(20.dp)
 
 @Composable
-private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean = false) {
+private fun AppCell(app: App, modifier: Modifier = Modifier, inResults: Boolean = false, highlight: Boolean = false) {
     val context = LocalContext.current
     val source = rememberLaunchSource()
     var menu by remember { mutableStateOf(false) }
@@ -353,13 +353,16 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
         }
         LauncherMenu(
             menu,
-            listOf(
-                MenuEntry(Ic.hide, stringResource(R.string.hide)) {
-                    val prefs = LauncherApp.instance.prefs
-                    prefs.setVisibility(app.key, Visibility.SearchOnly)
-                },
-                MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
-            ),
+            buildList {
+                val prefs = LauncherApp.instance.prefs
+                if (!inResults || prefs.visibility(app.key) == Visibility.Drawer) {
+                    add(MenuEntry(Ic.hide, stringResource(R.string.hide)) { prefs.setVisibility(app.key, Visibility.SearchOnly) })
+                }
+                if (inResults) {
+                    add(MenuEntry(Ic.searchOff, stringResource(R.string.hide_from_search)) { prefs.setVisibility(app.key, Visibility.Hidden) })
+                }
+                add(MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) })
+            },
             arrow = true,
             onDismiss = {
                 menu = false
