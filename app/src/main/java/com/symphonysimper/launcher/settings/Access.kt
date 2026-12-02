@@ -15,7 +15,7 @@ import com.symphonysimper.launcher.BadgeService
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.hasContactsPermission
 import com.symphonysimper.launcher.isHome
-import com.symphonysimper.launcher.start
+import com.symphonysimper.launcher.startInTask
 import kotlinx.coroutines.launch
 
 internal class Access(
@@ -39,7 +39,7 @@ internal fun rememberAccess(resumes: Int): Access {
     // The role dialog needs to know who is asking. It only learns that when started for a result.
     // If it's dismissed, or Android won't show it after two refusals, open the system's home app picker.
     val home = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (!context.isHome()) context.start(Intent(Settings.ACTION_HOME_SETTINGS))
+        if (!context.isHome()) context.startInTask(Intent(Settings.ACTION_HOME_SETTINGS))
     }
     val contacts = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         prefs.contacts = it[Manifest.permission.READ_CONTACTS] == true
@@ -52,7 +52,7 @@ internal fun rememberAccess(resumes: Int): Access {
             contacts = context.hasContactsPermission(),
             askHome = { home.launch(context.getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_HOME)) },
             askBadges = {
-                context.start(
+                context.startInTask(
                     Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                         .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, badgeService.flattenToString()),
                 )

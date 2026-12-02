@@ -47,9 +47,12 @@ fun Context.goHome() = startActivity(
     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
 )
 
-fun Context.start(intent: Intent, options: Bundle? = null) {
+fun Context.start(intent: Intent, options: Bundle? = null) = startInTask(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
+
+// In a new task, a Settings screen joins the Settings task already open. Back then shows that task's old screen.
+fun Context.startInTask(intent: Intent, options: Bundle? = null) {
     try {
-        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
+        startActivity(intent, options)
     } catch (_: ActivityNotFoundException) {
         toast(R.string.no_app)
     } catch (_: SecurityException) {
