@@ -59,7 +59,8 @@ layer. Don't use a text shadow instead: it reads as a smudge around the letters.
   worst 10% of pixels still contrast more. The scrim stays off when even the worst 1% reach 4.5:1
   (`ReadableContrast`). Move `ClockArea` if the clock moves.
 - Any other wallpaper: the system's `HINT_SUPPORTS_DARK_TEXT`, which judges the whole image, so it's
-  only a fallback. The scrim is always on.
+  only a fallback. Android sets it only on a bright image with few dark pixels, so it also turns the
+  scrim off. Without it the scrim is on.
 
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
 Pebbles wallpaper palette (see [Wallpaper](#wallpaper)) and the seeds of the basic colors

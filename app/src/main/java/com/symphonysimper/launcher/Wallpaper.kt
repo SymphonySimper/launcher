@@ -96,7 +96,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     private fun WallpaperColors?.tones() = when {
         this == null -> unknownTones(context.isDarkMode())
-        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> WallpaperTones(Tone.Dark, Tone.Dark, Tone.Dark, clockScrim = true)
+        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> WallpaperTones(Tone.Dark, Tone.Dark, Tone.Dark, clockScrim = false)
         else -> WallpaperTones(Tone.Light, Tone.Light, Tone.Light, clockScrim = true)
     }
 
