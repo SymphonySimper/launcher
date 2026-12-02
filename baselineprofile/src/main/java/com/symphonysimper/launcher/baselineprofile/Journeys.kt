@@ -8,6 +8,12 @@ import androidx.test.uiautomator.Until
 
 val PACKAGE: String = InstrumentationRegistry.getArguments().getString("targetAppId")!!
 
+// Installing the app makes Android forget the default home app. Home then shows a picker.
+fun MacrobenchmarkScope.goHome() {
+    device.executeShellCommand("cmd package set-home-activity $PACKAGE/com.symphonysimper.launcher.MainActivity")
+    pressHome()
+}
+
 fun MacrobenchmarkScope.useLauncher() {
     openAndScrollDrawer()
     search()

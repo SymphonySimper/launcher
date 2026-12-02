@@ -27,7 +27,8 @@ class LauncherBenchmarks {
         compilationMode = mode,
         startupMode = StartupMode.COLD,
         iterations = 8,
-        setupBlock = { pressHome() },
+        // Home would start the launcher before the cold start, so start from Settings.
+        setupBlock = { device.executeShellCommand("am start -W -a android.settings.SETTINGS") },
     ) {
         startActivityAndWait()
     }
@@ -42,7 +43,7 @@ class LauncherBenchmarks {
         // this block.
         setupBlock = {
             killProcess()
-            pressHome()
+            goHome()
             startActivityAndWait()
         },
     ) {
