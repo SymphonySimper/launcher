@@ -21,6 +21,8 @@ class Prefs(context: Context) {
     val sp: SharedPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
 
     var initialized by bool("initialized", false)
+    var welcomed by bool("welcomed", initialized)
+    var restoredFromAccount by bool("restored_from_account", false)
     var dock by stringList("dock")
     var hidden by stringSet("hidden")
     var searchOnly by stringSet("search_only")
@@ -47,6 +49,10 @@ class Prefs(context: Context) {
     var portraitOnly by bool("portrait_only", true)
     var themedDock by bool("themed_dock", true)
     var themedDrawer by bool("themed_drawer", false)
+
+    init {
+        if (!sp.contains("welcomed")) sp.edit { putBoolean("welcomed", welcomed) }
+    }
 
     fun toJson(): String {
         val json = JSONObject()

@@ -29,7 +29,8 @@ class SettingsBackup : BackupAgent() {
             }
             val settings = ByteArray(data.dataSize)
             data.readEntityData(settings, 0, settings.size)
-            runCatching { LauncherApp.instance.prefs.fromJson(String(settings)) }
+            val prefs = LauncherApp.instance.prefs
+            runCatching { prefs.fromJson(String(settings)) }.onSuccess { prefs.restoredFromAccount = true }
         }
     }
 }

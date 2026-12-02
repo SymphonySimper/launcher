@@ -21,6 +21,7 @@ import com.symphonysimper.launcher.ui.splitShape
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
@@ -46,6 +47,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -176,7 +178,7 @@ class SettingsActivity : ComponentActivity() {
     }
 }
 
-private enum class Page(val parent: Page?) { Main(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Wallpaper(Main) }
+private enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Wallpaper(Main) }
 
 private const val StartPage = "page"
 
@@ -188,14 +190,27 @@ fun Context.openLauncherSettings() = openSettings(Page.Main)
 
 fun Context.openDockSettings() = openSettings(Page.Dock)
 
+fun Context.openWelcome() = openSettings(Page.Welcome)
+
+private var welcomeWaitsForHome = false
+
+// Android brings up the new home app as soon as it gets the role, which hides the welcome page.
+fun Context.reopenWelcomeAfterHomeRole() {
+    if (!welcomeWaitsForHome || !getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)) return
+    welcomeWaitsForHome = false
+    openWelcome()
+}
+
 private val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 @Composable
 private fun SettingsRoot(resumes: Int, start: Page) {
     val prefs = LauncherApp.instance.prefs
-    var page by rememberSaveable { mutableStateOf(start) }
-    val back = { page = page.parent ?: page }
-    BackHandler(page != Page.Main, back)
+    var trail by rememberSaveable { mutableStateOf(listOf(start)) }
+    val page = trail.last()
+    val open = { next: Page -> trail = trail + next }
+    val back = { trail = if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page) }
+    BackHandler(trail.size > 1 || page.parent != null, back)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val notify: (String) -> Unit = { message ->
@@ -208,12 +223,13 @@ private fun SettingsRoot(resumes: Int, start: Page) {
         Box(Modifier.fillMaxSize()) {
             AnimatedContent(page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "page") {
                 when (it) {
-                    Page.Main -> MainPage(resumes) { page = it }
-                    Page.Dock -> DockPage(back) { page = Page.AddApp }
+                    Page.Main -> MainPage(resumes, open)
+                    Page.Welcome -> WelcomePage(resumes, open)
+                    Page.Dock -> DockPage(back) { open(Page.AddApp) }
                     Page.AddApp -> AddAppPage(back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
                         prefs.dock = (prefs.dock + it.key).take(MAX_DOCK)
                     }
-                    Page.Hidden -> HiddenPage(back) { page = Page.HideApp }
+                    Page.Hidden -> HiddenPage(back) { open(Page.HideApp) }
                     Page.HideApp -> AddAppPage(back, offer = { prefs.visibility(it.key) == Visibility.Drawer }) {
                         prefs.setVisibility(it.key, Visibility.SearchOnly)
                     }
@@ -328,28 +344,53 @@ private fun MonoSwitch(checked: Boolean) = Switch(
     } else null,
 )
 
+private class Access(
+    val isDefault: Boolean,
+    val badges: Boolean,
+    val contacts: Boolean,
+    val askHome: () -> Unit,
+    val askBadges: () -> Unit,
+    val askContacts: () -> Unit,
+)
+
+@Composable
+private fun rememberAccess(resumes: Int): Access {
+    val context = LocalContext.current
+    val prefs = LauncherApp.instance.prefs
+    val roles = context.getSystemService(RoleManager::class.java)
+
+    // The role dialog needs to know who is asking. It only learns that when started for a result.
+    // If it's dismissed, or Android won't show it after two refusals, open the system's home app picker.
+    val home = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (!roles.isRoleHeld(RoleManager.ROLE_HOME)) context.start(Intent(Settings.ACTION_HOME_SETTINGS))
+    }
+    val contacts = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        prefs.contacts = it[Manifest.permission.READ_CONTACTS] == true
+    }
+    return remember(resumes) {
+        val badgeService = ComponentName(context, BadgeService::class.java)
+        Access(
+            isDefault = roles.isRoleHeld(RoleManager.ROLE_HOME),
+            badges = context.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(badgeService),
+            contacts = context.hasContactsPermission(),
+            askHome = { home.launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME)) },
+            askBadges = {
+                context.start(
+                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, badgeService.flattenToString()),
+                )
+            },
+            askContacts = { contacts.launch(arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)) },
+        )
+    }
+}
+
 @Composable
 private fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     val notify = LocalNotify.current
-
-    val roles = context.getSystemService(RoleManager::class.java)
-    val isDefault = remember(resumes) { roles.isRoleHeld(RoleManager.ROLE_HOME) }
-    val badgeAccess = remember(resumes) {
-        context.getSystemService(NotificationManager::class.java)
-            .isNotificationListenerAccessGranted(ComponentName(context, BadgeService::class.java))
-    }
-    val contactsAccess = remember(resumes) { context.hasContactsPermission() }
-
-    // The role dialog needs to know who is asking. It only learns that when started for a result.
-    // If it's dismissed, or Android won't show it after two refusals, open the system's home app picker.
-    val askHome = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (!roles.isRoleHeld(RoleManager.ROLE_HOME)) context.start(Intent(Settings.ACTION_HOME_SETTINGS))
-    }
-    val askContacts = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        prefs.contacts = it[Manifest.permission.READ_CONTACTS] == true
-    }
+    val access = rememberAccess(resumes)
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching { context.contentResolver.openOutputStream(uri)!!.use { it.write(prefs.toJson().toByteArray()) } }
@@ -365,11 +406,9 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
 
     PageScaffold("Launcher", onBack = null) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-            if (!isDefault) {
+            if (!access.isDefault) {
                 Group {
-                    NavRow(0, 1, Ic.home, "Set as default launcher") {
-                        askHome.launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME))
-                    }
+                    NavRow(0, 1, Ic.home, "Set as default launcher", access.askHome)
                 }
                 Spacer(Modifier.height(12.dp))
             }
@@ -377,16 +416,9 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 NavRow(0, 4, Ic.image, "Wallpaper") { open(Page.Wallpaper) }
                 SwitchRow(1, 4, Ic.dock, "Themed dock icons", prefs.themedDock, { prefs.themedDock = it })
                 SwitchRow(2, 4, Ic.apps, "Themed drawer icons", prefs.themedDrawer, { prefs.themedDrawer = it })
-                SwitchRow(3, 4, Ic.bell, "Notification badges", prefs.badges && badgeAccess, { on ->
+                SwitchRow(3, 4, Ic.bell, "Notification badges", prefs.badges && access.badges, { on ->
                     prefs.badges = on
-                    if (on && !badgeAccess) {
-                        context.start(
-                            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
-                                Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                                ComponentName(context, BadgeService::class.java).flattenToString(),
-                            ),
-                        )
-                    }
+                    if (on && !access.badges) access.askBadges()
                 })
             }
             Group("Home & drawer") {
@@ -396,16 +428,16 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
             Group("Search") {
                 NavRow(0, 2, Ic.globe, "Search engine") { open(Page.Engine) }
-                SwitchRow(1, 2, Ic.person, "Contacts", prefs.contacts && contactsAccess, { on ->
-                    if (on && !contactsAccess) {
-                        askContacts.launch(arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE))
+                SwitchRow(1, 2, Ic.person, "Contacts", prefs.contacts && access.contacts, { on ->
+                    if (on && !access.contacts) {
+                        access.askContacts()
                     } else {
                         prefs.contacts = on
                     }
                 })
             }
             Group("Quick Settings") {
-                StayAwakeTileRow()
+                StayAwakeTileRow(0, 1)
             }
             Group("Backup") {
                 NavRow(0, 2, Ic.download, "Back up settings") { export.launch("launcher-backup.json") }
@@ -420,40 +452,118 @@ private fun MainPage(resumes: Int, open: (Page) -> Unit) {
 }
 
 @Composable
-private fun StayAwakeTileRow() {
+private fun StayAwakeTileRow(i: Int, n: Int) {
     val context = LocalContext.current
     val notify = LocalNotify.current
-    val added = LauncherApp.instance.prefs.stayAwakeTileAdded
-    val title = @Composable { Title("Stay awake") }
-    val description = @Composable { Text("Keeps the screen on until you lock the phone") }
-    if (added) {
+    SetupRow(i, n, Ic.coffee, "Stay awake", "Keeps the screen on until you lock the phone", LauncherApp.instance.prefs.stayAwakeTileAdded) {
+        context.requestAddStayAwakeTile { result ->
+            when (result) {
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> notify("Stay awake is in Quick Settings now")
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> notify("Stay awake is already in Quick Settings")
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
+                else -> notify("Couldn't add it from here. Edit Quick Settings and drag Stay awake in.")
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, description: String, done: Boolean, onClick: () -> Unit) {
+    val shapes = ListItemDefaults.segmentedShapes(i, n)
+    val lead = @Composable { Lead(icon) }
+    val support = @Composable { Text(description) }
+    if (done) {
         SegmentedListItem(
-            shapes = ListItemDefaults.segmentedShapes(0, 1),
+            shapes = shapes,
             colors = itemColors,
-            leadingContent = { Lead(Ic.coffee) },
-            supportingContent = description,
+            leadingContent = lead,
+            supportingContent = support,
             trailingContent = { Icon(Ic.check, "Added", tint = MaterialTheme.colorScheme.primary) },
-            content = title,
-        )
+        ) { Title(title) }
     } else {
         SegmentedListItem(
-            onClick = {
-                context.requestAddStayAwakeTile { result ->
-                    when (result) {
-                        StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> notify("Stay awake is in Quick Settings now")
-                        StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> notify("Stay awake is already in Quick Settings")
-                        StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
-                        else -> notify("Couldn't add it from here. Edit Quick Settings and drag Stay awake in.")
-                    }
-                }
-            },
-            shapes = ListItemDefaults.segmentedShapes(0, 1),
+            onClick = onClick,
+            shapes = shapes,
             colors = itemColors,
-            leadingContent = { Lead(Ic.coffee) },
-            supportingContent = description,
+            leadingContent = lead,
+            supportingContent = support,
             trailingContent = { Icon(Ic.add, null) },
-            content = title,
-        )
+        ) { Title(title) }
+    }
+}
+
+@Composable
+private fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
+    val prefs = LauncherApp.instance.prefs
+    val activity = LocalActivity.current
+    val access = rememberAccess(resumes)
+    val askAgain = "On in your backup. Allow it on this phone."
+    val leave: () -> Unit = {
+        welcomeWaitsForHome = false
+        activity?.finish()
+    }
+    BackHandler(onBack = leave)
+    LaunchedEffect(access.isDefault) { if (access.isDefault) welcomeWaitsForHome = false }
+
+    PageScaffold("Welcome", onBack = null, bottom = {
+        Button(
+            onClick = leave,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = Sizes.ThumbLift)
+                .fillMaxWidth()
+                .height(Sizes.Control),
+        ) { Text("Done") }
+    }) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            Text(
+                "Set up what you need now. You can change all of it later in Launcher settings.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            )
+            if (prefs.restoredFromAccount) {
+                Group {
+                    SegmentedListItem(
+                        shapes = ListItemDefaults.segmentedShapes(0, 1),
+                        colors = itemColors,
+                        leadingContent = { Lead(Ic.cloudDone) },
+                        supportingContent = { Text("Your dock, hidden apps and search came back from your Google account.") },
+                    ) { Title("Settings restored") }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            Group {
+                SetupRow(0, 5, Ic.home, "Set as default launcher", "Press Home to come back here", access.isDefault) {
+                    welcomeWaitsForHome = true
+                    access.askHome()
+                }
+                val contactsAgain = prefs.restoredFromAccount && prefs.contacts && !access.contacts
+                SetupRow(
+                    1, 5, Ic.person, "Contacts in search",
+                    if (contactsAgain) askAgain else "Call or message people from search",
+                    prefs.contacts && access.contacts, access.askContacts,
+                )
+                val badgesAgain = prefs.restoredFromAccount && prefs.badges && !access.badges
+                SetupRow(
+                    2, 5, Ic.bell, "Notification badges",
+                    if (badgesAgain) askAgain else "A dot on apps with something new",
+                    prefs.badges && access.badges,
+                ) {
+                    prefs.badges = true
+                    access.askBadges()
+                }
+                StayAwakeTileRow(3, 5)
+                SegmentedListItem(
+                    onClick = { open(Page.Wallpaper) },
+                    shapes = ListItemDefaults.segmentedShapes(4, 5),
+                    colors = itemColors,
+                    leadingContent = { Lead(Ic.image) },
+                    supportingContent = { Text("Pebbles, or your own images") },
+                    trailingContent = { Icon(Ic.chevron, null) },
+                ) { Title("Wallpaper") }
+            }
+        }
     }
 }
 

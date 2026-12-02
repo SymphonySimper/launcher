@@ -200,10 +200,19 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
-- A row that adds something outside the app (the Stay awake tile) is not a `NavRow`: it has a
-  one-line description and a trailing add icon instead of a chevron, and the whole row adds it. Once
-  it's added, the row stops being tappable and the icon becomes a `primary` check. Every result gets
-  a snackbar, except the user saying no.
+- A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
+  awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and a trailing
+  add icon instead of a chevron, and the whole row adds it. Once it's added, the row stops being
+  tappable and the icon becomes a `primary` check. Stay awake gives every result a snackbar, except
+  the user saying no. On the welcome page the check is the only feedback.
+- **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
+  checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake) and a Wallpaper row with a
+  chevron. Done is the page's one `primary` button, full width and lifted by `ThumbLift`. Done or
+  back closes it. It takes the place of home's one-time Stay awake tile prompt. Android brings up the
+  new home app as soon as it gets the role, so home reopens the welcome page once after that.
+- When the settings came back from the Google account backup, a "Settings restored" card leads the
+  welcome page. A row whose setting was on in the backup, but which Android hasn't allowed on this
+  phone yet, says "On in your backup. Allow it on this phone."
 - `Lead`: 40dp circle in `secondaryContainer` behind a row's icon.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
@@ -223,8 +232,8 @@ Reuse these before building anything new.
   Each image keeps its own position, which `Wallpaper` uses to crop it. A new image starts centered.
   Only the empty "Choose an image" preview takes a tap. A ripple over a full-screen photo doubled
   the GPU time of every drag frame.
-- A new settings page is a `Page` enum entry with its parent (back goes to the parent) and a case in
-  `SettingsRoot`.
+- A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
+  returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page is grouped by what a setting changes: **Wallpaper & style** (wallpaper, themed
   icons, badges), **Home & drawer** (dock, hidden apps, orientation), **Search**, **Quick Settings**
   (the Stay awake tile), **Backup**. A
