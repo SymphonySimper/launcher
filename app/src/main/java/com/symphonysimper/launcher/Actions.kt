@@ -6,6 +6,7 @@ import android.app.StatusBarManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -15,6 +16,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.graphics.drawable.Icon
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
@@ -179,6 +181,22 @@ fun Context.expandNotifications() {
     runCatching {
         val manager = getSystemService(StatusBarManager::class.java)
         StatusBarManager::class.java.getMethod("expandNotificationsPanel").invoke(manager)
+    }
+}
+
+fun Context.requestAddStayAwakeTile(onResult: (Int) -> Unit = {}) {
+    getSystemService(StatusBarManager::class.java)?.requestAddTileService(
+        ComponentName(this, StayAwakeTile::class.java),
+        getString(R.string.stay_awake_label),
+        Icon.createWithResource(this, R.drawable.ic_stay_awake),
+        mainExecutor,
+    ) { result ->
+        if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+            result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+        ) {
+            LauncherApp.instance.prefs.stayAwakeTileAdded = true
+        }
+        onResult(result)
     }
 }
 

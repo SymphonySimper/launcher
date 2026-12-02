@@ -88,11 +88,17 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val prefs = LauncherApp.instance.prefs
-        if (!prefs.welcomed) {
-            prefs.welcomed = true
-            openWelcome()
-        } else {
-            reopenWelcomeAfterHomeRole()
+        when {
+            !prefs.welcomed -> {
+                prefs.welcomed = true
+                prefs.stayAwakeTileOffered = true
+                openWelcome()
+            }
+            !prefs.stayAwakeTileOffered && !prefs.stayAwakeTileAdded -> {
+                prefs.stayAwakeTileOffered = true
+                requestAddStayAwakeTile()
+            }
+            else -> reopenWelcomeAfterHomeRole()
         }
     }
 

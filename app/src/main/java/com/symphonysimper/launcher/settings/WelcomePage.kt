@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import android.app.StatusBarManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
@@ -21,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.requestAddStayAwakeTile
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.welcomeWaitsForHome
@@ -51,6 +54,25 @@ private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, descripti
             supportingContent = support,
             trailingContent = { Icon(Ic.add, null) },
         ) { Title(title) }
+    }
+}
+
+@Composable
+internal fun StayAwakeTileRow(i: Int, n: Int) {
+    val context = LocalContext.current
+    val notify = LocalNotify.current
+    SetupRow(
+        i, n, Ic.coffee, stringResource(R.string.stay_awake_label), stringResource(R.string.stay_awake_about),
+        LauncherApp.instance.prefs.stayAwakeTileAdded,
+    ) {
+        context.requestAddStayAwakeTile { result ->
+            when (result) {
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> notify(R.string.tile_added)
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> notify(R.string.tile_already_added)
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
+                else -> notify(R.string.tile_failed)
+            }
+        }
     }
 }
 
@@ -98,24 +120,25 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
             Group {
-                SetupRow(0, 4, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
+                SetupRow(0, 5, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
                     welcomeWaitsForHome = true
                     access.askHome()
                 }
                 SetupRow(
-                    1, 4, Ic.person, stringResource(R.string.contacts_in_search),
+                    1, 5, Ic.person, stringResource(R.string.contacts_in_search),
                     about(prefs.contacts, access.contacts, R.string.contacts_about),
                     access.contactsOn, access.askContacts,
                 )
                 SetupRow(
-                    2, 4, Ic.bell, stringResource(R.string.notification_badges),
+                    2, 5, Ic.bell, stringResource(R.string.notification_badges),
                     about(prefs.badges, access.badges, R.string.badges_about),
                     access.badgesOn,
                 ) {
                     prefs.badges = true
                     access.askBadges()
                 }
-                NavRow(3, 4, Ic.image, stringResource(R.string.wallpaper), stringResource(R.string.wallpaper_about)) { open(Page.Wallpaper) }
+                StayAwakeTileRow(3, 5)
+                NavRow(4, 5, Ic.image, stringResource(R.string.wallpaper), stringResource(R.string.wallpaper_about)) { open(Page.Wallpaper) }
             }
         }
     }

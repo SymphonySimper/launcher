@@ -37,7 +37,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.symphonysimper.launcher.LauncherApp
@@ -63,11 +63,11 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     BackHandler(trail.size > 1 || page.parent != null, back)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val notify: (Int) -> Unit = { message ->
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(context.getString(message))
+            snackbar.showSnackbar(resources.getString(message))
         }
     }
     CompositionLocalProvider(LocalNotify provides notify) {

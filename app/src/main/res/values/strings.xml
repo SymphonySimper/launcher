@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Launcher</string>
     <string name="settings_label">Launcher settings</string>
+    <string name="stay_awake_label">Stay awake</string>
     <string name="badges_label">Launcher notification badges</string>
 
     <!-- Home and drawer -->
@@ -87,4 +88,13 @@
     <string name="image_failed">Couldn\'t use that image</string>
     <string name="move_image_left">Move image left</string>
     <string name="move_image_right">Move image right</string>
+
+    <string name="quick_settings">Quick Settings</string>
+    <string name="stay_awake_about">Keeps the screen on until you lock the phone</string>
+    <string name="tile_added">Stay awake is in Quick Settings now</string>
+    <string name="tile_already_added">Stay awake is already in Quick Settings</string>
+    <string name="tile_failed">Couldn\'t add it from here. Edit Quick Settings and drag Stay awake in.</string>
+    <string name="stay_awake_on">Stay awake is on</string>
+    <string name="stay_awake_until">Until you lock the phone</string>
+    <string name="turn_off">Turn off</string>
 </resources>
