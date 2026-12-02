@@ -45,6 +45,18 @@ class PrefsTest {
         assertEquals(setOf("b/.B"), prefs.searchOnly)
     }
 
+    @Test fun setVisibilityMovesEveryKey() {
+        val prefs = prefs()
+        prefs.hidden = setOf("a/.A")
+        prefs.searchOnly = setOf("b/.B", "c/.C")
+        prefs.setVisibility(listOf("a/.A", "b/.B"), Visibility.SearchOnly)
+        assertEquals(emptySet<String>(), prefs.hidden)
+        assertEquals(setOf("a/.A", "b/.B", "c/.C"), prefs.searchOnly)
+        prefs.setVisibility(listOf("a/.A", "c/.C"), Visibility.Hidden)
+        assertEquals(setOf("a/.A", "c/.C"), prefs.hidden)
+        assertEquals(setOf("b/.B"), prefs.searchOnly)
+    }
+
     @Test fun rejectsUnknownVersion() {
         assertThrows(IllegalArgumentException::class.java) { prefs().fromJson("""{"version": 2}""") }
     }
