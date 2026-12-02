@@ -236,6 +236,7 @@ Reuse these before building anything new.
   chevron. Done is the page's one `primary` button, full width and lifted by `ThumbLift`. Done or
   back closes it. It takes the place of home's one-time Stay awake tile prompt. Android brings up the
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
+  System screens open in the page's own task, so back returns to it.
 - When the settings came back from the Google account backup, a "Settings restored" card leads the
   welcome page. A row whose setting was on in the backup, but which Android hasn't allowed on this
   phone yet, says "On in your backup. Allow it on this phone."
