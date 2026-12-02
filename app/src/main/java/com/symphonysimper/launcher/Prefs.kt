@@ -111,9 +111,11 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         else -> Visibility.Drawer
     }
 
-    fun setVisibility(key: String, visibility: Visibility) {
-        hidden = if (visibility == Visibility.Hidden) hidden + key else hidden - key
-        searchOnly = if (visibility == Visibility.SearchOnly) searchOnly + key else searchOnly - key
+    fun setVisibility(key: String, visibility: Visibility) = setVisibility(listOf(key), visibility)
+
+    fun setVisibility(keys: Collection<String>, visibility: Visibility) {
+        hidden = if (visibility == Visibility.Hidden) hidden + keys else hidden - keys
+        searchOnly = if (visibility == Visibility.SearchOnly) searchOnly + keys else searchOnly - keys
     }
 
     fun recordLaunch(key: String) {

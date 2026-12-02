@@ -66,6 +66,9 @@
     <string name="show_in_drawer">Show in drawer</string>
     <string name="search_only">Search only</string>
     <string name="hidden">Hidden</string>
+    <string name="all_in_search">All in search</string>
+    <string name="none_in_search">None in search</string>
+    <string name="some_in_search">%1$d of %2$d in search</string>
 
     <!-- Search engine -->
     <string name="custom_engine">Custom</string>

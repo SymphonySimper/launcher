@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
@@ -51,6 +51,13 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val all = LauncherApp.instance.apps.all
     AppListPage(stringResource(R.string.hidden_apps), onBack) { query ->
         val apps = all.filter { prefs.visibility(it.key) != Visibility.Drawer }.matching(query)
+        if (apps.isNotEmpty()) {
+            item(key = AllKey) {
+                AllRow(apps.map { prefs.visibility(it.key) }, Modifier.animateItem().padding(bottom = 8.dp)) { visibility ->
+                    prefs.setVisibility(apps.map { it.key }, visibility)
+                }
+            }
+        }
         itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
             HiddenRow(
                 app,
@@ -61,6 +68,38 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
             ) { prefs.setVisibility(app.key, it) }
         }
         item(key = AddKey) { AddAppButton(onAdd) }
+    }
+}
+
+private const val AllKey = "all"
+
+@Composable
+private fun AllRow(visibilities: List<Visibility>, modifier: Modifier, onChange: (Visibility) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val inSearch = visibilities.count { it == Visibility.SearchOnly }
+    val summary = when (inSearch) {
+        visibilities.size -> stringResource(R.string.all_in_search)
+        0 -> stringResource(R.string.none_in_search)
+        else -> stringResource(R.string.some_in_search, inSearch, visibilities.size)
+    }
+    Row(modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(splitShape(end = false))
+                .background(colors.surfaceBright)
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(summary, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        VisibilityToggle(Ic.search, stringResource(R.string.search_only), inSearch == visibilities.size, splitShape(start = false, end = false), Role.Checkbox) {
+            onChange(if (it) Visibility.SearchOnly else Visibility.Hidden)
+        }
+        VisibilityToggle(Ic.hide, stringResource(R.string.hidden), inSearch == 0, splitShape(start = false), Role.Checkbox) {
+            onChange(if (it) Visibility.Hidden else Visibility.SearchOnly)
+        }
     }
 }
 
@@ -95,21 +134,21 @@ private fun HiddenRow(
             Spacer(Modifier.width(16.dp))
             Text(app.label, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        VisibilityToggle(Ic.search, stringResource(R.string.search_only), visibility == Visibility.SearchOnly, splitShape(top, bottom, start = false, end = false)) {
+        VisibilityToggle(Ic.search, stringResource(R.string.search_only), visibility == Visibility.SearchOnly, splitShape(top, bottom, start = false, end = false), Role.RadioButton) {
             onChange(Visibility.SearchOnly)
         }
-        VisibilityToggle(Ic.hide, stringResource(R.string.hidden), visibility == Visibility.Hidden, splitShape(top, bottom, start = false)) {
+        VisibilityToggle(Ic.hide, stringResource(R.string.hidden), visibility == Visibility.Hidden, splitShape(top, bottom, start = false), Role.RadioButton) {
             onChange(Visibility.Hidden)
         }
     }
 }
 
 @Composable
-private fun VisibilityToggle(icon: ImageVector, label: String, checked: Boolean, shape: Shape, onClick: () -> Unit) {
+private fun VisibilityToggle(icon: ImageVector, label: String, checked: Boolean, shape: Shape, role: Role, onCheckedChange: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     ToggleButton(
         checked = checked,
-        onCheckedChange = { onClick() },
+        onCheckedChange = onCheckedChange,
         shapes = ToggleButtonShapes(shape, splitShape(), splitShape()),
         colors = ToggleButtonDefaults.colors(
             containerColor = colors.surfaceBright,
@@ -118,6 +157,6 @@ private fun VisibilityToggle(icon: ImageVector, label: String, checked: Boolean,
             checkedContentColor = colors.onSecondaryContainer,
         ),
         contentPadding = PaddingValues(0.dp),
-        modifier = Modifier.width(Sizes.Control).fillMaxHeight().semantics { role = Role.RadioButton },
+        modifier = Modifier.width(Sizes.Control).fillMaxHeight().semantics { this.role = role },
     ) { Icon(icon, label, Modifier.size(Sizes.Icon)) }
 }
