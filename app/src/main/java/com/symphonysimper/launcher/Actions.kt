@@ -16,7 +16,6 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
-import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
@@ -152,12 +151,10 @@ fun Context.call(contact: Contact) {
 }
 
 fun Context.whatsApp(contact: Contact) {
-    val dataId = contact.whatsAppDataId ?: return
-    start(
-        Intent(Intent.ACTION_VIEW)
-            .setDataAndType(ContentUris.withAppendedId(ContactsContract.Data.CONTENT_URI, dataId), WHATSAPP_MIME)
-            .setPackage(WHATSAPP),
-    )
+    val number = contact.whatsAppNumber ?: return
+    // WhatsApp's contact profile intent often brings back the last open chat instead.
+    // Its deep link always opens the chat asked for.
+    start(Intent(Intent.ACTION_VIEW, "whatsapp://send?phone=$number".toUri()).setPackage(WHATSAPP))
 }
 
 fun Context.openSystemSettings() = start(Intent(Settings.ACTION_SETTINGS))

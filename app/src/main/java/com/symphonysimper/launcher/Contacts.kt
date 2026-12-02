@@ -15,7 +15,7 @@ class Contact(
     val lookupKey: String,
     val name: String,
     val phone: String?,
-    val whatsAppDataId: Long?,
+    val whatsAppNumber: String?,
 )
 
 fun Context.hasContactsPermission() =
@@ -43,23 +43,23 @@ private fun Context.queryContacts(query: String): List<Contact> {
 
     val phones = HashMap<Long, String>()
     val primary = HashSet<Long>()
-    val whatsApp = HashMap<Long, Long>()
+    val whatsApp = HashMap<Long, String>()
     val ids = bases.joinToString(",") { it.id.toString() }
     contentResolver.query(
         Data.CONTENT_URI,
-        arrayOf(Data.CONTACT_ID, Data.MIMETYPE, Data._ID, Phone.NUMBER, Data.IS_SUPER_PRIMARY),
+        arrayOf(Data.CONTACT_ID, Data.MIMETYPE, Phone.NUMBER, Data.IS_SUPER_PRIMARY),
         "${Data.CONTACT_ID} IN ($ids) AND ${Data.MIMETYPE} IN (?, ?)",
         arrayOf(Phone.CONTENT_ITEM_TYPE, WHATSAPP_MIME),
         null,
     )?.use { c ->
         while (c.moveToNext()) {
             val contactId = c.getLong(0)
+            val number = c.getString(2) ?: continue
             if (c.getString(1) == WHATSAPP_MIME) {
-                whatsApp.putIfAbsent(contactId, c.getLong(2))
+                whatsApp.putIfAbsent(contactId, number.substringBefore('@'))
                 continue
             }
-            val number = c.getString(3) ?: continue
-            val isPrimary = c.getInt(4) != 0
+            val isPrimary = c.getInt(3) != 0
             if (contactId in phones && (!isPrimary || contactId in primary)) continue
             phones[contactId] = number
             if (isPrimary) primary += contactId

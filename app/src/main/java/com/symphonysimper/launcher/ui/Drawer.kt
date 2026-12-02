@@ -365,7 +365,7 @@ private fun ContactRow(
     onWhatsApp: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val hasWhatsApp = contact.whatsAppDataId != null
+    val hasWhatsApp = contact.whatsAppNumber != null
     val hasCall = contact.phone != null
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
         Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasCall), onOpen, Modifier.weight(1f), highlight) {
