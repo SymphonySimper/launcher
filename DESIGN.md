@@ -177,9 +177,13 @@ covers both with no seam.
 - **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
-  as `SystemBarIcons()` does. On home the status bar icons follow the wallpaper's top strip
-  (`StatusBarArea`), measured the same way as the clock (see [Color](#color)). Once the drawer
-  sheet reaches the status bar they follow dark mode again (`StatusBarIcons` in `MainActivity.kt`).
+  as `SystemBarIcons()` does. On home they follow the wallpaper's top and bottom strips
+  (`StatusBarArea`, `NavigationBarArea`), measured the same way as the clock (see [Color](#color)).
+  Once the drawer sheet reaches a bar, its icons follow dark mode again (`SystemBarIcons` in
+  `MainActivity.kt`).
+- **The navigation bar is always transparent**, 3-button navigation included. Call
+  `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
+  asks Android for a scrim behind the buttons, and asks again on every configuration change.
 
 ## Components
 

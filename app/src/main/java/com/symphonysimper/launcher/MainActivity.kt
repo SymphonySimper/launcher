@@ -4,21 +4,19 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Base64
 import java.io.FileDescriptor
 import java.io.PrintWriter
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -49,7 +47,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -73,7 +70,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        edgeToEdge()
+        WindowCompat.enableEdgeToEdge(window)
         followPortraitOnly()
         setContent { LauncherTheme { LauncherRoot(resetSignal, homeSignal) } }
     }
@@ -129,16 +126,6 @@ class MainActivity : ComponentActivity() {
             else -> super.dump(prefix, fd, writer, args)
         }
     }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        edgeToEdge()
-    }
-
-    private fun edgeToEdge() = enableEdgeToEdge(
-        statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-        navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-    )
 }
 
 private const val ScrimAlpha = 0.28f
@@ -149,20 +136,26 @@ private const val CloseReason = "reason"
 private val HomeReasons = setOf("homekey", "recentapps")
 
 @Composable
-private fun StatusBarIcons(drawer: DrawerState) {
+private fun SystemBarIcons(drawer: DrawerState) {
     val activity = LocalActivity.current ?: return
-    val configuration = LocalConfiguration.current
-    val statusBarTop = WindowInsets.statusBars.getTop(LocalDensity.current)
+    val density = LocalDensity.current
+    val statusBarTop = WindowInsets.statusBars.getTop(density)
+    val navigationBarBottom = WindowInsets.navigationBars.getBottom(density)
     val sheetUnderStatusBar by remember(statusBarTop) {
         derivedStateOf { (1f - drawer.progress) * drawer.range < statusBarTop }
     }
-    val dark = if (sheetUnderStatusBar) {
-        !MaterialTheme.colorScheme.isDark
-    } else {
-        LauncherApp.instance.wallpaper.tones.statusBar == Tone.Dark
+    val sheetUnderNavigationBar by remember(navigationBarBottom) {
+        derivedStateOf { drawer.progress * drawer.range > navigationBarBottom }
     }
-    DisposableEffect(dark, configuration) {
-        WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = dark
+    val onPage = if (MaterialTheme.colorScheme.isDark) Tone.Light else Tone.Dark
+    val tones = LauncherApp.instance.wallpaper.tones
+    val statusBar = if (sheetUnderStatusBar) onPage else tones.statusBar
+    val navigationBar = if (sheetUnderNavigationBar) onPage else tones.navigationBar
+    DisposableEffect(statusBar, navigationBar) {
+        WindowCompat.getInsetsController(activity.window, activity.window.decorView).run {
+            isAppearanceLightStatusBars = statusBar == Tone.Dark
+            isAppearanceLightNavigationBars = navigationBar == Tone.Dark
+        }
         onDispose {}
     }
 }
@@ -196,7 +189,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
         val stopWatching = wallpaper.watchColors()
         onStopOrDispose { stopWatching() }
     }
-    StatusBarIcons(drawer)
+    SystemBarIcons(drawer)
     BackHandler(drawer.open) { drawer.animateTo(false) }
     LaunchedEffect(drawer.open) {
         if (drawer.open) {

@@ -77,25 +77,27 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return measureTones(now, now.photo?.let { crop(it, now.pan) }).also { store(it, now.key) }
     }
 
-    private fun storedTones() = WallpaperTones(tone(prefs.clockDarkText), tone(prefs.statusBarDarkIcons), prefs.clockHalo)
+    private fun storedTones() =
+        WallpaperTones(tone(prefs.clockDarkText), tone(prefs.statusBarDarkIcons), tone(prefs.navigationBarDarkIcons), prefs.clockHalo)
 
     private fun tone(dark: Boolean) = if (dark) Tone.Dark else Tone.Light
 
     private fun store(tones: WallpaperTones, key: String) {
         prefs.clockDarkText = tones.clock == Tone.Dark
         prefs.statusBarDarkIcons = tones.statusBar == Tone.Dark
+        prefs.navigationBarDarkIcons = tones.navigationBar == Tone.Dark
         prefs.clockHalo = tones.clockHalo
         prefs.tonesFor = key
     }
 
-    private fun pebblesTones(dark: Boolean) = tone(!dark).let { WallpaperTones(it, it, clockHalo = false) }
+    private fun pebblesTones(dark: Boolean) = tone(!dark).let { WallpaperTones(it, it, it, clockHalo = false) }
 
-    private fun unknownTones(dark: Boolean) = tone(!dark).let { WallpaperTones(it, it, clockHalo = true) }
+    private fun unknownTones(dark: Boolean) = tone(!dark).let { WallpaperTones(it, it, it, clockHalo = true) }
 
     private fun WallpaperColors?.tones() = when {
         this == null -> unknownTones(context.isDarkMode())
-        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> WallpaperTones(Tone.Dark, Tone.Dark, clockHalo = true)
-        else -> WallpaperTones(Tone.Light, Tone.Light, clockHalo = true)
+        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> WallpaperTones(Tone.Dark, Tone.Dark, Tone.Dark, clockHalo = true)
+        else -> WallpaperTones(Tone.Light, Tone.Light, Tone.Light, clockHalo = true)
     }
 
     val isOurs get() = manager.getWallpaperId(FLAG_SYSTEM) == prefs.wallpaperId
@@ -199,6 +201,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
                 WallpaperTones(
                     clock = clockTone,
                     statusBar = luminanceBehind(decoder, crop, StatusBarArea).bestTone(text),
+                    navigationBar = luminanceBehind(decoder, crop, NavigationBarArea).bestTone(text),
                     clockHalo = clock.contrastWith(clockTone, text, ignoring = HaloOutliers) < ReadableContrast,
                 )
             } finally {
@@ -260,6 +263,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         val SOURCE_KEYS = setOf("wallpaper_images", "same_image")
         val ClockArea = RectF(0.03f, 0.08f, 0.6f, 0.2f)
         val StatusBarArea = RectF(0f, 0f, 1f, 0.045f)
+        val NavigationBarArea = RectF(0.1f, 0.945f, 0.9f, 1f)
         const val AreaSamples = 96
         const val ToneOutliers = 0.1f
         const val HaloOutliers = 0.01f
@@ -273,7 +277,7 @@ const val SystemZoom = 1.1f
 
 enum class Tone { Dark, Light }
 
-data class WallpaperTones(val clock: Tone, val statusBar: Tone, val clockHalo: Boolean)
+data class WallpaperTones(val clock: Tone, val statusBar: Tone, val navigationBar: Tone, val clockHalo: Boolean)
 
 fun Context.isDarkMode() = resources.configuration.isNightModeActive
 

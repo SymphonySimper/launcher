@@ -7,7 +7,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.colorResource
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.settings.Page
 import com.symphonysimper.launcher.settings.SettingsRoot
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
@@ -25,7 +25,7 @@ import com.symphonysimper.launcher.ui.theme.pageBackground
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        WindowCompat.enableEdgeToEdge(window)
         followPortraitOnly()
         val start = intent.getStringExtra(StartPage)?.let(Page::valueOf) ?: Page.Main
         setContent {
