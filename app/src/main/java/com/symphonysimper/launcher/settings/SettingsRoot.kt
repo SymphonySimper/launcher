@@ -49,7 +49,7 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import kotlinx.coroutines.launch
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Wallpaper(Main) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Wallpaper(Main), Colors(Main) }
 
 internal val LocalNotify = staticCompositionLocalOf<(Int) -> Unit> { {} }
 
@@ -86,6 +86,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     }
                     Page.Engine -> EnginePage(back)
                     Page.Wallpaper -> WallpaperPage(resumes, back)
+                    Page.Colors -> ColorsPage(back)
                 }
             }
             SnackbarHost(

@@ -47,9 +47,10 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
             Group(stringResource(R.string.wallpaper_style)) {
-                NavRow(0, 3, Ic.image, stringResource(R.string.wallpaper)) { open(Page.Wallpaper) }
-                SwitchRow(1, 3, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
-                SwitchRow(2, 3, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
+                NavRow(0, 4, Ic.image, stringResource(R.string.wallpaper)) { open(Page.Wallpaper) }
+                NavRow(1, 4, Ic.palette, stringResource(R.string.colors)) { open(Page.Colors) }
+                SwitchRow(2, 4, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
+                SwitchRow(3, 4, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
                     prefs.badges = on
                     if (on && !access.badges) access.askBadges()
                 })
