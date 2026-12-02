@@ -9,12 +9,15 @@ import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -37,6 +40,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.net.toUri
 import com.symphonysimper.launcher.IconRenderer.toGpu
+import com.symphonysimper.launcher.ui.NotchGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +73,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val me = Process.myUserHandle()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val icons = ConcurrentHashMap<String, ImageBitmap>()
+    private val badges = ConcurrentHashMap<UserHandle, IconRenderer.Badge>()
     private val monochromes = mutableStateMapOf<String, ImageBitmap>()
     private val noMonochrome = ConcurrentHashMap.newKeySet<String>()
     private var loadJob: Job? = null
@@ -100,6 +105,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         if (config.densityDpi == shownDensity && config.locales == shownLocales) return
         if (config.densityDpi != shownDensity) {
             icons.clear()
+            badges.clear()
             monochromes.clear()
             noMonochrome.clear()
         }
@@ -174,10 +180,15 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         if (user == me) component.flattenToString() else "${component.flattenToString()}#${users.getSerialNumberForUser(user)}"
 
     private fun renderIcon(icon: Drawable, size: Int, user: UserHandle): ImageBitmap {
-        val plain = IconRenderer.render(icon, size)
-        if (user == me) return plain.toGpu()
-        val badged = context.packageManager.getUserBadgedIcon(plain.toDrawable(context.resources), user)
-        return IconRenderer.draw(badged, size).also { plain.recycle() }.toGpu()
+        val bitmap = IconRenderer.render(icon, size)
+        if (user != me) IconRenderer.drawNotched(bitmap, badge(user, size))
+        return bitmap.toGpu()
+    }
+
+    private fun badge(user: UserHandle, size: Int) = badges.getOrPut(user) {
+        val blank = createBitmap(size, size)
+        val badged = context.packageManager.getUserBadgedIcon(blank.toDrawable(context.resources), user)
+        IconRenderer.badge(badged, size).also { blank.recycle() }
     }
 
     private suspend fun syncMonochromes(themed: Set<String>, apps: List<App>) {
@@ -283,9 +294,39 @@ object IconRenderer {
         return bitmap
     }
 
-    fun draw(icon: Drawable, size: Int): Bitmap = createBitmap(size, size).also {
-        icon.setBounds(0, 0, size, size)
-        icon.draw(Canvas(it))
+    class Badge(val image: BitmapShader, val disc: RectF?)
+
+    fun badge(badged: Drawable, size: Int): Badge {
+        val bitmap = createBitmap(size, size)
+        badged.setBounds(0, 0, size, size)
+        badged.draw(Canvas(bitmap))
+        return Badge(BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP), bitmap.discBounds())
+    }
+
+    // Android's badge is a disc with a soft shadow. Only the disc is drawn, so the notch stays crisp.
+    fun drawNotched(icon: Bitmap, badge: Badge) {
+        val disc = badge.disc ?: return
+        val canvas = Canvas(icon)
+        val gap = NotchGap * icon.width
+        val notch = RectF(disc).apply { inset(-gap, -gap) }
+        canvas.drawOval(notch, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+        canvas.drawOval(disc, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = badge.image })
+    }
+
+    private fun Bitmap.discBounds(): RectF? {
+        val pixels = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
+        var left = width
+        var top = height
+        var right = -1
+        var bottom = -1
+        for (y in 0 until height) for (x in 0 until width) {
+            if (pixels[y * width + x] ushr 24 < HALF_ALPHA) continue
+            left = minOf(left, x)
+            top = minOf(top, y)
+            right = maxOf(right, x)
+            bottom = maxOf(bottom, y)
+        }
+        return if (right < 0) null else RectF(left.toFloat(), top.toFloat(), right + 1f, bottom + 1f)
     }
 
     fun renderMonochrome(icon: Drawable, size: Int): ImageBitmap? {
@@ -306,5 +347,6 @@ object IconRenderer {
     }
 
     private const val LEGACY_INSET = 0.17f
+    private const val HALF_ALPHA = 0x80
 }
 

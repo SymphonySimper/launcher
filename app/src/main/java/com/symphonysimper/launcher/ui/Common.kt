@@ -143,7 +143,7 @@ fun AppIcon(
             .drawWithContent {
                 drawContent()
                 val s = dotScale.value
-                if (s > 0f) drawCircle(Color.Black, (DotRadius + DotGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
+                if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
         if (mono != null) {
             val dark = isSystemInDarkTheme()
@@ -162,7 +162,7 @@ fun AppIcon(
 }
 
 private const val DotRadius = 0.125f
-private const val DotGap = 0.045f
+const val NotchGap = 0.045f
 
 private fun DrawScope.dotCenter() = Offset(size.width * (1 - DotRadius), size.height * DotRadius)
 

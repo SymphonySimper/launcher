@@ -197,7 +197,8 @@ Reuse these before building anything new.
   its icons are loaded themed.
 - `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
   a clip reveal from that icon.
-- **Profiles.** Work apps mix into the drawer and search, with the badge Android draws on them.
+- **Profiles.** Work apps mix into the drawer and search, with the badge Android gives them. The
+  badge sits in a notch cut into the icon, like the notification dot, and without Android's shadow.
   Private space apps never mix in. The drawer ends with a `PrivateSpaceRow` (lock icon, "Private
   space", then "Unlock" or "Lock" in `primary`), and its apps follow it while it's unlocked. While
   it's locked its apps aren't loaded, so they're in neither the drawer nor search.
