@@ -50,6 +50,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
@@ -68,7 +69,6 @@ import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.openDockSettings
 import com.symphonysimper.launcher.ui.theme.Sizes
 import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
@@ -241,7 +241,7 @@ private fun Clock(modifier: Modifier) {
         now = System.currentTimeMillis()
         onStopOrDispose { context.unregisterReceiver(receiver) }
     }
-    val locale = Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     val is24 = DateFormat.is24HourFormat(context)
     val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }

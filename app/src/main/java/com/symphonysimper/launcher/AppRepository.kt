@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -70,6 +71,8 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val monochromes = mutableStateMapOf<String, ImageBitmap>()
     private val noMonochrome = ConcurrentHashMap.newKeySet<String>()
     private var loadJob: Job? = null
+    private var shownDensity = context.resources.configuration.densityDpi
+    private var shownLocales = context.resources.configuration.locales
 
     var all by mutableStateOf<List<App>>(emptyList())
         private set
@@ -84,6 +87,18 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         scope.launch(Dispatchers.Main) {
             snapshotFlow { themedKeys() }.drop(1).collectLatest { syncMonochromes(it, all) }
         }
+    }
+
+    fun onConfigurationChanged(config: Configuration) {
+        if (config.densityDpi == shownDensity && config.locales == shownLocales) return
+        if (config.densityDpi != shownDensity) {
+            icons.clear()
+            monochromes.clear()
+            noMonochrome.clear()
+        }
+        shownDensity = config.densityDpi
+        shownLocales = config.locales
+        reload()
     }
 
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
