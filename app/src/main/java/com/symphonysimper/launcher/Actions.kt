@@ -67,6 +67,7 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
     }
     try {
         getSystemService(LauncherApps::class.java).startMainActivity(app.component, app.user, source, options)
+        LauncherApp.instance.prefs.recordLaunch(app.key)
     } catch (_: Exception) {
         toast("Can't open ${app.label}")
     }

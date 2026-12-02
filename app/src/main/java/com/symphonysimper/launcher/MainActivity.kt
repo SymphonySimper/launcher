@@ -60,7 +60,6 @@ import com.symphonysimper.launcher.ui.Drawer
 import com.symphonysimper.launcher.ui.Home
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.WallpaperFade
-import com.symphonysimper.launcher.ui.rankApps
 import com.symphonysimper.launcher.ui.rememberContacts
 import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
@@ -206,7 +205,8 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
     val searchable = remember(repo.all, prefs.hidden) { repo.all.filter { it.key !in prefs.hidden } }
     val inDrawer = remember(searchable, prefs.searchOnly) { searchable.filter { it.key !in prefs.searchOnly } }
     val dock = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find) }
-    val appResults = remember(searchable, query) { rankApps(searchable, query) }
+    val uses = remember(prefs.launches) { prefs.launches.groupingBy { it }.eachCount() }
+    val appResults = remember(searchable, query, uses) { rankApps(searchable, query, uses) }
     val contacts = rememberContacts(query)
     val url = remember(query) { webUrl(query) }
     val answer = remember(query) { calculate(query) }

@@ -383,18 +383,3 @@ private fun ContactRow(
         if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneIcon, Ic.phone, "Call", onCall)
     }
 }
-
-fun rankApps(apps: List<App>, query: String): List<App> {
-    val q = query.trim().lowercase()
-    if (q.isEmpty()) return emptyList()
-    return apps.mapNotNull { app ->
-        val label = app.label.lowercase()
-        val at = label.indexOf(q)
-        when {
-            at == 0 -> app to 0
-            at > 0 && !label[at - 1].isLetterOrDigit() -> app to 1
-            at > 0 -> app to 2
-            else -> null
-        }
-    }.sortedBy { it.second }.map { it.first }.take(COLUMNS * 2)
-}

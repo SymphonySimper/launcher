@@ -12,8 +12,8 @@
 ## Features
 
 - **Search first.** One search bar at the bottom finds apps and contacts as you type, and Enter opens
-  the best match. Contacts come with WhatsApp and Call buttons, and you can search the web from the
-  same bar.
+  the best match. Apps you open often come first. Contacts come with WhatsApp and Call buttons, and
+  you can search the web from the same bar.
 - **A quiet home screen.** A clock, the date and a dock of up to four apps. Tap the clock to open
   your alarms, or the date to open today in your calendar.
 - **App drawer.** Swipe up anywhere and it follows your finger. Swipe down for notifications.

@@ -155,6 +155,9 @@ covers both with no seam.
   match is highlighted with `secondaryContainer`, because Enter opens it. A link or an answer takes
   the highlight when there is one. When nothing else matches, the web search row lights up, since
   Enter searches the web.
+- **Apps rank by match, then by use.** A match at the start of a word beats one inside a word.
+  Among equal matches, the app opened most in the last 100 launches comes first (`rankApps` in
+  `Search.kt`).
 - **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
   (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
   drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't

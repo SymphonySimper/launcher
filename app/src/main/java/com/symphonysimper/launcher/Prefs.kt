@@ -14,6 +14,7 @@ import kotlin.reflect.KProperty
 
 const val MAX_DOCK = 4
 const val CENTERED = 0.5f
+private const val MAX_LAUNCHES = 100
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
@@ -46,6 +47,7 @@ class Prefs(context: Context) {
     var tonesFor by string("tones_for", "")
     var portraitOnly by bool("portrait_only", true, BackedUp)
     var themedDock by bool("themed_dock", true, BackedUp)
+    var launches by stringList("launches", Local)
 
     init {
         if (!sp.contains("welcomed")) sp.edit { putBoolean("welcomed", welcomed) }
@@ -110,6 +112,10 @@ class Prefs(context: Context) {
     fun setVisibility(key: String, visibility: Visibility) {
         hidden = if (visibility == Visibility.Hidden) hidden + key else hidden - key
         searchOnly = if (visibility == Visibility.SearchOnly) searchOnly + key else searchOnly - key
+    }
+
+    fun recordLaunch(key: String) {
+        launches = (listOf(key) + launches).take(MAX_LAUNCHES)
     }
 
     private fun JSONArray.strings() = List(length()) { getString(it) }
