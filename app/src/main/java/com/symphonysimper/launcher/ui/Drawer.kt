@@ -1,9 +1,6 @@
 package com.symphonysimper.launcher.ui
 
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.telecom.TelecomManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -70,7 +67,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.Contact
 import com.symphonysimper.launcher.ENGINES
@@ -181,7 +177,7 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
 private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, contacts: List<Contact>, bottom: Dp) {
     val context = LocalContext.current
     val enterOpensBottomRow = url != null || answer != null
-    val browser = rememberAppIcon(rememberBrowserPackage())
+    val browser = rememberAppIcon(LauncherApp.instance.apps.browser)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
             Modifier
@@ -192,7 +188,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
             WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
             if (contacts.isNotEmpty()) {
                 val whatsApp = rememberAppIcon("com.whatsapp")
-                val phone = rememberAppIcon(remember { context.getSystemService(TelecomManager::class.java).defaultDialerPackage })
+                val phone = rememberAppIcon(LauncherApp.instance.apps.dialer)
                 Column(verticalArrangement = Arrangement.spacedBy(SplitGap)) {
                     contacts.asReversed().forEachIndexed { i, contact ->
                         ContactRow(
@@ -263,15 +259,6 @@ private fun ResultIcon(image: ImageBitmap?, fallback: ImageVector, label: String
     else Icon(fallback, label, tint = MaterialTheme.colorScheme.onSurface)
 }
 
-@Composable
-private fun rememberBrowserPackage(): String? {
-    val context = LocalContext.current
-    return remember {
-        context.packageManager
-            .resolveActivity(Intent(Intent.ACTION_VIEW, "https://example.com".toUri()), PackageManager.MATCH_DEFAULT_ONLY)
-            ?.activityInfo?.packageName
-    }
-}
 
 @Composable
 private fun UrlRow(text: String, browser: ImageBitmap?, onClick: () -> Unit) {

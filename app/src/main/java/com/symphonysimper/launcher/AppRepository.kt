@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.net.toUri
 import com.symphonysimper.launcher.IconRenderer.toGpu
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.CoroutineScope
@@ -80,6 +81,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     var privateSpace by mutableStateOf<PrivateSpace?>(null)
         private set
 
+    var browser by mutableStateOf<String?>(null)
+        private set
+
+    var dialer by mutableStateOf<String?>(null)
+        private set
+
     fun start() {
         launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
         context.registerReceiver(profileChanged, profileActions(), Context.RECEIVER_NOT_EXPORTED)
@@ -112,10 +119,14 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         loadJob = scope.launch {
             val space = findPrivateSpace()
             val list = load(space)
+            val browserPkg = defaultBrowser()
+            val dialerPkg = defaultDialer()
             withContext(Dispatchers.Main) {
                 syncMonochromes(themedKeys(), list)
                 all = list
                 privateSpace = space
+                browser = browserPkg
+                dialer = dialerPkg
                 if (!prefs.initialized) applyDefaults(list)
             }
         }
@@ -193,12 +204,18 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         prefs.initialized = true
     }
 
+    private fun defaultBrowser(): String? = context.packageManager
+        .resolveActivity(Intent(Intent.ACTION_VIEW, "https://example.com".toUri()), PackageManager.MATCH_DEFAULT_ONLY)
+        ?.activityInfo?.packageName
+
+    private fun defaultDialer(): String? = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
+
     private fun defaultDockPackages(): List<String> {
         val camera = context.packageManager
             .resolveActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA), PackageManager.MATCH_DEFAULT_ONLY)
             ?.activityInfo?.packageName
         return listOfNotNull(
-            context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage,
+            dialer,
             Telephony.Sms.getDefaultSmsPackage(context),
             camera,
         )
