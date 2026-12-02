@@ -356,7 +356,7 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
             listOf(
                 MenuEntry(Ic.hide, stringResource(R.string.hide)) {
                     val prefs = LauncherApp.instance.prefs
-                    prefs.setVisibility(app.key, Visibility.Hidden)
+                    prefs.setVisibility(app.key, Visibility.SearchOnly)
                 },
                 MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
             ),
