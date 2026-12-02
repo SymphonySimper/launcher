@@ -265,8 +265,10 @@ Reuse these before building anything new.
   home while the wallpaper is set in the background. New colors re-theme the phone and relaunch
   whatever is on screen. On Motorola's Android 13, a home swipe during that relaunch can freeze the
   whole display.
-- A photo preview pans sideways under the finger (`PannedImage`). There are no zoom or crop handles.
-  Each image keeps its own position, which `Wallpaper` uses to crop it. A new image starts centered.
+- A photo preview moves under the finger and zooms with a pinch, up to 4x (`FramedImage`). It zooms
+  around the fingers and never past the image's edges. There are no zoom or crop handles. Screen
+  readers get the same as actions. Each image keeps its own `Framing` (position and zoom), which
+  `Wallpaper` uses to crop it. A new image starts centered, without zoom.
   Only the empty "Choose an image" preview takes a tap. A ripple over a full-screen photo doubled
   the GPU time of every drag frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back

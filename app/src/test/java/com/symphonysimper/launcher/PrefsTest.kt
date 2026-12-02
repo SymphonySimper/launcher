@@ -79,7 +79,7 @@ class PrefsTest {
     @Test fun onlyBackedUpSettingsAskForBackup() {
         val prefs = prefs()
         prefs.recordLaunch("a/.A")
-        prefs.lightPan = 0.2f
+        prefs.lightFraming = Framing(x = 0.2f)
         assertEquals(0, backups)
         prefs.badges = false
         assertEquals(1, backups)

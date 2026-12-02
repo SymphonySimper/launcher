@@ -7,17 +7,21 @@ import org.json.JSONArray
 import org.json.JSONObject
 import com.symphonysimper.launcher.Storage.BackedUp
 import com.symphonysimper.launcher.Storage.Local
+import java.io.Serializable
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 const val MAX_DOCK = 4
 const val DEFAULT_TIMEOUT = 60_000
 const val CENTERED = 0.5f
+const val MIN_ZOOM = 1f
 private const val MAX_LAUNCHES = 100
 private const val SYSTEM_COLOR = "system"
 private const val OPAQUE = 0xFF shl 24
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
+
+data class Framing(val x: Float = CENTERED, val y: Float = CENTERED, val zoom: Float = MIN_ZOOM) : Serializable
 
 private enum class Storage { Local, BackedUp }
 
@@ -36,8 +40,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var wallpaperImages by bool("wallpaper_images", false, BackedUp)
     var sameImage by bool("same_image", false, BackedUp)
     var wallpaperVersion by int("wallpaper_version", 0)
-    var lightPan by float("light_pan", CENTERED)
-    var darkPan by float("dark_pan", CENTERED)
+    var lightFraming by framing("light")
+    var darkFraming by framing("dark")
     var wallpaperId by int("wallpaper_id", 0)
     var wallpaperShown by string("wallpaper_shown", "")
     var clockDarkText by bool("clock_dark_text", true)
@@ -143,8 +147,17 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     private fun optionalInt(key: String, storage: Storage) =
         pref(key, storage, if (sp.contains(key)) sp.getInt(key, 0) else null) { if (it == null) remove(key) else putInt(key, it) }
 
-    private fun float(key: String, default: Float) =
-        pref(key, Local, sp.getFloat(key, default)) { putFloat(key, it) }
+    private fun framing(slot: String): ReadWriteProperty<Any?, Framing> {
+        val x = "${slot}_pan"
+        val y = "${slot}_pan_y"
+        val zoom = "${slot}_zoom"
+        val stored = Framing(sp.getFloat(x, CENTERED), sp.getFloat(y, CENTERED), sp.getFloat(zoom, MIN_ZOOM))
+        return pref(x, Local, stored) {
+            putFloat(x, it.x)
+            putFloat(y, it.y)
+            putFloat(zoom, it.zoom)
+        }
+    }
 
     private fun string(key: String, default: String, storage: Storage = Local) =
         pref(key, storage, sp.getString(key, default) ?: default) { putString(key, it) }

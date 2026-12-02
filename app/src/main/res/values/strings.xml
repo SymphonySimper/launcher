@@ -106,6 +106,10 @@
     <string name="image_failed">Couldn\'t use that image</string>
     <string name="move_image_left">Move image left</string>
     <string name="move_image_right">Move image right</string>
+    <string name="move_image_up">Move image up</string>
+    <string name="move_image_down">Move image down</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
 
     <string name="quick_settings">Quick Settings</string>
     <string name="stay_awake_about">Keeps the screen on until you lock the phone</string>

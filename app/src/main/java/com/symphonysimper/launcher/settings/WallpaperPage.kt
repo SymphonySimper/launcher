@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.symphonysimper.launcher.CENTERED
+import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.goHome
@@ -55,10 +54,10 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     var images by rememberSaveable { mutableStateOf(prefs.wallpaperImages) }
     var sameImage by rememberSaveable { mutableStateOf(prefs.sameImage) }
     var picks by rememberSaveable { mutableIntStateOf(0) }
-    val lightPan = rememberSaveable { mutableFloatStateOf(prefs.lightPan) }
-    val darkPan = rememberSaveable { mutableFloatStateOf(prefs.darkPan) }
-    val panOf = { dark: Boolean -> if (dark) darkPan else lightPan }
-    val moved by remember { derivedStateOf { lightPan.floatValue != prefs.lightPan || darkPan.floatValue != prefs.darkPan } }
+    val lightFraming = rememberSaveable { mutableStateOf(prefs.lightFraming) }
+    val darkFraming = rememberSaveable { mutableStateOf(prefs.darkFraming) }
+    val framingOf = { dark: Boolean -> if (dark) darkFraming else lightFraming }
+    val moved by remember { derivedStateOf { lightFraming.value != prefs.lightFraming || darkFraming.value != prefs.darkFraming } }
     val linked = images && sameImage
     val slotDark = showDark && !linked
 
@@ -72,7 +71,7 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
         runCatching {
             context.contentResolver.openInputStream(uri)!!.use { wallpaper.saveDraft(slotDark, it) }
         }.onSuccess {
-            panOf(slotDark).floatValue = CENTERED
+            framingOf(slotDark).value = Framing()
             picks++
         }.onFailure { notify(R.string.image_failed) }
     }
@@ -94,7 +93,7 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     val ready = shown !is Preview.Photo || shown.image != null
 
     Box(Modifier.fillMaxSize()) {
-        WallpaperArt(shown, panOf, onChoose = pick, Modifier.fillMaxSize())
+        WallpaperArt(shown, framingOf, onChoose = pick, Modifier.fillMaxSize())
 
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 8.dp),
@@ -145,7 +144,7 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
-                    wallpaper.set(images, sameImage, lightPan.floatValue, darkPan.floatValue)
+                    wallpaper.set(images, sameImage, lightFraming.value, darkFraming.value)
                     context.goHome()
                     activity?.finish()
                 }
