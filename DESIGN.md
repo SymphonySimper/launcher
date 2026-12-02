@@ -155,8 +155,10 @@ covers both with no seam.
   match is highlighted with `secondaryContainer`, because Enter opens it. A link or an answer takes
   the highlight when there is one. When nothing else matches, the web search row lights up, since
   Enter searches the web.
-- **Apps rank by match, then by use.** A match at the start of a word beats one inside a word.
-  Among equal matches, the app opened most in the last 100 launches comes first (`rankApps` in
+- **Apps rank by match, then by use.** Matches rank in this order: the start of a word ("maps",
+  or "app" in WhatsApp), initials ("gm" for Google Maps), inside a word, then letters in order from
+  a word start ("whtsp", only for three letters or more). Accents and case don't matter. Among
+  equal matches, the app opened most in the last 100 launches comes first (`rankApps` in
   `Search.kt`).
 - **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
   (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The

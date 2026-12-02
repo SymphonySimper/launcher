@@ -674,8 +674,10 @@ private fun AppListPage(
     }
 }
 
-private fun List<App>.matching(query: String) =
-    if (query.isBlank()) this else filter { it.label.contains(query.trim(), ignoreCase = true) }
+private fun List<App>.matching(query: String): List<App> {
+    val q = searchQuery(query)
+    return if (q.isEmpty()) this else filter { it.name.match(q) != null }
+}
 
 @Composable
 private fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (App) -> Unit) {

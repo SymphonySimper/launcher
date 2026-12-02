@@ -49,6 +49,7 @@ class App(
     val icon: ImageBitmap,
 ) {
     val pkg: String get() = component.packageName
+    val name = SearchName(label)
 }
 
 class AppRepository(private val context: Context, private val prefs: Prefs) {
