@@ -14,6 +14,8 @@ const val MAX_DOCK = 4
 const val DEFAULT_TIMEOUT = 60_000
 const val CENTERED = 0.5f
 private const val MAX_LAUNCHES = 100
+private const val SYSTEM_COLOR = "system"
+private const val OPAQUE = 0xFF shl 24
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
@@ -49,6 +51,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true, BackedUp)
     var themedDock by bool("themed_dock", true, BackedUp)
+    var seedColor by optionalInt("seed_color", BackedUp)
     var launches by stringList("launches", Local)
 
     init {
@@ -64,6 +67,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             .put("notificationBadges", badges)
             .put("portraitOnly", portraitOnly)
             .put("themedIcons", JSONObject().put("dock", themedDock))
+            .put("color", seedColor?.let { "#%06X".format(it and 0xFFFFFF) } ?: SYSTEM_COLOR)
             .put(
                 "search",
                 JSONObject()
@@ -92,6 +96,11 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         json.optJSONObject("themedIcons")?.let { t ->
             themedDock = t.optBoolean("dock", themedDock)
+        }
+        when (val color = json.optString("color")) {
+            "" -> Unit
+            SYSTEM_COLOR -> seedColor = null
+            else -> color.removePrefix("#").toIntOrNull(16)?.let { seedColor = it or OPAQUE }
         }
         json.optJSONObject("search")?.let { s ->
             engine = s.optString("engine", engine)
@@ -129,6 +138,9 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
 
     private fun int(key: String, default: Int) =
         pref(key, Local, sp.getInt(key, default)) { putInt(key, it) }
+
+    private fun optionalInt(key: String, storage: Storage) =
+        pref(key, storage, if (sp.contains(key)) sp.getInt(key, 0) else null) { if (it == null) remove(key) else putInt(key, it) }
 
     private fun float(key: String, default: Float) =
         pref(key, Local, sp.getFloat(key, default)) { putFloat(key, it) }

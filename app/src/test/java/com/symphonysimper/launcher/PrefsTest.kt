@@ -22,6 +22,7 @@ class PrefsTest {
             sameImage = true
             portraitOnly = false
             themedDock = false
+            seedColor = 0xFF1B6EF3.toInt()
         }
         val to = prefs()
         to.fromJson(from.toJson())
@@ -36,6 +37,7 @@ class PrefsTest {
         assertEquals(from.sameImage, to.sameImage)
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.themedDock, to.themedDock)
+        assertEquals(from.seedColor, to.seedColor)
         assertEquals(true, to.initialized)
     }
 
@@ -55,6 +57,19 @@ class PrefsTest {
         prefs.setVisibility(listOf("a/.A", "c/.C"), Visibility.Hidden)
         assertEquals(setOf("a/.A", "c/.C"), prefs.hidden)
         assertEquals(setOf("b/.B"), prefs.searchOnly)
+    }
+
+    @Test fun systemColorRoundTrips() {
+        val from = prefs()
+        val to = prefs().apply { seedColor = 0xFF1B6EF3.toInt() }
+        to.fromJson(from.toJson())
+        assertEquals(null, to.seedColor)
+    }
+
+    @Test fun oldBackupKeepsColor() {
+        val prefs = prefs().apply { seedColor = 0xFF1B6EF3.toInt() }
+        prefs.fromJson("""{"version": 1}""")
+        assertEquals(0xFF1B6EF3.toInt(), prefs.seedColor)
     }
 
     @Test fun rejectsUnknownVersion() {
@@ -108,7 +123,7 @@ private class FakePreferences : SharedPreferences {
         override fun clear() = apply { values.clear() }
         override fun commit() = true.also { apply() }
         override fun apply() {
-            values.putAll(changes)
+            changes.forEach { (key, value) -> if (value == null) values.remove(key) else values[key] = value }
         }
     }
 }
