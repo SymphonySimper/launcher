@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -167,7 +169,7 @@ private fun DockIcon(app: App, squish: Squish) {
     Box {
         AppIcon(
             app, Sizes.AppIcon, source.modifier.indication(press, squish),
-            iconModifier = Modifier.combinedClickable(
+            iconModifier = Modifier.semantics { contentDescription = app.label }.combinedClickable(
                 press,
                 indication = null,
                 onLongClick = {
