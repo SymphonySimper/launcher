@@ -14,8 +14,8 @@ tinted page, with controls sized and placed for one-handed use.
 2. **Thumb first.** Things people tap often sit near the bottom. Search results grow upwards from
    the search bar, floating bottom controls are lifted above the gesture bar, and the result that
    Enter would open is the one nearest the thumb.
-3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode. Never
-   hard-code a UI color.
+3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode, unless the
+   user picks a color on the Colors page. Never hard-code a UI color.
 4. **Calm surfaces.** Flat by default. Shadows only where something floats over content that could
    be the same color as it.
 5. **Fast.** Opening the drawer, dragging and launching must stay smooth. Animated values are read
@@ -23,8 +23,10 @@ tinted page, with controls sized and placed for one-handed use.
 
 ## Color
 
-Use `MaterialTheme.colorScheme` roles only (`ui/theme/Theme.kt` sets up dynamic color). The roles
-have fixed jobs:
+Use `MaterialTheme.colorScheme` roles only. `ui/theme/Theme.kt` sets them up: dynamic color by
+default, or a scheme built from the color the user picked (`seedScheme` in `Seed.kt`). Where a role
+doesn't fit, use `LocalTones`, never `android.R.color.system_*`: it follows the picked color too.
+The roles have fixed jobs:
 
 | Role | Used for |
 |---|---|
@@ -44,7 +46,7 @@ on the default colors.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
 wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're
-`system_neutral1_900` (dark) or `system_neutral1_100` (light). A busy photo also gets a 6dp halo
+`neutral10` (dark) or `neutral90` (light) from `LocalTones`. A busy photo also gets a 6dp halo
 of the other one at 90%, so it can't swallow them. The halo sits in an offscreen layer, so the blur
 isn't redrawn while the drawer moves. The blur adds 10–20ms of render work to a cold start, so it's
 drawn only where it's needed.
@@ -59,7 +61,12 @@ drawn only where it's needed.
   only a fallback. The halo is always on.
 
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
-Pebbles wallpaper palette (see [Wallpaper](#wallpaper)).
+Pebbles wallpaper palette (see [Wallpaper](#wallpaper)) and the seeds of the basic colors
+(`ColorsPage.kt`).
+
+A picked color is only a seed: its hue sets every palette, with Material's tonal spot chroma. The
+solver (`Hct.kt`) matches material-color-utilities to one step per channel. A scheme is built once
+per color and mode, and never while System is chosen.
 
 ## Type
 
@@ -193,8 +200,8 @@ Reuse these before building anything new.
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
   Put clips and clicks in `iconModifier` so they never clip the dot. No counts, no red.
   The dot and its notch pop in on `fastSpatialSpec` and shrink away on `fastEffectsSpec`.
-  With `themed = true` it shows the app's monochrome layer the way Pixel does: `system_accent1_100`
-  behind `system_neutral2_700` in light, `system_neutral1_800` behind `system_accent1_100` in dark.
+  With `themed = true` it shows the app's monochrome layer the way Pixel does: `primary90`
+  behind `neutralVariant30` in light, `neutral20` behind `primary90` in dark (`LocalTones`).
   Apps without one keep their normal icon. Only the dock can be themed (on by default), and only
   its icons are loaded themed.
 - `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
@@ -229,6 +236,10 @@ Reuse these before building anything new.
 - `Lead`: 40dp circle in `secondaryContainer` behind a row's icon.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
+- **Colors** (`ColorsPage`): a System radio row, then swatch cards, Wallpaper colors and Basic colors,
+  four to a row. A swatch is a `Control` circle: primary on top, secondary and tertiary below. The
+  chosen one shrinks inside a 3dp `primary` ring on `fastSpatialSpec`. Wallpaper colors with nearly
+  the same hue are shown once, since they'd make the same scheme.
 - `AppListPage`: searchable app list with the search field at the bottom.
 - A page that collects apps (Dock, Hidden apps) lists only the apps it holds, ending in an
   `AddAppButton`. That opens `AddAppPage`, a picker of the apps it can still take. Each held app
@@ -251,7 +262,7 @@ Reuse these before building anything new.
   the GPU time of every drag frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
-- The main page is grouped by what a setting changes: **Wallpaper & style** (wallpaper, themed
+- The main page is grouped by what a setting changes: **Wallpaper & style** (wallpaper, colors, themed
   icons, badges), **Home & drawer** (dock, hidden apps, orientation), **Search**, **Quick Settings**
   (the Stay awake tile), **Backup**. A
   one-off action that fits no group stands alone without a header: Set as default launcher at the
@@ -328,8 +339,9 @@ only for failures in `Actions.kt`, which runs outside Compose.
 - Apps in the drawer grid glide to their new places with `animateItem` when an app is hidden,
   installed or removed.
 - The launcher's own screens open with `startWithPlainSplash`, on a plain window in the page's color, not the
-  splash screen with the launcher's icon that Android shows for app launches.
-- Settings pages crossfade.
+  splash screen with the launcher's icon that Android shows for app launches. Android draws that
+  first window from resources, so it keeps the system tint.
+- Settings pages crossfade over the window, which takes the page's color when an accent is chosen.
 - Rows that join or leave a list (Dock, Hidden apps) fade in or out with `animateItem`, and the
   rows around them glide to make room.
 - Reordering a list: other rows glide to their places with `animateItem`. The dragged row follows
