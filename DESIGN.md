@@ -49,8 +49,9 @@ wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. 
 `neutral10` (dark) or `neutral90` (light) from `LocalTones`. Over a busy photo a soft scrim of the
 other one, 55% at the top edge and gone 300dp down, lies behind them (`ClockScrim`), so it can't
 swallow them. The scrim takes the opposite tone of the text. A dark scrim with light text turns a
-bright photo grey. It's one gradient that stays put while home moves, with no blur and no offscreen
-layer. Don't use a text shadow instead: it reads as a smudge around the letters.
+bright photo grey. It's one gradient that stays put while home moves, with no blur. Don't use a text
+shadow instead: it reads as a smudge around the letters. The clock sits in an offscreen layer. Drawn
+straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
 - Pebbles: dark text in light mode, light text in dark mode, no scrim.
 - A photo the launcher set: `Wallpaper` measures the area behind the clock (`ClockArea`, in screen

@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -252,7 +253,8 @@ private fun Clock(modifier: Modifier) {
     val color = toneColor(LauncherApp.instance.wallpaper.tones.clock)
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
-    Column(modifier) {
+    // Skia keeps the text's glyphs once per scale. In an offscreen layer they're drawn once while home scales.
+    Column(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         Text(
             time.format(now),
             color = color,
