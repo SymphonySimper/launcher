@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -66,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
@@ -73,6 +75,7 @@ import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.Contact
 import com.symphonysimper.launcher.ENGINES
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.call
@@ -137,6 +140,10 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
     LaunchedEffect(drawer) {
         snapshotFlow { drawer.progress <= 0f }.filter { it }.collect { grid.scrollToItem(0) }
     }
+    val (privateApps, mainApps) = remember(apps) { apps.partition { it.inPrivateSpace } }
+    val fade = motion.defaultEffectsSpec<Float>()
+    val place = motion.defaultSpatialSpec<IntOffset>()
+    val space = LauncherApp.instance.apps.privateSpace
     LazyVerticalGrid(
         columns = GridCells.Fixed(COLUMNS),
         state = grid,
@@ -145,16 +152,28 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = bottom + 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(apps, key = { it.key }) {
-            AppCell(
-                it,
-                Modifier.animateItem(
-                    fadeInSpec = motion.defaultEffectsSpec(),
-                    placementSpec = motion.defaultSpatialSpec(),
-                    fadeOutSpec = motion.defaultEffectsSpec(),
-                ),
-            )
+        items(mainApps, key = { it.key }) { AppCell(it, Modifier.animateItem(fade, place, fade)) }
+        if (space != null) {
+            item(key = PRIVATE_SPACE, span = { GridItemSpan(maxLineSpan) }) { PrivateSpaceRow(space, Modifier.animateItem(fade, place, fade)) }
+            items(privateApps, key = { it.key }) { AppCell(it, Modifier.animateItem(fade, place, fade)) }
         }
+    }
+}
+
+private const val PRIVATE_SPACE = "private space"
+
+@Composable
+private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Segment(
+        splitShape(),
+        onClick = { LauncherApp.instance.apps.setPrivateSpaceLocked(!space.locked) },
+        modifier.padding(top = 12.dp).fillMaxWidth().height(Sizes.ControlLarge),
+        highlight = false,
+    ) {
+        Icon(if (space.locked) Ic.lock else Ic.lockOpen, null, tint = colors.onSurface)
+        Text("Private space", Modifier.weight(1f), colors.onSurface, style = MaterialTheme.typography.bodyLarge)
+        Text(if (space.locked) "Unlock" else "Lock", color = colors.primary, style = MaterialTheme.typography.labelLarge)
     }
 }
 

@@ -1,8 +1,10 @@
 package com.symphonysimper.launcher
 
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -14,10 +16,12 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
+import android.os.UserManager
 import android.provider.MediaStore
 import android.provider.Telephony
 import android.telecom.TelecomManager
@@ -29,6 +33,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
+import com.symphonysimper.launcher.IconRenderer.toGpu
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,13 +53,18 @@ class App(
     val user: UserHandle,
     val label: String,
     val icon: ImageBitmap,
+    val inPrivateSpace: Boolean,
 ) {
     val pkg: String get() = component.packageName
     val name = SearchName(label)
 }
 
+class PrivateSpace(val user: UserHandle, val locked: Boolean)
+
 class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
+    private val users = context.getSystemService(UserManager::class.java)
+    private val me = Process.myUserHandle()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val icons = ConcurrentHashMap<String, ImageBitmap>()
     private val monochromes = mutableStateMapOf<String, ImageBitmap>()
@@ -63,8 +74,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     var all by mutableStateOf<List<App>>(emptyList())
         private set
 
+    var privateSpace by mutableStateOf<PrivateSpace?>(null)
+        private set
+
     fun start() {
         launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
+        context.registerReceiver(profileChanged, profileActions(), Context.RECEIVER_NOT_EXPORTED)
         reload()
         scope.launch(Dispatchers.Main) {
             snapshotFlow { themedKeys() }.drop(1).collectLatest { syncMonochromes(it, all) }
@@ -80,10 +95,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private fun reload() {
         loadJob?.cancel()
         loadJob = scope.launch {
-            val list = load()
+            val space = findPrivateSpace()
+            val list = load(space)
             withContext(Dispatchers.Main) {
                 syncMonochromes(themedKeys(), list)
                 all = list
+                privateSpace = space
                 if (!prefs.initialized) applyDefaults(list)
             }
         }
@@ -92,22 +109,49 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val density get() = context.resources.displayMetrics.densityDpi
     private val iconPx get() = (Sizes.AppIcon.value * context.resources.displayMetrics.density).toInt()
 
-    private fun load(): List<App> {
+    fun setPrivateSpaceLocked(locked: Boolean) {
+        val space = privateSpace ?: return
+        users.requestQuietModeEnabled(locked, space.user)
+    }
+
+    private fun findPrivateSpace(): PrivateSpace? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return null
+        val user = launcherApps.profiles.firstOrNull {
+            launcherApps.getLauncherUserInfo(it)?.userType == UserManager.USER_TYPE_PROFILE_PRIVATE
+        } ?: return null
+        return PrivateSpace(user, users.isQuietModeEnabled(user))
+    }
+
+    private fun load(space: PrivateSpace?): List<App> {
         val density = density
         val sizePx = iconPx
         val collator = Collator.getInstance()
-        return launcherApps.getActivityList(null, Process.myUserHandle())
+        return launcherApps.profiles
+            .filter { it != space?.user || !space.locked }
+            .flatMap { launcherApps.getActivityList(null, it) }
             .map { info ->
-                val key = info.componentName.flattenToString()
+                val key = key(info.componentName, info.user)
                 App(
                     key = key,
                     component = info.componentName,
                     user = info.user,
                     label = info.label.toString(),
-                    icon = icons.getOrPut(key) { IconRenderer.render(info.getIcon(density), sizePx) },
+                    icon = icons.getOrPut(key) { renderIcon(info.getIcon(density), sizePx, info.user) },
+                    inPrivateSpace = info.user == space?.user,
                 )
             }
             .sortedWith { a, b -> collator.compare(a.label, b.label) }
+    }
+
+    // Apps in the main profile keep the plain component as their key, so saved docks still match.
+    private fun key(component: ComponentName, user: UserHandle): String =
+        if (user == me) component.flattenToString() else "${component.flattenToString()}#${users.getSerialNumberForUser(user)}"
+
+    private fun renderIcon(icon: Drawable, size: Int, user: UserHandle): ImageBitmap {
+        val plain = IconRenderer.render(icon, size)
+        if (user == me) return plain.toGpu()
+        val badged = context.packageManager.getUserBadgedIcon(plain.toDrawable(context.resources), user)
+        return IconRenderer.draw(badged, size).also { plain.recycle() }.toGpu()
     }
 
     private suspend fun syncMonochromes(themed: Set<String>, apps: List<App>) {
@@ -129,7 +173,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private fun applyDefaults(list: List<App>) {
         val hide = setOf(context.packageName, "com.android.stk")
         prefs.hidden = list.filter { it.pkg in hide }.map { it.key }.toSet()
-        prefs.dock = defaultDockPackages().mapNotNull { pkg -> list.firstOrNull { it.pkg == pkg }?.key }
+        prefs.dock = defaultDockPackages().mapNotNull { pkg -> list.firstOrNull { it.pkg == pkg && it.user == me }?.key }
             .distinct().take(MAX_DOCK)
         prefs.initialized = true
     }
@@ -152,6 +196,23 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         reload()
     }
 
+    private val profileChanged = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) = reload()
+    }
+
+    private fun profileActions() = IntentFilter().apply {
+        addAction(Intent.ACTION_MANAGED_PROFILE_ADDED)
+        addAction(Intent.ACTION_MANAGED_PROFILE_REMOVED)
+        addAction(Intent.ACTION_MANAGED_PROFILE_AVAILABLE)
+        addAction(Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            addAction(Intent.ACTION_PROFILE_ADDED)
+            addAction(Intent.ACTION_PROFILE_REMOVED)
+            addAction(Intent.ACTION_PROFILE_AVAILABLE)
+            addAction(Intent.ACTION_PROFILE_UNAVAILABLE)
+        }
+    }
+
     private val callback = object : LauncherApps.Callback() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(packageName)
         override fun onPackageAdded(packageName: String, user: UserHandle) = changed(packageName)
@@ -171,7 +232,7 @@ object IconRenderer {
         close()
     }
 
-    fun render(icon: Drawable, size: Int): ImageBitmap {
+    fun render(icon: Drawable, size: Int): Bitmap {
         val bitmap = createBitmap(size, size)
         val canvas = Canvas(bitmap)
         if (icon is AdaptiveIconDrawable) {
@@ -187,7 +248,12 @@ object IconRenderer {
         }
         val outside = squircle(size.toFloat()).apply { fillType = Path.FillType.INVERSE_WINDING }
         canvas.drawPath(outside, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
-        return bitmap.toGpu()
+        return bitmap
+    }
+
+    fun draw(icon: Drawable, size: Int): Bitmap = createBitmap(size, size).also {
+        icon.setBounds(0, 0, size, size)
+        icon.draw(Canvas(it))
     }
 
     fun renderMonochrome(icon: Drawable, size: Int): ImageBitmap? {
@@ -201,7 +267,7 @@ object IconRenderer {
         return bitmap.toGpu()
     }
 
-    private fun Bitmap.toGpu(): ImageBitmap {
+    fun Bitmap.toGpu(): ImageBitmap {
         val hardware = copy(Bitmap.Config.HARDWARE, false) ?: return asImageBitmap().also { prepareToDraw() }
         recycle()
         return hardware.asImageBitmap()

@@ -196,6 +196,10 @@ Reuse these before building anything new.
   its icons are loaded themed.
 - `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
   a clip reveal from that icon.
+- **Profiles.** Work apps mix into the drawer and search, with the badge Android draws on them.
+  Private space apps never mix in. The drawer ends with a `PrivateSpaceRow` (lock icon, "Private
+  space", then "Unlock" or "Lock" in `primary`), and its apps follow it while it's unlocked. While
+  it's locked its apps aren't loaded, so they're in neither the drawer nor search.
 - Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Where a piece opens another app
   (WhatsApp, Phone, browser), show that app's own icon, with an `Ic` fallback if it
   isn't installed.
