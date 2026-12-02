@@ -89,7 +89,7 @@ private fun HiddenRow(
                 shapes = IconButtonDefaults.shapes(),
                 modifier = Modifier.size(Sizes.MinTouch),
             ) {
-                Icon(Ic.remove, stringResource(R.string.show_in_drawer))
+                Icon(Ic.remove, stringResource(R.string.show_in_drawer), tint = colors.onSurfaceVariant)
             }
             AppIcon(app, 40.dp)
             Spacer(Modifier.width(16.dp))
