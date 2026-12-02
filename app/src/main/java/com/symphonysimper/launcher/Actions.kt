@@ -153,8 +153,13 @@ fun Context.call(contact: Contact) {
 fun Context.whatsApp(contact: Contact) {
     val number = contact.whatsAppNumber ?: return
     // WhatsApp's contact profile intent often brings back the last open chat instead.
-    // Its deep link always opens the chat asked for.
-    start(Intent(Intent.ACTION_VIEW, "whatsapp://send?phone=$number".toUri()).setPackage(WHATSAPP))
+    // Its whatsapp://send link shows a loading picker first. smsto opens the chat directly.
+    // Clear top replaces an open chat, so chats don't pile up behind Back.
+    start(
+        Intent(Intent.ACTION_SENDTO, "smsto:+$number".toUri())
+            .setPackage(WHATSAPP)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
+    )
 }
 
 fun Context.openSystemSettings() = start(Intent(Settings.ACTION_SETTINGS))
