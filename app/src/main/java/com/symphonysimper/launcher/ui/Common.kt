@@ -373,9 +373,9 @@ private enum class MenuArrow { None, Up, Down }
 private fun MenuCard(
     shape: Shape,
     color: Color,
-    interaction: Modifier,
-    arrow: MenuArrow = MenuArrow.None,
-    arrowX: Int = 0,
+    modifier: Modifier,
+    arrow: MenuArrow,
+    arrowX: Int,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val outline = when (arrow) {
@@ -387,7 +387,7 @@ private fun MenuCard(
         MenuArrow.Up -> PaddingValues(top = ArrowSize.height)
         MenuArrow.Down -> PaddingValues(bottom = ArrowSize.height)
     }
-    Column(Modifier.fillMaxWidth().shadow(3.dp, outline).background(color, outline).clip(outline).then(interaction).padding(room), content = content)
+    Column(Modifier.fillMaxWidth().shadow(3.dp, outline).background(color, outline).clip(outline).then(modifier).padding(room), content = content)
 }
 
 private class ArrowShape(private val base: Shape, private val arrowX: Float, private val up: Boolean) : Shape {
