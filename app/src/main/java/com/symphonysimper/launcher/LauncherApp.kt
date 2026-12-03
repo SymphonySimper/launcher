@@ -15,7 +15,9 @@ class LauncherApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        prefs = Prefs(getSharedPreferences("launcher", MODE_PRIVATE), BackupManager(this)::dataChanged)
+        val backup = BackupManager(this)
+        prefs = Prefs(getSharedPreferences("launcher", MODE_PRIVATE), backup::dataChanged)
+        if (prefs.backedUpAt == 0L) backup.dataChanged()
         apps = AppRepository(this, prefs)
         apps.start()
         wallpaper = Wallpaper(this, prefs)
