@@ -3,6 +3,7 @@ package com.symphonysimper.launcher.ui
 import android.content.Intent
 import android.graphics.Rect
 import android.view.View
+import android.view.WindowManager
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -229,6 +230,12 @@ private val MenuMinWidth = 200.dp
 
 private const val MenuFrom = 0.8f
 
+// A focusable window takes input focus from the search field, and Android then hides the keyboard.
+// FLAG_ALT_FOCUSABLE_IM keeps the field as the keyboard's target while the menu has focus.
+private val OpenMenu = PopupProperties(flags = WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+
+private val ClosingMenu = PopupProperties(focusable = false)
+
 private val ArrowSize = DpSize(22.dp, 10.dp)
 
 private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val top: Int) : PopupPositionProvider {
@@ -289,7 +296,7 @@ fun LauncherMenu(
     }
     val fade = transition.animateFloat({ motion.fastEffectsSpec() }, label = "fade") { if (it) 1f else 0f }
     val color = MaterialTheme.colorScheme.surfaceBright
-    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = open)) {
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = if (open) OpenMenu else ClosingMenu) {
         Column(
             Modifier
                 .widthIn(min = MenuMinWidth)
