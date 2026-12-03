@@ -30,7 +30,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.core.graphics.get
 import com.symphonysimper.launcher.CENTERED
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
@@ -49,6 +49,7 @@ import com.symphonysimper.launcher.MIN_ZOOM
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.decodeCovering
+import com.symphonysimper.launcher.toGpu
 import com.symphonysimper.launcher.ui.Ic
 import kotlin.math.ceil
 import kotlin.math.max
@@ -68,9 +69,7 @@ internal fun rememberWallpaperImage(screen: Screen, dark: Boolean, version: Int,
             val file = LauncherApp.instance.wallpaper.draftOrPhoto(screen, dark)
             decodeCovering(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.let { decoded ->
                 val darkUnderStatusBar = decoded.isDarkUnderStatusBar()
-                val onGpu = decoded.copy(Bitmap.Config.HARDWARE, false)
-                decoded.recycle()
-                PreviewImage(onGpu.asImageBitmap(), darkUnderStatusBar)
+                PreviewImage(decoded.toGpu(), darkUnderStatusBar)
             }
         }
     }
@@ -81,7 +80,7 @@ private fun Bitmap.isDarkUnderStatusBar(): Boolean {
     var sum = 0f
     var n = 0
     for (x in 0 until 8) for (y in 0 until 3) {
-        val c = getPixel(width * (2 * x + 1) / 16, height * (2 * y + 1) / 60)
+        val c = this[width * (2 * x + 1) / 16, height * (2 * y + 1) / 60]
         sum += Color(c).luminance()
         n++
     }

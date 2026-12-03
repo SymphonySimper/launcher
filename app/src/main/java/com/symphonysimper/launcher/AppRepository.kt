@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.net.toUri
-import com.symphonysimper.launcher.IconRenderer.toGpu
 import com.symphonysimper.launcher.ui.NotchGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.CoroutineScope
@@ -282,6 +281,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 }
 
+fun Bitmap.toGpu(): ImageBitmap {
+    val hardware = copy(Bitmap.Config.HARDWARE, false) ?: return asImageBitmap().also { prepareToDraw() }
+    recycle()
+    return hardware.asImageBitmap()
+}
+
 object IconRenderer {
     fun squircle(size: Float) = Path().apply {
         moveTo(.5f * size, 0f)
@@ -355,12 +360,6 @@ object IconRenderer {
         mono.draw(canvas)
         canvas.drawColor(Color.WHITE, PorterDuff.Mode.SRC_IN)
         return bitmap.toGpu()
-    }
-
-    fun Bitmap.toGpu(): ImageBitmap {
-        val hardware = copy(Bitmap.Config.HARDWARE, false) ?: return asImageBitmap().also { prepareToDraw() }
-        recycle()
-        return hardware.asImageBitmap()
     }
 
     private const val LEGACY_INSET = 0.17f
