@@ -22,6 +22,7 @@ class PrefsTest {
             sameImage = true
             portraitOnly = false
             themedDock = false
+            themedDrawer = true
             seedColor = 0xFF1B6EF3.toInt()
         }
         val to = prefs()
@@ -37,6 +38,7 @@ class PrefsTest {
         assertEquals(from.sameImage, to.sameImage)
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.themedDock, to.themedDock)
+        assertEquals(from.themedDrawer, to.themedDrawer)
         assertEquals(from.seedColor, to.seedColor)
         assertEquals(true, to.initialized)
     }

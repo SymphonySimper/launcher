@@ -212,8 +212,8 @@ Reuse these before building anything new.
   The dot and its notch pop in on `fastSpatialSpec` and shrink away on `fastEffectsSpec`.
   With `themed = true` it shows the app's monochrome layer the way Pixel does: `primary90`
   behind `neutralVariant30` in light, `neutral20` behind `primary90` in dark (`LocalTones`).
-  Apps without one keep their normal icon. Only the dock can be themed (on by default), and only
-  its icons are loaded themed.
+  Apps without one keep their normal icon. The dock is themed by default and the drawer (and
+  search) is not. Only the icons that are shown themed are loaded themed.
 - `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
   a clip reveal from that icon.
 - **Profiles.** Work apps mix into the drawer and search, with the badge Android gives them. The
@@ -248,8 +248,8 @@ Reuse these before building anything new.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: the Wallpaper row,
-  Colors, then Themed dock icons. The Wallpaper row says what's set (Pebbles, My images, Set by
-  another app) and opens the wallpaper page. The page has no preview of home.
+  Colors, then Themed dock icons and Themed drawer icons. The Wallpaper row says what's set (Pebbles,
+  My images, Set by another app) and opens the wallpaper page. The page has no preview of home.
 - Colors is one group: a System radio row, a card of wallpaper colors, a card of basic colors, four to a
   row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
   50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a

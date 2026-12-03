@@ -97,7 +97,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         context.registerReceiver(profileChanged, profileActions(), Context.RECEIVER_NOT_EXPORTED)
         reload()
         scope.launch(Dispatchers.Main) {
-            snapshotFlow { themedKeys() }.drop(1).collectLatest { syncMonochromes(it, all) }
+            snapshotFlow { themedKeys(all) }.drop(1).collectLatest { syncMonochromes(it, all) }
         }
     }
 
@@ -116,7 +116,11 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
 
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
 
-    private fun themedKeys(): Set<String> = if (prefs.themedDock) prefs.dock.toSet() else emptySet()
+    private fun themedKeys(apps: List<App>): Set<String> = when {
+        prefs.themedDrawer -> apps.mapTo(HashSet()) { it.key }
+        prefs.themedDock -> prefs.dock.toSet()
+        else -> emptySet()
+    }
 
     fun find(key: String): App? = all.firstOrNull { it.key == key }
 
@@ -128,7 +132,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val browserPkg = defaultBrowser()
             val dialerPkg = defaultDialer()
             withContext(Dispatchers.Main) {
-                syncMonochromes(themedKeys(), list)
+                syncMonochromes(themedKeys(list), list)
                 all = list
                 privateSpace = space
                 browser = browserPkg

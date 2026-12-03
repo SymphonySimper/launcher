@@ -73,7 +73,8 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
             Colors(colors)
             Spacer(Modifier.height(12.dp))
             Group {
-                SwitchRow(0, 1, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
+                SwitchRow(0, 2, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
+                SwitchRow(1, 2, Ic.apps, stringResource(R.string.themed_drawer), prefs.themedDrawer, { prefs.themedDrawer = it })
             }
         }
     }

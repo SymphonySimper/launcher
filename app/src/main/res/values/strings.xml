@@ -28,7 +28,7 @@
     <string name="back">Back</string>
     <string name="set_default">Set as default launcher</string>
     <string name="wallpaper_style">Wallpaper &amp; style</string>
-    <string name="wallpaper_style_about">Wallpaper, colors and dock icons</string>
+    <string name="wallpaper_style_about">Wallpaper, colors and icons</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="other_app_wallpaper">Set by another app</string>
     <string name="colors">Colors</string>
@@ -45,6 +45,7 @@
     <string name="color_purple">Purple</string>
     <string name="color_pink">Pink</string>
     <string name="themed_dock">Themed dock icons</string>
+    <string name="themed_drawer">Themed drawer icons</string>
     <string name="notification_badges">Notification badges</string>
     <string name="home_drawer">Home &amp; drawer</string>
     <string name="dock">Dock</string>

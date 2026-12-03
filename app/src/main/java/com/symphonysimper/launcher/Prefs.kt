@@ -56,6 +56,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true, BackedUp)
     var themedDock by bool("themed_dock", true, BackedUp)
+    var themedDrawer by bool("themed_drawer", false, BackedUp)
     var seedColor by optionalInt("seed_color", BackedUp)
     var launches by stringList("launches", Local)
 
@@ -71,7 +72,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
             .put("notificationBadges", badges)
             .put("portraitOnly", portraitOnly)
-            .put("themedIcons", JSONObject().put("dock", themedDock))
+            .put("themedIcons", JSONObject().put("dock", themedDock).put("drawer", themedDrawer))
             .put("color", seedColor?.let { "#%06X".format(it and 0xFFFFFF) } ?: SYSTEM_COLOR)
             .put(
                 "search",
@@ -101,6 +102,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         json.optJSONObject("themedIcons")?.let { t ->
             themedDock = t.optBoolean("dock", themedDock)
+            themedDrawer = t.optBoolean("drawer", themedDrawer)
         }
         when (val color = json.optString("color")) {
             "" -> Unit

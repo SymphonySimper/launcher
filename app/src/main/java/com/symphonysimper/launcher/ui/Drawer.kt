@@ -340,7 +340,7 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, inResults: Boolean 
                 .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AppIcon(app, Sizes.AppIcon, source.modifier.indication(press, rememberSquish()), badge = true)
+            AppIcon(app, Sizes.AppIcon, source.modifier.indication(press, rememberSquish()), badge = true, themed = LauncherApp.instance.prefs.themedDrawer)
             Spacer(Modifier.height(10.dp))
             Text(
                 app.label,
