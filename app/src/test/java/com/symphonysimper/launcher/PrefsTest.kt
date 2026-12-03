@@ -18,6 +18,7 @@ class PrefsTest {
             contacts = true
             contactWhatsApp = false
             contactMessage = true
+            contactCall = false
             engine = "custom"
             customUrl = "https://example.com/?q=%s"
             home.sameImage = true
@@ -26,7 +27,6 @@ class PrefsTest {
             haptics = true
             themedDock = false
             themedDrawer = true
-            themedContacts = false
             seedColor = 0xFF1B6EF3.toInt()
         }
         val to = prefs()
@@ -38,6 +38,7 @@ class PrefsTest {
         assertEquals(from.contacts, to.contacts)
         assertEquals(from.contactWhatsApp, to.contactWhatsApp)
         assertEquals(from.contactMessage, to.contactMessage)
+        assertEquals(from.contactCall, to.contactCall)
         assertEquals(from.engine, to.engine)
         assertEquals(from.customUrl, to.customUrl)
         assertEquals(from.home.sameImage, to.home.sameImage)
@@ -46,7 +47,6 @@ class PrefsTest {
         assertEquals(from.haptics, to.haptics)
         assertEquals(from.themedDock, to.themedDock)
         assertEquals(from.themedDrawer, to.themedDrawer)
-        assertEquals(from.themedContacts, to.themedContacts)
         assertEquals(from.seedColor, to.seedColor)
         assertEquals(true, to.initialized)
     }

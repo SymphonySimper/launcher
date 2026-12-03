@@ -1,6 +1,5 @@
 package com.symphonysimper.launcher.settings
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,10 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.ui.AppGlyph
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
 
@@ -47,16 +46,9 @@ internal fun Group(header: String? = null, content: @Composable ColumnScope.() -
 internal fun Lead(icon: ImageVector) = LeadCircle { Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
 
 @Composable
-internal fun Lead(pkg: String?, fallback: ImageVector) {
-    val apps = LauncherApp.instance.apps
-    val glyph = apps.ofPackage(pkg)?.let { apps.monochrome(it.key) } ?: return Lead(fallback)
-    LeadCircle {
-        Image(glyph, null, Modifier.size(AppGlyph), colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer))
-    }
+internal fun Lead(pkg: String?, fallback: ImageVector) = LeadCircle {
+    AppGlyph(LauncherApp.instance.apps.ofPackage(pkg), fallback, null, MaterialTheme.colorScheme.onSecondaryContainer)
 }
-
-// A monochrome layer draws its glyph in about 62% of the icon, so this matches a 24dp Material icon.
-private val AppGlyph = 32.dp
 
 @Composable
 private fun LeadCircle(content: @Composable () -> Unit) {

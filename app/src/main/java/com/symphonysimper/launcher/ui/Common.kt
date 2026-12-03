@@ -175,6 +175,16 @@ fun AppIcon(
     }
 }
 
+// A monochrome layer draws its glyph in about 62% of the icon, so this matches a 24dp Material icon.
+private val AppGlyphSize = 32.dp
+
+@Composable
+fun AppGlyph(app: App?, fallback: ImageVector, label: String?, tint: Color) {
+    val glyph = app?.let { LauncherApp.instance.apps.monochrome(it.key) }
+    if (glyph != null) Image(glyph, label, Modifier.size(AppGlyphSize), colorFilter = ColorFilter.tint(tint))
+    else Icon(fallback, label, tint = tint)
+}
+
 @Composable
 fun InlineIconButton(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = LocalContentColor.current) {
     IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(Sizes.MinTouch)) {

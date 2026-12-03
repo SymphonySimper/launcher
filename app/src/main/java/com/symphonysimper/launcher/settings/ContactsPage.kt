@@ -1,8 +1,6 @@
 package com.symphonysimper.launcher.settings
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,12 +27,9 @@ internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
             }
             if (access.contactsOn) {
                 Group(stringResource(R.string.contact_buttons)) {
-                    SwitchRow(0, 2, { Lead(WHATSAPP, Ic.chat) }, "WhatsApp", prefs.contactWhatsApp, { prefs.contactWhatsApp = it })
-                    SwitchRow(1, 2, { Lead(apps.messaging, Ic.sms) }, stringResource(R.string.message), prefs.contactMessage, { prefs.contactMessage = it })
-                }
-                Spacer(Modifier.height(12.dp))
-                Group {
-                    SwitchRow(0, 1, Ic.palette, stringResource(R.string.themed_contact_buttons), prefs.themedContacts, { prefs.themedContacts = it })
+                    SwitchRow(0, 3, { Lead(WHATSAPP, Ic.chat) }, "WhatsApp", prefs.contactWhatsApp, { prefs.contactWhatsApp = it })
+                    SwitchRow(1, 3, { Lead(apps.messaging, Ic.sms) }, stringResource(R.string.message), prefs.contactMessage, { prefs.contactMessage = it })
+                    SwitchRow(2, 3, { Lead(apps.dialer, Ic.phone) }, stringResource(R.string.call), prefs.contactCall, { prefs.contactCall = it })
                 }
             }
         }
@@ -45,9 +40,10 @@ internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
 internal fun contactsSummary(on: Boolean): String {
     if (!on) return stringResource(R.string.off)
     val prefs = LauncherApp.instance.prefs
-    return listOfNotNull(
+    val buttons = listOfNotNull(
         "WhatsApp".takeIf { prefs.contactWhatsApp },
         stringResource(R.string.message).takeIf { prefs.contactMessage },
-        stringResource(R.string.call),
-    ).joinToString(", ")
+        stringResource(R.string.call).takeIf { prefs.contactCall },
+    )
+    return if (buttons.isEmpty()) stringResource(R.string.no_buttons) else buttons.joinToString(", ")
 }

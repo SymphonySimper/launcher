@@ -39,6 +39,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var contacts by bool("contacts", false, BackedUp)
     var contactWhatsApp by bool("contact_whatsapp", true, BackedUp)
     var contactMessage by bool("contact_message", false, BackedUp)
+    var contactCall by bool("contact_call", true, BackedUp)
     var engine by string("engine", DEFAULT_ENGINE, BackedUp)
     var customUrl by string("custom_url", "", BackedUp)
     val home = ScreenWallpaper(sameImageKey = "same_image", key = "wallpaper", framingKey = "")
@@ -58,7 +59,6 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var haptics by bool("haptics", false, BackedUp)
     var themedDock by bool("themed_dock", true, BackedUp)
     var themedDrawer by bool("themed_drawer", false, BackedUp)
-    var themedContacts by bool("themed_contacts", true, BackedUp)
     var seedColor by optionalInt("seed_color", BackedUp)
     var launches by stringList("launches", Local)
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
@@ -78,7 +78,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             .put("notificationBadges", badges)
             .put("portraitOnly", portraitOnly)
             .put("haptics", haptics)
-            .put("themedIcons", JSONObject().put("dock", themedDock).put("drawer", themedDrawer).put("contacts", themedContacts))
+            .put("themedIcons", JSONObject().put("dock", themedDock).put("drawer", themedDrawer))
             .put("color", seedColor?.let { "#%06X".format(it and 0xFFFFFF) } ?: SYSTEM_COLOR)
             .put(
                 "search",
@@ -87,7 +87,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
                     .put("customUrl", customUrl)
                     .put("contacts", contacts)
                     .put("contactWhatsApp", contactWhatsApp)
-                    .put("contactMessage", contactMessage),
+                    .put("contactMessage", contactMessage)
+                    .put("contactCall", contactCall),
             )
             .put(
                 "wallpaper",
@@ -114,7 +115,6 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         json.optJSONObject("themedIcons")?.let { t ->
             themedDock = t.optBoolean("dock", themedDock)
             themedDrawer = t.optBoolean("drawer", themedDrawer)
-            themedContacts = t.optBoolean("contacts", themedContacts)
         }
         when (val color = json.optString("color")) {
             "" -> Unit
@@ -127,6 +127,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             contacts = s.optBoolean("contacts", contacts)
             contactWhatsApp = s.optBoolean("contactWhatsApp", contactWhatsApp)
             contactMessage = s.optBoolean("contactMessage", contactMessage)
+            contactCall = s.optBoolean("contactCall", contactCall)
         }
         json.optJSONObject("wallpaper")?.let { w ->
             home.sameImage = w.optBoolean("sameImageForBoth", home.sameImage)
@@ -141,13 +142,13 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         contacts = false
         contactWhatsApp = true
         contactMessage = false
+        contactCall = true
         engine = DEFAULT_ENGINE
         customUrl = ""
         portraitOnly = true
         haptics = false
         themedDock = true
         themedDrawer = false
-        themedContacts = true
         seedColor = null
         layoutScale = DEFAULT_SCALE
     }

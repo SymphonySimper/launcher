@@ -191,13 +191,12 @@ covers both with no seam.
   drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
   take an expression, so nothing opens it.
 - **Muscle memory.** Things stay in the same place. A contact row is always contact | WhatsApp |
-  Message | Call, in that order, and pieces that are off or missing just drop out. Call is always
-  last. WhatsApp is on by default and Message is off. Message opens the default SMS app. All of it
+  Message | Call, in that order, and pieces that are off or missing just drop out. WhatsApp and
+  Call are on by default, and Message is off. Message opens the default SMS app. All of it
   lives on the Contacts settings page.
-- **Contact buttons are app icons**, never our own glyphs, so Phone looks the same in search as in
-  the dock. "Themed button icons" is on by default and themes them like the dock does, from each
-  app's monochrome layer. An app without one stays in full color, as it does in the dock. WhatsApp's
-  brand rules forbid redrawing or recoloring its logo anyway.
+- **Contact buttons are app glyphs**: each app's monochrome layer in `onSurface`, with no tile
+  (`AppGlyph` in `Common.kt`). An app without one gets our fallback glyph. Settings rows about those
+  apps use the same glyphs, so a button looks the same in both places.
 - **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,

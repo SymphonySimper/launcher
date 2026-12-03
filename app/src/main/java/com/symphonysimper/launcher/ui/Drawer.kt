@@ -68,8 +68,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -242,6 +240,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
                             messageApp = messages,
                             showWhatsApp = prefs.contactWhatsApp,
                             showMessage = prefs.contactMessage,
+                            showCall = prefs.contactCall,
                             highlight = !enterOpensBottomRow && apps.isEmpty() && i == contacts.lastIndex,
                             top = i == 0,
                             bottom = i == contacts.lastIndex,
@@ -300,11 +299,7 @@ private fun Segment(
 @Composable
 private fun IconSegment(shape: Shape, highlight: Boolean, app: App?, fallback: ImageVector, label: String, onClick: () -> Unit) {
     Box(Modifier.width(Sizes.ControlLarge).segment(shape, highlight, onClick), contentAlignment = Alignment.Center) {
-        if (app != null) {
-            AppIcon(app, 32.dp, Modifier.semantics { contentDescription = label }, themed = LauncherApp.instance.prefs.themedContacts)
-        } else {
-            Icon(fallback, label, tint = MaterialTheme.colorScheme.onSurface)
-        }
+        AppGlyph(app, fallback, label, MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -401,6 +396,7 @@ private fun ContactRow(
     messageApp: App?,
     showWhatsApp: Boolean,
     showMessage: Boolean,
+    showCall: Boolean,
     highlight: Boolean,
     top: Boolean,
     bottom: Boolean,
@@ -411,8 +407,9 @@ private fun ContactRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val hasWhatsApp = showWhatsApp && contact.whatsAppNumber != null
-    val hasCall = contact.phone != null
-    val hasMessage = showMessage && hasCall
+    val hasNumber = contact.phone != null
+    val hasMessage = showMessage && hasNumber
+    val hasCall = showCall && hasNumber
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
         Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasMessage && !hasCall), onOpen, Modifier.weight(1f), highlight) {
             Box(
@@ -432,7 +429,7 @@ private fun ContactRow(
             IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), highlight, whatsAppApp, Ic.chat, "WhatsApp", onWhatsApp)
         }
         if (hasMessage) {
-            IconSegment(splitShape(top, bottom, start = false, end = false), highlight, messageApp, Ic.sms, stringResource(R.string.message), onMessage)
+            IconSegment(splitShape(top, bottom, start = false, end = !hasCall), highlight, messageApp, Ic.sms, stringResource(R.string.message), onMessage)
         }
         if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneApp, Ic.phone, stringResource(R.string.call), onCall)
     }
