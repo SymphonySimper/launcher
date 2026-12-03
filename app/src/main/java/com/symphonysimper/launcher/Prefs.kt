@@ -39,7 +39,6 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var contacts by bool("contacts", false, BackedUp)
     var engine by string("engine", DEFAULT_ENGINE, BackedUp)
     var customUrl by string("custom_url", "", BackedUp)
-    var wallpaperImages by bool("wallpaper_images", false, BackedUp)
     var sameImage by bool("same_image", false, BackedUp)
     var wallpaperVersion by int("wallpaper_version", 0)
     var lightFraming by framing("light")
@@ -88,9 +87,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             )
             .put(
                 "wallpaper",
-                JSONObject()
-                    .put("source", if (wallpaperImages) "images" else "generated")
-                    .put("sameImageForBoth", sameImage),
+                JSONObject().put("sameImageForBoth", sameImage),
             )
         // org.json escapes "/" which makes component names hard to read.
         return json.toString(2).replace("\\/", "/")
@@ -121,7 +118,6 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             contacts = s.optBoolean("contacts", contacts)
         }
         json.optJSONObject("wallpaper")?.let { w ->
-            wallpaperImages = w.optString("source") == "images"
             sameImage = w.optBoolean("sameImageForBoth", sameImage)
         }
         initialized = true

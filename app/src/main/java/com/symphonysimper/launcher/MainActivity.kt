@@ -56,7 +56,6 @@ import androidx.core.view.WindowInsetsCompat
 import com.symphonysimper.launcher.ui.Drawer
 import com.symphonysimper.launcher.ui.Home
 import com.symphonysimper.launcher.ui.SearchField
-import com.symphonysimper.launcher.ui.WallpaperFade
 import com.symphonysimper.launcher.ui.rememberContacts
 import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
@@ -227,7 +226,6 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
     }
 
     Box(Modifier.fillMaxSize().onSizeChanged { drawer.range = it.height.toFloat() }) {
-        WallpaperFade()
         Home(
             dock = dock,
             drawer = drawer,

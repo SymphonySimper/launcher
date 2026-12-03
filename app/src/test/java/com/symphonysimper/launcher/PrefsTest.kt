@@ -18,7 +18,6 @@ class PrefsTest {
             contacts = true
             engine = "custom"
             customUrl = "https://example.com/?q=%s"
-            wallpaperImages = true
             sameImage = true
             portraitOnly = false
             haptics = true
@@ -35,7 +34,6 @@ class PrefsTest {
         assertEquals(from.contacts, to.contacts)
         assertEquals(from.engine, to.engine)
         assertEquals(from.customUrl, to.customUrl)
-        assertEquals(from.wallpaperImages, to.wallpaperImages)
         assertEquals(from.sameImage, to.sameImage)
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.haptics, to.haptics)

@@ -7,7 +7,6 @@ import android.app.WallpaperManager.FLAG_SYSTEM
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.Rect
@@ -41,11 +40,18 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     private val scope = CoroutineScope(SupervisorJob() + worker)
 
     init {
+        forgetPebbles()
         prefs.sp.registerOnSharedPreferenceChangeListener(this)
     }
 
+    private fun forgetPebbles() {
+        if (!prefs.wallpaperShown.startsWith("pebbles:")) return
+        prefs.wallpaperId = 0
+        prefs.wallpaperShown = ""
+    }
+
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
-        if (key in SOURCE_KEYS) follow()
+        if (key == SAME_IMAGE_KEY) follow()
     }
 
     var tones by mutableStateOf(if (prefs.tonesFor == prefs.wallpaperShown) storedTones() else unknownTones(context.isDarkMode()))
@@ -72,13 +78,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     private fun ourTones(): WallpaperTones {
         if (prefs.tonesFor == prefs.wallpaperShown) return storedTones()
-        val now = current()
+        val now = current() ?: return unknownTones(context.isDarkMode())
         if (now.key != prefs.wallpaperShown) return unknownTones(now.dark)
-        val photo = now.photo
-        val measured = when (photo) {
-            null -> pebblesTones(now.dark)
-            else -> runCatching { measure(photo, now.framing) }.getOrDefault(unknownTones(now.dark))
-        }
+        val measured = runCatching { measure(now.photo, now.framing) }.getOrDefault(unknownTones(now.dark))
         return measured.also { store(it, now.key) }
     }
 
@@ -95,8 +97,6 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         prefs.tonesFor = key
     }
 
-    private fun pebblesTones(dark: Boolean) = tone(!dark).let { WallpaperTones(it, it, it, clockScrim = false) }
-
     private fun unknownTones(dark: Boolean) = tone(!dark).let { WallpaperTones(it, it, it, clockScrim = true) }
 
     private fun WallpaperColors?.tones() = when {
@@ -105,18 +105,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         else -> WallpaperTones(Tone.Light, Tone.Light, Tone.Light, clockScrim = true)
     }
 
-    val source
-        get() = when {
-            !isOurs -> WallpaperSource.OtherApp
-            prefs.wallpaperShown.startsWith(PEBBLES) -> WallpaperSource.Pebbles
-            else -> WallpaperSource.Images
-        }
-
     val isOurs get() = manager.getWallpaperId(FLAG_SYSTEM) == prefs.wallpaperId
-
-    fun showsPebbles(dark: Boolean) = prefs.wallpaperShown == pebblesKey(dark)
-
-    private fun pebblesKey(dark: Boolean) = "$PEBBLES$dark"
 
     fun photo(dark: Boolean) = File(context.filesDir, if (dark) "wallpaper_dark" else "wallpaper_light")
 
@@ -138,52 +127,46 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     fun framing(dark: Boolean) = if (dark) prefs.darkFraming else prefs.lightFraming
 
-    fun set(images: Boolean, sameImage: Boolean, light: Framing, dark: Framing) {
+    fun set(sameImage: Boolean, light: Framing, dark: Framing) {
         scope.launch {
-            install(images, sameImage, light, dark).onFailure {
+            install(sameImage, light, dark).onFailure {
                 withContext(Dispatchers.Main) { context.toast(R.string.wallpaper_failed) }
             }
         }
     }
 
-    private fun install(images: Boolean, sameImage: Boolean, light: Framing, dark: Framing) =
+    private fun install(sameImage: Boolean, light: Framing, dark: Framing) =
         runCatching {
             val picked = listOf(false, true).count { draft(it).renameTo(photo(it)) }
             val moved = light != prefs.lightFraming || dark != prefs.darkFraming
             prefs.lightFraming = light
             prefs.darkFraming = dark
             if (picked > 0 || moved) prefs.wallpaperVersion++
-            prefs.wallpaperImages = images
             prefs.sameImage = sameImage
             show(Takeover.Always)
         }
 
-    private class Shown(val key: String, val photo: File?, val framing: Framing, val dark: Boolean)
+    private class Shown(val key: String, val photo: File, val framing: Framing, val dark: Boolean)
 
-    private fun current(): Shown {
+    private fun current(): Shown? {
         val dark = context.isDarkMode()
-        val slot = dark && !prefs.sameImage
-        val photo = photo(slot).takeIf { prefs.wallpaperImages && it.exists() }
-        return Shown(if (photo != null) "${photo.name}:${prefs.wallpaperVersion}" else pebblesKey(dark), photo, framing(slot), dark)
+        val wanted = dark && !prefs.sameImage
+        val slot = if (photo(wanted).exists()) wanted else !wanted
+        val photo = photo(slot).takeIf { it.exists() } ?: return null
+        return Shown("${photo.name}:${prefs.wallpaperVersion}", photo, framing(slot), dark)
     }
 
     private fun show(takeover: Takeover) {
-        val now = current()
-        val photo = now.photo
+        val now = current() ?: return
         if (takeover == Takeover.OnlyIfOurs && (now.key == prefs.wallpaperShown || !isOurs)) return
         val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
         val measured: WallpaperTones
-        val image = if (photo == null) {
-            measured = pebblesTones(now.dark)
-            pebbles(now.dark)
-        } else {
-            val framed = render(photo, now.framing)
-            try {
-                measured = framed.measureTones()
-                framed.save(Bitmap.CompressFormat.JPEG, PhotoQuality)
-            } finally {
-                framed.recycle()
-            }
+        val framed = render(now.photo, now.framing)
+        val image = try {
+            measured = framed.measureTones()
+            framed.save(Bitmap.CompressFormat.JPEG, PhotoQuality)
+        } finally {
+            framed.recycle()
         }
         // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
         // them before the new image is in, it reads them from the old image again. So hand it a
@@ -198,17 +181,6 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         store(measured, now.key)
         prefs.wallpaperId = id
         prefs.wallpaperShown = now.key
-    }
-
-    private fun pebbles(dark: Boolean): File {
-        val screen = screenSize()
-        val bitmap = Bitmap.createBitmap(screen.width, screen.height, Bitmap.Config.ARGB_8888)
-        Pebbles.draw(Canvas(bitmap), screen.width.toFloat(), screen.height.toFloat(), dark)
-        try {
-            return bitmap.save(Bitmap.CompressFormat.PNG, 100)
-        } finally {
-            bitmap.recycle()
-        }
     }
 
     private fun Bitmap.save(format: Bitmap.CompressFormat, quality: Int): File {
@@ -290,8 +262,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     private enum class Takeover { Always, OnlyIfOurs }
 
     private companion object {
-        const val PEBBLES = "pebbles:"
-        val SOURCE_KEYS = setOf("wallpaper_images", "same_image")
+        const val SAME_IMAGE_KEY = "same_image"
         val ClockArea = RectF(0.03f, 0.08f, 0.6f, 0.2f)
         val StatusBarArea = RectF(0f, 0f, 1f, 0.045f)
         val NavigationBarArea = RectF(0.1f, 0.945f, 0.9f, 1f)
@@ -306,8 +277,6 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 // The system draws a still wallpaper zoomed in on home (Android's default, 110%) and
 // zooms out only while the shade is open.
 const val SystemZoom = 1.1f
-
-enum class WallpaperSource { Pebbles, Images, OtherApp }
 
 enum class Tone { Dark, Light }
 

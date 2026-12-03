@@ -7,8 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
@@ -33,9 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -89,37 +84,6 @@ internal fun RoundButton(
 
 private val PillPadding = 4.dp
 
-internal enum class Source(val icon: ImageVector, @StringRes val label: Int) {
-    Pebbles(Ic.shapes, R.string.pebbles),
-    Images(Ic.image, R.string.my_images),
-}
-
-@Composable
-internal fun SourcePicker(selected: Source, modifier: Modifier, onSelect: (Source) -> Unit) {
-    val position = animateFloatAsState(selected.ordinal.toFloat(), MaterialTheme.motionScheme.defaultSpatialSpec())
-    val highlight = MaterialTheme.colorScheme.secondaryContainer
-    Row(
-        modifier
-            .shadow(FloatShadow, CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceBright)
-            .drawBehind {
-                val gap = PillPadding.toPx()
-                val count = Source.entries.size
-                val item = (size.width - gap * (count + 1)) / count
-                val start = gap + position.value.coerceIn(0f, count - 1f) * (item + gap)
-                val left = if (layoutDirection == LayoutDirection.Ltr) start else size.width - start - item
-                val height = size.height - 2 * gap
-                drawRoundRect(highlight, Offset(left, gap), Size(item, height), CornerRadius(height / 2))
-            }
-            .padding(PillPadding),
-        horizontalArrangement = Arrangement.spacedBy(PillPadding),
-    ) {
-        Source.entries.forEach { source ->
-            SourceButton(stringResource(source.label), source.icon, checked = source == selected) { onSelect(source) }
-        }
-    }
-}
-
 internal enum class Slot(val icon: ImageVector, @StringRes val label: Int) {
     Light(Ic.sun, R.string.light),
     Same(Ic.link, R.string.same_image),
@@ -127,9 +91,10 @@ internal enum class Slot(val icon: ImageVector, @StringRes val label: Int) {
 }
 
 @Composable
-internal fun SlotPicker(slots: List<Slot>, selected: Slot, joinedEnd: Boolean, onSelect: (Slot) -> Unit) {
-    val shape = splitPill(end = !joinedEnd)
-    val position = animateFloatAsState(slots.indexOf(selected).toFloat(), MaterialTheme.motionScheme.defaultSpatialSpec())
+internal fun SlotPicker(selected: Slot, onSelect: (Slot) -> Unit) {
+    val shape = splitPill(end = false)
+    val slots = Slot.entries
+    val position = animateFloatAsState(selected.ordinal.toFloat(), MaterialTheme.motionScheme.defaultSpatialSpec())
     val highlight = MaterialTheme.colorScheme.secondaryContainer
     val path = remember { Path() }
     Row(
@@ -145,7 +110,7 @@ internal fun SlotPicker(slots: List<Slot>, selected: Slot, joinedEnd: Boolean, o
                 val start = gap + at * (item + gap)
                 val left = if (layoutDirection == LayoutDirection.Ltr) start else size.width - start - item
                 val round = CornerRadius(item / 2)
-                val end = if (joinedEnd) CornerRadius(lerp(item / 2, JointCorner.toPx(), (at - last + 1).coerceIn(0f, 1f))) else round
+                val end = CornerRadius(lerp(item / 2, JointCorner.toPx(), (at - last + 1).coerceIn(0f, 1f)))
                 val (leftCorner, rightCorner) = if (layoutDirection == LayoutDirection.Ltr) round to end else end to round
                 path.reset()
                 path.addRoundRect(
@@ -186,21 +151,6 @@ private fun pillColors() = ToggleButtonDefaults.colors(
     checkedContainerColor = Color.Transparent,
     checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
 )
-
-@Composable
-private fun RowScope.SourceButton(text: String, icon: ImageVector, checked: Boolean, onClick: () -> Unit) {
-    ToggleButton(
-        checked = checked,
-        onCheckedChange = { onClick() },
-        shapes = PillShapes,
-        colors = pillColors(),
-        modifier = Modifier.weight(1f).fillMaxHeight().semantics { role = Role.RadioButton },
-    ) {
-        Icon(icon, null, Modifier.size(ToggleButtonDefaults.IconSize))
-        Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
-        Text(text, maxLines = 1)
-    }
-}
 
 @Composable
 private fun PillToggle(icon: ImageVector, label: String, checked: Boolean, onClick: () -> Unit) {

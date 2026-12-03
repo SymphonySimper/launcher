@@ -2,7 +2,6 @@ package com.symphonysimper.launcher.settings
 
 import android.app.WallpaperColors
 import android.app.WallpaperManager
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +63,6 @@ import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.DEFAULT_SCALE
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.WallpaperSource
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.SplitGap
@@ -87,7 +85,7 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
     val prefs = LauncherApp.instance.prefs
     val context = LocalContext.current
     val wallpaper = LauncherApp.instance.wallpaper
-    val source = remember(resumes, prefs.wallpaperShown) { wallpaper.source }
+    val ours = remember(resumes, prefs.wallpaperId) { wallpaper.isOurs }
     val seeds by produceState<List<Int>?>(null, resumes, prefs.wallpaperShown) {
         value = withContext(Dispatchers.IO) {
             context.getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.seeds().orEmpty()
@@ -96,7 +94,7 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
     PageScaffold(stringResource(R.string.wallpaper_style), onBack) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Group {
-                NavRow(0, 1, Ic.image, stringResource(R.string.wallpaper), stringResource(source.label), onClick = openWallpaper)
+                NavRow(0, 1, Ic.image, stringResource(R.string.wallpaper), stringResource(if (ours) R.string.my_images else R.string.other_app_wallpaper), onClick = openWallpaper)
             }
             Colors(seeds)
             Spacer(Modifier.height(12.dp))
@@ -108,13 +106,6 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
         }
     }
 }
-
-private val WallpaperSource.label
-    @StringRes get() = when (this) {
-        WallpaperSource.Pebbles -> R.string.pebbles
-        WallpaperSource.Images -> R.string.my_images
-        WallpaperSource.OtherApp -> R.string.other_app_wallpaper
-    }
 
 @Composable
 private fun Colors(seeds: List<Int>?) {

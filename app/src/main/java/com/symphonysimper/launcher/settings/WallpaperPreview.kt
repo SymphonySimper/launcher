@@ -31,9 +31,7 @@ import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
@@ -48,7 +46,6 @@ import com.symphonysimper.launcher.CENTERED
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MIN_ZOOM
-import com.symphonysimper.launcher.Pebbles
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.decodeCovering
 import com.symphonysimper.launcher.ui.Ic
@@ -58,10 +55,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal sealed interface Preview {
-    data class Pebbles(val dark: Boolean) : Preview
-    data class Photo(val dark: Boolean, val image: PreviewImage?) : Preview
-}
+internal data class Preview(val dark: Boolean, val image: PreviewImage?)
 
 internal class PreviewImage(val bitmap: ImageBitmap, val darkUnderStatusBar: Boolean)
 
@@ -95,29 +89,24 @@ private fun Bitmap.isDarkUnderStatusBar(): Boolean {
 @Composable
 internal fun WallpaperArt(shown: Preview, framingOf: (Boolean) -> MutableState<Framing>, onChoose: () -> Unit, modifier: Modifier) {
     Crossfade(shown, modifier, label = "wallpaper") { state ->
-        when (state) {
-            is Preview.Pebbles -> Canvas(Modifier.fillMaxSize()) {
-                drawIntoCanvas { Pebbles.draw(it.nativeCanvas, size.width, size.height, state.dark) }
-            }
-            is Preview.Photo -> if (state.image != null) {
-                FramedImage(state.image.bitmap, framingOf(state.dark))
-            } else {
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                        .clickable(onClick = onChoose),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Icon(Ic.add, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        stringResource(if (state.dark) R.string.choose_dark_image else R.string.choose_image),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+        if (state.image != null) {
+            FramedImage(state.image.bitmap, framingOf(state.dark))
+        } else {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .clickable(onClick = onChoose),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(Ic.add, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(if (state.dark) R.string.choose_dark_image else R.string.choose_image),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

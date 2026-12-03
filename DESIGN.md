@@ -40,8 +40,8 @@ The roles have fixed jobs:
 
 **Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
 tonal: `secondaryContainer` with its icon, text and clear button in `onSecondaryContainer`. It sits
-straight on the wallpaper, and `surfaceBright` is almost the same white as Pebbles, so it vanished.
-Tonal follows Material You, so it also suits a photo wallpaper. Search bars on settings pages stay
+straight on the wallpaper, where `surfaceBright` vanishes on a white image. Tonal follows Material
+You, so it suits any photo. Search bars on settings pages stay
 on the default colors.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
@@ -54,7 +54,6 @@ stays put while home moves, with no blur. Don't use a text shadow instead: it re
 around the letters. The clock sits in an offscreen layer. Drawn
 straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
-- Pebbles: dark text in light mode, light text in dark mode, no scrim.
 - A photo the launcher set: `Wallpaper` measures the area behind the clock (`ClockArea`, in screen
   fractions, mapped through the 110% home zoom) when it sets the image, or the first time home
   shows a wallpaper it hasn't measured (`tonesFor`). It picks the color whose
@@ -65,8 +64,7 @@ straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB
   scrim off. Without it the scrim is on.
 
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
-Pebbles wallpaper palette (see [Wallpaper](#wallpaper)) and the seeds of the basic colors
-(`StylePage.kt`).
+seeds of the basic colors (`StylePage.kt`).
 
 A picked color is only a seed: its hue sets every palette, with Material's tonal spot chroma. The
 solver (`Hct.kt`) matches material-color-utilities to one step per channel. A scheme is built once
@@ -138,8 +136,7 @@ The user describes UI with these names:
   single `secondaryContainer` circle slides between the stops instead of each toggle filling its
   own. It's drawn behind the row and moved in the draw phase. Where the group meets a split, the
   circle's end turns to the 4dp join as it reaches the last stop. "Same image for both" is the
-  middle stop of Light · Same · Dark, not a modifier on the other two. The wallpaper page's
-  Pebbles · My images switch (`SourcePicker`) slides its highlight the same way.
+  middle stop of Light · Same · Dark, not a modifier on the other two.
 
 ## Elevation
 
@@ -261,8 +258,8 @@ Reuse these before building anything new.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: the Wallpaper row,
-  Colors, then Themed dock icons and Themed drawer icons. The Wallpaper row says what's set (Pebbles,
-  My images, Set by another app) and opens the wallpaper page. The page has no preview of home.
+  Colors, then Themed dock icons and Themed drawer icons. The Wallpaper row says what's set (My
+  images, Set by another app) and opens the wallpaper page. The page has no preview of home.
 - Colors is one group: a System radio row, a card of wallpaper colors, a card of basic colors and a
   custom color card. Swatches sit four to a row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
   50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a
@@ -293,7 +290,7 @@ Reuse these before building anything new.
   is the same split with a "select all" toggle per column. A toggle fills only when every app shown
   has that state. Its text says how many are in search ("2 of 5 in search"), so a mixed list reads
   at a glance.
-- Wallpaper page controls: `RoundButton`, `SourcePicker`, `SlotPicker`, `PillToggle`, `SourceButton`. The single
+- Wallpaper page controls: `RoundButton`, `SlotPicker`, `PillToggle`. The single
   `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while the
   current wallpaper isn't the one the launcher set. It hides once it is. Tapping it goes straight
   home while the wallpaper is set in the background. New colors re-theme the phone and relaunch
@@ -415,29 +412,13 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 
 ## Wallpaper
 
-Pebbles (`Pebbles.kt`) is drawn in a 360×800 space scaled to cover the screen. The layout is a cascade: three pebbles fall from the top right to the bottom left, growing
-as they go, between a soft circle behind the clock and another bleeding off behind the dock, with two
-thin rings as accents. No dots. The shapes take the look of the Phone and Messages icons: a vertical
-fade from lavender (`top`) to bright blue (`bottom`), with a deeper blue copy (`back`) offset up and
-left behind each pebble. The fade runs straight down the screen however a shape is rotated. Light
-and dark share the same blues; only the background and the soft circles change. Only the soft
-circles may sit behind the clock or the dock. Keep pebbles and rings clear of the clock text (check
-with the real font on the phone), the dock and the search bar.
+The launcher sets the user's light and dark images as an ordinary still wallpaper (`Wallpaper.kt`)
+and swaps them when the mode changes, as long as it's still the wallpaper the launcher set. With only
+one image picked, both modes use it. Photos switch without a fade. The system then takes Material You
+colors from the image itself, which works the same with every maker's theming.
 
-The launcher sets Pebbles, or the user's light and dark images, as an ordinary still wallpaper
-(`Wallpaper.kt`) and swaps it when the mode changes, as long as it's still the wallpaper the launcher
-set. The system then takes Material You colors from the image itself, which works the same with
-every maker's theming. It isn't a live wallpaper because Motorola's SystemUI ignores a live
-wallpaper's colors, so the phone's theme never followed Pebbles. Keep the main color identical in light and dark: the system re-themes the
-phone, and relaunches whatever is on screen, whenever it changes. That's why the blues are shared and
-`back`, the flat blue the system picks, is drawn without anti-aliasing (blended edges shift it by a
-step). After changing the art, check that both modes report the same first color in SystemUI's
-`ThemeOverlayController: got new colors` log line.
-
-When the mode flips on home, `WallpaperFade` fades the new Pebbles in over the old wallpaper with
-`slowEffectsSpec`, then removes itself once the system shows the same image. The system draws a still
-wallpaper at 110% on home, so the fade draws at that zoom too; if the pebbles jump at the end of a
-fade, the zoom no longer matches. Photos switch without a fade.
+The launcher used to draw its own wallpaper, Pebbles. Where it's still set, `Wallpaper` forgets it
+was ours, so it stays as a plain wallpaper the launcher never swaps.
 
 A photo is set already framed: `Wallpaper` decodes it at screen size with its `Framing` and gives the
 system that, with no crop hint. Android 13 fails to apply a crop hint that's a fraction of a pixel
