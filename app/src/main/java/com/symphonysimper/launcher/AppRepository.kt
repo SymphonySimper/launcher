@@ -301,10 +301,13 @@ object IconRenderer {
             icon.background?.draw(canvas)
             icon.foreground?.draw(canvas)
         } else {
-            canvas.drawColor(Color.WHITE)
             val inset = (size * LEGACY_INSET).toInt()
-            icon.setBounds(inset, inset, size - inset, size - inset)
-            icon.draw(canvas)
+            val glyph = createBitmap(size - 2 * inset, size - 2 * inset)
+            icon.setBounds(0, 0, glyph.width, glyph.height)
+            icon.draw(Canvas(glyph))
+            canvas.drawColor(if (glyph.isFaintOnWhite()) DARK_PLATE else Color.WHITE)
+            canvas.drawBitmap(glyph, inset.toFloat(), inset.toFloat(), null)
+            glyph.recycle()
         }
         val outside = squircle(size.toFloat()).apply { fillType = Path.FillType.INVERSE_WINDING }
         canvas.drawPath(outside, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
@@ -346,6 +349,22 @@ object IconRenderer {
         return if (right < 0) null else RectF(left.toFloat(), top.toFloat(), right + 1f, bottom + 1f)
     }
 
+    // Galaxy Themes give plain light outline icons, drawn with no plate on Samsung's home screen.
+    private fun Bitmap.isFaintOnWhite(): Boolean {
+        val pixels = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
+        var visible = 0
+        var dark = 0
+        for (pixel in pixels) {
+            if (pixel ushr 24 < HALF_ALPHA) continue
+            visible++
+            val r = pixel shr 16 and 0xFF
+            val g = pixel shr 8 and 0xFF
+            val b = pixel and 0xFF
+            if (0.2126f * r + 0.7152f * g + 0.0722f * b < DARK_LUMA) dark++
+        }
+        return visible > 0 && dark < visible * MIN_DARK_SHARE
+    }
+
     fun renderMonochrome(icon: Drawable, size: Int): ImageBitmap? {
         val mono = (icon as? AdaptiveIconDrawable)?.monochrome ?: return null
         val bitmap = createBitmap(size, size)
@@ -365,5 +384,8 @@ object IconRenderer {
 
     private const val LEGACY_INSET = 0.17f
     private const val HALF_ALPHA = 0x80
+    private const val DARK_LUMA = 150f
+    private const val MIN_DARK_SHARE = 0.05f
+    private val DARK_PLATE = Color.rgb(0x30, 0x30, 0x33)
 }
 
