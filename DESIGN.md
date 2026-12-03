@@ -194,11 +194,10 @@ covers both with no seam.
   Message | Call, in that order, and pieces that are off or missing just drop out. Call is always
   last. WhatsApp is on by default and Message is off. Message opens the default SMS app. All of it
   lives on the Contacts settings page.
-- **Themed contact buttons** are on by default (`ContactButtonIcon` in `Common.kt`). Call and
-  Message draw our own glyphs on the themed tile, because many phone makers' dialer and SMS apps
-  ship no monochrome layer. WhatsApp keeps its own monochrome layer. Its brand rules forbid
-  redrawing or recoloring the logo, so it falls back to its full-color icon. Our glyph fills 22/32
-  of the tile, which lines it up with an app's monochrome layer.
+- **Contact buttons are app icons**, never our own glyphs, so Phone looks the same in search as in
+  the dock. "Themed button icons" is on by default and themes them like the dock does, from each
+  app's monochrome layer. An app without one stays in full color, as it does in the dock. WhatsApp's
+  brand rules forbid redrawing or recoloring its logo anyway.
 - **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,

@@ -131,7 +131,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             prefs.themedDrawer -> apps.mapTo(this) { it.key }
             prefs.themedDock -> addAll(prefs.dock)
         }
-        if (prefs.themedContacts) apps.firstOrNull { it.pkg == WHATSAPP && it.user == me }?.let { add(it.key) }
+        if (prefs.themedContacts) {
+            listOf(dialer, messaging, WHATSAPP).mapNotNullTo(this) { pkg -> apps.firstOrNull { it.pkg == pkg && it.user == me }?.key }
+        }
     }
 
     fun find(key: String): App? = all.firstOrNull { it.key == key }
@@ -147,12 +149,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val dialerPkg = defaultDialer()
             val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
             withContext(Dispatchers.Main) {
-                syncMonochromes(themedKeys(list), list)
-                all = list
-                privateSpace = space
                 browser = browserPkg
                 dialer = dialerPkg
                 messaging = messagingPkg
+                syncMonochromes(themedKeys(list), list)
+                all = list
+                privateSpace = space
                 if (!prefs.initialized) applyDefaults(list)
             }
         }
