@@ -181,10 +181,15 @@ fun Context.whatsApp(contact: Contact) {
 
 fun Context.openSystemSettings() = start(Intent(Settings.ACTION_SETTINGS))
 
+const val GITHUB_URL = "https://github.com/SymphonySimper/launcher"
+const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.symphonysimper.launcher"
+
+val Context.versionName: String get() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+
 fun Context.reportBug() {
-    val url = "https://github.com/SymphonySimper/launcher/issues/new".toUri().buildUpon()
+    val url = "$GITHUB_URL/issues/new".toUri().buildUpon()
         .appendQueryParameter("template", "bug.yml")
-        .appendQueryParameter("version", packageManager.getPackageInfo(packageName, 0).versionName)
+        .appendQueryParameter("version", versionName)
         .appendQueryParameter("android", Build.VERSION.RELEASE)
         .appendQueryParameter("phone", "${Build.MANUFACTURER} ${Build.MODEL}")
         .build()

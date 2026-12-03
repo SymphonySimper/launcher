@@ -244,6 +244,11 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
+- A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an
+  open-in-new icon instead of the chevron. The Version row ends in a copy icon and copies the version.
+  Android shows its own copy confirmation, so it gets no snackbar.
+- The main page ends with an About group (Version, Google Play, GitHub, Report a bug), then Reset
+  settings on its own.
 - A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
   awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and a trailing
   add icon instead of a chevron, and the whole row adds it. Once it's added, the row stops being

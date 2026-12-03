@@ -11,15 +11,22 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import com.symphonysimper.launcher.GITHUB_URL
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.PLAY_URL
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.copy
+import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.reportBug
+import com.symphonysimper.launcher.versionName
 import com.symphonysimper.launcher.ui.Ic
 import kotlinx.coroutines.launch
 
@@ -30,6 +37,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val notify = LocalNotify.current
     val access = rememberAccess(resumes)
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    val version = remember { context.versionName }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching { context.contentResolver.openOutputStream(uri)!!.use { it.write(prefs.toJson().toByteArray()) } }
@@ -83,10 +91,15 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 NavRow(0, 2, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.json") }
                 NavRow(1, 2, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
             }
+            Group(stringResource(R.string.about)) {
+                NavRow(0, 4, Ic.info, stringResource(R.string.version), version, trailing = Ic.copy) { context.copy(version) }
+                NavRow(1, 4, Ic.shop, stringResource(R.string.google_play), trailing = Ic.openInNew) { context.openUrl(PLAY_URL.toUri()) }
+                NavRow(2, 4, Ic.code, stringResource(R.string.github), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) }
+                NavRow(3, 4, Ic.bug, stringResource(R.string.report_bug), trailing = Ic.openInNew) { context.reportBug() }
+            }
             Spacer(Modifier.height(24.dp))
             Group {
-                NavRow(0, 2, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true }
-                NavRow(1, 2, Ic.bug, stringResource(R.string.report_bug)) { context.reportBug() }
+                NavRow(0, 1, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true }
             }
         }
     }

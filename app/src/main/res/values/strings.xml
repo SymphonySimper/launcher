@@ -65,6 +65,10 @@
     <string name="backup">Backup</string>
     <string name="back_up_settings">Back up settings</string>
     <string name="restore_settings">Restore settings</string>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="google_play">Google Play</string>
+    <string name="github">GitHub</string>
     <string name="report_bug">Report a bug</string>
     <string name="settings_saved">Settings saved</string>
     <string name="save_failed">Couldn\'t save the file</string>

@@ -48,14 +48,22 @@ internal fun Lead(icon: ImageVector) {
 }
 
 @Composable
-internal fun NavRow(i: Int, n: Int, icon: ImageVector, title: String, description: String? = null, onClick: () -> Unit) {
+internal fun NavRow(
+    i: Int,
+    n: Int,
+    icon: ImageVector,
+    title: String,
+    description: String? = null,
+    trailing: ImageVector = Ic.chevron,
+    onClick: () -> Unit,
+) {
     SegmentedListItem(
         onClick = onClick,
         shapes = ListItemDefaults.segmentedShapes(i, n),
         colors = itemColors,
         leadingContent = { Lead(icon) },
         supportingContent = description?.let { { Text(it) } },
-        trailingContent = { Icon(Ic.chevron, null) },
+        trailingContent = { Icon(trailing, null) },
     ) { Title(title) }
 }
 
