@@ -91,24 +91,10 @@ class Legibility(
         return top * (1 - fv) + bottom * fv
     }
 
-    private fun dilate(grid: FloatArray) {
-        val line = FloatArray(max(cols, rows))
-        for (r in 0 until rows) {
-            for (c in 0 until cols) line[c] = grid[r * cols + c]
-            for (c in 0 until cols) {
-                var m = 0f
-                for (k in max(0, c - grow)..min(cols - 1, c + grow)) m = max(m, line[k])
-                grid[r * cols + c] = m
-            }
-        }
-        for (c in 0 until cols) {
-            for (r in 0 until rows) line[r] = grid[r * cols + c]
-            for (r in 0 until rows) {
-                var m = 0f
-                for (k in max(0, r - grow)..min(rows - 1, r + grow)) m = max(m, line[k])
-                grid[r * cols + c] = m
-            }
-        }
+    private fun dilate(grid: FloatArray) = grid.alongRowsThenColumns(grow) { line, _, from, to ->
+        var m = 0f
+        for (k in from..to) m = max(m, line[k])
+        m
     }
 
     private fun blur(grid: FloatArray) {
@@ -116,22 +102,22 @@ class Legibility(
         val kernel = FloatArray(2 * reach + 1) { exp(-((it - reach) * (it - reach)) / (2 * sigma * sigma)) }
         val total = kernel.sum()
         for (k in kernel.indices) kernel[k] /= total
+        grid.alongRowsThenColumns(reach) { line, at, from, to ->
+            var s = 0f
+            for (k in from..to) s += line[k] * kernel[k - at + reach]
+            s
+        }
+    }
+
+    private inline fun FloatArray.alongRowsThenColumns(reach: Int, pass: (line: FloatArray, at: Int, from: Int, to: Int) -> Float) {
         val line = FloatArray(max(cols, rows))
         for (r in 0 until rows) {
-            for (c in 0 until cols) line[c] = grid[r * cols + c]
-            for (c in 0 until cols) {
-                var s = 0f
-                for (k in max(0, c - reach)..min(cols - 1, c + reach)) s += line[k] * kernel[k - c + reach]
-                grid[r * cols + c] = s
-            }
+            for (c in 0 until cols) line[c] = this[r * cols + c]
+            for (c in 0 until cols) this[r * cols + c] = pass(line, c, max(0, c - reach), min(cols - 1, c + reach))
         }
         for (c in 0 until cols) {
-            for (r in 0 until rows) line[r] = grid[r * cols + c]
-            for (r in 0 until rows) {
-                var s = 0f
-                for (k in max(0, r - reach)..min(rows - 1, r + reach)) s += line[k] * kernel[k - r + reach]
-                grid[r * cols + c] = s
-            }
+            for (r in 0 until rows) line[r] = this[r * cols + c]
+            for (r in 0 until rows) this[r * cols + c] = pass(line, r, max(0, r - reach), min(rows - 1, r + reach))
         }
     }
 
