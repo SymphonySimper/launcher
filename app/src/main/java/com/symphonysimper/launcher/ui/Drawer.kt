@@ -83,6 +83,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Visibility
+import com.symphonysimper.launcher.WHATSAPP
 import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.copy
@@ -227,7 +228,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
         ) {
             WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
             if (contacts.isNotEmpty()) {
-                val whatsApp = rememberAppIcon("com.whatsapp")
+                val whatsApp = rememberAppIcon(WHATSAPP)
                 val phone = rememberAppIcon(LauncherApp.instance.apps.dialer)
                 Column(verticalArrangement = Arrangement.spacedBy(SplitGap)) {
                     contacts.asReversed().forEachIndexed { i, contact ->

@@ -39,7 +39,7 @@ val ENGINES = linkedMapOf(
     "duckduckgo" to ("DuckDuckGo" to "https://duckduckgo.com/?q=%s"),
 )
 
-private const val WHATSAPP = "com.whatsapp"
+const val WHATSAPP = "com.whatsapp"
 const val WHATSAPP_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.profile"
 
 fun Context.toast(@StringRes text: Int, vararg args: Any) = Toast.makeText(this, getString(text, *args), Toast.LENGTH_SHORT).show()
@@ -64,11 +64,14 @@ fun Context.startInTask(intent: Intent, options: Bundle? = null) {
 fun Context.startWithPlainSplash(intent: Intent) =
     start(intent, ActivityOptions.makeBasic().setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_SOLID_COLOR).toBundle())
 
+private fun clipReveal(view: View, bounds: Rect): Bundle =
+    ActivityOptions.makeClipRevealAnimation(view, bounds.left, bounds.top, bounds.width(), bounds.height()).toBundle()
+
 fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
     var options: Bundle? = null
     var source: Rect? = null
     if (view != null && bounds != null) {
-        options = ActivityOptions.makeClipRevealAnimation(view, bounds.left, bounds.top, bounds.width(), bounds.height()).toBundle()
+        options = clipReveal(view, bounds)
         val origin = IntArray(2).also(view::getLocationOnScreen)
         source = Rect(bounds).apply { offset(origin[0], origin[1]) }
     }
@@ -81,9 +84,7 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
 }
 
 fun Context.open(candidates: Sequence<Intent>, view: View?, bounds: Rect?) {
-    val options = if (view != null && bounds != null) {
-        ActivityOptions.makeClipRevealAnimation(view, bounds.left, bounds.top, bounds.width(), bounds.height()).toBundle()
-    } else null
+    val options = if (view != null && bounds != null) clipReveal(view, bounds) else null
     for (candidate in candidates) {
         try {
             startActivity(candidate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
