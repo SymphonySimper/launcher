@@ -94,44 +94,23 @@ fun Context.open(candidates: Sequence<Intent>, view: View?, bounds: Rect?) {
     toast(R.string.no_app)
 }
 
-private val ClockPackages = listOf(
-    "com.google.android.deskclock",
-    "com.android.deskclock",
-    "com.oneplus.deskclock",
-    "com.coloros.alarmclock",
-    "com.sec.android.app.clockpackage",
-    "com.huawei.deskclock",
-    "com.hihonor.deskclock",
-    "com.android.BBKClock",
-    "com.asus.deskclock",
-    "com.sonyericsson.organizer",
-)
-
-private val CalendarPackages = listOf(
-    "com.google.android.calendar",
-    "com.android.calendar",
-    "com.oneplus.calendar",
-    "com.coloros.calendar",
-    "com.samsung.android.calendar",
-    "com.huawei.calendar",
-    "com.hihonor.calendar",
-    "com.bbk.calendar",
-)
-
 fun Context.clockIntents() =
     sequenceOf(Intent(AlarmClock.ACTION_SHOW_ALARMS)) +
-        appsFor(listOf(Intent(AlarmClock.ACTION_SET_ALARM), Intent(AlarmClock.ACTION_SET_TIMER)), ClockPackages)
+        appsFor(Intent(AlarmClock.ACTION_SET_ALARM), Intent(AlarmClock.ACTION_SET_TIMER))
 
 fun Context.calendarIntents(time: Long) =
     sequenceOf(
         Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath(time.toString()).build()),
         Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR),
-    ) + appsFor(listOf(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)), CalendarPackages)
+    ) + appsFor(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI))
 
-private fun Context.appsFor(probes: List<Intent>, known: List<String>): Sequence<Intent> {
+private fun Context.appsFor(vararg probes: Intent): Sequence<Intent> {
     val pm = packageManager
-    val handlers = probes.asSequence().flatMap { pm.queryIntentActivities(it, 0) }.map { it.activityInfo.packageName }
-    return (handlers + known).distinct().mapNotNull(pm::getLaunchIntentForPackage)
+    return probes.asSequence()
+        .flatMap { pm.queryIntentActivities(it, 0) }
+        .map { it.activityInfo.packageName }
+        .distinct()
+        .mapNotNull(pm::getLaunchIntentForPackage)
 }
 
 fun Context.copy(text: String) =
