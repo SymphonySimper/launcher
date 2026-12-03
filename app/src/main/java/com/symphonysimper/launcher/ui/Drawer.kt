@@ -329,17 +329,15 @@ private fun AnswerRow(answer: String, onClick: () -> Unit) {
 private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
-    Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
-        Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.weight(1f), highlight) {
-            ResultIcon(browser, Ic.globe, null)
-            Text(
-                ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
+        ResultIcon(browser, Ic.globe, null)
+        Text(
+            ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
