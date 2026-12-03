@@ -353,9 +353,10 @@ only for failures in `Actions.kt`, which runs outside Compose.
   stays there until the menu closes. Send `MenuInteraction.Open` and `Close` to the icon's
   interaction source. Many people turn touch feedback off, so a hold must show on screen as well as
   vibrate.
-- Every hold that opens a menu gives the system's long-press haptic. `combinedClickable` does it for
-  icons. Home's empty-space hold calls `performHapticFeedback(LongPress)` itself. Android skips it
-  when touch feedback is off, so don't add a setting for it.
+- With Haptics on, every hold that opens a menu gives the system's long-press haptic.
+  `combinedClickable` does it for icons. Home's empty-space hold calls `performHapticFeedback(LongPress)`
+  itself. Haptics is off by default. `LauncherTheme` then provides a `LocalHapticFeedback` that does
+  nothing, so always go through `LocalHapticFeedback`, never the `View`.
 - Holding an app icon never opens the app when the finger lifts. Use `combinedClickable` with an
   `onLongClick`.
 - **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size

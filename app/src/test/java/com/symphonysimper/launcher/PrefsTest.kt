@@ -21,6 +21,7 @@ class PrefsTest {
             wallpaperImages = true
             sameImage = true
             portraitOnly = false
+            haptics = true
             themedDock = false
             themedDrawer = true
             seedColor = 0xFF1B6EF3.toInt()
@@ -37,6 +38,7 @@ class PrefsTest {
         assertEquals(from.wallpaperImages, to.wallpaperImages)
         assertEquals(from.sameImage, to.sameImage)
         assertEquals(from.portraitOnly, to.portraitOnly)
+        assertEquals(from.haptics, to.haptics)
         assertEquals(from.themedDock, to.themedDock)
         assertEquals(from.themedDrawer, to.themedDrawer)
         assertEquals(from.seedColor, to.seedColor)

@@ -52,13 +52,14 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 }
             }
             Group(stringResource(R.string.home_drawer)) {
-                NavRow(0, 4, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
-                NavRow(1, 4, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
-                SwitchRow(2, 4, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
+                NavRow(0, 5, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
+                NavRow(1, 5, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
+                SwitchRow(2, 5, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
                     prefs.badges = on
                     if (on && !access.badges) access.askBadges()
                 })
-                SwitchRow(3, 4, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
+                SwitchRow(3, 5, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
+                SwitchRow(4, 5, Ic.vibration, stringResource(R.string.haptics), prefs.haptics, { prefs.haptics = it })
             }
             Group(stringResource(R.string.search)) {
                 NavRow(0, 2, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
