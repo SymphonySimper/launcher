@@ -159,10 +159,7 @@ fun AppIcon(
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
         if (mono != null) {
-            val dark = MaterialTheme.colorScheme.isDark
-            val tones = LocalTones.current
-            val background = if (dark) tones.neutral20 else tones.primary90
-            val foreground = if (dark) tones.primary90 else tones.neutralVariant30
+            val (background, foreground) = themedTileColors()
             Image(
                 mono,
                 contentDescription = null,
@@ -172,6 +169,43 @@ fun AppIcon(
         } else {
             Image(app.icon, contentDescription = null, modifier = notched)
         }
+    }
+}
+
+@Composable
+private fun themedTileColors(): Pair<Color, Color> {
+    val dark = MaterialTheme.colorScheme.isDark
+    val tones = LocalTones.current
+    return if (dark) tones.neutral20 to tones.primary90 else tones.primary90 to tones.neutralVariant30
+}
+
+enum class ThemedGlyph { Ours, App }
+
+@Composable
+fun ContactButtonIcon(
+    app: App?,
+    glyph: ImageVector,
+    themedGlyph: ThemedGlyph,
+    size: Dp,
+    modifier: Modifier,
+    missing: @Composable () -> Unit,
+) {
+    val themed = LauncherApp.instance.prefs.themedContacts
+    when {
+        themed && themedGlyph == ThemedGlyph.Ours -> GlyphTile(glyph, size, modifier)
+        app != null -> AppIcon(app, size, modifier, themed = themed)
+        else -> missing()
+    }
+}
+
+// An app's monochrome layer fills about this share of its icon tile.
+private const val GLYPH_SHARE = 22f / 32f
+
+@Composable
+private fun GlyphTile(glyph: ImageVector, size: Dp, modifier: Modifier) {
+    val (background, foreground) = themedTileColors()
+    Box(modifier.size(size).background(background, SquircleShape), contentAlignment = Alignment.Center) {
+        Icon(glyph, null, Modifier.size(size * GLYPH_SHARE), tint = foreground)
     }
 }
 

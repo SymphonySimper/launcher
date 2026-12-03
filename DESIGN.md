@@ -192,9 +192,13 @@ covers both with no seam.
   take an expression, so nothing opens it.
 - **Muscle memory.** Things stay in the same place. A contact row is always contact | WhatsApp |
   Message | Call, in that order, and pieces that are off or missing just drop out. Call is always
-  last. WhatsApp is on by default and Message is off. Message opens the default SMS app. "Themed
-  button icons" draws the buttons with the apps' monochrome layers, like themed dock icons. All of
-  it lives on the Contacts settings page.
+  last. WhatsApp is on by default and Message is off. Message opens the default SMS app. All of it
+  lives on the Contacts settings page.
+- **Themed contact buttons** are on by default (`ContactButtonIcon` in `Common.kt`). Call and
+  Message draw our own glyphs on the themed tile, because many phone makers' dialer and SMS apps
+  ship no monochrome layer. WhatsApp keeps its own monochrome layer. Its brand rules forbid
+  redrawing or recoloring the logo, so it falls back to its full-color icon. Our glyph fills 22/32
+  of the tile, which lines it up with an app's monochrome layer.
 - **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,

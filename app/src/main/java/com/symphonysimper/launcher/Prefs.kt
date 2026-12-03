@@ -58,7 +58,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var haptics by bool("haptics", false, BackedUp)
     var themedDock by bool("themed_dock", true, BackedUp)
     var themedDrawer by bool("themed_drawer", false, BackedUp)
-    var themedContacts by bool("themed_contacts", false, BackedUp)
+    var themedContacts by bool("themed_contacts", true, BackedUp)
     var seedColor by optionalInt("seed_color", BackedUp)
     var launches by stringList("launches", Local)
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
@@ -147,7 +147,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         haptics = false
         themedDock = true
         themedDrawer = false
-        themedContacts = false
+        themedContacts = true
         seedColor = null
         layoutScale = DEFAULT_SCALE
     }

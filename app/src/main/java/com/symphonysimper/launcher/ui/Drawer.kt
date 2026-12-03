@@ -298,12 +298,18 @@ private fun Segment(
 )
 
 @Composable
-private fun IconSegment(shape: Shape, highlight: Boolean, app: App?, fallback: ImageVector, label: String, onClick: () -> Unit) {
+private fun IconSegment(
+    shape: Shape,
+    highlight: Boolean,
+    app: App?,
+    glyph: ImageVector,
+    themedGlyph: ThemedGlyph,
+    label: String,
+    onClick: () -> Unit,
+) {
     Box(Modifier.width(Sizes.ControlLarge).segment(shape, highlight, onClick), contentAlignment = Alignment.Center) {
-        if (app != null) {
-            AppIcon(app, 32.dp, Modifier.semantics { contentDescription = label }, themed = LauncherApp.instance.prefs.themedContacts)
-        } else {
-            Icon(fallback, label, tint = MaterialTheme.colorScheme.onSurface)
+        ContactButtonIcon(app, glyph, themedGlyph, 32.dp, Modifier.semantics { contentDescription = label }) {
+            Icon(glyph, label, tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -429,11 +435,11 @@ private fun ContactRow(
             }
         }
         if (hasWhatsApp) {
-            IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), highlight, whatsAppApp, Ic.chat, "WhatsApp", onWhatsApp)
+            IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), highlight, whatsAppApp, Ic.chat, ThemedGlyph.App, "WhatsApp", onWhatsApp)
         }
         if (hasMessage) {
-            IconSegment(splitShape(top, bottom, start = false, end = false), highlight, messageApp, Ic.sms, stringResource(R.string.message), onMessage)
+            IconSegment(splitShape(top, bottom, start = false, end = false), highlight, messageApp, Ic.sms, ThemedGlyph.Ours, stringResource(R.string.message), onMessage)
         }
-        if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneApp, Ic.phone, stringResource(R.string.call), onCall)
+        if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneApp, Ic.phone, ThemedGlyph.Ours, stringResource(R.string.call), onCall)
     }
 }

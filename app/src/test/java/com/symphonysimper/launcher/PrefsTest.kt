@@ -26,7 +26,7 @@ class PrefsTest {
             haptics = true
             themedDock = false
             themedDrawer = true
-            themedContacts = true
+            themedContacts = false
             seedColor = 0xFF1B6EF3.toInt()
         }
         val to = prefs()
