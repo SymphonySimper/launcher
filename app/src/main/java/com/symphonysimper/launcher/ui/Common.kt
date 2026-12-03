@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -171,11 +172,17 @@ private fun DrawScope.dotCenter() = Offset(size.width * (1 - DotRadius), size.he
 @Composable
 fun keyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
+// Gesture navigation has no tappable inset. Only the button bar has one.
 @Composable
-fun searchBarBottom(): Dp = if (keyboardOpen()) 10.dp else 24.dp
+private fun navigationButtons(): Boolean = WindowInsets.tappableElement.getBottom(LocalDensity.current) > 0
 
 @Composable
-fun searchBarSpace(): Dp = 10.dp + Sizes.Control + searchBarBottom()
+fun searchBarBottom(): Dp = if (keyboardOpen() || navigationButtons()) SearchBarGap else 24.dp
+
+@Composable
+fun searchBarSpace(): Dp = SearchBarGap + Sizes.Control + searchBarBottom()
+
+val SearchBarGap = 10.dp
 
 @Composable
 fun SearchField(

@@ -55,6 +55,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
@@ -104,8 +107,18 @@ private val ResultsRise = 24.dp
 
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
-    Surface(color = MaterialTheme.colorScheme.pageBackground, modifier = Modifier.fillMaxSize()) {
-        val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace()
+    val page = MaterialTheme.colorScheme.pageBackground
+    val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace()
+    Surface(
+        color = page,
+        modifier = Modifier.fillMaxSize().drawWithContent {
+            drawContent()
+            val height = bottom.toPx()
+            val top = size.height - height
+            val solid = top + SearchBarGap.toPx()
+            drawRect(Brush.verticalGradient(0f to page.copy(alpha = 0f), 1f to page, startY = top, endY = solid), Offset(0f, top))
+        },
+    ) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
             val rise = with(LocalDensity.current) { ResultsRise.roundToPx() }

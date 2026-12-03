@@ -163,10 +163,12 @@ covers both with no seam.
 
 - **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
   to the screen edge and scroll behind floating bars, with bottom padding so the last item can
-  scroll clear of them (see `Drawer` and `searchBarSpace()`).
+  scroll clear of them (see `Drawer` and `searchBarSpace()`). The drawer fades into its page color
+  over the gap above the search bar and is solid behind the bar and the navigation bar, so apps
+  never show between the navigation buttons.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
-  the drawer (`MainActivity.kt`). Its gap above the gesture bar shrinks when the keyboard is up
-  (`searchBarBottom()`).
+  the drawer (`MainActivity.kt`). It sits 24dp above the gesture bar for thumb reach. Above 3-button
+  navigation or the keyboard the gap is 10dp, since those already lift it (`searchBarBottom()`).
 - **Results grow upwards.** Order from the top: web search, contacts, apps, then a link or an answer
   nearest the thumb. Contacts run best match last, so the best one sits nearest the thumb. The best
   match is highlighted with `secondaryContainer`, because Enter opens it. A link or an answer takes
