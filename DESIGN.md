@@ -117,7 +117,6 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | `splitPill(start, end)` | The same idea for pills: fully round outside, 4dp at the join. Wallpaper page split button. | `settings/WallpaperControls.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
 | `SquircleShape` | The plate behind themed icons, matching the icon shape. | `ui/Icons.kt` |
-| Squircle plate | Behind plain (non-adaptive) app icons: white, or dark grey when the icon is nearly all light, like Galaxy Themes' outline icons. Baked into the bitmap. | `IconRenderer` in `AppRepository.kt` |
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
