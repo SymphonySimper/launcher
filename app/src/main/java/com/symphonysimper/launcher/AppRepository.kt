@@ -77,7 +77,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val monochromes = mutableStateMapOf<String, ImageBitmap>()
     private val noMonochrome = ConcurrentHashMap.newKeySet<String>()
     private var loadJob: Job? = null
-    private var shownDensity = context.resources.configuration.densityDpi
+    private var shownIconPx = iconPx
     private var shownLocales = context.resources.configuration.locales
 
     var all by mutableStateOf<List<App>>(emptyList())
@@ -99,19 +99,27 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         scope.launch(Dispatchers.Main) {
             snapshotFlow { themedKeys(all) }.drop(1).collectLatest { syncMonochromes(it, all) }
         }
+        scope.launch(Dispatchers.Main) {
+            snapshotFlow { prefs.layoutScale }.drop(1).collect { if (dropIconsIfResized()) reload() }
+        }
     }
 
     fun onConfigurationChanged(config: Configuration) {
-        if (config.densityDpi == shownDensity && config.locales == shownLocales) return
-        if (config.densityDpi != shownDensity) {
-            icons.clear()
-            badges.clear()
-            monochromes.clear()
-            noMonochrome.clear()
-        }
-        shownDensity = config.densityDpi
+        val resized = dropIconsIfResized()
+        if (!resized && config.locales == shownLocales) return
         shownLocales = config.locales
         reload()
+    }
+
+    private fun dropIconsIfResized(): Boolean {
+        val px = iconPx
+        if (px == shownIconPx) return false
+        icons.clear()
+        badges.clear()
+        monochromes.clear()
+        noMonochrome.clear()
+        shownIconPx = px
+        return true
     }
 
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
@@ -143,7 +151,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     private val density get() = context.resources.displayMetrics.densityDpi
-    private val iconPx get() = (Sizes.AppIcon.value * context.resources.displayMetrics.density).toInt()
+    private val iconPx get() = (Sizes.AppIcon.value * context.resources.displayMetrics.density * prefs.layoutScale).toInt()
 
     fun setPrivateSpaceLocked(locked: Boolean) {
         val space = privateSpace ?: return

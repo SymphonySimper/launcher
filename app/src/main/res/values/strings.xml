@@ -49,6 +49,9 @@
     <string name="custom_color">Custom color</string>
     <string name="themed_dock">Themed dock icons</string>
     <string name="themed_drawer">Themed drawer icons</string>
+    <string name="layout_size">Home &amp; drawer size</string>
+    <string name="size_percent">%1$d%%</string>
+    <string name="size_default">%1$d%%, default</string>
     <string name="notification_badges">Notification badges</string>
     <string name="home_drawer">Home &amp; drawer</string>
     <string name="dock">Dock</string>

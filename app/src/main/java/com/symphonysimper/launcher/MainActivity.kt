@@ -62,6 +62,7 @@ import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
 import com.symphonysimper.launcher.ui.searchBarBottom
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
+import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.isDark
 
 class MainActivity : ComponentActivity() {
@@ -72,7 +73,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
         followPortraitOnly()
-        setContent { LauncherTheme { LauncherRoot(resetSignal, homeSignal) } }
+        setContent {
+            LauncherTheme {
+                Scaled(LauncherApp.instance.prefs.layoutScale) { LauncherRoot(resetSignal, homeSignal) }
+            }
+        }
     }
 
     override fun onPause() {

@@ -18,8 +18,10 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import com.symphonysimper.launcher.LauncherApp
 
 val ColorScheme.isDark: Boolean
@@ -78,4 +80,11 @@ fun LauncherTheme(content: @Composable () -> Unit) {
             content = content,
         )
     }
+}
+
+@Composable
+fun Scaled(scale: Float, content: @Composable () -> Unit) {
+    val system = LocalDensity.current
+    val density = remember(system, scale) { Density(system.density * scale, system.fontScale) }
+    CompositionLocalProvider(LocalDensity provides density, content = content)
 }

@@ -15,6 +15,7 @@ const val MAX_DOCK = 4
 const val DEFAULT_TIMEOUT = 60_000
 const val CENTERED = 0.5f
 const val MIN_ZOOM = 1f
+const val DEFAULT_SCALE = 1f
 private const val MAX_LAUNCHES = 100
 private const val SYSTEM_COLOR = "system"
 private const val OPAQUE = 0xFF shl 24
@@ -60,6 +61,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var themedDrawer by bool("themed_drawer", false, BackedUp)
     var seedColor by optionalInt("seed_color", BackedUp)
     var launches by stringList("launches", Local)
+    var layoutScale by float("layout_scale", DEFAULT_SCALE)
 
     init {
         if (!sp.contains("welcomed")) sp.edit { putBoolean("welcomed", welcomed) }
@@ -148,6 +150,9 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
 
     private fun int(key: String, default: Int) =
         pref(key, Local, sp.getInt(key, default)) { putInt(key, it) }
+
+    private fun float(key: String, default: Float) =
+        pref(key, Local, sp.getFloat(key, default)) { putFloat(key, it) }
 
     private fun optionalInt(key: String, storage: Storage) =
         pref(key, storage, if (sp.contains(key)) sp.getInt(key, 0) else null) { if (it == null) remove(key) else putInt(key, it) }

@@ -95,6 +95,11 @@ is missing, add a token there.
 | `AppIcon` | 60dp | App icons in the dock and the drawer, the same size in both so nothing jumps when the drawer opens (40dp inside settings rows). Icons are rendered at this size. |
 | `ThumbLift` | 40dp | Extra space under bottom floating controls, above the gesture bar. |
 
+These sizes are before the user's **Home & drawer size** (75–110%, `Prefs.layoutScale`). `Scaled` in
+`Theme.kt` multiplies the density under home and the drawer only. Settings stays at the system size.
+Anything sized in pixels outside Compose must use the scaled size too, like the icon renders in
+`AppRepository`.
+
 The drawer is roomy, matched to Lawnchair's: 60dp icons, a 10dp gap to the label, 8dp padding inside
 each cell and 12dp between rows (about 120dp a row), with 24dp above the first row. It has four
 columns, or more on wide screens, where each cell gets at least 100dp.
@@ -268,6 +273,10 @@ Reuse these before building anything new.
   under System. Letting go of it, or tapping its swatch, chooses that hue. A chosen color that isn't
   among the wallpaper or basic colors shows here, e.g. a wallpaper color after the wallpaper changed.
   The swatch and track read the slider in the draw phase, so dragging doesn't recompose.
+- **Home & drawer size** is the last card on Wallpaper & style: a preview of the dock apps with their
+  labels, then a stepped slider. A short line on the track marks 100%, the default, in place of a
+  reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
+  doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
 - `AppListPage`: searchable app list with the search field at the bottom.
 - A page that collects apps (Dock, Hidden apps) lists only the apps it holds, ending in an
   `AddAppButton`. That opens `AddAppPage`, a picker of the apps it can still take. Each held app

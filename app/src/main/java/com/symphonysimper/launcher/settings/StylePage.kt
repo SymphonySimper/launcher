@@ -5,6 +5,7 @@ import android.app.WallpaperManager
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -22,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,27 +45,37 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.symphonysimper.launcher.App
+import com.symphonysimper.launcher.DEFAULT_SCALE
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.WallpaperSource
+import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.SplitGap
+import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.distinctSeeds
 import com.symphonysimper.launcher.ui.theme.hueRainbow
 import com.symphonysimper.launcher.ui.theme.hueSeed
 import com.symphonysimper.launcher.ui.theme.seedHue
 import com.symphonysimper.launcher.ui.theme.seedSwatch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -91,6 +104,7 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
                 SwitchRow(0, 2, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
                 SwitchRow(1, 2, Ic.apps, stringResource(R.string.themed_drawer), prefs.themedDrawer, { prefs.themedDrawer = it })
             }
+            LayoutSize()
         }
     }
 }
@@ -243,9 +257,99 @@ private fun Swatch(name: String, selected: Boolean, pieces: () -> List<Color>, o
     )
 }
 
+@Composable
+private fun LayoutSize() {
+    val prefs = LauncherApp.instance.prefs
+    val repo = LauncherApp.instance.apps
+    val chosen = prefs.layoutScale
+    val state = remember { SliderState(chosen, steps = ScaleSteps, trackRange = MinScale..MaxScale) }
+    LaunchedEffect(chosen) { if (!state.isDragging) state.value = chosen }
+    val shown = animateFloatAsState(state.value, MaterialTheme.motionScheme.fastSpatialSpec())
+    val apps = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find).ifEmpty { repo.all }.take(PreviewApps) }
+    val name = stringResource(R.string.layout_size)
+    Group(name) {
+        Column(
+            Modifier
+                .background(MaterialTheme.colorScheme.surfaceBright, ListItemDefaults.segmentedShapes(0, 1).shape)
+                .padding(8.dp),
+        ) {
+            Scaled(MaxScale) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp)
+                        .graphicsLayer {
+                            scaleX = shown.value / MaxScale
+                            scaleY = scaleX
+                        },
+                    horizontalArrangement = Arrangement.SpaceAround,
+                ) { apps.forEach { PreviewCell(it, prefs.themedDock) } }
+            }
+            val percent = (state.value * 100).roundToInt()
+            val described = if (percent == DefaultPercent) stringResource(R.string.size_default, percent) else stringResource(R.string.size_percent, percent)
+            Slider(
+                state,
+                onValueChange = { state.value = it },
+                onValueChangeFinished = { prefs.layoutScale = (state.value * ScaleStepsPerUnit).roundToInt() / ScaleStepsPerUnit },
+                modifier = Modifier
+                    .padding(horizontal = 8.dp)
+                    .semantics {
+                        contentDescription = name
+                        stateDescription = described
+                    },
+                track = { DefaultMarkedTrack(it) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DefaultMarkedTrack(state: SliderState) {
+    SliderDefaults.Track(
+        state,
+        drawTick = { offset, color ->
+            val inset = size.height / 2
+            val along = inset + (size.width - inset * 2) * DefaultFraction
+            val mark = if (layoutDirection == LayoutDirection.Rtl) size.width - along else along
+            if (abs(offset.x - mark) < 1f) {
+                val half = DefaultMarkHeight.toPx() / 2
+                drawLine(color, Offset(offset.x, center.y - half), Offset(offset.x, center.y + half), DefaultMarkWidth.toPx(), StrokeCap.Round)
+            } else {
+                drawCircle(color, TickSize.toPx() / 2, offset)
+            }
+        },
+    )
+}
+
+@Composable
+private fun PreviewCell(app: App, themed: Boolean) {
+    Column(Modifier.width(PreviewCellWidth), horizontalAlignment = Alignment.CenterHorizontally) {
+        AppIcon(app, Sizes.AppIcon, themed = themed)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            app.label,
+            style = MaterialTheme.typography.bodyMedium.copy(letterSpacing = 0.sp),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 private fun WallpaperColors.seeds() = distinctSeeds(listOfNotNull(primaryColor, secondaryColor, tertiaryColor).map { it.toArgb() })
 
 private const val SwatchColumns = 4
+private const val MinScale = 0.75f
+private const val MaxScale = 1.1f
+private const val ScaleStepsPerUnit = 20f
+private const val ScaleSteps = 6
+private const val DefaultPercent = 100
+private const val DefaultFraction = (DEFAULT_SCALE - MinScale) / (MaxScale - MinScale)
+private val DefaultMarkHeight = 10.dp
+private val DefaultMarkWidth = 3.dp
+private val TickSize = 4.dp
+private const val PreviewApps = 4
+private val PreviewCellWidth = 84.dp
 private const val FullCircle = 360f
 private val RingWidth = 3.dp
 private val RingGap = 3.dp
