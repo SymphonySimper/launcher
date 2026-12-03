@@ -33,9 +33,7 @@ import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.reportBug
 import com.symphonysimper.launcher.versionName
-import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
-import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -108,7 +106,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
             Group(stringResource(R.string.about)) {
                 NavRow(0, 4, Ic.info, stringResource(R.string.version), version, trailing = Ic.copy) { context.copy(version) }
-                NavRow(1, 4, { PlayStoreLead() }, stringResource(R.string.google_play), trailing = Ic.openInNew) { context.openUrl(PLAY_URL.toUri()) }
+                NavRow(1, 4, { Lead(PLAY_STORE, Ic.shop) }, stringResource(R.string.google_play), trailing = Ic.openInNew) { context.openUrl(PLAY_URL.toUri()) }
                 NavRow(2, 4, Ic.code, stringResource(R.string.github), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) }
                 NavRow(3, 4, Ic.bug, stringResource(R.string.report_bug), trailing = Ic.openInNew) { context.reportBug() }
             }
@@ -160,8 +158,3 @@ private fun GoogleBackupRow(resumes: Int, i: Int, n: Int) {
     ) { Title(stringResource(title)) }
 }
 
-@Composable
-private fun PlayStoreLead() {
-    val store = LauncherApp.instance.apps.ofPackage(PLAY_STORE)
-    if (store != null) AppIcon(store, Sizes.RowLead, themed = true) else Lead(Ic.shop)
-}

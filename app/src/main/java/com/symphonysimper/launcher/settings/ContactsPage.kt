@@ -8,15 +8,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.WHATSAPP
-import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
-import com.symphonysimper.launcher.ui.theme.Sizes
 
 @Composable
 internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
@@ -32,8 +29,8 @@ internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
             }
             if (access.contactsOn) {
                 Group(stringResource(R.string.contact_buttons)) {
-                    SwitchRow(0, 2, { AppLead(WHATSAPP, Ic.chat) }, "WhatsApp", prefs.contactWhatsApp, { prefs.contactWhatsApp = it })
-                    SwitchRow(1, 2, { AppLead(apps.messaging, Ic.sms) }, stringResource(R.string.message), prefs.contactMessage, { prefs.contactMessage = it })
+                    SwitchRow(0, 2, { Lead(WHATSAPP, Ic.chat) }, "WhatsApp", prefs.contactWhatsApp, { prefs.contactWhatsApp = it })
+                    SwitchRow(1, 2, { Lead(apps.messaging, Ic.sms) }, stringResource(R.string.message), prefs.contactMessage, { prefs.contactMessage = it })
                 }
                 Spacer(Modifier.height(12.dp))
                 Group {
@@ -42,12 +39,6 @@ internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
             }
         }
     }
-}
-
-@Composable
-private fun AppLead(pkg: String?, fallback: ImageVector) {
-    val app = LauncherApp.instance.apps.ofPackage(pkg)
-    if (app != null) AppIcon(app, Sizes.RowLead, themed = LauncherApp.instance.prefs.themedContacts) else Lead(fallback)
 }
 
 @Composable

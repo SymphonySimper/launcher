@@ -257,9 +257,9 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
-- A row about another app leads with that app's own icon, not a generic glyph. It's themed, so it
-  sits well next to the round `Lead` icons. Google Play is always themed. The Contacts page's
-  `AppLead`s follow "Themed button icons", since they preview it.
+- A row about another app leads with that app's own glyph, not a generic one: its monochrome
+  layer in the same round `Lead` as every other row (`Lead(pkg, fallback)` in `Rows.kt`). Google
+  Play, WhatsApp and Message do this. An app without a monochrome layer gets the fallback glyph.
 - Settings that only matter inside one feature get their own page behind a `NavRow`, with the
   feature's switch first. The row's description sums up the state, like "WhatsApp, Call" or "Off".
 - A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an
