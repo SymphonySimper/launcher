@@ -310,11 +310,12 @@ fun LauncherMenu(
                 },
             verticalArrangement = Arrangement.spacedBy(SplitGap),
         ) {
-            entries.forEachIndexed { i, entry ->
-                val shape = splitShape(top = i == 0, bottom = i == entries.lastIndex)
+            val ordered = if (position.below) entries.asReversed() else entries
+            ordered.forEachIndexed { i, entry ->
+                val shape = splitShape(top = i == 0, bottom = i == ordered.lastIndex)
                 val cardArrow = when {
                     arrow && position.below && i == 0 -> MenuArrow.Up
-                    arrow && !position.below && i == entries.lastIndex -> MenuArrow.Down
+                    arrow && !position.below && i == ordered.lastIndex -> MenuArrow.Down
                     else -> MenuArrow.None
                 }
                 MenuCard(shape, color, Modifier.clickable(enabled = open) { onDismiss(); entry.onClick() }, cardArrow, position.arrowX) {
