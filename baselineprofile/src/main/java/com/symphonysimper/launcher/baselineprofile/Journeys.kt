@@ -2,7 +2,6 @@ package com.symphonysimper.launcher.baselineprofile
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.Until
 
@@ -55,7 +54,8 @@ fun MacrobenchmarkScope.search() {
     }
     device.findObject(By.clazz("android.widget.EditText"))?.text = ""
     device.waitForIdle()
-    device.findObject(By.scrollable(true))?.fling(Direction.DOWN)
+    val x = device.displayWidth / 2
+    device.swipe(x, device.displayHeight / 2, x, device.displayHeight / 10, 4)
     device.waitForIdle()
     device.pressBack()
     device.pressBack()
