@@ -46,22 +46,25 @@ on the default colors.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
 wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're
-`neutral10` (dark) or `neutral90` (light) from `LocalTones`. Over a busy photo a soft scrim, 55% at
-the top edge and gone 300dp down, lies behind them (`ClockScrim`), so it can't swallow them. Dark
-text gets a `neutral90` scrim, since a dark one turns a bright photo grey. Light text gets a black
-one (`colorScheme.scrim`), since `neutral10` turns a black wallpaper grey. It's one gradient that
-stays put while home moves, with no blur. Don't use a text shadow instead: it reads as a smudge
-around the letters. The clock sits in an offscreen layer. Drawn
-straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
+`neutral10` (dark) or `neutral90` (light) from `LocalTones`. The clock sits in an offscreen layer.
+Drawn straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
-- A photo the launcher set: `Wallpaper` measures the area behind the clock (`ClockArea`, in screen
-  fractions, mapped through the 110% home zoom) when it sets the image, or the first time home
-  shows a wallpaper it hasn't measured (`tonesFor`). It picks the color whose
-  worst 10% of pixels still contrast more. The scrim stays off when even the worst 1% reach 4.5:1
-  (`ReadableContrast`). Move `ClockArea` if the clock moves.
-- Any other wallpaper: the system's `HINT_SUPPORTS_DARK_TEXT`, which judges the whole image, so it's
-  only a fallback. Android sets it only on a bright image with few dark pixels, so it also turns the
-  scrim off. Without it the scrim is on.
+- A photo the launcher set: `Wallpaper` bakes the contrast into the home copy of the image
+  (`Legibility.kt`), so no scrim covers the photo. It picks the text color that needs the least
+  change, then lifts (dark text) or lowers (light text) only the CIELAB lightness of the pixels
+  behind the time (3:1) and the date (4.5:1), keeping their hue and chroma. The change is a smooth
+  field, grown and blurred around whichever pixels fall short, so it reads as soft light or shade
+  rather than a box, and a photo that's readable already isn't touched. The lock screen gets the
+  clean image as its own copy, and `lock.shown` starting `home:` keeps the pair showing as Both.
+  Home reports where the clock and date ink can reach (`ClockPlace.kt`, the widest digit, month and
+  weekday in the locale) as screen fractions in `clockPlace`, mapped through the 110% home zoom. A
+  new place re-bakes once layout settles. Don't use a text shadow or a scrim here: a shadow reads as
+  a smudge around the letters, and a scrim fogs a bright photo or darkens a dark one.
+- Any other wallpaper: Android doesn't let the launcher read its pixels, so the system's
+  `HINT_SUPPORTS_DARK_TEXT` picks the color. It judges the whole image, so it's only a fallback.
+  Without the hint a soft scrim, 55% at the top edge and gone 300dp down, lies behind the clock
+  (`ClockScrim`). Dark text gets a `neutral90` scrim and light text a black one
+  (`colorScheme.scrim`). It's one gradient that stays put while home moves, with no blur.
 
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
 seeds of the basic colors (`StylePage.kt`).

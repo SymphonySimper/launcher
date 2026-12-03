@@ -25,13 +25,17 @@ import com.symphonysimper.launcher.ui.theme.Tones
 import com.symphonysimper.launcher.ui.theme.tones
 import java.io.File
 import java.io.InputStream
+import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -81,7 +85,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         if (prefs.tonesFor == prefs.home.shown) return storedTones()
         val now = current(Screen.Home) ?: return unknownTones(context.isDarkMode())
         if (now.key != prefs.home.shown) return unknownTones(now.dark)
-        val measured = runCatching { measure(now.photo, now.framing) }.getOrDefault(unknownTones(now.dark))
+        val measured = runCatching { measure(now) }.getOrDefault(unknownTones(now.dark))
         return measured.also { store(it, now.key) }
     }
 
@@ -112,7 +116,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     private fun lockSharesHome() = manager.getWallpaperId(FLAG_LOCK) < 0
 
-    val lockScreen get() = if (lockSharesHome()) LockScreen.MatchesHome else LockScreen.Separate
+    private fun lockMirrorsHome() = lockSharesHome() || (isOurs(Screen.Lock) && prefs.lock.shown.startsWith(MIRROR))
+
+    val lockScreen get() = if (lockMirrorsHome()) LockScreen.MatchesHome else LockScreen.Separate
 
     fun photo(screen: Screen, dark: Boolean) = File(context.filesDir, "${screen.file}_${if (dark) "dark" else "light"}")
 
@@ -129,7 +135,30 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     }
 
     fun follow() {
-        scope.launch { for (screen in Screen.entries) runCatching { follow(screen) } }
+        scope.launch {
+            val mirror = lockMirrorsHome()
+            runCatching { followHome(mirror) }
+            if (!mirror) runCatching { followLock() }
+        }
+    }
+
+    private var placing: Job? = null
+
+    fun placeClock(time: RectF, date: RectF) {
+        val placed = listOf(time, date).joinToString(";") { r -> listOf(r.left, r.top, r.right, r.bottom).joinToString(",") { "%.3f".format(Locale.ROOT, it) } }
+        placing?.cancel()
+        if (placed == prefs.clockPlace) return
+        placing = scope.launch {
+            delay(ClockSettle)
+            prefs.clockPlace = placed
+            follow()
+        }
+    }
+
+    private fun clockPlace(): List<RectF> {
+        val numbers = prefs.clockPlace.split(';', ',').mapNotNull { it.toFloatOrNull() }
+        if (numbers.size != 8) return listOf(DefaultTimeArea, DefaultDateArea)
+        return numbers.chunked(4).map { RectF(it[0], it[1], it[2], it[3]) }
     }
 
     private var darkMode = context.isDarkMode()
@@ -140,11 +169,17 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         follow()
     }
 
-    private fun follow(screen: Screen) {
-        val now = current(screen) ?: return
-        if (now.key == screen.prefs.shown || !isOurs(screen)) return
-        val which = if (screen == Screen.Home && lockSharesHome()) FLAG_SYSTEM or FLAG_LOCK else screen.flag
-        show(screen, now, which)
+    private fun followHome(mirror: Boolean) {
+        val now = current(Screen.Home) ?: return
+        if (!isOurs(Screen.Home)) return
+        val lockBehind = mirror && prefs.lock.shown != mirrorKey(now)
+        if (now.key != prefs.home.shown || lockBehind) showHome(now, mirror)
+    }
+
+    private fun followLock() {
+        val now = current(Screen.Lock) ?: return
+        if (now.key == prefs.lock.shown || !isOurs(Screen.Lock)) return
+        showLock(now)
     }
 
     fun set(lockScreen: LockScreen, home: WallpaperChoice, lock: WallpaperChoice) {
@@ -161,14 +196,14 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
             keep(Screen.Lock, lock)
             val homeNow = current(Screen.Home)
             if (lockScreen == LockScreen.MatchesHome) {
-                homeNow?.let { show(Screen.Home, it, FLAG_SYSTEM or FLAG_LOCK) }
+                homeNow?.let { showHome(it, mirror = true) }
                 return@runCatching
             }
             // Setting only the home wallpaper while the lock screen shares it moves the old image to
             // the lock screen. So the lock screen stays as it was.
             val homeStale = homeChanged || !isOurs(Screen.Home) || lockSharesHome()
-            if (homeStale) homeNow?.let { show(Screen.Home, it, FLAG_SYSTEM) }
-            current(Screen.Lock)?.let { show(Screen.Lock, it, FLAG_LOCK) }
+            if (homeStale) homeNow?.let { showHome(it, mirror = false) }
+            current(Screen.Lock)?.let { showLock(it) }
         }
 
     private fun keep(screen: Screen, choice: WallpaperChoice): Boolean {
@@ -183,7 +218,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return changed
     }
 
-    private class Shown(val key: String, val photo: File, val framing: Framing, val dark: Boolean)
+    private class Shown(val photoKey: String, val key: String, val photo: File, val framing: Framing, val dark: Boolean)
 
     private fun current(screen: Screen): Shown? {
         val dark = context.isDarkMode()
@@ -191,31 +226,53 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         val wanted = dark && !stored.sameImage
         val slot = if (photo(screen, wanted).exists()) wanted else !wanted
         val photo = photo(screen, slot).takeIf { it.exists() } ?: return null
-        return Shown("${photo.name}:${stored.version}", photo, stored.framing(slot), dark)
+        val photoKey = "${photo.name}:${stored.version}"
+        val key = if (screen == Screen.Home) "$photoKey:${prefs.clockPlace}" else photoKey
+        return Shown(photoKey, key, photo, stored.framing(slot), dark)
     }
 
-    private fun show(screen: Screen, now: Shown, which: Int) {
+    private fun mirrorKey(home: Shown) = MIRROR + home.photoKey
+
+    private fun showHome(now: Shown, mirror: Boolean) {
         val framed = render(now.photo, now.framing)
-        val tones: WallpaperTones?
-        val image = try {
-            tones = if (screen == Screen.Home) framed.measureTones() else null
-            framed.save(Bitmap.CompressFormat.JPEG, PhotoQuality)
+        try {
+            if (mirror) {
+                prefs.lock.id = framed.setAs(FLAG_LOCK)
+                prefs.lock.shown = mirrorKey(now)
+            }
+            val tones = framed.makeLegible(bake = true)
+            val id = framed.setAs(FLAG_SYSTEM)
+            store(tones, now.key)
+            prefs.home.id = id
+            prefs.home.shown = now.key
         } finally {
             framed.recycle()
         }
-        // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
-        // them before the new image is in, it reads them from the old image again. So hand it a
-        // finished file. It's already screen sized, so the system has nothing to crop. Android 13
-        // fails to apply a crop that's a fraction of a pixel narrower than the screen.
+    }
+
+    private fun showLock(now: Shown) {
+        val framed = render(now.photo, now.framing)
+        try {
+            prefs.lock.id = framed.setAs(FLAG_LOCK)
+            prefs.lock.shown = now.key
+        } finally {
+            framed.recycle()
+        }
+    }
+
+    // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
+    // them before the new image is in, it reads them from the old image again. So hand it a
+    // finished file. It's already screen sized, so the system has nothing to crop. Android 13
+    // fails to apply a crop that's a fraction of a pixel narrower than the screen.
+    private fun Bitmap.setAs(which: Int): Int {
+        val image = save(Bitmap.CompressFormat.JPEG, PhotoQuality)
         val id = try {
             image.inputStream().use { manager.setStream(it, null, true, which) }
         } finally {
             image.delete()
         }
         check(id > 0)
-        tones?.let { store(it, now.key) }
-        screen.prefs.id = id
-        screen.prefs.shown = now.key
+        return id
     }
 
     private fun Bitmap.save(format: Bitmap.CompressFormat, quality: Int): File {
@@ -236,37 +293,68 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
             decoder.setTargetSize(width, height)
             decoder.crop = Rect(left, top, left + screen.width, top + screen.height)
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            decoder.isMutableRequired = true
         }
     }
 
-    private fun measure(photo: File, framing: Framing): WallpaperTones {
-        val framed = render(photo, framing)
+    private fun measure(now: Shown): WallpaperTones {
+        val framed = render(now.photo, now.framing)
         try {
-            return framed.measureTones()
+            return framed.makeLegible(bake = false)
         } finally {
             framed.recycle()
         }
     }
 
-    private fun Bitmap.measureTones(): WallpaperTones {
+    private fun Bitmap.makeLegible(bake: Boolean): WallpaperTones {
         val text = tones(context, prefs.seedColor)
-        val clock = luminanceBehind(ClockArea)
-        val clockTone = clock.bestTone(text)
-        val scrim = clock.contrastWith(clockTone, text, ignoring = ScrimOutliers) < ReadableContrast
+        val dark = text.neutral10.luminance()
+        val light = text.neutral90.luminance()
+        val pxPerDp = context.resources.displayMetrics.run { density * width / min(widthPixels, heightPixels) } / SystemZoom
+        val (time, date) = clockPlace().map { onBitmap(it) }
+        val reach = (Legibility.ReachDp * pxPerDp).roundToInt()
+        val area = Rect(min(time.left, date.left) - reach, min(time.top, date.top) - reach, max(time.right, date.right) + reach, max(time.bottom, date.bottom) + reach)
+        check(area.intersect(0, 0, width, height))
+        val pixels = IntArray(area.width() * area.height())
+        getPixels(pixels, 0, area.width(), area.left, area.top, area.width(), area.height())
+        fun Rect.inArea(contrast: Float) = TextBox(
+            (left - area.left).coerceIn(0, area.width()),
+            (top - area.top).coerceIn(0, area.height()),
+            (right - area.left).coerceIn(0, area.width()),
+            (bottom - area.top).coerceIn(0, area.height()),
+            contrast,
+        )
+        val boxes = listOf(time.inArea(TimeContrast), date.inArea(DateContrast))
+        val legibility = Legibility(pixels, area.width(), area.height(), boxes, pxPerDp)
+        val clock = legibility.bestTone(dark, light)
+        if (bake) {
+            legibility.clear(clock, if (clock == Tone.Dark) dark else light)
+            setPixels(pixels, 0, area.width(), area.left, area.top, area.width(), area.height())
+        }
         return WallpaperTones(
-            clock = clockTone,
-            statusBar = if (scrim) clockTone else luminanceBehind(StatusBarArea).bestTone(text),
+            clock = clock,
+            statusBar = luminanceBehind(StatusBarArea).bestTone(text),
             navigationBar = luminanceBehind(NavigationBarArea).bestTone(text),
-            clockScrim = scrim,
+            clockScrim = false,
+        )
+    }
+
+    private fun Bitmap.onBitmap(onScreen: RectF): Rect {
+        fun zoomed(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
+        return Rect(
+            (width * zoomed(onScreen.left)).toInt(),
+            (height * zoomed(onScreen.top)).toInt(),
+            ceil(width * zoomed(onScreen.right)).toInt(),
+            ceil(height * zoomed(onScreen.bottom)).toInt(),
         )
     }
 
     private fun Bitmap.luminanceBehind(onScreen: RectF): FloatArray {
-        fun zoomed(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
-        val left = (width * zoomed(onScreen.left)).toInt()
-        val top = (height * zoomed(onScreen.top)).toInt()
-        val areaWidth = (width * zoomed(onScreen.right)).toInt() - left
-        val areaHeight = (height * zoomed(onScreen.bottom)).toInt() - top
+        val area = onBitmap(onScreen)
+        val left = area.left
+        val top = area.top
+        val areaWidth = area.width()
+        val areaHeight = area.height()
         val pixels = IntArray(areaWidth * areaHeight)
         getPixels(pixels, 0, areaWidth, left, top, areaWidth, areaHeight)
         val step = max(1, areaWidth / AreaSamples)
@@ -276,10 +364,10 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     }
 
     private fun FloatArray.bestTone(text: Tones) =
-        if (contrastWith(Tone.Dark, text, ToneOutliers) > contrastWith(Tone.Light, text, ToneOutliers)) Tone.Dark else Tone.Light
+        if (contrastWith(Tone.Dark, text) > contrastWith(Tone.Light, text)) Tone.Dark else Tone.Light
 
-    private fun FloatArray.contrastWith(tone: Tone, text: Tones, ignoring: Float): Float {
-        val skipped = (size * ignoring).toInt()
+    private fun FloatArray.contrastWith(tone: Tone, text: Tones): Float {
+        val skipped = (size * ToneOutliers).toInt()
         return if (tone == Tone.Dark) {
             contrast(this[skipped], text.neutral10.luminance())
         } else {
@@ -295,14 +383,17 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     }
 
     private companion object {
-        val ClockArea = RectF(0.03f, 0.08f, 0.6f, 0.2f)
+        const val MIRROR = "home:"
+        val DefaultTimeArea = RectF(0.05f, 0.095f, 0.5f, 0.15f)
+        val DefaultDateArea = RectF(0.055f, 0.17f, 0.6f, 0.195f)
         val StatusBarArea = RectF(0f, 0f, 1f, 0.045f)
         val NavigationBarArea = RectF(0.1f, 0.945f, 0.9f, 1f)
         const val AreaSamples = 96
         const val ToneOutliers = 0.1f
-        const val ScrimOutliers = 0.01f
-        const val ReadableContrast = 4.5f
+        const val TimeContrast = 3f
+        const val DateContrast = 4.5f
         const val PhotoQuality = 95
+        val ClockSettle = 1.seconds
     }
 }
 
