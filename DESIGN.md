@@ -183,6 +183,9 @@ covers both with no seam.
   a word start ("whtsp", only for three letters or more). Accents and case don't matter. Among
   equal matches, the app opened most in the last 100 launches comes first (`rankApps` in
   `Search.kt`).
+- **Contacts match names and numbers.** A query of 3 or more digits also finds a contact whose
+  number holds those digits anywhere: start, end, then middle (`matchNumbers` in `Contacts.kt`). The
+  row then shows that number under the name in `bodyMedium` `onSurfaceVariant`, and Call dials it.
 - **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
   (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
   drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
