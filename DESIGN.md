@@ -369,12 +369,18 @@ only for failures in `Actions.kt`, which runs outside Compose.
   there goes into the grid's overscroll stretch at the bottom edge, so the grid stretches up and
   relaxes, as any Android list does when a fling hits its end. Pixel's launcher does the same with
   its app list. The grid uses `DrawerState.overscroll` as its `overscrollEffect`.
-- Going home with the drawer open closes it the way back does, with the same spring. The key and the
-  gesture both send `ACTION_CLOSE_SYSTEM_DIALOGS` (reasons `homekey` and `recentapps`) as they start,
-  and the drawer closes on that. For the gesture this is while the finger still moves, so the drawer
-  slides down inside the window the system shrinks. The gesture's home intent only comes on release,
-  as the window fades back in. Springing there showed a ghost drawer and keyboard, so that intent only
-  snaps a drawer that is still open.
+- Going home with the drawer open closes it the way back does, with the same spring. The system takes
+  over a swipe from the bottom gesture area: it cancels the launcher's touch, then takes window focus.
+  The drawer closes on that, while the finger still moves, so it slides down inside the window the
+  system shrinks. With the keyboard up, the gesture's touches go to the keyboard instead, and the
+  drawer waits for the home intent. That intent only comes on release, as the window fades back in.
+  Springing there showed a ghost drawer and keyboard, so that intent only snaps a drawer that is
+  still open. The home key only sends that intent, so it snaps too.
+- Known flash: after the home gesture with the keyboard up, the keyboard is still fading out as home
+  fades in. It shows faintly over the dock for about 2 frames (40 ms). Hiding the keyboard in
+  `MainActivity.onWindowFocusChanged` when focus goes removes it. But focus also goes for the icon
+  long-press menu and the notification shade, and dropping the keyboard there looked bad. So the
+  flash stays unless it starts to bother.
 - Apps open with a clip reveal from their icon.
 - **App icons squish when pressed.** The icon and its badge shrink to 90% on a fast spatial spring
   and spring back on release. Use `rememberSquish()` (`ui/Squish.kt`) as the indication on the

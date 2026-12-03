@@ -1,11 +1,9 @@
 package com.symphonysimper.launcher
 
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.os.Bundle
 import android.util.Base64
+import android.view.MotionEvent
 import java.io.FileDescriptor
 import java.io.PrintWriter
 import androidx.activity.ComponentActivity
@@ -52,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.core.view.WindowInsetsCompat
@@ -69,6 +68,8 @@ import com.symphonysimper.launcher.ui.theme.isDark
 class MainActivity : ComponentActivity() {
     private var resetSignal by mutableIntStateOf(0)
     private var homeSignal by mutableIntStateOf(0)
+    private var homeGestureSignal by mutableIntStateOf(0)
+    private var edgeTouch = EdgeTouch.None
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,7 +77,7 @@ class MainActivity : ComponentActivity() {
         followPortraitOnly()
         setContent {
             LauncherTheme {
-                Scaled(LauncherApp.instance.prefs.layoutScale) { LauncherRoot(resetSignal, homeSignal) }
+                Scaled(LauncherApp.instance.prefs.layoutScale) { LauncherRoot(resetSignal, homeSignal, homeGestureSignal) }
             }
         }
     }
@@ -110,6 +111,27 @@ class MainActivity : ComponentActivity() {
         resetSignal++
     }
 
+    // The system takes over a swipe from the bottom gesture area as the home or recents gesture.
+    // It cancels the touch for this window, then moves focus to its own input window.
+    // Both happen while the finger still moves. The home intent only comes on release.
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN ->
+                edgeTouch = if (event.y >= window.decorView.height - gestureEdge()) EdgeTouch.Down else EdgeTouch.None
+            MotionEvent.ACTION_CANCEL -> if (edgeTouch == EdgeTouch.Down) edgeTouch = EdgeTouch.TakenOver
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus && edgeTouch == EdgeTouch.TakenOver) homeGestureSignal++
+        edgeTouch = EdgeTouch.None
+    }
+
+    private fun gestureEdge(): Int =
+        ViewCompat.getRootWindowInsets(window.decorView)?.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures())?.bottom ?: 0
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) homeSignal++
@@ -136,10 +158,7 @@ class MainActivity : ComponentActivity() {
 
 private const val ScrimAlpha = 0.28f
 
-// Android broadcasts this as the home key is pressed and as the home or recents gesture starts.
-// The gesture's home intent only comes once the finger lifts.
-private const val CloseReason = "reason"
-private val HomeReasons = setOf("homekey", "recentapps")
+private enum class EdgeTouch { None, Down, TakenOver }
 
 @Composable
 private fun SystemBarIcons(drawer: DrawerState) {
@@ -169,7 +188,7 @@ private fun SystemBarIcons(drawer: DrawerState) {
 private val SheetCorner = 28.dp
 
 @Composable
-private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
+private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: Int) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val prefs = LauncherApp.instance.prefs
@@ -182,15 +201,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
 
     LaunchedEffect(resetSignal) { drawer.snapTo(false) }
     LaunchedEffect(homeSignal) { if (drawer.open) drawer.snapTo(false) }
-    LifecycleStartEffect(drawer) {
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) {
-                if (i.getStringExtra(CloseReason) in HomeReasons) drawer.animateTo(false)
-            }
-        }
-        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), Context.RECEIVER_NOT_EXPORTED)
-        onStopOrDispose { context.unregisterReceiver(receiver) }
-    }
+    LaunchedEffect(homeGestureSignal) { if (drawer.open) drawer.animateTo(false) }
     val wallpaper = LauncherApp.instance.wallpaper
     LifecycleStartEffect(wallpaper) {
         val stopWatching = wallpaper.watchColors()

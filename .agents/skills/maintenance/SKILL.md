@@ -17,8 +17,7 @@ shared helper exists, a copied block, or a listener that outlives the screen. `A
 - Compiler warnings:
   `./gradlew --warning-mode all --rerun-tasks :app:compileDevKotlin :baselineprofile:compileNonMinifiedDevKotlin 2>&1 | grep -A3 "Problem found"`
 - Lint: `./gradlew :app:lintDebug`, then read `app/build/reports/lint-results-debug.txt`.
-- Every warning is a finding, deprecations included. The one kept on purpose is
-  `ACTION_CLOSE_SYSTEM_DIALOGS` in `MainActivity`. No public API reports the start of the home gesture.
+- Every warning is a finding, deprecations included.
 - Read `git log --oneline -40`. The files touched most often hide the most hurried fixes.
 - Note the current commit. It is the "before" build for step 5.
 
