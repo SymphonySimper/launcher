@@ -93,7 +93,8 @@ is missing, add a token there.
 | `Control` | 56dp | Buttons, toggles, menu rows, the search field. |
 | `ControlLarge` | 64dp | Search result rows and controls floating over content. |
 | `Icon` | 24dp | Icons. |
-| `AppIcon` | 60dp | App icons in the dock and the drawer, the same size in both so nothing jumps when the drawer opens (40dp inside settings rows). Icons are rendered at this size. |
+| `AppIcon` | 60dp | App icons in the dock and the drawer, the same size in both so nothing jumps when the drawer opens. Icons are rendered at this size. |
+| `RowLead` | 40dp | What leads a list row: app icons in settings rows, a settings row's `Lead` circle, a contact's avatar. |
 | `ThumbLift` | 40dp | Extra space under bottom floating controls, above the gesture bar. |
 
 These sizes are before the user's **Home & drawer size** (75–110%, `Prefs.layoutScale`). `Scaled` in
@@ -269,7 +270,7 @@ Reuse these before building anything new.
 - When the settings came back from the Google account backup, a "Settings restored" card leads the
   welcome page. A row whose setting was on in the backup, but which Android hasn't allowed on this
   phone yet, says "On in your backup. Allow it on this phone."
-- `Lead`: 40dp circle in `secondaryContainer` behind a row's icon.
+- `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: the Wallpaper row,

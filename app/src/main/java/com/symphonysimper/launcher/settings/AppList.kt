@@ -91,6 +91,6 @@ private fun AppRow(app: App, shapes: ListItemShapes, onClick: () -> Unit) {
         onClick = onClick,
         shapes = shapes,
         colors = itemColors,
-        leadingContent = { AppIcon(app, 40.dp) },
+        leadingContent = { AppIcon(app, Sizes.RowLead) },
     ) { Title(app.label) }
 }

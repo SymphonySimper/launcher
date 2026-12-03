@@ -128,7 +128,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                             ) {
                                 Icon(Ic.remove, stringResource(R.string.remove))
                             }
-                            AppIcon(app, 40.dp)
+                            AppIcon(app, Sizes.RowLead)
                         }
                     },
                     trailingContent = {

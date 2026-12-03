@@ -11,7 +11,6 @@ import androidx.compose.animation.core.rememberTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +75,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -85,6 +84,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -95,6 +95,7 @@ import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
 import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Sizes
+import com.symphonysimper.launcher.ui.theme.isDark
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
@@ -154,7 +155,7 @@ fun AppIcon(
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
         if (mono != null) {
-            val dark = isSystemInDarkTheme()
+            val dark = MaterialTheme.colorScheme.isDark
             val tones = LocalTones.current
             val background = if (dark) tones.neutral20 else tones.primary90
             val foreground = if (dark) tones.primary90 else tones.neutralVariant30
@@ -168,6 +169,20 @@ fun AppIcon(
             Image(app.icon, contentDescription = null, modifier = notched)
         }
     }
+}
+
+val AppLabelGap = 10.dp
+
+@Composable
+fun AppLabel(label: String, modifier: Modifier = Modifier) {
+    Text(
+        label,
+        style = MaterialTheme.typography.bodyMedium.copy(letterSpacing = 0.sp),
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }
 
 private const val DotRadius = 0.125f

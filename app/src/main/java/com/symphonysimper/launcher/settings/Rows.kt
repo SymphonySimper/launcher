@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.theme.Sizes
 
 internal val itemColors @Composable get() = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
 
@@ -42,7 +43,7 @@ internal fun Group(header: String? = null, content: @Composable ColumnScope.() -
 @Composable
 internal fun Lead(icon: ImageVector) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+        Modifier.size(Sizes.RowLead).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
 }

@@ -55,16 +55,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.DEFAULT_SCALE
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.ui.AppIcon
+import com.symphonysimper.launcher.ui.AppLabel
+import com.symphonysimper.launcher.ui.AppLabelGap
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Scaled
@@ -317,14 +317,8 @@ private fun DefaultMarkedTrack(state: SliderState) {
 private fun PreviewCell(app: App, themed: Boolean, modifier: Modifier) {
     Column(modifier.width(PreviewCellWidth), horizontalAlignment = Alignment.CenterHorizontally) {
         AppIcon(app, Sizes.AppIcon, themed = themed)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            app.label,
-            style = MaterialTheme.typography.bodyMedium.copy(letterSpacing = 0.sp),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Spacer(Modifier.height(AppLabelGap))
+        AppLabel(app.label)
     }
 }
 

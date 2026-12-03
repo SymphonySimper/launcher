@@ -130,7 +130,7 @@ private fun HiddenRow(
             ) {
                 Icon(Ic.remove, stringResource(R.string.show_in_drawer), tint = colors.onSurfaceVariant)
             }
-            AppIcon(app, 40.dp)
+            AppIcon(app, Sizes.RowLead)
             Spacer(Modifier.width(16.dp))
             Text(app.label, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

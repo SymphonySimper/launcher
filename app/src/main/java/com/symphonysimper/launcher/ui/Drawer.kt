@@ -73,7 +73,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.Contact
 import com.symphonysimper.launcher.ENGINES
@@ -362,15 +361,8 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AppIcon(app, Sizes.AppIcon, source.modifier.indication(menu.press, rememberSquish()), badge = true, themed = prefs.themedDrawer)
-            Spacer(Modifier.height(10.dp))
-            Text(
-                app.label,
-                style = MaterialTheme.typography.bodyMedium.copy(letterSpacing = 0.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 2.dp),
-            )
+            Spacer(Modifier.height(AppLabelGap))
+            AppLabel(app.label, Modifier.padding(horizontal = 2.dp))
         }
         LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
             listOf(
@@ -404,7 +396,7 @@ private fun ContactRow(
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
         Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasCall), onOpen, Modifier.weight(1f), highlight) {
             Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(40)).background(if (highlight) colors.surfaceBright else colors.primaryContainer),
+                Modifier.size(Sizes.RowLead).clip(RoundedCornerShape(40)).background(if (highlight) colors.surfaceBright else colors.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(contact.name.take(1).uppercase(), color = colors.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
