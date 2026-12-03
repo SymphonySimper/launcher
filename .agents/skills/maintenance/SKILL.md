@@ -1,0 +1,102 @@
+---
+name: maintenance
+description: Periodic cleanup and performance pass over the whole launcher codebase. Finds repeated code, workarounds, deprecated APIs, dead code, AGENTS.md and DESIGN.md breaks and performance waste, then fixes them in small measured commits. Use when asked for maintenance, a cleanup or tidy-up pass, a code health check, or to go over the codebase.
+---
+
+# Maintenance pass
+
+Sweep the whole codebase, not the last diff. Hurried changes leave a workaround where an API or a
+shared helper exists, a copied block, or a listener that outlives the screen. `AGENTS.md` and
+`DESIGN.md` hold the rules. Read both first. This file only says how to sweep.
+
+## 1. Baseline
+
+- Start on a clean `main`, level with `origin/main`.
+- Run `export JAVA_HOME=$(just --evaluate JAVA_HOME)` before Gradle. Without it Gradle prints nothing.
+- `just test` and `./gradlew :app:assembleDev` pass.
+- Compiler warnings:
+  `./gradlew --warning-mode all --rerun-tasks :app:compileDevKotlin :baselineprofile:compileNonMinifiedDevKotlin 2>&1 | grep -A3 "Problem found"`
+- Lint: `./gradlew :app:lintDebug`, then read `app/build/reports/lint-results-debug.txt`.
+- Every warning is a finding, deprecations included. The one kept on purpose is
+  `ACTION_CLOSE_SYSTEM_DIALOGS` in `MainActivity`. No public API reports the start of the home gesture.
+- Read `git log --oneline -40`. The files touched most often hide the most hurried fixes.
+- Note the current commit. It is the "before" build for step 5.
+
+## 2. Read everything
+
+Read every file in `app/src/main` and `baselineprofile/`, and the Gradle files and `justfile`, in
+full. Note each finding as `file:line`, the problem and the proper fix.
+
+**Performance**
+- Listeners, receivers or coroutines in `DisposableEffect` or `LaunchedEffect` that should stop off
+  screen (`LifecycleStartEffect`).
+- Per-frame values (`Animatable`, `animate*AsState`, drag and scroll offsets) read in composition
+  instead of in `graphicsLayer`, draw or layout lambdas. Allocation inside draw lambdas.
+- IO, decoding or package queries on the main thread. Activity result callbacks and click handlers
+  are easy to miss.
+- Content built while hidden, like menu or sheet items composed while closed. Pass them as a lambda.
+- State wider than its readers need, like a count map read only for membership.
+- The same service call, query or prefs read in several places.
+
+**Repetition**
+- Near-identical modifier chains, rows, intents, or color and inset math. Extract one helper beside
+  the shared code (`ui/Common.kt`, `settings/Rows.kt`, `Actions.kt`, `Prefs.kt`). Name new shared
+  components in `DESIGN.md`.
+- Literal dp or colors that a `Sizes` token or a color role covers.
+- Merge only copies that mean the same thing. `Wallpaper.contrast` is directional and
+  `Legibility.contrast` is symmetric on purpose.
+
+**Workarounds**
+- A hand-rolled version of something Compose, AndroidX or the platform provides.
+- A catch-all `try` or `runCatching` where a check fits. Booleans an enum or derived state would
+  express. `!!` and `@Suppress`.
+- Deprecated APIs. Read the replacement's signature from its jar in the Gradle cache with `javap`,
+  not from memory.
+- Before changing an odd line, check `git log -S`. Many are device quirks (Motorola, ColorOS, Samsung).
+
+**Dead code and drift**
+- Unused functions, parameters, resources, strings and dependencies. Defaults every caller overrides.
+  Branches that can't run.
+- Unused imports. The compiler doesn't flag them. `getValue` and `setValue` serve `by` delegates.
+- Comments that explain our own code. `DESIGN.md` text about components that moved or changed.
+
+**Build**
+- Dependency updates that lint reports go in one `deps:` commit. Fix new compiler errors or warnings
+  they cause in a commit before it.
+- `justfile` recipes that point at missing tasks or paths.
+- `Journeys.kt` covers home, the drawer and search. Gesture with coordinates. A `UiObject2` held
+  across a UI change goes stale.
+
+## 3. Triage
+
+- **Fix now**: low risk, and behavior stays the same or gets cheaper.
+- **Ask**: anything the user would see or do differently, or a large restructure. Give a
+  recommendation.
+- **Leave**: deliberate. Drop findings without a concrete reason. Taste is not a finding.
+
+## 4. Fix
+
+- One concern per commit. After each, run `./gradlew :app:assembleDev` and `just test`.
+- If home, the drawer or search changed, run `just install` and walk them on the phone: open the
+  drawer, search an app, a contact and a sum, press Enter, clear, long-press an icon, open settings.
+- If functions on those paths moved or were added, or libraries changed, run `just profile` last
+  and commit `build: regenerate the baseline profile`. A stale profile costs janky frames.
+
+## 5. Measure
+
+Single runs are noise. PSS swung from 26 to 76 MB between identical runs. Compare back to back:
+
+1. Build the before commit in a worktree (`git worktree add --detach`, copy `local.properties`).
+   Set its `versionCode` to the commit count of `HEAD`, never higher. A higher one blocks later
+   installs as a downgrade.
+2. Script each run: install, set dev as home, press home and wait 10 s for the profile installer,
+   `cmd package compile -m speed-profile -f`, force-stop, home, reset `gfxinfo`, open and close
+   the drawer 6 times, search and clear, then print `dumpsys meminfo` and `dumpsys gfxinfo`.
+3. Alternate before and after for 3 rounds. Compare medians.
+4. Run `just install` and remove the worktree. A regression blocks the push until it's explained.
+
+## 6. Push and report
+
+Push to `origin main`. Report the fixes by kind with hashes, the before and after numbers, the Ask
+list, and anything not tried on the phone. If the pass found a kind of problem this file doesn't
+name, add it. Cut checks that never find anything.
