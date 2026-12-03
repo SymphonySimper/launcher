@@ -38,6 +38,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -172,6 +173,13 @@ fun AppIcon(
     }
 }
 
+@Composable
+fun InlineIconButton(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = LocalContentColor.current) {
+    IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(Sizes.MinTouch)) {
+        Icon(icon, label, tint = tint)
+    }
+}
+
 val AppLabelGap = 10.dp
 
 @Composable
@@ -240,9 +248,7 @@ fun SearchField(
                 Spacer(Modifier.width(14.dp))
                 Box(Modifier.weight(1f)) { field() }
                 if (value.isNotEmpty()) {
-                    IconButton(onClick = { onValueChange("") }, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(Sizes.MinTouch)) {
-                        Icon(Ic.close, stringResource(R.string.clear), tint = contentColor)
-                    }
+                    InlineIconButton(Ic.close, stringResource(R.string.clear), { onValueChange("") }, contentColor)
                 } else {
                     Spacer(Modifier.width(14.dp))
                 }

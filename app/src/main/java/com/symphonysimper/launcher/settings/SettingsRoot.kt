@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -45,7 +42,7 @@ import com.symphonysimper.launcher.MAX_DOCK
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.Ic
-import com.symphonysimper.launcher.ui.theme.Sizes
+import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import kotlinx.coroutines.launch
 
@@ -117,9 +114,7 @@ internal fun PageScaffold(
             title = { Text(title) },
             navigationIcon = {
                 if (onBack != null) {
-                    IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(Sizes.MinTouch)) {
-                        Icon(Ic.back, stringResource(R.string.back))
-                    }
+                    InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),

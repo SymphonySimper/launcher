@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -41,6 +39,7 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.splitShape
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -123,13 +122,7 @@ private fun HiddenRow(
                 .padding(start = 4.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = { onChange(Visibility.Drawer) },
-                shapes = IconButtonDefaults.shapes(),
-                modifier = Modifier.size(Sizes.MinTouch),
-            ) {
-                Icon(Ic.remove, stringResource(R.string.show_in_drawer), tint = colors.onSurfaceVariant)
-            }
+            InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { onChange(Visibility.Drawer) }, colors.onSurfaceVariant)
             AppIcon(app, Sizes.RowLead)
             Spacer(Modifier.width(16.dp))
             Text(app.label, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)

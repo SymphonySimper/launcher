@@ -16,8 +16,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -40,6 +38,7 @@ import com.symphonysimper.launcher.MAX_DOCK
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 private class DockReorder(initial: List<String>, private val list: LazyListState, private val save: (List<String>) -> Unit) {
@@ -79,6 +78,8 @@ private class DockReorder(initial: List<String>, private val list: LazyListState
     }
 }
 
+private val LiftedShape = RoundedCornerShape(16.dp)
+
 @Composable
 internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
@@ -109,7 +110,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                             scaleX = 1f + 0.03f * lift
                             scaleY = scaleX
                             shadowElevation = 6.dp.toPx() * lift
-                            shape = RoundedCornerShape(16.dp)
+                            shape = LiftedShape
                         }
                         .pointerInput(key) {
                             detectDragGesturesAfterLongPress(
@@ -121,13 +122,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                         },
                     leadingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = { drag.remove(key) },
-                                shapes = IconButtonDefaults.shapes(),
-                                modifier = Modifier.size(Sizes.MinTouch),
-                            ) {
-                                Icon(Ic.remove, stringResource(R.string.remove))
-                            }
+                            InlineIconButton(Ic.remove, stringResource(R.string.remove), { drag.remove(key) })
                             AppIcon(app, Sizes.RowLead)
                         }
                     },
