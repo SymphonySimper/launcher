@@ -37,7 +37,9 @@ import kotlinx.coroutines.launch
 internal fun ResetSheet(onReset: () -> Unit, onDismiss: () -> Unit) {
     val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
-    val closeThen = { then: () -> Unit -> scope.launch { state.hide() }.invokeOnCompletion { then() } }
+    fun closeThen(then: () -> Unit) {
+        scope.launch { state.hide() }.invokeOnCompletion { then() }
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = state,

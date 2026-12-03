@@ -209,7 +209,7 @@ fun Context.reportBug() {
  * StatusBarManager.expandNotificationsPanel(), the way other launchers do. It needs EXPAND_STATUS_BAR.
  */
 fun Context.expandNotifications() {
-    runCatching {
+    val _ = runCatching {
         val manager = getSystemService(StatusBarManager::class.java)
         StatusBarManager::class.java.getMethod("expandNotificationsPanel").invoke(manager)
     }

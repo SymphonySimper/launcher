@@ -137,8 +137,10 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     fun follow() {
         scope.launch {
             val mirror = lockMirrorsHome()
-            runCatching { followHome(mirror) }
-            if (!mirror) runCatching { followLock() }
+            val _ = runCatching { followHome(mirror) }
+            if (!mirror) {
+                val _ = runCatching { followLock() }
+            }
         }
     }
 

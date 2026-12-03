@@ -169,8 +169,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         val density = density
         val sizePx = iconPx
         val collator = Collator.getInstance()
+        val lockedUser = space?.takeIf { it.locked }?.user
         return launcherApps.profiles
-            .filter { it != space?.user || !space.locked }
+            .filter { it != lockedUser }
             .flatMap { launcherApps.getActivityList(null, it) }
             .map { info ->
                 val key = key(info.componentName, info.user)
