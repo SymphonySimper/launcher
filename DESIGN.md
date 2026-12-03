@@ -163,11 +163,11 @@ covers both with no seam.
 
 - **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
   to the screen edge and scroll behind floating bars, with bottom padding so the last item can
-  scroll clear of them (see `Drawer` and `searchBarSpace()`). In the drawer apps dissolve into the
-  page color over 80dp above the search bar. Behind the bar and the navigation buttons the page
-  color is solid. It stays at the screen bottom while the sheet moves. The solid part takes taps,
-  so apps scrolled under it can't be opened by accident. Apps never show between the navigation
-  buttons. The grid and search results end above the fade, so the last row is never dimmed.
+  scroll clear of them (see `Drawer` and `searchBarSpace()`). In the drawer apps scroll under the
+  search bar and fade out from its middle down. The page color is solid from the navigation bar
+  down, so apps never show between the navigation buttons. The fade stays at the screen bottom
+  while the sheet moves, and it takes taps, so apps scrolled under it can't be opened by accident.
+  The grid and search results end 10dp above the bar.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). It sits 24dp above the gesture bar for thumb reach. Above 3-button
   navigation or the keyboard the gap is 10dp, since those already lift it (`searchBarBottom()`).
