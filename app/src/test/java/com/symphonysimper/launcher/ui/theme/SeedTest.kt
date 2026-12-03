@@ -68,6 +68,19 @@ class SeedTest {
         assertEquals(listOf(light.secondaryFixedDim, light.tertiaryFixedDim), listOf(secondary, tertiary))
     }
 
+    @Test fun everyHueOnTheSliderKeepsItsHue() {
+        for (hue in 0 until 360) {
+            val off = abs((seedHue(hueSeed(hue.toFloat())) - hue + 540) % 360 - 180)
+            assertTrue("hue $hue is off by $off", off < 1.5f)
+        }
+    }
+
+    @Test fun rainbowShowsTheSwatchEachHueGives() {
+        hueRainbow().forEachIndexed { i, color ->
+            assertColor(seedSwatch(hueSeed(i * 15f)).first().toArgb().toLong(), color, "hue ${i * 15}")
+        }
+    }
+
     @Test fun wallpaperSeedsWithTheSameHueCollapse() {
         val paleBlue = 0xFF8AB4F8.toInt()
         assertEquals(listOf(blue, red), distinctSeeds(listOf(blue, paleBlue, red)))

@@ -21,8 +21,11 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -30,16 +33,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
@@ -48,7 +59,11 @@ import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.distinctSeeds
+import com.symphonysimper.launcher.ui.theme.hueRainbow
+import com.symphonysimper.launcher.ui.theme.hueSeed
+import com.symphonysimper.launcher.ui.theme.seedHue
 import com.symphonysimper.launcher.ui.theme.seedSwatch
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -60,9 +75,9 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
     val context = LocalContext.current
     val wallpaper = LauncherApp.instance.wallpaper
     val source = remember(resumes, prefs.wallpaperShown) { wallpaper.source }
-    val colors by produceState<WallpaperColors?>(null, resumes, prefs.wallpaperShown) {
+    val seeds by produceState<List<Int>?>(null, resumes, prefs.wallpaperShown) {
         value = withContext(Dispatchers.IO) {
-            context.getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+            context.getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.seeds().orEmpty()
         }
     }
     PageScaffold(stringResource(R.string.wallpaper_style), onBack) {
@@ -70,7 +85,7 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
             Group {
                 NavRow(0, 1, Ic.image, stringResource(R.string.wallpaper), stringResource(source.label), onClick = openWallpaper)
             }
-            Colors(colors)
+            Colors(seeds)
             Spacer(Modifier.height(12.dp))
             Group {
                 SwitchRow(0, 2, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
@@ -88,28 +103,96 @@ private val WallpaperSource.label
     }
 
 @Composable
-private fun Colors(colors: WallpaperColors?) {
+private fun Colors(seeds: List<Int>?) {
     val prefs = LauncherApp.instance.prefs
     val chosen = prefs.seedColor
     val choose = { seed: Int -> prefs.seedColor = seed }
-    val seeds = remember(colors) { colors?.seeds().orEmpty() }
     val basic = BasicColors.map { (seed, name) -> Choice(seed, stringResource(name)) }
-    val kept = chosen.takeIf { colors != null && it !in seeds && basic.none { known -> known.seed == it } }
-    val fromWallpaper = seeds.mapIndexed { i, seed -> Choice(seed, stringResource(R.string.wallpaper_color, i + 1)) } +
-        listOfNotNull(kept?.let { Choice(it, stringResource(R.string.chosen_color)) })
+    val fromWallpaper = seeds.orEmpty().mapIndexed { i, seed -> Choice(seed, stringResource(R.string.wallpaper_color, i + 1)) }
+    val custom = seeds != null && chosen != null && chosen !in seeds && basic.none { it.seed == chosen }
     val cards = listOf(fromWallpaper, basic).filter { it.isNotEmpty() }
+    val rows = cards.size + 2
     Group(stringResource(R.string.colors)) {
         SegmentedListItem(
             onClick = { prefs.seedColor = null },
-            shapes = ListItemDefaults.segmentedShapes(0, cards.size + 1),
+            shapes = ListItemDefaults.segmentedShapes(0, rows),
             colors = itemColors,
             leadingContent = { RadioButton(selected = chosen == null, onClick = null) },
             supportingContent = { Text(stringResource(R.string.system_colors_about)) },
         ) { Title(stringResource(R.string.system_colors)) }
         cards.forEachIndexed { i, card ->
-            Swatches(card, chosen, ListItemDefaults.segmentedShapes(i + 1, cards.size + 1).shape, choose)
+            Swatches(card, chosen, ListItemDefaults.segmentedShapes(i + 1, rows).shape, choose)
         }
+        CustomColor(chosen, custom, ListItemDefaults.segmentedShapes(rows - 1, rows).shape, choose)
     }
+}
+
+@Composable
+private fun CustomColor(chosen: Int?, selected: Boolean, shape: Shape, choose: (Int) -> Unit) {
+    val primary = MaterialTheme.colorScheme.primary
+    val hue = remember(chosen, primary) { seedHue(chosen ?: primary.toArgb()) }
+    val state = remember { SliderState(hue, trackRange = 0f..FullCircle) }
+    LaunchedEffect(hue) { if (!state.isDragging) state.value = hue }
+    val swatches = remember { arrayOfNulls<List<Color>>(FullCircle.toInt()) }
+    val name = stringResource(R.string.custom_color)
+    Row(
+        Modifier
+            .background(MaterialTheme.colorScheme.surfaceBright, shape)
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+            Swatch(
+                name,
+                selected,
+                pieces = {
+                    val at = state.value.roundToInt().mod(FullCircle.toInt())
+                    swatches[at] ?: seedSwatch(hueSeed(at.toFloat())).also { swatches[at] = it }
+                },
+                onClick = { choose(hueSeed(state.value)) },
+            )
+        }
+        Slider(
+            state,
+            onValueChange = { state.value = it },
+            onValueChangeFinished = { choose(hueSeed(state.value)) },
+            modifier = Modifier
+                .weight(SwatchColumns - 1f)
+                .padding(end = 8.dp)
+                .semantics { contentDescription = name },
+            track = { HueTrack(it) },
+        )
+    }
+}
+
+@Composable
+private fun HueTrack(state: SliderState) {
+    val rainbow = remember { hueRainbow() }
+    Spacer(
+        Modifier
+            .fillMaxWidth()
+            .height(TrackHeight)
+            .drawWithCache {
+                val rtl = layoutDirection == LayoutDirection.Rtl
+                val brush = Brush.horizontalGradient(if (rtl) rainbow.asReversed() else rainbow)
+                val path = Path()
+                val outer = CornerRadius(size.height / 2)
+                val inner = CornerRadius(TrackInsideCorner.toPx())
+                val gap = ThumbGap.toPx()
+                onDrawBehind {
+                    val fraction = state.coercedValueAsFraction
+                    val x = size.width * if (rtl) 1 - fraction else fraction
+                    path.rewind()
+                    if (x - gap > 0f) {
+                        path.addRoundRect(RoundRect(0f, 0f, x - gap, size.height, outer, inner, inner, outer))
+                    }
+                    if (x + gap < size.width) {
+                        path.addRoundRect(RoundRect(x + gap, 0f, size.width, size.height, inner, outer, outer, inner))
+                    }
+                    drawPath(path, brush)
+                }
+            },
+    )
 }
 
 @Composable
@@ -123,7 +206,8 @@ private fun Swatches(choices: List<Choice>, chosen: Int?, shape: Shape, choose: 
             Row(Modifier.fillMaxWidth()) {
                 row.forEach { choice ->
                     Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        Swatch(choice, choice.seed == chosen) { choose(choice.seed) }
+                        val pieces = remember(choice.seed) { seedSwatch(choice.seed) }
+                        Swatch(choice.name, choice.seed == chosen, { pieces }) { choose(choice.seed) }
                     }
                 }
                 repeat(SwatchColumns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -133,8 +217,7 @@ private fun Swatches(choices: List<Choice>, chosen: Int?, shape: Shape, choose: 
 }
 
 @Composable
-private fun Swatch(choice: Choice, selected: Boolean, onClick: () -> Unit) {
-    val (top, start, end) = remember(choice.seed) { seedSwatch(choice.seed) }
+private fun Swatch(name: String, selected: Boolean, pieces: () -> List<Color>, onClick: () -> Unit) {
     val ring = MaterialTheme.colorScheme.primary
     val selection by animateFloatAsState(if (selected) 1f else 0f, MaterialTheme.motionScheme.fastSpatialSpec())
     Box(
@@ -142,8 +225,9 @@ private fun Swatch(choice: Choice, selected: Boolean, onClick: () -> Unit) {
             .size(Sizes.Control)
             .clip(CircleShape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = choice.name }
+            .semantics { contentDescription = name }
             .drawBehind {
+                val (top, start, end) = pieces()
                 val s = selection
                 val outer = size.minDimension / 2
                 val stroke = RingWidth.toPx()
@@ -162,16 +246,24 @@ private fun Swatch(choice: Choice, selected: Boolean, onClick: () -> Unit) {
 private fun WallpaperColors.seeds() = distinctSeeds(listOfNotNull(primaryColor, secondaryColor, tertiaryColor).map { it.toArgb() })
 
 private const val SwatchColumns = 4
+private const val FullCircle = 360f
 private val RingWidth = 3.dp
 private val RingGap = 3.dp
+private val TrackHeight = 16.dp
+private val TrackInsideCorner = 2.dp
+private val ThumbGap = 8.dp
 
 private val BasicColors: List<Pair<Int, Int>> = listOf(
     0xFFD32F2F.toInt() to R.string.color_red,
     0xFFF57C00.toInt() to R.string.color_orange,
     0xFFFBC02D.toInt() to R.string.color_yellow,
+    0xFF757D01.toInt() to R.string.color_olive,
     0xFF388E3C.toInt() to R.string.color_green,
     0xFF00897B.toInt() to R.string.color_teal,
+    0xFF00829C.toInt() to R.string.color_cyan,
     0xFF1E88E5.toInt() to R.string.color_blue,
+    0xFF746CC7.toInt() to R.string.color_indigo,
     0xFF8E24AA.toInt() to R.string.color_purple,
+    0xFFB05992.toInt() to R.string.color_magenta,
     0xFFD81B60.toInt() to R.string.color_pink,
 )

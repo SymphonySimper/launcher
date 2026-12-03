@@ -7,7 +7,7 @@ import kotlin.math.abs
 // The tonal spot scheme of material-color-utilities' 2021 spec: its palettes and the tone of each role.
 private class Palettes(seed: Int) {
     private val source = Hct.of(seed)
-    val primary = Hct(source.hue, 36.0)
+    val primary = Hct(source.hue, PrimaryChroma)
     val secondary = Hct(source.hue, 16.0)
     val tertiary = Hct((source.hue + 60).mod(360.0), 24.0)
     val neutral = Hct(source.hue, 6.0)
@@ -26,7 +26,7 @@ fun seedTones(seed: Int): Tones = Palettes(seed).run {
     )
 }
 
-fun seedSwatch(seed: Int): List<Color> = Palettes(seed).run { listOf(primary.color(50), secondary.color(80), tertiary.color(80)) }
+fun seedSwatch(seed: Int): List<Color> = Palettes(seed).run { listOf(primary.color(SwatchTone), secondary.color(80), tertiary.color(80)) }
 
 fun seedScheme(seed: Int, dark: Boolean): ColorScheme = Palettes(seed).run {
     fun Hct.at(light: Int, darkTone: Int) = color(if (dark) darkTone else light)
@@ -84,6 +84,12 @@ fun seedScheme(seed: Int, dark: Boolean): ColorScheme = Palettes(seed).run {
 
 private fun Hct.color(tone: Int) = Color(tone(tone.toDouble()))
 
+fun hueSeed(hue: Float): Int = Hct(hue.toDouble(), PrimaryChroma).tone(SwatchTone.toDouble())
+
+fun seedHue(seed: Int): Float = Hct.of(seed).hue.toFloat()
+
+fun hueRainbow(): List<Color> = (0..360 step RainbowStep).map { Hct(it.toDouble(), PrimaryChroma).color(SwatchTone) }
+
 fun distinctSeeds(colors: List<Int>): List<Int> {
     val hues = mutableListOf<Double>()
     return colors.filter { color ->
@@ -94,5 +100,8 @@ fun distinctSeeds(colors: List<Int>): List<Int> {
     }
 }
 
+private const val PrimaryChroma = 36.0
+private const val SwatchTone = 50
+private const val RainbowStep = 15
 private const val MinChroma = 5.0
 private const val MinHueGap = 15.0

@@ -250,14 +250,22 @@ Reuse these before building anything new.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: the Wallpaper row,
   Colors, then Themed dock icons and Themed drawer icons. The Wallpaper row says what's set (Pebbles,
   My images, Set by another app) and opens the wallpaper page. The page has no preview of home.
-- Colors is one group: a System radio row, a card of wallpaper colors, a card of basic colors, four to a
-  row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
+- Colors is one group: a System radio row, a card of wallpaper colors, a card of basic colors and a
+  custom color card. Swatches sit four to a row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
   50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a
   glitch. Draw nothing on top of a swatch. The chosen one shrinks inside a 3dp `primary` ring on
   `fastSpatialSpec`. Wallpaper colors with nearly the same hue are shown once, since they'd make the
-  same scheme. Near grays are left out, since they have no hue to build one from. A chosen color stays
-  when the wallpaper changes, as one more swatch among the wallpaper colors. System follows the
+  same scheme. Near grays are left out, since they have no hue to build one from. System follows the
   wallpaper.
+- The basic colors are 12 hues spread around the circle, not shades. A seed keeps only its hue, so
+  brown would match orange and navy would match indigo. Add a basic color only where the hue circle
+  has a gap.
+- The custom card is a swatch in the first column and a hue slider across the other three. The track
+  is a rainbow of the swatch's top color at each hue, so it shows what you'll get. It's cut around the
+  thumb like Material's track. The slider follows whatever color is chosen, or the system's primary
+  under System. Letting go of it, or tapping its swatch, chooses that hue. A chosen color that isn't
+  among the wallpaper or basic colors shows here, e.g. a wallpaper color after the wallpaper changed.
+  The swatch and track read the slider in the draw phase, so dragging doesn't recompose.
 - `AppListPage`: searchable app list with the search field at the bottom.
 - A page that collects apps (Dock, Hidden apps) lists only the apps it holds, ending in an
   `AddAppButton`. That opens `AddAppPage`, a picker of the apps it can still take. Each held app
