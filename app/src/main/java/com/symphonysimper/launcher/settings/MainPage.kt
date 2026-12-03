@@ -34,26 +34,38 @@ import com.symphonysimper.launcher.reportBug
 import com.symphonysimper.launcher.versionName
 import com.symphonysimper.launcher.ui.Ic
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.symphonysimper.launcher.readStream
+import com.symphonysimper.launcher.writeStream
 
 @Composable
 internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     val notify = LocalNotify.current
+    val scope = rememberCoroutineScope()
     val access = rememberAccess(resumes)
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     val version = remember { context.versionName }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        runCatching { context.contentResolver.openOutputStream(uri)!!.use { it.write(prefs.toJson().toByteArray()) } }
-            .onSuccess { notify(R.string.settings_saved) }
-            .onFailure { notify(R.string.save_failed) }
+        val json = prefs.toJson()
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { context.writeStream(uri).use { it.write(json.toByteArray()) } } }
+                .onSuccess { notify(R.string.settings_saved) }
+                .onFailure { notify(R.string.save_failed) }
+        }
     }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        runCatching { prefs.fromJson(context.contentResolver.openInputStream(uri)!!.use { it.reader().readText() }) }
-            .onSuccess { notify(R.string.settings_restored) }
-            .onFailure { notify(R.string.not_a_backup) }
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { context.readStream(uri).use { it.reader().readText() } } }
+                .mapCatching(prefs::fromJson)
+                .onSuccess { notify(R.string.settings_restored) }
+                .onFailure { notify(R.string.not_a_backup) }
+        }
     }
 
     PageScaffold(stringResource(R.string.app_name), onBack = null) {

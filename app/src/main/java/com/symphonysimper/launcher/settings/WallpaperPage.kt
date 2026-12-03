@@ -46,12 +46,18 @@ import com.symphonysimper.launcher.ui.splitPill
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import com.symphonysimper.launcher.readStream
 
 @Composable
 internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     val notify = LocalNotify.current
+    val scope = rememberCoroutineScope()
     val wallpaper = LauncherApp.instance.wallpaper
     var target by rememberSaveable { mutableStateOf(if (wallpaper.lockScreen == LockScreen.MatchesHome) Target.Both else Target.Home) }
     val screen = if (target == Target.Lock) Screen.Lock else Screen.Home
@@ -74,12 +80,14 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openInputStream(uri)!!.use { wallpaper.saveDraft(screen, slotDark, it) }
-        }.onSuccess {
-            edit.framing(slotDark).value = Framing()
-            picks++
-        }.onFailure { notify(R.string.image_failed) }
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { context.readStream(uri).use { wallpaper.saveDraft(screen, slotDark, it) } } }
+                .onSuccess {
+                    edit.framing(slotDark).value = Framing()
+                    picks++
+                }
+                .onFailure { notify(R.string.image_failed) }
+        }
     }
     val pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 

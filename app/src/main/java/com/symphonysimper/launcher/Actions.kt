@@ -30,6 +30,9 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
+import java.io.FileNotFoundException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.URLEncoder
 import kotlinx.coroutines.launch
 
@@ -156,6 +159,10 @@ fun webUrl(query: String): Uri? {
         else -> "https://$text".toUri()
     }
 }
+
+fun Context.readStream(uri: Uri): InputStream = contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
+
+fun Context.writeStream(uri: Uri): OutputStream = contentResolver.openOutputStream(uri) ?: throw FileNotFoundException(uri.toString())
 
 fun Context.openUrl(url: Uri) = start(Intent(Intent.ACTION_VIEW, url))
 
