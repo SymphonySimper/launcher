@@ -30,9 +30,6 @@ val ColorScheme.isDark: Boolean
 val ColorScheme.pageBackground: Color
     get() = if (isDark) surface else surfaceContainer
 
-val ColorScheme.pageBand: Color
-    get() = if (isDark) surfaceContainer else surfaceContainerHighest
-
 // Material's title and label styles use weight 500, which the system font on
 // some phones (Motorola's, for one) draws close to bold. Keep everything regular.
 private val RegularType = Typography().run {

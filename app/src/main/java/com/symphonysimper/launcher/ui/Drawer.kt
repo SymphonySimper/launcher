@@ -90,8 +90,8 @@ import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.searchContacts
 import com.symphonysimper.launcher.ui.theme.Sizes
+import com.symphonysimper.launcher.ui.theme.isDark
 import com.symphonysimper.launcher.ui.theme.pageBackground
-import com.symphonysimper.launcher.ui.theme.pageBand
 import com.symphonysimper.launcher.webSearch
 import com.symphonysimper.launcher.whatsApp
 import kotlinx.coroutines.delay
@@ -110,14 +110,15 @@ private const val TYPING_SETTLE_MS = 60L
 
 private val ResultsRise = 24.dp
 
-private val BandRise = 12.dp
-private val BandFade = 64.dp
+private val EdgeRise = 14.dp
+private val EdgeShadow = 12.dp
 
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
-    val band = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace() - SearchBarGap + BandRise
-    val bottom = band + BandFade
-    Surface(color = MaterialTheme.colorScheme.pageBackground, modifier = Modifier.fillMaxSize()) {
+    val edge = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace() - SearchBarGap + EdgeRise
+    val bottom = edge + EdgeShadow
+    val colors = MaterialTheme.colorScheme
+    Surface(color = colors.pageBackground, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
             val rise = with(LocalDensity.current) { ResultsRise.roundToPx() }
@@ -134,20 +135,20 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
             }
         }
         val sheetHeight = LocalWindowInfo.current.containerSize.height
-        val tone = MaterialTheme.colorScheme.pageBand
-        val fade = remember(tone) { Brush.verticalGradient(0f to tone.copy(alpha = 0f), 0.75f to tone.copy(alpha = 0.85f), 1f to tone) }
+        val shade = Color.Black.copy(alpha = if (colors.isDark) 0.5f else 0.12f)
+        val shadow = remember(shade) { Brush.verticalGradient(0f to Color.Transparent, 0.6f to shade.copy(alpha = shade.alpha * 0.35f), 1f to shade) }
         Column(
             Modifier
                 .fillMaxSize()
                 .wrapContentHeight(Alignment.Bottom)
                 .graphicsLayer { translationY = -(1f - drawer.progress) * sheetHeight },
         ) {
-            Spacer(Modifier.fillMaxWidth().height(BandFade).background(fade))
+            Spacer(Modifier.fillMaxWidth().height(EdgeShadow).background(shadow))
             Spacer(
                 Modifier
                     .fillMaxWidth()
-                    .height(band)
-                    .background(tone)
+                    .height(edge)
+                    .background(colors.pageBackground)
                     .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } },
             )
         }
