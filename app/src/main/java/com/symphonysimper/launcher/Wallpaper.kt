@@ -6,6 +6,7 @@ import android.app.WallpaperManager.FLAG_LOCK
 import android.app.WallpaperManager.FLAG_SYSTEM
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.ImageDecoder
@@ -128,15 +129,22 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     }
 
     fun follow() {
-        scope.launch {
-            runCatching { follow(Screen.Home, if (lockSharesHome()) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM) }
-            runCatching { follow(Screen.Lock, FLAG_LOCK) }
-        }
+        scope.launch { for (screen in Screen.entries) runCatching { follow(screen) } }
     }
 
-    private fun follow(screen: Screen, which: Int) {
+    private var darkMode = context.isDarkMode()
+
+    fun onConfigurationChanged(config: Configuration) {
+        if (config.isNightModeActive == darkMode) return
+        darkMode = config.isNightModeActive
+        follow()
+    }
+
+    private fun follow(screen: Screen) {
         val now = current(screen) ?: return
-        if (now.key != screen.prefs.shown && isOurs(screen)) show(screen, now, which)
+        if (now.key == screen.prefs.shown || !isOurs(screen)) return
+        val which = if (screen == Screen.Home && lockSharesHome()) FLAG_SYSTEM or FLAG_LOCK else screen.flag
+        show(screen, now, which)
     }
 
     fun set(lockScreen: LockScreen, home: WallpaperChoice, lock: WallpaperChoice) {
