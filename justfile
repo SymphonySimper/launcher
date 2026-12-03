@@ -89,7 +89,7 @@ profile:
     mv app/src/dev/generated/baselineProfiles/*.txt app/src/release/generated/baselineProfiles/
     rm -r app/src/dev/generated
 
-# Run the startup and scrolling benchmarks on the phone's dev build, keeping its settings
+# Run the startup and scrolling benchmarks on the phone's dev build, keeping its settings and permissions
 bench: dev-home
     #!/usr/bin/env bash
     set -euo pipefail
@@ -97,6 +97,7 @@ bench: dev-home
     adb shell am start -n {{dev_home}} >/dev/null
     sleep 1
     adb shell dumpsys activity {{dev_home}} export-settings | sed -n '/^{/,/^}/p' > "$saved"
+    granted="$(adb shell dumpsys package {{dev_package}} | sed -n '/runtime permissions:/,$p' | grep -o '[A-Za-z_.]*: granted=true' | cut -d: -f1 | sort -u)"
     # Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its data.
     restore() {
         just dev-home
@@ -104,6 +105,7 @@ bench: dev-home
         sleep 1
         adb shell dumpsys activity {{dev_home}} import-settings "$(base64 -w0 "$saved")"
         adb shell cmd notification allow_listener {{dev_package}}/{{package}}.BadgeService
+        for permission in $granted; do adb shell pm grant {{dev_package}} "$permission"; done
         if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 34 ]; then
             echo "Settings restored. Pick the dev build's wallpaper again, the reinstall dropped it."
         fi
