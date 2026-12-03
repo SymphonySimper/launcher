@@ -58,6 +58,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var haptics by bool("haptics", false, BackedUp)
     var themedDock by bool("themed_dock", true, BackedUp)
     var themedDrawer by bool("themed_drawer", false, BackedUp)
+    var themedContacts by bool("themed_contacts", false, BackedUp)
     var seedColor by optionalInt("seed_color", BackedUp)
     var launches by stringList("launches", Local)
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
@@ -77,7 +78,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             .put("notificationBadges", badges)
             .put("portraitOnly", portraitOnly)
             .put("haptics", haptics)
-            .put("themedIcons", JSONObject().put("dock", themedDock).put("drawer", themedDrawer))
+            .put("themedIcons", JSONObject().put("dock", themedDock).put("drawer", themedDrawer).put("contacts", themedContacts))
             .put("color", seedColor?.let { "#%06X".format(it and 0xFFFFFF) } ?: SYSTEM_COLOR)
             .put(
                 "search",
@@ -113,6 +114,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         json.optJSONObject("themedIcons")?.let { t ->
             themedDock = t.optBoolean("dock", themedDock)
             themedDrawer = t.optBoolean("drawer", themedDrawer)
+            themedContacts = t.optBoolean("contacts", themedContacts)
         }
         when (val color = json.optString("color")) {
             "" -> Unit
@@ -145,6 +147,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         haptics = false
         themedDock = true
         themedDrawer = false
+        themedContacts = false
         seedColor = null
         layoutScale = DEFAULT_SCALE
     }

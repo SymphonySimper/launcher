@@ -192,8 +192,9 @@ covers both with no seam.
   take an expression, so nothing opens it.
 - **Muscle memory.** Things stay in the same place. A contact row is always contact | WhatsApp |
   Message | Call, in that order, and pieces that are off or missing just drop out. Call is always
-  last. WhatsApp is on by default and Message is off. Both have a switch under Contacts in the Search
-  settings, shown only while Contacts is on. Message opens the default SMS app.
+  last. WhatsApp is on by default and Message is off. Message opens the default SMS app. "Themed
+  button icons" draws the buttons with the apps' monochrome layers, like themed dock icons. All of
+  it lives on the Contacts settings page.
 - **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
@@ -253,6 +254,10 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
+- A row about another app leads with that app's own icon, not a generic glyph (`AppLead` on the
+  Contacts page). It follows the same themed setting as the thing it controls.
+- Settings that only matter inside one feature get their own page behind a `NavRow`, with the
+  feature's switch first. The row's description sums up the state, like "WhatsApp, Call" or "Off".
 - A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an
   open-in-new icon instead of the chevron. The Version row ends in a copy icon and copies the version.
   Android shows its own copy confirmation, so it gets no snackbar.

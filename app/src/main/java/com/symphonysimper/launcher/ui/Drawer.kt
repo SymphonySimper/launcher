@@ -68,6 +68,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -226,17 +228,18 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
         ) {
             WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
             if (contacts.isNotEmpty()) {
-                val whatsApp = rememberAppIcon(WHATSAPP)
-                val phone = rememberAppIcon(LauncherApp.instance.apps.dialer)
-                val messages = rememberAppIcon(LauncherApp.instance.apps.messaging)
+                val repo = LauncherApp.instance.apps
+                val whatsApp = rememberApp(WHATSAPP)
+                val phone = rememberApp(repo.dialer)
+                val messages = rememberApp(repo.messaging)
                 val prefs = LauncherApp.instance.prefs
                 Column(verticalArrangement = Arrangement.spacedBy(SplitGap)) {
                     contacts.asReversed().forEachIndexed { i, contact ->
                         ContactRow(
                             contact = contact,
-                            whatsAppIcon = whatsApp,
-                            phoneIcon = phone,
-                            messageIcon = messages,
+                            whatsAppApp = whatsApp,
+                            phoneApp = phone,
+                            messageApp = messages,
                             showWhatsApp = prefs.contactWhatsApp,
                             showMessage = prefs.contactMessage,
                             highlight = !enterOpensBottomRow && apps.isEmpty() && i == contacts.lastIndex,
@@ -263,9 +266,12 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
 }
 
 @Composable
-private fun rememberAppIcon(pkg: String?): ImageBitmap? {
-    val all = LauncherApp.instance.apps.all
-    return remember(all, pkg) { all.firstOrNull { it.pkg == pkg }?.icon }
+private fun rememberAppIcon(pkg: String?): ImageBitmap? = rememberApp(pkg)?.icon
+
+@Composable
+private fun rememberApp(pkg: String?): App? {
+    val apps = LauncherApp.instance.apps
+    return remember(apps.all, pkg) { apps.ofPackage(pkg) }
 }
 
 @Composable
@@ -292,9 +298,13 @@ private fun Segment(
 )
 
 @Composable
-private fun IconSegment(shape: Shape, highlight: Boolean, image: ImageBitmap?, fallback: ImageVector, label: String, onClick: () -> Unit) {
+private fun IconSegment(shape: Shape, highlight: Boolean, app: App?, fallback: ImageVector, label: String, onClick: () -> Unit) {
     Box(Modifier.width(Sizes.ControlLarge).segment(shape, highlight, onClick), contentAlignment = Alignment.Center) {
-        ResultIcon(image, fallback, label)
+        if (app != null) {
+            AppIcon(app, 32.dp, Modifier.semantics { contentDescription = label }, themed = LauncherApp.instance.prefs.themedContacts)
+        } else {
+            Icon(fallback, label, tint = MaterialTheme.colorScheme.onSurface)
+        }
     }
 }
 
@@ -386,9 +396,9 @@ private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean 
 @Composable
 private fun ContactRow(
     contact: Contact,
-    whatsAppIcon: ImageBitmap?,
-    phoneIcon: ImageBitmap?,
-    messageIcon: ImageBitmap?,
+    whatsAppApp: App?,
+    phoneApp: App?,
+    messageApp: App?,
     showWhatsApp: Boolean,
     showMessage: Boolean,
     highlight: Boolean,
@@ -419,11 +429,11 @@ private fun ContactRow(
             }
         }
         if (hasWhatsApp) {
-            IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), highlight, whatsAppIcon, Ic.chat, "WhatsApp", onWhatsApp)
+            IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), highlight, whatsAppApp, Ic.chat, "WhatsApp", onWhatsApp)
         }
         if (hasMessage) {
-            IconSegment(splitShape(top, bottom, start = false, end = false), highlight, messageIcon, Ic.sms, stringResource(R.string.message), onMessage)
+            IconSegment(splitShape(top, bottom, start = false, end = false), highlight, messageApp, Ic.sms, stringResource(R.string.message), onMessage)
         }
-        if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneIcon, Ic.phone, stringResource(R.string.call), onCall)
+        if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneApp, Ic.phone, stringResource(R.string.call), onCall)
     }
 }

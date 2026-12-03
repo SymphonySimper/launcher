@@ -92,19 +92,8 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 SwitchRow(4, 5, Ic.vibration, stringResource(R.string.haptics), prefs.haptics, { prefs.haptics = it })
             }
             Group(stringResource(R.string.search)) {
-                val rows = if (access.contactsOn) 4 else 2
-                NavRow(0, rows, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
-                SwitchRow(1, rows, Ic.person, stringResource(R.string.contacts), access.contactsOn, { on ->
-                    if (on && !access.contacts) {
-                        access.askContacts()
-                    } else {
-                        prefs.contacts = on
-                    }
-                })
-                if (access.contactsOn) {
-                    SwitchRow(2, rows, Ic.chat, stringResource(R.string.whatsapp_button), prefs.contactWhatsApp, { prefs.contactWhatsApp = it })
-                    SwitchRow(3, rows, Ic.sms, stringResource(R.string.message_button), prefs.contactMessage, { prefs.contactMessage = it })
-                }
+                NavRow(0, 2, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
+                NavRow(1, 2, Ic.person, stringResource(R.string.contacts), contactsSummary(access.contactsOn)) { open(Page.Contacts) }
             }
             Group(stringResource(R.string.quick_settings)) {
                 StayAwakeTileRow(0, 1)

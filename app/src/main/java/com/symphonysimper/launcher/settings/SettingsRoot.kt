@@ -46,7 +46,7 @@ import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import kotlinx.coroutines.launch
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Style(Main), Wallpaper(Style) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), Wallpaper(Style) }
 
 internal val LocalNotify = staticCompositionLocalOf<(Int) -> Unit> { {} }
 
@@ -82,6 +82,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                         prefs.setVisibility(it.key, Visibility.SearchOnly)
                     }
                     Page.Engine -> EnginePage(back)
+                    Page.Contacts -> ContactsPage(resumes, back)
                     Page.Style -> StylePage(resumes, back) { open(Page.Wallpaper) }
                     Page.Wallpaper -> WallpaperPage(resumes, back)
                 }

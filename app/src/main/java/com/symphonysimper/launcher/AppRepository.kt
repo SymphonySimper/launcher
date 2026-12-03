@@ -126,13 +126,19 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
 
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
 
-    private fun themedKeys(apps: List<App>): Set<String> = when {
-        prefs.themedDrawer -> apps.mapTo(HashSet()) { it.key }
-        prefs.themedDock -> prefs.dock.toSet()
-        else -> emptySet()
+    private fun themedKeys(apps: List<App>): Set<String> = buildSet {
+        when {
+            prefs.themedDrawer -> apps.mapTo(this) { it.key }
+            prefs.themedDock -> addAll(prefs.dock)
+        }
+        if (prefs.themedContacts) {
+            listOf(dialer, messaging, WHATSAPP).mapNotNullTo(this) { pkg -> apps.firstOrNull { it.pkg == pkg && it.user == me }?.key }
+        }
     }
 
     fun find(key: String): App? = all.firstOrNull { it.key == key }
+
+    fun ofPackage(pkg: String?): App? = all.firstOrNull { it.pkg == pkg && it.user == me }
 
     private fun reload() {
         loadJob?.cancel()
@@ -143,12 +149,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val dialerPkg = defaultDialer()
             val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
             withContext(Dispatchers.Main) {
-                syncMonochromes(themedKeys(list), list)
-                all = list
-                privateSpace = space
                 browser = browserPkg
                 dialer = dialerPkg
                 messaging = messagingPkg
+                syncMonochromes(themedKeys(list), list)
+                all = list
+                privateSpace = space
                 if (!prefs.initialized) applyDefaults(list)
             }
         }
