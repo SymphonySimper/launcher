@@ -82,8 +82,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 fun Home(
     dock: List<App>,
     drawer: DrawerState,
-    onLauncherSettings: () -> Unit,
     onSystemSettings: () -> Unit,
+    onLauncherSettings: () -> Unit,
+    onStyleSettings: () -> Unit,
 ) {
     var menuAt by remember { mutableStateOf(Offset.Zero) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -155,8 +156,9 @@ fun Home(
                 LauncherMenu(
                     menuOpen,
                     listOf(
-                        MenuEntry(Ic.tune, stringResource(R.string.settings_label), onLauncherSettings),
                         MenuEntry(Ic.settings, stringResource(R.string.system_settings), onSystemSettings),
+                        MenuEntry(Ic.tune, stringResource(R.string.settings_label), onLauncherSettings),
+                        MenuEntry(Ic.palette, stringResource(R.string.wallpaper_style), onStyleSettings),
                     ),
                     arrow = false,
                     onDismiss = { menuOpen = false },

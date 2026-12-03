@@ -62,6 +62,8 @@ fun Context.openLauncherSettings() = openSettings(Page.Main)
 
 fun Context.openDockSettings() = openSettings(Page.Dock)
 
+fun Context.openStyleSettings() = openSettings(Page.Style)
+
 fun Context.openWelcome() = openSettings(Page.Welcome)
 
 internal var welcomeWaitsForHome = false

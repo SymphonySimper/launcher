@@ -231,8 +231,9 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
         Home(
             dock = dock,
             drawer = drawer,
-            onLauncherSettings = { context.openLauncherSettings() },
             onSystemSettings = { context.openSystemSettings() },
+            onLauncherSettings = { context.openLauncherSettings() },
+            onStyleSettings = { context.openStyleSettings() },
         )
         Box(
             Modifier.fillMaxSize().drawBehind {
