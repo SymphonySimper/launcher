@@ -2,21 +2,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="18 18 72 72">
   <defs>
     <clipPath id="icon"><circle cx="54" cy="54" r="36"/></clipPath>
-    <linearGradient id="glow" x1="0" y1="28" x2="0" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ECEAFF"/><stop offset="1" stop-color="#DCE5FB"/>
-    </linearGradient>
-    <linearGradient id="pebble" x1="0" y1="30" x2="0" y2="76" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#A6A7FF"/><stop offset="1" stop-color="#3186FF"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0" y1="36" x2="0" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#A6A7FF"/><stop offset="1" stop-color="#3186FF"/>
-    </linearGradient>
   </defs>
   <g clip-path="url(#icon)">
     <rect x="0" y="0" width="108" height="108" fill="#FFFFFF"/>
-    <path fill="url(#glow)" d="M56,40a12,12 0 1,1 24,0a12,12 0 1,1 -24,0z"/>
-    <path fill="#336EF3" d="M39.5,28a8.5,8.5 0 0,1 8.5,8.5v16.5a4,4 0 0,0 4,4h12.5a8.5,8.5 0 0,1 0,17h-25a8.5,8.5 0 0,1 -8.5,-8.5v-29a8.5,8.5 0 0,1 8.5,-8.5z"/>
-    <path fill="url(#pebble)" d="M41.5,30a8.5,8.5 0 0,1 8.5,8.5v16.5a4,4 0 0,0 4,4h12.5a8.5,8.5 0 0,1 0,17h-25a8.5,8.5 0 0,1 -8.5,-8.5v-29a8.5,8.5 0 0,1 8.5,-8.5z"/>
-    <path fill="none" stroke="url(#ring)" stroke-width="1.8" d="M64.5,42a5.5,5.5 0 1,1 11,0a5.5,5.5 0 1,1 -11,0z"/>
+    <path fill="#A8C7FA" d="M41.5,34h25a5.5,5.5 0 0,1 0,11h-25a5.5,5.5 0 0,1 0,-11z"/>
+    <path fill="#000" fill-opacity=".04" d="M39,51h30a12.2,12.2 0 0,1 0,24.4h-30a12.2,12.2 0 0,1 0,-24.4z"/>
+    <path fill="#000" fill-opacity=".07" d="M39,51h30a11.6,11.6 0 0,1 0,23.2h-30a11.6,11.6 0 0,1 0,-23.2z"/>
+    <path fill="#000" fill-opacity=".1" d="M39,51h30a11,11 0 0,1 0,22h-30a11,11 0 0,1 0,-22z"/>
+    <path fill="#0B57D0" d="M39,50h30a11,11 0 0,1 0,22h-30a11,11 0 0,1 0,-22z"/>
+    <path fill="none" stroke="#FFFFFF" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"
+      d="M73.5,54.5v3.9a3.9,3.9 0 0,1 -3.9,3.9h-9.1M64.4,57.75L59.85,62.3L64.4,66.85"/>
   </g>
 </svg>
