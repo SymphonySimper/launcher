@@ -164,7 +164,7 @@ covers both with no seam.
 - **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
   to the screen edge and scroll behind floating bars, with bottom padding so the last item can
   scroll clear of them (see `Drawer` and `searchBarSpace()`). In the drawer apps dissolve into the
-  page color over 80dp, which ends at the middle of the search bar. From there down the page
+  page color from 16dp above the search bar to its middle. From there down the page
   color is solid, so apps never show below the bar or between the navigation buttons. It stays at
   the screen bottom while the sheet moves. The solid part takes taps, so apps scrolled under it
   can't be opened by accident. The grid and search results end above the fade, so the last row

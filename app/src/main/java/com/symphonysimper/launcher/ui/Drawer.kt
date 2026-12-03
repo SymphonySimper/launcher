@@ -109,12 +109,13 @@ private const val TYPING_SETTLE_MS = 60L
 
 private val ResultsRise = 24.dp
 
-private val FadeLength = 80.dp
+private val FadeAbove = 16.dp
 
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
     val solid = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarBottom() + Sizes.Control / 2
-    val bottom = solid + FadeLength
+    val fadeLength = FadeAbove + Sizes.Control / 2
+    val bottom = solid + fadeLength
     val page = MaterialTheme.colorScheme.pageBackground
     Surface(color = page, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
@@ -140,7 +141,7 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
                 .wrapContentHeight(Alignment.Bottom)
                 .graphicsLayer { translationY = -(1f - drawer.progress) * sheetHeight },
         ) {
-            Spacer(Modifier.fillMaxWidth().height(FadeLength).background(fade))
+            Spacer(Modifier.fillMaxWidth().height(fadeLength).background(fade))
             Spacer(
                 Modifier
                     .fillMaxWidth()
