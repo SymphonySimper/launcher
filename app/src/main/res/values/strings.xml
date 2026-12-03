@@ -68,6 +68,15 @@
     <string name="settings_saved">Settings saved</string>
     <string name="save_failed">Couldn\'t save the file</string>
     <string name="settings_restored">Settings restored</string>
+    <string name="reset_settings">Reset settings</string>
+    <string name="reset_settings_title">Reset settings?</string>
+    <string name="reset_goes_back">Goes back to default</string>
+    <string name="reset_goes_back_about">Dock, hidden apps, colors, size, search and switches</string>
+    <string name="reset_stays">Stays as it is</string>
+    <string name="reset_stays_about">Wallpaper and permissions</string>
+    <string name="reset">Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="settings_reset">Settings reset</string>
     <string name="not_a_backup">That isn\'t a launcher backup</string>
 
     <!-- Welcome -->

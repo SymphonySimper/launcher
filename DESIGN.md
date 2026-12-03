@@ -305,7 +305,7 @@ Reuse these before building anything new.
   (dock, hidden apps, badges, orientation), **Search**, **Quick Settings**
   (the Stay awake tile), **Backup**. A
   one-off action that fits no group stands alone without a header: Set as default launcher at the
-  top (only while it isn't), Report a bug at the bottom. No catch-all "More" or "General" group, and
+  top (only while it isn't), Reset settings and Report a bug at the bottom. No catch-all "More" or "General" group, and
   no two rows with the same title.
 
 **Feedback.** In settings, messages go through `LocalNotify` (a snackbar), not a toast. Toasts are
@@ -386,6 +386,11 @@ only for failures in `Actions.kt`, which runs outside Compose.
   rows around them glide to make room.
 - Reordering a list: other rows glide to their places with `animateItem`. The dragged row follows
   the finger exactly, grows 3% and gains a shadow.
+
+- A destructive action asks in a bottom sheet, not a dialog (`ResetSheet`). It has a title, rows for
+  what changes and what stays, then Cancel (outlined) and the action (filled `error`) side by side,
+  `Control` high and lifted by `ThumbLift`. Reset settings resets what the launcher owns. The
+  wallpaper, permissions, Stay awake and launch history stay.
 
 ## Orientation
 

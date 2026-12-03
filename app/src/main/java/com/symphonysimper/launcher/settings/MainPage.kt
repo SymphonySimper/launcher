@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,6 +29,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val notify = LocalNotify.current
     val access = rememberAccess(resumes)
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching { context.contentResolver.openOutputStream(uri)!!.use { it.write(prefs.toJson().toByteArray()) } }
@@ -80,8 +85,19 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
             Spacer(Modifier.height(24.dp))
             Group {
-                NavRow(0, 1, Ic.bug, stringResource(R.string.report_bug)) { context.reportBug() }
+                NavRow(0, 2, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true }
+                NavRow(1, 2, Ic.bug, stringResource(R.string.report_bug)) { context.reportBug() }
             }
         }
+    }
+    if (confirmReset) {
+        ResetSheet(
+            onReset = {
+                confirmReset = false
+                LauncherApp.instance.apps.resetSettings()
+                notify(R.string.settings_reset)
+            },
+            onDismiss = { confirmReset = false },
+        )
     }
 }

@@ -18,6 +18,7 @@ const val MIN_ZOOM = 1f
 const val DEFAULT_SCALE = 1f
 private const val MAX_LAUNCHES = 100
 private const val SYSTEM_COLOR = "system"
+private const val DEFAULT_ENGINE = "google"
 private const val OPAQUE = 0xFF shl 24
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
@@ -36,7 +37,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var searchOnly by stringSet("search_only", BackedUp)
     var badges by bool("badges", true, BackedUp)
     var contacts by bool("contacts", false, BackedUp)
-    var engine by string("engine", "google", BackedUp)
+    var engine by string("engine", DEFAULT_ENGINE, BackedUp)
     var customUrl by string("custom_url", "", BackedUp)
     var wallpaperImages by bool("wallpaper_images", false, BackedUp)
     var sameImage by bool("same_image", false, BackedUp)
@@ -124,6 +125,20 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             sameImage = w.optBoolean("sameImageForBoth", sameImage)
         }
         initialized = true
+    }
+
+    fun resetLooksAndSwitches() {
+        searchOnly = emptySet()
+        badges = true
+        contacts = false
+        engine = DEFAULT_ENGINE
+        customUrl = ""
+        portraitOnly = true
+        haptics = false
+        themedDock = true
+        themedDrawer = false
+        seedColor = null
+        layoutScale = DEFAULT_SCALE
     }
 
     fun visibility(key: String) = when (key) {

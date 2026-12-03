@@ -219,6 +219,11 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         rendered.forEach { (key, bitmap) -> if (bitmap != null) monochromes[key] = bitmap else noMonochrome += key }
     }
 
+    fun resetSettings() {
+        prefs.resetLooksAndSwitches()
+        applyDefaults(all)
+    }
+
     private fun applyDefaults(list: List<App>) {
         val hide = setOf(context.packageName, "com.android.stk")
         prefs.hidden = list.filter { it.pkg in hide }.map { it.key }.toSet()
