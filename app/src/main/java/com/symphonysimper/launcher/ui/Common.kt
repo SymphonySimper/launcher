@@ -214,10 +214,8 @@ fun SearchField(
                     .padding(start = 18.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (value.isEmpty()) {
-                    Icon(Ic.search, null, tint = iconColor)
-                    Spacer(Modifier.width(14.dp))
-                }
+                Icon(Ic.search, null, tint = iconColor)
+                Spacer(Modifier.width(14.dp))
                 Box(Modifier.weight(1f)) { field() }
                 if (value.isNotEmpty()) {
                     IconButton(onClick = { onValueChange("") }, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(Sizes.MinTouch)) {

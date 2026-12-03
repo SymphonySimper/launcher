@@ -206,8 +206,8 @@ covers both with no seam.
 Reuse these before building anything new.
 
 **Shared (`ui/`)**
-- `SearchField` (`Common.kt`): pill search bar, `Control` high, search icon when empty, clear button
-  when not.
+- `SearchField` (`Common.kt`): pill search bar, `Control` high, search icon always, so text never shifts
+  as you type. A clear button shows once there is text.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
   the arrow. Home's menu (long-press empty space) is Launcher settings and System settings. Entries run from the far
