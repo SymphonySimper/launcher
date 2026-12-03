@@ -50,7 +50,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MIN_ZOOM
 import com.symphonysimper.launcher.Pebbles
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.decodeSampled
+import com.symphonysimper.launcher.decodeCovering
 import com.symphonysimper.launcher.ui.Ic
 import kotlin.math.ceil
 import kotlin.math.max
@@ -70,7 +70,7 @@ internal fun rememberWallpaperImage(dark: Boolean, version: Int, picks: Int, siz
     val image by produceState<PreviewImage?>(null, version, picks, dark, size) {
         value = withContext(Dispatchers.IO) {
             val file = LauncherApp.instance.wallpaper.draftOrPhoto(dark)
-            decodeSampled(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.let { decoded ->
+            decodeCovering(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.let { decoded ->
                 val darkUnderStatusBar = decoded.isDarkUnderStatusBar()
                 val onGpu = decoded.copy(Bitmap.Config.HARDWARE, false)
                 decoded.recycle()

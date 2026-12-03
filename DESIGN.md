@@ -276,8 +276,8 @@ Reuse these before building anything new.
   whole display.
 - A photo preview moves under the finger and zooms with a pinch, up to 4x (`FramedImage`). It zooms
   around the fingers and never past the image's edges. There are no zoom or crop handles. Screen
-  readers get the same as actions. Each image keeps its own `Framing` (position and zoom), which
-  `Wallpaper` uses to crop it. A new image starts centered, without zoom.
+  readers get the same as actions. Each image keeps its own `Framing` (position and zoom). A new
+  image starts centered, without zoom.
   Only the empty "Choose an image" preview takes a tap. A ripple over a full-screen photo doubled
   the GPU time of every drag frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
@@ -407,6 +407,13 @@ When the mode flips on home, `WallpaperFade` fades the new Pebbles in over the o
 `slowEffectsSpec`, then removes itself once the system shows the same image. The system draws a still
 wallpaper at 110% on home, so the fade draws at that zoom too; if the pebbles jump at the end of a
 fade, the zoom no longer matches. Photos switch without a fade.
+
+A photo is set already framed: `Wallpaper` decodes it at screen size with its `Framing` and gives the
+system that, with no crop hint. Android 13 fails to apply a crop hint that's a fraction of a pixel
+narrower than the screen. It shows the phone's stock wallpaper instead, while the wallpaper id still
+says ours. `ImageDecoder` also turns sideways camera photos upright and reads HEIC. The preview frames
+the image with the same math, so what the user frames is what home shows. Test a change here with
+everyday photos too: phone snapshots, old scans, sideways and HEIC files, tiny and 50 MP images.
 
 ## Checking UI work
 

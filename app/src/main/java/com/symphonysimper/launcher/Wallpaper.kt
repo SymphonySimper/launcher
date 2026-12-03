@@ -7,10 +7,9 @@ import android.app.WallpaperManager.FLAG_SYSTEM
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.BitmapRegionDecoder
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ImageDecoder
 import android.graphics.Rect
 import android.graphics.RectF
 import android.hardware.display.DisplayManager
@@ -29,6 +28,7 @@ import java.io.InputStream
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -74,7 +74,12 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         if (prefs.tonesFor == prefs.wallpaperShown) return storedTones()
         val now = current()
         if (now.key != prefs.wallpaperShown) return unknownTones(now.dark)
-        return measureTones(now, now.photo?.let { crop(it, now.framing) }).also { store(it, now.key) }
+        val photo = now.photo
+        val measured = when (photo) {
+            null -> pebblesTones(now.dark)
+            else -> runCatching { measure(photo, now.framing) }.getOrDefault(unknownTones(now.dark))
+        }
+        return measured.also { store(it, now.key) }
     }
 
     private fun storedTones() =
@@ -167,16 +172,27 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         val photo = now.photo
         if (takeover == Takeover.OnlyIfOurs && (now.key == prefs.wallpaperShown || !isOurs)) return
         val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
-        val image = photo ?: pebbles(now.dark)
-        val crop = photo?.let { crop(it, now.framing) }
-        val measured = measureTones(now, crop)
+        val measured: WallpaperTones
+        val image = if (photo == null) {
+            measured = pebblesTones(now.dark)
+            pebbles(now.dark)
+        } else {
+            val framed = render(photo, now.framing)
+            try {
+                measured = framed.measureTones()
+                framed.save(Bitmap.CompressFormat.JPEG, PhotoQuality)
+            } finally {
+                framed.recycle()
+            }
+        }
         // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
         // them before the new image is in, it reads them from the old image again. So hand it a
-        // finished file.
+        // finished file. It's already screen sized, so the system has nothing to crop. Android 13
+        // fails to apply a crop that's a fraction of a pixel narrower than the screen.
         val id = try {
-            image.inputStream().use { manager.setStream(it, crop, true, which) }
+            image.inputStream().use { manager.setStream(it, null, true, which) }
         } finally {
-            if (photo == null) image.delete()
+            image.delete()
         }
         check(id > 0)
         store(measured, now.key)
@@ -188,50 +204,68 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         val screen = screenSize()
         val bitmap = Bitmap.createBitmap(screen.width, screen.height, Bitmap.Config.ARGB_8888)
         Pebbles.draw(Canvas(bitmap), screen.width.toFloat(), screen.height.toFloat(), dark)
-        val file = File(context.cacheDir, "pebbles.png")
         try {
-            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            return bitmap.save(Bitmap.CompressFormat.PNG, 100)
         } finally {
             bitmap.recycle()
         }
+    }
+
+    private fun Bitmap.save(format: Bitmap.CompressFormat, quality: Int): File {
+        val file = File(context.cacheDir, "wallpaper_set")
+        file.outputStream().use { compress(format, quality, it) }
         return file
     }
 
-    private fun measureTones(shown: Shown, crop: Rect?): WallpaperTones {
-        if (shown.photo == null || crop == null) return pebblesTones(shown.dark)
-        return runCatching {
-            val decoder = BitmapRegionDecoder.newInstance(shown.photo.path)
-            try {
-                val text = tones(context, prefs.seedColor)
-                val clock = luminanceBehind(decoder, crop, ClockArea)
-                val clockTone = clock.bestTone(text)
-                val scrim = clock.contrastWith(clockTone, text, ignoring = ScrimOutliers) < ReadableContrast
-                WallpaperTones(
-                    clock = clockTone,
-                    statusBar = if (scrim) clockTone else luminanceBehind(decoder, crop, StatusBarArea).bestTone(text),
-                    navigationBar = luminanceBehind(decoder, crop, NavigationBarArea).bestTone(text),
-                    clockScrim = scrim,
-                )
-            } finally {
-                decoder.recycle()
-            }
-        }.getOrDefault(unknownTones(shown.dark))
+    private fun render(photo: File, framing: Framing): Bitmap {
+        val screen = screenSize()
+        return ImageDecoder.decodeBitmap(ImageDecoder.createSource(photo)) { decoder, info, _ ->
+            val image = info.size
+            val scale = max(screen.width / image.width.toFloat(), screen.height / image.height.toFloat()) * framing.zoom
+            val width = ceil(image.width * scale).toInt().coerceAtLeast(screen.width)
+            val height = ceil(image.height * scale).toInt().coerceAtLeast(screen.height)
+            val left = ((width - screen.width) * framing.x).roundToInt()
+            val top = ((height - screen.height) * framing.y).roundToInt()
+            decoder.setTargetSize(width, height)
+            decoder.crop = Rect(left, top, left + screen.width, top + screen.height)
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
     }
 
-    private fun luminanceBehind(decoder: BitmapRegionDecoder, crop: Rect, onScreen: RectF): FloatArray {
-        fun zoomed(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
-        val area = Rect(
-            crop.left + (crop.width() * zoomed(onScreen.left)).toInt(),
-            crop.top + (crop.height() * zoomed(onScreen.top)).toInt(),
-            crop.left + (crop.width() * zoomed(onScreen.right)).toInt(),
-            crop.top + (crop.height() * zoomed(onScreen.bottom)).toInt(),
+    private fun measure(photo: File, framing: Framing): WallpaperTones {
+        val framed = render(photo, framing)
+        try {
+            return framed.measureTones()
+        } finally {
+            framed.recycle()
+        }
+    }
+
+    private fun Bitmap.measureTones(): WallpaperTones {
+        val text = tones(context, prefs.seedColor)
+        val clock = luminanceBehind(ClockArea)
+        val clockTone = clock.bestTone(text)
+        val scrim = clock.contrastWith(clockTone, text, ignoring = ScrimOutliers) < ReadableContrast
+        return WallpaperTones(
+            clock = clockTone,
+            statusBar = if (scrim) clockTone else luminanceBehind(StatusBarArea).bestTone(text),
+            navigationBar = luminanceBehind(NavigationBarArea).bestTone(text),
+            clockScrim = scrim,
         )
-        val sample = max(1, area.width() / AreaSamples)
-        val bitmap = decoder.decodeRegion(area, BitmapFactory.Options().apply { inSampleSize = sample })
-        val pixels = IntArray(bitmap.width * bitmap.height)
-        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-        bitmap.recycle()
-        return FloatArray(pixels.size) { Color.luminance(pixels[it]) }.apply { sort() }
+    }
+
+    private fun Bitmap.luminanceBehind(onScreen: RectF): FloatArray {
+        fun zoomed(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
+        val left = (width * zoomed(onScreen.left)).toInt()
+        val top = (height * zoomed(onScreen.top)).toInt()
+        val areaWidth = (width * zoomed(onScreen.right)).toInt() - left
+        val areaHeight = (height * zoomed(onScreen.bottom)).toInt() - top
+        val pixels = IntArray(areaWidth * areaHeight)
+        getPixels(pixels, 0, areaWidth, left, top, areaWidth, areaHeight)
+        val step = max(1, areaWidth / AreaSamples)
+        val samples = ArrayList<Float>()
+        for (y in 0 until areaHeight step step) for (x in 0 until areaWidth step step) samples += Color.luminance(pixels[y * areaWidth + x])
+        return samples.toFloatArray().apply { sort() }
     }
 
     private fun FloatArray.bestTone(text: Tones) =
@@ -247,18 +281,6 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     }
 
     private fun contrast(lighter: Float, darker: Float) = (lighter + 0.05f) / (darker + 0.05f)
-
-    private fun crop(file: File, framing: Framing): Rect {
-        val image = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(file.path, image)
-        val screen = screenSize()
-        val scale = min(image.outWidth / screen.width.toFloat(), image.outHeight / screen.height.toFloat()) / framing.zoom
-        val width = (screen.width * scale).toInt()
-        val height = (screen.height * scale).toInt()
-        val left = ((image.outWidth - width) * framing.x).toInt()
-        val top = ((image.outHeight - height) * framing.y).toInt()
-        return Rect(left, top, left + width, top + height)
-    }
 
     private fun screenSize(): Size {
         val mode = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).mode
@@ -277,6 +299,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         const val ToneOutliers = 0.1f
         const val ScrimOutliers = 0.01f
         const val ReadableContrast = 4.5f
+        const val PhotoQuality = 95
     }
 }
 
@@ -292,16 +315,13 @@ data class WallpaperTones(val clock: Tone, val statusBar: Tone, val navigationBa
 
 fun Context.isDarkMode() = resources.configuration.isNightModeActive
 
-fun decodeSampled(file: File, w: Int, h: Int): Bitmap? {
+fun decodeCovering(file: File, w: Int, h: Int): Bitmap? {
     if (!file.exists()) return null
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeFile(file.path, bounds)
-    var sample = 1
-    while (bounds.outWidth / (sample * 2) >= w && bounds.outHeight / (sample * 2) >= h) sample *= 2
-    val decoded = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
-    val scale = max(w / decoded.width.toFloat(), h / decoded.height.toFloat())
-    if (scale >= 1f) return decoded
-    val scaled = Bitmap.createScaledBitmap(decoded, ceil(decoded.width * scale).toInt(), ceil(decoded.height * scale).toInt(), true)
-    if (scaled !== decoded) decoded.recycle()
-    return scaled
+    return runCatching {
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            val scale = max(w / info.size.width.toFloat(), h / info.size.height.toFloat())
+            if (scale < 1f) decoder.setTargetSize(ceil(info.size.width * scale).toInt(), ceil(info.size.height * scale).toInt())
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+    }.getOrNull()
 }
