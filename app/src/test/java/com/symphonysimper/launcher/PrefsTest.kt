@@ -16,6 +16,8 @@ class PrefsTest {
             searchOnly = setOf("d/.D")
             badges = false
             contacts = true
+            contactWhatsApp = false
+            contactMessage = true
             engine = "custom"
             customUrl = "https://example.com/?q=%s"
             home.sameImage = true
@@ -33,6 +35,8 @@ class PrefsTest {
         assertEquals(from.searchOnly, to.searchOnly)
         assertEquals(from.badges, to.badges)
         assertEquals(from.contacts, to.contacts)
+        assertEquals(from.contactWhatsApp, to.contactWhatsApp)
+        assertEquals(from.contactMessage, to.contactMessage)
         assertEquals(from.engine, to.engine)
         assertEquals(from.customUrl, to.customUrl)
         assertEquals(from.home.sameImage, to.home.sameImage)

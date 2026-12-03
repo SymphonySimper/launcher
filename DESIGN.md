@@ -190,8 +190,10 @@ covers both with no seam.
   (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
   drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
   take an expression, so nothing opens it.
-- **Muscle memory.** Things stay in the same place: Call is always the last piece of a contact row,
-  even when WhatsApp is missing.
+- **Muscle memory.** Things stay in the same place. A contact row is always contact | WhatsApp |
+  Message | Call, in that order, and pieces that are off or missing just drop out. Call is always
+  last. WhatsApp is on by default and Message is off. Both have a switch under Contacts in the Search
+  settings, shown only while Contacts is on. Message opens the default SMS app.
 - **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
@@ -243,7 +245,7 @@ Reuse these before building anything new.
   space", then "Unlock" or "Lock" in `primary`), and its apps follow it while it's unlocked. While
   it's locked its apps aren't loaded, so they're in neither the drawer nor search.
 - Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Where a piece opens another app
-  (WhatsApp, Phone, browser), show that app's own icon, with an `Ic` fallback if it
+  (WhatsApp, Messages, Phone, browser), show that app's own icon, with an `Ic` fallback if it
   isn't installed.
 
 **Settings (`settings/`)**

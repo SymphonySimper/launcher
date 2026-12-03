@@ -84,6 +84,7 @@ import com.symphonysimper.launcher.WHATSAPP
 import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.copy
+import com.symphonysimper.launcher.message
 import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.searchContacts
@@ -227,18 +228,24 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
             if (contacts.isNotEmpty()) {
                 val whatsApp = rememberAppIcon(WHATSAPP)
                 val phone = rememberAppIcon(LauncherApp.instance.apps.dialer)
+                val messages = rememberAppIcon(LauncherApp.instance.apps.messaging)
+                val prefs = LauncherApp.instance.prefs
                 Column(verticalArrangement = Arrangement.spacedBy(SplitGap)) {
                     contacts.asReversed().forEachIndexed { i, contact ->
                         ContactRow(
                             contact = contact,
                             whatsAppIcon = whatsApp,
                             phoneIcon = phone,
+                            messageIcon = messages,
+                            showWhatsApp = prefs.contactWhatsApp,
+                            showMessage = prefs.contactMessage,
                             highlight = !enterOpensBottomRow && apps.isEmpty() && i == contacts.lastIndex,
                             top = i == 0,
                             bottom = i == contacts.lastIndex,
                             onOpen = { context.openContact(contact) },
                             onCall = { context.call(contact) },
                             onWhatsApp = { context.whatsApp(contact) },
+                            onMessage = { context.message(contact) },
                         )
                     }
                 }
@@ -381,18 +388,23 @@ private fun ContactRow(
     contact: Contact,
     whatsAppIcon: ImageBitmap?,
     phoneIcon: ImageBitmap?,
+    messageIcon: ImageBitmap?,
+    showWhatsApp: Boolean,
+    showMessage: Boolean,
     highlight: Boolean,
     top: Boolean,
     bottom: Boolean,
     onOpen: () -> Unit,
     onCall: () -> Unit,
     onWhatsApp: () -> Unit,
+    onMessage: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val hasWhatsApp = contact.whatsAppNumber != null
+    val hasWhatsApp = showWhatsApp && contact.whatsAppNumber != null
     val hasCall = contact.phone != null
+    val hasMessage = showMessage && hasCall
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
-        Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasCall), onOpen, Modifier.weight(1f), highlight) {
+        Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasMessage && !hasCall), onOpen, Modifier.weight(1f), highlight) {
             Box(
                 Modifier.size(Sizes.RowLead).clip(RoundedCornerShape(40)).background(if (highlight) colors.surfaceBright else colors.primaryContainer),
                 contentAlignment = Alignment.Center,
@@ -407,7 +419,10 @@ private fun ContactRow(
             }
         }
         if (hasWhatsApp) {
-            IconSegment(splitShape(top, bottom, start = false, end = !hasCall), highlight, whatsAppIcon, Ic.chat, "WhatsApp", onWhatsApp)
+            IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), highlight, whatsAppIcon, Ic.chat, "WhatsApp", onWhatsApp)
+        }
+        if (hasMessage) {
+            IconSegment(splitShape(top, bottom, start = false, end = false), highlight, messageIcon, Ic.sms, stringResource(R.string.message), onMessage)
         }
         if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneIcon, Ic.phone, stringResource(R.string.call), onCall)
     }

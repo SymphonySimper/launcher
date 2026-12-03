@@ -17,6 +17,9 @@
     <string name="search_with">Search %1$s</string>
     <string name="search_web">Search the web</string>
     <string name="call">Call</string>
+    <string name="message">Message</string>
+    <string name="whatsapp_button">WhatsApp button</string>
+    <string name="message_button">Message button</string>
 
     <!-- Messages -->
     <string name="no_app">No app can open this</string>

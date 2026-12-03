@@ -37,6 +37,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var searchOnly by stringSet("search_only", BackedUp)
     var badges by bool("badges", true, BackedUp)
     var contacts by bool("contacts", false, BackedUp)
+    var contactWhatsApp by bool("contact_whatsapp", true, BackedUp)
+    var contactMessage by bool("contact_message", false, BackedUp)
     var engine by string("engine", DEFAULT_ENGINE, BackedUp)
     var customUrl by string("custom_url", "", BackedUp)
     val home = ScreenWallpaper(sameImageKey = "same_image", key = "wallpaper", framingKey = "")
@@ -82,7 +84,9 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
                 JSONObject()
                     .put("engine", engine)
                     .put("customUrl", customUrl)
-                    .put("contacts", contacts),
+                    .put("contacts", contacts)
+                    .put("contactWhatsApp", contactWhatsApp)
+                    .put("contactMessage", contactMessage),
             )
             .put(
                 "wallpaper",
@@ -119,6 +123,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             engine = s.optString("engine", engine)
             customUrl = s.optString("customUrl", customUrl)
             contacts = s.optBoolean("contacts", contacts)
+            contactWhatsApp = s.optBoolean("contactWhatsApp", contactWhatsApp)
+            contactMessage = s.optBoolean("contactMessage", contactMessage)
         }
         json.optJSONObject("wallpaper")?.let { w ->
             home.sameImage = w.optBoolean("sameImageForBoth", home.sameImage)
@@ -131,6 +137,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         searchOnly = emptySet()
         badges = true
         contacts = false
+        contactWhatsApp = true
+        contactMessage = false
         engine = DEFAULT_ENGINE
         customUrl = ""
         portraitOnly = true

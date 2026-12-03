@@ -175,6 +175,11 @@ fun Context.call(contact: Contact) {
     start(Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, "tel:${Uri.encode(number)}".toUri()))
 }
 
+fun Context.message(contact: Contact) {
+    val number = contact.phone ?: return
+    start(Intent(Intent.ACTION_SENDTO, "smsto:${Uri.encode(number)}".toUri()))
+}
+
 fun Context.whatsApp(contact: Contact) {
     val number = contact.whatsAppNumber ?: return
     // WhatsApp's contact profile intent often brings back the last open chat instead.

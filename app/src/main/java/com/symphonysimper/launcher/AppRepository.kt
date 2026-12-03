@@ -91,6 +91,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     var dialer by mutableStateOf<String?>(null)
         private set
 
+    var messaging by mutableStateOf<String?>(null)
+        private set
+
     fun start() {
         launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
         context.registerReceiver(profileChanged, profileActions(), Context.RECEIVER_NOT_EXPORTED)
@@ -138,12 +141,14 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val list = load(space)
             val browserPkg = defaultBrowser()
             val dialerPkg = defaultDialer()
+            val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
             withContext(Dispatchers.Main) {
                 syncMonochromes(themedKeys(list), list)
                 all = list
                 privateSpace = space
                 browser = browserPkg
                 dialer = dialerPkg
+                messaging = messagingPkg
                 if (!prefs.initialized) applyDefaults(list)
             }
         }
@@ -244,7 +249,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             ?.activityInfo?.packageName
         return listOfNotNull(
             dialer,
-            Telephony.Sms.getDefaultSmsPackage(context),
+            messaging,
             camera,
         )
     }
