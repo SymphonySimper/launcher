@@ -205,6 +205,10 @@ Reuse these before building anything new.
 **Shared (`ui/`)**
 - `SearchField` (`Common.kt`): pill search bar, `Control` high, search icon always, so text never shifts
   as you type. A clear button shows once there is text.
+- `IconLabel` (`Common.kt`): the icon and text inside a button. When the text doesn't fit, only the
+  icon shows, and the text becomes its label for screen readers. Buttons in one group pass all their
+  labels as `group`, so they drop text together and never mix icon-only and labelled pieces. Use it
+  for every button that has both an icon and a text.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
   the arrow. Entries run from the far end to the item, and the order flips when the menu opens

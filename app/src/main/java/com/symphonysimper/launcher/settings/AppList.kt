@@ -2,23 +2,19 @@ package com.symphonysimper.launcher.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +29,7 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.searchQuery
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.IconLabel
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.theme.Sizes
 
@@ -82,9 +79,7 @@ internal fun LazyItemScope.AddAppButton(onClick: () -> Unit) {
         shapes = ButtonDefaults.shapes(),
         modifier = Modifier.animateItem().fillMaxWidth().padding(vertical = 12.dp).height(Sizes.Control),
     ) {
-        Icon(Ic.add, null)
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.add_app))
+        IconLabel(Ic.add, stringResource(R.string.add_app))
     }
 }
 
