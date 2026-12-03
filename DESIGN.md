@@ -119,7 +119,6 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
-| 28dp top corners | The drawer's search tray (`TrayShape`). | `ui/Drawer.kt` |
 
 Buttons use Material's expressive press shapes so they squish when pressed: pass
 `shapes = IconButtonDefaults.shapes()` / `ButtonDefaults.shapes()`, and `ToggleButton` with
@@ -152,7 +151,6 @@ shadow. Add a shadow only when something floats over content that might match it
 | Long-press menu | 3dp |
 | Controls over the wallpaper preview (`FloatShadow`) | 3dp |
 | A row being dragged | 6dp, animated in with the lift |
-| The drawer's search tray | 3dp |
 
 The drawer sheet has no shadow. It's told apart from home by its solid color and the flat black scrim
 it pulls over home (up to 28%).
@@ -166,10 +164,11 @@ covers both with no seam.
 - **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
   to the screen edge and scroll behind floating bars, with bottom padding so the last item can
   scroll clear of them (see `Drawer` and `searchBarSpace()`). In the drawer the search bar and the
-  navigation bar sit on a tray: `surfaceContainerHighest`, 28dp top corners, 16dp above the bar.
-  It stays at the screen bottom while the sheet moves and takes taps, so apps scrolled under it
-  can't be opened by accident. Apps never show between the navigation buttons. The grid and
-  search results end 8dp above the tray, so the last row is never cut off.
+  navigation bar sit on a tonal band (`pageBand`), one step deeper than the page. It starts 12dp
+  above the bar and fades in over 64dp above that. It stays at the screen bottom while the sheet
+  moves. Its solid part takes taps, so apps scrolled under it can't be opened by accident. Apps
+  never show between the navigation buttons. The grid and search results end where the fade
+  begins, so the last row is never dimmed.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). It sits 24dp above the gesture bar for thumb reach. Above 3-button
   navigation or the keyboard the gap is 10dp, since those already lift it (`searchBarBottom()`).

@@ -58,6 +58,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
@@ -90,6 +91,7 @@ import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.searchContacts
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
+import com.symphonysimper.launcher.ui.theme.pageBand
 import com.symphonysimper.launcher.webSearch
 import com.symphonysimper.launcher.whatsApp
 import kotlinx.coroutines.delay
@@ -108,15 +110,13 @@ private const val TYPING_SETTLE_MS = 60L
 
 private val ResultsRise = 24.dp
 
-private val TrayPad = 16.dp
-private val TrayGap = 8.dp
-private val TrayShadow = 3.dp
-private val TrayShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+private val BandRise = 12.dp
+private val BandFade = 64.dp
 
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
-    val tray = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace() - SearchBarGap + TrayPad
-    val bottom = tray + TrayGap
+    val band = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace() - SearchBarGap + BandRise
+    val bottom = band + BandFade
     Surface(color = MaterialTheme.colorScheme.pageBackground, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
@@ -134,19 +134,23 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
             }
         }
         val sheetHeight = LocalWindowInfo.current.containerSize.height
-        Spacer(
+        val tone = MaterialTheme.colorScheme.pageBand
+        val fade = remember(tone) { Brush.verticalGradient(0f to tone.copy(alpha = 0f), 0.75f to tone.copy(alpha = 0.85f), 1f to tone) }
+        Column(
             Modifier
                 .fillMaxSize()
                 .wrapContentHeight(Alignment.Bottom)
-                .height(tray)
-                .graphicsLayer {
-                    translationY = -(1f - drawer.progress) * sheetHeight
-                    shape = TrayShape
-                    shadowElevation = TrayShadow.toPx()
-                }
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest, TrayShape)
-                .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } },
-        )
+                .graphicsLayer { translationY = -(1f - drawer.progress) * sheetHeight },
+        ) {
+            Spacer(Modifier.fillMaxWidth().height(BandFade).background(fade))
+            Spacer(
+                Modifier
+                    .fillMaxWidth()
+                    .height(band)
+                    .background(tone)
+                    .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } },
+            )
+        }
     }
 }
 
