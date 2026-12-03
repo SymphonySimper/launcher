@@ -168,7 +168,8 @@ covers both with no seam.
   scroll clear of them (see `Drawer` and `searchBarSpace()`). In the drawer the search bar and the
   navigation bar sit on a tray: `surfaceContainerHighest`, 28dp top corners, 16dp above the bar.
   It stays at the screen bottom while the sheet moves and takes taps, so apps scrolled under it
-  can't be opened by accident. Apps never show between the navigation buttons.
+  can't be opened by accident. Apps never show between the navigation buttons. The grid and
+  search results end 8dp above the tray, so the last row is never cut off.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). It sits 24dp above the gesture bar for thumb reach. Above 3-button
   navigation or the keyboard the gap is 10dp, since those already lift it (`searchBarBottom()`).

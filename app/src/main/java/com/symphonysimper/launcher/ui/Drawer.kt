@@ -109,12 +109,14 @@ private const val TYPING_SETTLE_MS = 60L
 private val ResultsRise = 24.dp
 
 private val TrayPad = 16.dp
+private val TrayGap = 8.dp
 private val TrayShadow = 3.dp
 private val TrayShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
-    val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace()
+    val tray = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace() - SearchBarGap + TrayPad
+    val bottom = tray + TrayGap
     Surface(color = MaterialTheme.colorScheme.pageBackground, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
@@ -136,7 +138,7 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
             Modifier
                 .fillMaxSize()
                 .wrapContentHeight(Alignment.Bottom)
-                .height(bottom - SearchBarGap + TrayPad)
+                .height(tray)
                 .graphicsLayer {
                     translationY = -(1f - drawer.progress) * sheetHeight
                     shape = TrayShape
@@ -180,7 +182,7 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
         state = grid,
         modifier = Modifier.fillMaxSize().nestedScroll(drawer.pullToClose),
         overscrollEffect = drawer.overscroll,
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = bottom + 8.dp),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(mainApps, key = { it.key }) { AppCell(it, Modifier.animateItem(fade, place, fade)) }
