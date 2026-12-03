@@ -275,7 +275,7 @@ private fun LayoutSize() {
                             scaleY = scaleX
                         },
                     horizontalArrangement = Arrangement.SpaceAround,
-                ) { apps.forEach { PreviewCell(it, prefs.themedDock) } }
+                ) { apps.forEach { PreviewCell(it, prefs.themedDock, Modifier.weight(1f, fill = false)) } }
             }
             val percent = (state.value * 100).roundToInt()
             val described = if (percent == DefaultPercent) stringResource(R.string.size_default, percent) else stringResource(R.string.size_percent, percent)
@@ -314,8 +314,8 @@ private fun DefaultMarkedTrack(state: SliderState) {
 }
 
 @Composable
-private fun PreviewCell(app: App, themed: Boolean) {
-    Column(Modifier.width(PreviewCellWidth), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun PreviewCell(app: App, themed: Boolean, modifier: Modifier) {
+    Column(modifier.width(PreviewCellWidth), horizontalAlignment = Alignment.CenterHorizontally) {
         AppIcon(app, Sizes.AppIcon, themed = themed)
         Spacer(Modifier.height(10.dp))
         Text(
