@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
@@ -30,7 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -47,6 +51,7 @@ import androidx.compose.ui.util.lerp
 import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.IconLabel
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 private val JointCorner = 4.dp
@@ -83,6 +88,40 @@ internal fun RoundButton(
 }
 
 private val PillPadding = 4.dp
+private val TargetPadding = 8.dp
+
+internal enum class Target(val icon: ImageVector, @StringRes val label: Int) {
+    Home(Ic.home, R.string.target_home),
+    Both(Ic.link, R.string.target_both),
+    Lock(Ic.lock, R.string.target_lock),
+}
+
+@Composable
+internal fun TargetPicker(selected: Target, modifier: Modifier, onSelect: (Target) -> Unit) {
+    val position = animateFloatAsState(selected.ordinal.toFloat(), MaterialTheme.motionScheme.defaultSpatialSpec())
+    val highlight = MaterialTheme.colorScheme.secondaryContainer
+    Row(
+        modifier
+            .shadow(FloatShadow, CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceBright)
+            .drawBehind {
+                val gap = PillPadding.toPx()
+                val count = Target.entries.size
+                val item = (size.width - gap * (count + 1)) / count
+                val start = gap + position.value.coerceIn(0f, count - 1f) * (item + gap)
+                val left = if (layoutDirection == LayoutDirection.Ltr) start else size.width - start - item
+                val height = size.height - 2 * gap
+                drawRoundRect(highlight, Offset(left, gap), Size(item, height), CornerRadius(height / 2))
+            }
+            .padding(PillPadding),
+        horizontalArrangement = Arrangement.spacedBy(PillPadding),
+    ) {
+        val labels = Target.entries.map { stringResource(it.label) }
+        Target.entries.forEach { target ->
+            TargetButton(target.icon, labels[target.ordinal], labels, checked = target == selected) { onSelect(target) }
+        }
+    }
+}
 
 internal enum class Slot(val icon: ImageVector, @StringRes val label: Int) {
     Light(Ic.sun, R.string.light),
@@ -151,6 +190,18 @@ private fun pillColors() = ToggleButtonDefaults.colors(
     checkedContainerColor = Color.Transparent,
     checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
 )
+
+@Composable
+private fun RowScope.TargetButton(icon: ImageVector, text: String, group: List<String>, checked: Boolean, onClick: () -> Unit) {
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = { onClick() },
+        shapes = PillShapes,
+        colors = pillColors(),
+        contentPadding = PaddingValues(horizontal = TargetPadding),
+        modifier = Modifier.weight(1f).fillMaxHeight().semantics { role = Role.RadioButton },
+    ) { IconLabel(icon, text, group) }
+}
 
 @Composable
 private fun PillToggle(icon: ImageVector, label: String, checked: Boolean, onClick: () -> Unit) {

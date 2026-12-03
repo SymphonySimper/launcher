@@ -17,10 +17,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +47,7 @@ import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MIN_ZOOM
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.decodeCovering
 import com.symphonysimper.launcher.ui.Ic
 import kotlin.math.ceil
@@ -55,15 +56,16 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal data class Preview(val dark: Boolean, val image: PreviewImage?)
+internal data class Preview(val screen: Screen, val dark: Boolean, val image: PreviewImage?)
 
 internal class PreviewImage(val bitmap: ImageBitmap, val darkUnderStatusBar: Boolean)
 
 @Composable
-internal fun rememberWallpaperImage(dark: Boolean, version: Int, picks: Int, size: IntSize): PreviewImage? {
-    val image by produceState<PreviewImage?>(null, version, picks, dark, size) {
-        value = withContext(Dispatchers.IO) {
-            val file = LauncherApp.instance.wallpaper.draftOrPhoto(dark)
+internal fun rememberWallpaperImage(screen: Screen, dark: Boolean, version: Int, picks: Int, size: IntSize): PreviewImage? {
+    var image by remember { mutableStateOf<PreviewImage?>(null) }
+    LaunchedEffect(screen, dark, version, picks, size) {
+        image = withContext(Dispatchers.IO) {
+            val file = LauncherApp.instance.wallpaper.draftOrPhoto(screen, dark)
             decodeCovering(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.let { decoded ->
                 val darkUnderStatusBar = decoded.isDarkUnderStatusBar()
                 val onGpu = decoded.copy(Bitmap.Config.HARDWARE, false)
@@ -87,10 +89,10 @@ private fun Bitmap.isDarkUnderStatusBar(): Boolean {
 }
 
 @Composable
-internal fun WallpaperArt(shown: Preview, framingOf: (Boolean) -> MutableState<Framing>, onChoose: () -> Unit, modifier: Modifier) {
+internal fun WallpaperArt(shown: Preview, framingOf: (Screen, Boolean) -> MutableState<Framing>, onChoose: () -> Unit, modifier: Modifier) {
     Crossfade(shown, modifier, label = "wallpaper") { state ->
         if (state.image != null) {
-            FramedImage(state.image.bitmap, framingOf(state.dark))
+            FramedImage(state.image.bitmap, framingOf(state.screen, state.dark))
         } else {
             Column(
                 Modifier
@@ -103,7 +105,12 @@ internal fun WallpaperArt(shown: Preview, framingOf: (Boolean) -> MutableState<F
                 Icon(Ic.add, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    stringResource(if (state.dark) R.string.choose_dark_image else R.string.choose_image),
+                    stringResource(
+                        when (state.screen) {
+                            Screen.Home -> if (state.dark) R.string.choose_dark_image else R.string.choose_image
+                            Screen.Lock -> if (state.dark) R.string.choose_dark_lock_image else R.string.choose_lock_image
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

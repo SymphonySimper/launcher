@@ -18,7 +18,8 @@ class PrefsTest {
             contacts = true
             engine = "custom"
             customUrl = "https://example.com/?q=%s"
-            sameImage = true
+            home.sameImage = true
+            lock.sameImage = true
             portraitOnly = false
             haptics = true
             themedDock = false
@@ -34,7 +35,8 @@ class PrefsTest {
         assertEquals(from.contacts, to.contacts)
         assertEquals(from.engine, to.engine)
         assertEquals(from.customUrl, to.customUrl)
-        assertEquals(from.sameImage, to.sameImage)
+        assertEquals(from.home.sameImage, to.home.sameImage)
+        assertEquals(from.lock.sameImage, to.lock.sameImage)
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.haptics, to.haptics)
         assertEquals(from.themedDock, to.themedDock)
@@ -81,7 +83,8 @@ class PrefsTest {
     @Test fun onlyBackedUpSettingsAskForBackup() {
         val prefs = prefs()
         prefs.recordLaunch("a/.A")
-        prefs.lightFraming = Framing(x = 0.2f)
+        prefs.home.lightFraming = Framing(x = 0.2f)
+        prefs.lock.darkFraming = Framing(x = 0.2f)
         assertEquals(0, backups)
         prefs.badges = false
         assertEquals(1, backups)

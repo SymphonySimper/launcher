@@ -294,9 +294,12 @@ Reuse these before building anything new.
   is the same split with a "select all" toggle per column. A toggle fills only when every app shown
   has that state. Its text says how many are in search ("2 of 5 in search"), so a mixed list reads
   at a glance.
-- Wallpaper page controls: `RoundButton`, `SlotPicker`, `PillToggle`. The single
-  `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while the
-  current wallpaper isn't the one the launcher set. It hides once it is. Tapping it goes straight
+- Wallpaper page controls: `RoundButton`, `TargetPicker`, `SlotPicker`, `PillToggle`. The top row
+  is Back and the Home · Both · Lock target picker, a connected group whose highlight slides like the
+  slot picker's. Both, the middle stop, means the lock screen uses the home images. Each target keeps
+  its own Light · Same · Dark and framing. The single
+  `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while
+  something changed or the current wallpaper isn't the one the launcher set. It hides once it is. Tapping it goes straight
   home while the wallpaper is set in the background. New colors re-theme the phone and relaunch
   whatever is on screen. On Motorola's Android 13, a home swipe during that relaunch can freeze the
   whole display.
@@ -418,7 +421,15 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 
 The launcher sets the user's light and dark images as an ordinary still wallpaper (`Wallpaper.kt`)
 and swaps them when the mode changes, as long as it's still the wallpaper the launcher set. With only
-one image picked, both modes use it. Photos switch without a fade. The system then takes Material You
+one image picked, both modes use it.
+
+The lock screen either matches home or has its own images (`LockScreen`). There's no setting for
+it: the system's state is the truth. A lock screen with no wallpaper id of its own shares home's.
+Both sets home and lock in one call. Home sets only home. Android then moves the old shared image to
+the lock screen, so the lock screen stays as it was. Lock sets only the lock screen. Each screen
+swaps on its own when the mode changes, and only while its wallpaper is still the one the launcher
+set. If another app gives the lock screen its own wallpaper, the launcher leaves it alone until the
+user picks Both or Lock. Clock and bar tones are measured for home only. Photos switch without a fade. The system then takes Material You
 colors from the image itself, which works the same with every maker's theming.
 
 The launcher used to draw its own wallpaper, Pebbles. Where it's still set, `Wallpaper` forgets it

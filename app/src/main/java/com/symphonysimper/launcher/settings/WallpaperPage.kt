@@ -9,14 +9,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,14 +34,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.LockScreen
+import com.symphonysimper.launcher.Prefs
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.Screen
+import com.symphonysimper.launcher.WallpaperChoice
 import com.symphonysimper.launcher.goHome
 import com.symphonysimper.launcher.isDarkMode
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
@@ -47,14 +52,18 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val notify = LocalNotify.current
     val wallpaper = LauncherApp.instance.wallpaper
-    val ours = remember(resumes, prefs.wallpaperId) { wallpaper.isOurs }
+    var target by rememberSaveable { mutableStateOf(if (wallpaper.lockScreen == LockScreen.MatchesHome) Target.Both else Target.Home) }
+    val screen = if (target == Target.Lock) Screen.Lock else Screen.Home
+    val lockNow = remember(resumes, prefs.home.id, prefs.lock.id) { wallpaper.lockScreen }
+    val ours = remember(resumes, prefs.home.id, prefs.lock.id, screen) { wallpaper.isOurs(screen) }
     var showDark by rememberSaveable { mutableStateOf(context.isDarkMode()) }
-    var sameImage by rememberSaveable { mutableStateOf(prefs.sameImage) }
     var picks by rememberSaveable { mutableIntStateOf(0) }
-    val lightFraming = rememberSaveable { mutableStateOf(prefs.lightFraming) }
-    val darkFraming = rememberSaveable { mutableStateOf(prefs.darkFraming) }
-    val framingOf = { dark: Boolean -> if (dark) darkFraming else lightFraming }
-    val moved by remember { derivedStateOf { lightFraming.value != prefs.lightFraming || darkFraming.value != prefs.darkFraming } }
+    val home = rememberEdit(prefs.home)
+    val lock = rememberEdit(prefs.lock)
+    val edit = if (screen == Screen.Home) home else lock
+    val framingOf = { of: Screen, dark: Boolean -> (if (of == Screen.Home) home else lock).framing(dark) }
+    val edited by remember { derivedStateOf { home.edited || lock.edited } }
+    val sameImage = edit.sameImage.value
     val slotDark = showDark && !sameImage
 
     val activity = LocalActivity.current
@@ -65,29 +74,35 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching {
-            context.contentResolver.openInputStream(uri)!!.use { wallpaper.saveDraft(slotDark, it) }
+            context.contentResolver.openInputStream(uri)!!.use { wallpaper.saveDraft(screen, slotDark, it) }
         }.onSuccess {
-            framingOf(slotDark).value = Framing()
+            edit.framing(slotDark).value = Framing()
             picks++
         }.onFailure { notify(R.string.image_failed) }
     }
     val pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 
     val window = LocalWindowInfo.current.containerSize
-    val version = prefs.wallpaperVersion
-    val lightImage = rememberWallpaperImage(dark = false, version, picks, window)
-    val darkImage = rememberWallpaperImage(dark = true, version, picks, window)
-    val shown = Preview(slotDark, if (slotDark) darkImage else lightImage)
+    val version = edit.stored.version
+    val lightImage = rememberWallpaperImage(screen, dark = false, version, picks, window)
+    val darkImage = rememberWallpaperImage(screen, dark = true, version, picks, window)
+    val shown = Preview(screen, slotDark, if (slotDark) darkImage else lightImage)
     SystemBarIcons(lightIcons = shown.image?.darkUnderStatusBar ?: MaterialTheme.colorScheme.isDark)
 
-    val hasDrafts = remember(picks, version) { wallpaper.hasDrafts() }
-    val changed = sameImage != prefs.sameImage || hasDrafts || moved
+    val hasDrafts = remember(picks, prefs.home.version, prefs.lock.version) { wallpaper.hasDrafts() }
+    val lockScreen = if (target == Target.Both) LockScreen.MatchesHome else LockScreen.Separate
+    val changed = edited || hasDrafts || lockScreen != lockNow
 
     Box(Modifier.fillMaxSize()) {
         WallpaperArt(shown, framingOf, onChoose = pick, Modifier.fillMaxSize())
 
-        Box(Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             RoundButton(Ic.back, stringResource(R.string.back), size = Sizes.Control, onClick = onBack)
+            TargetPicker(target, Modifier.weight(1f).height(Sizes.Control)) { target = it }
         }
 
         Row(
@@ -106,7 +121,7 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
                         else -> Slot.Light
                     },
                 ) { slot ->
-                    sameImage = slot == Slot.Same
+                    edit.sameImage.value = slot == Slot.Same
                     if (slot != Slot.Same) showDark = slot == Slot.Dark
                 }
                 val choose = shown.image == null
@@ -124,11 +139,32 @@ internal fun WallpaperPage(resumes: Int, onBack: () -> Unit) {
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
-                    wallpaper.set(sameImage, lightFraming.value, darkFraming.value)
+                    wallpaper.set(lockScreen, home.choice(), lock.choice())
                     context.goHome()
                     activity?.finish()
                 }
             }
         }
     }
+}
+
+private class Edit(
+    val stored: Prefs.ScreenWallpaper,
+    val sameImage: MutableState<Boolean>,
+    private val light: MutableState<Framing>,
+    private val dark: MutableState<Framing>,
+) {
+    fun framing(dark: Boolean) = if (dark) this.dark else light
+
+    val edited get() = sameImage.value != stored.sameImage || light.value != stored.lightFraming || dark.value != stored.darkFraming
+
+    fun choice() = WallpaperChoice(sameImage.value, light.value, dark.value)
+}
+
+@Composable
+private fun rememberEdit(stored: Prefs.ScreenWallpaper): Edit {
+    val sameImage = rememberSaveable { mutableStateOf(stored.sameImage) }
+    val light = rememberSaveable { mutableStateOf(stored.lightFraming) }
+    val dark = rememberSaveable { mutableStateOf(stored.darkFraming) }
+    return remember(stored) { Edit(stored, sameImage, light, dark) }
 }

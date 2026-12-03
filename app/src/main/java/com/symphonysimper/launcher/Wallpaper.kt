@@ -45,16 +45,16 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     }
 
     private fun forgetPebbles() {
-        if (!prefs.wallpaperShown.startsWith("pebbles:")) return
-        prefs.wallpaperId = 0
-        prefs.wallpaperShown = ""
+        if (!prefs.home.shown.startsWith("pebbles:")) return
+        prefs.home.id = 0
+        prefs.home.shown = ""
     }
 
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
-        if (key == SAME_IMAGE_KEY) follow()
+        if (key == prefs.home.sameImageKey || key == prefs.lock.sameImageKey) follow()
     }
 
-    var tones by mutableStateOf(if (prefs.tonesFor == prefs.wallpaperShown) storedTones() else unknownTones(context.isDarkMode()))
+    var tones by mutableStateOf(if (prefs.tonesFor == prefs.home.shown) storedTones() else unknownTones(context.isDarkMode()))
         private set
 
     private val main = Handler(Looper.getMainLooper())
@@ -71,15 +71,15 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 
     private fun readTones(changed: WallpaperColors?) {
         scope.launch {
-            val read = if (isOurs) ourTones() else (changed ?: manager.getWallpaperColors(FLAG_SYSTEM)).tones()
+            val read = if (isOurs(Screen.Home)) ourTones() else (changed ?: manager.getWallpaperColors(FLAG_SYSTEM)).tones()
             withContext(Dispatchers.Main) { tones = read }
         }
     }
 
     private fun ourTones(): WallpaperTones {
-        if (prefs.tonesFor == prefs.wallpaperShown) return storedTones()
-        val now = current() ?: return unknownTones(context.isDarkMode())
-        if (now.key != prefs.wallpaperShown) return unknownTones(now.dark)
+        if (prefs.tonesFor == prefs.home.shown) return storedTones()
+        val now = current(Screen.Home) ?: return unknownTones(context.isDarkMode())
+        if (now.key != prefs.home.shown) return unknownTones(now.dark)
         val measured = runCatching { measure(now.photo, now.framing) }.getOrDefault(unknownTones(now.dark))
         return measured.also { store(it, now.key) }
     }
@@ -105,65 +105,92 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         else -> WallpaperTones(Tone.Light, Tone.Light, Tone.Light, clockScrim = true)
     }
 
-    val isOurs get() = manager.getWallpaperId(FLAG_SYSTEM) == prefs.wallpaperId
+    private val Screen.prefs get() = if (this == Screen.Home) this@Wallpaper.prefs.home else this@Wallpaper.prefs.lock
 
-    fun photo(dark: Boolean) = File(context.filesDir, if (dark) "wallpaper_dark" else "wallpaper_light")
+    fun isOurs(screen: Screen) = manager.getWallpaperId(screen.flag) == screen.prefs.id
 
-    private fun draft(dark: Boolean) = File(context.filesDir, "${photo(dark).name}.draft")
+    private fun lockSharesHome() = manager.getWallpaperId(FLAG_LOCK) < 0
 
-    fun draftOrPhoto(dark: Boolean) = draft(dark).takeIf { it.exists() } ?: photo(dark)
+    val lockScreen get() = if (lockSharesHome()) LockScreen.MatchesHome else LockScreen.Separate
 
-    fun saveDraft(dark: Boolean, image: InputStream) = draft(dark).outputStream().use { image.copyTo(it) }
+    fun photo(screen: Screen, dark: Boolean) = File(context.filesDir, "${screen.file}_${if (dark) "dark" else "light"}")
 
-    fun hasDrafts() = draft(false).exists() || draft(true).exists()
+    private fun draft(screen: Screen, dark: Boolean) = File(context.filesDir, "${photo(screen, dark).name}.draft")
+
+    fun draftOrPhoto(screen: Screen, dark: Boolean) = draft(screen, dark).takeIf { it.exists() } ?: photo(screen, dark)
+
+    fun saveDraft(screen: Screen, dark: Boolean, image: InputStream) = draft(screen, dark).outputStream().use { image.copyTo(it) }
+
+    fun hasDrafts() = Screen.entries.any { screen -> draft(screen, false).exists() || draft(screen, true).exists() }
 
     fun discardDrafts() {
-        scope.launch { for (dark in listOf(false, true)) draft(dark).delete() }
+        scope.launch { for (screen in Screen.entries) for (dark in listOf(false, true)) draft(screen, dark).delete() }
     }
 
     fun follow() {
-        scope.launch { runCatching { show(Takeover.OnlyIfOurs) } }
+        scope.launch {
+            runCatching { follow(Screen.Home, if (lockSharesHome()) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM) }
+            runCatching { follow(Screen.Lock, FLAG_LOCK) }
+        }
     }
 
-    fun framing(dark: Boolean) = if (dark) prefs.darkFraming else prefs.lightFraming
+    private fun follow(screen: Screen, which: Int) {
+        val now = current(screen) ?: return
+        if (now.key != screen.prefs.shown && isOurs(screen)) show(screen, now, which)
+    }
 
-    fun set(sameImage: Boolean, light: Framing, dark: Framing) {
+    fun set(lockScreen: LockScreen, home: WallpaperChoice, lock: WallpaperChoice) {
         scope.launch {
-            install(sameImage, light, dark).onFailure {
+            install(lockScreen, home, lock).onFailure {
                 withContext(Dispatchers.Main) { context.toast(R.string.wallpaper_failed) }
             }
         }
     }
 
-    private fun install(sameImage: Boolean, light: Framing, dark: Framing) =
+    private fun install(lockScreen: LockScreen, home: WallpaperChoice, lock: WallpaperChoice) =
         runCatching {
-            val picked = listOf(false, true).count { draft(it).renameTo(photo(it)) }
-            val moved = light != prefs.lightFraming || dark != prefs.darkFraming
-            prefs.lightFraming = light
-            prefs.darkFraming = dark
-            if (picked > 0 || moved) prefs.wallpaperVersion++
-            prefs.sameImage = sameImage
-            show(Takeover.Always)
+            val homeChanged = keep(Screen.Home, home)
+            keep(Screen.Lock, lock)
+            val homeNow = current(Screen.Home)
+            if (lockScreen == LockScreen.MatchesHome) {
+                homeNow?.let { show(Screen.Home, it, FLAG_SYSTEM or FLAG_LOCK) }
+                return@runCatching
+            }
+            // Setting only the home wallpaper while the lock screen shares it moves the old image to
+            // the lock screen. So the lock screen stays as it was.
+            val homeStale = homeChanged || !isOurs(Screen.Home) || lockSharesHome()
+            if (homeStale) homeNow?.let { show(Screen.Home, it, FLAG_SYSTEM) }
+            current(Screen.Lock)?.let { show(Screen.Lock, it, FLAG_LOCK) }
         }
+
+    private fun keep(screen: Screen, choice: WallpaperChoice): Boolean {
+        val stored = screen.prefs
+        val picked = listOf(false, true).count { draft(screen, it).renameTo(photo(screen, it)) }
+        val moved = choice.light != stored.lightFraming || choice.dark != stored.darkFraming
+        val changed = picked > 0 || moved || choice.sameImage != stored.sameImage
+        stored.lightFraming = choice.light
+        stored.darkFraming = choice.dark
+        if (picked > 0 || moved) stored.version++
+        stored.sameImage = choice.sameImage
+        return changed
+    }
 
     private class Shown(val key: String, val photo: File, val framing: Framing, val dark: Boolean)
 
-    private fun current(): Shown? {
+    private fun current(screen: Screen): Shown? {
         val dark = context.isDarkMode()
-        val wanted = dark && !prefs.sameImage
-        val slot = if (photo(wanted).exists()) wanted else !wanted
-        val photo = photo(slot).takeIf { it.exists() } ?: return null
-        return Shown("${photo.name}:${prefs.wallpaperVersion}", photo, framing(slot), dark)
+        val stored = screen.prefs
+        val wanted = dark && !stored.sameImage
+        val slot = if (photo(screen, wanted).exists()) wanted else !wanted
+        val photo = photo(screen, slot).takeIf { it.exists() } ?: return null
+        return Shown("${photo.name}:${stored.version}", photo, stored.framing(slot), dark)
     }
 
-    private fun show(takeover: Takeover) {
-        val now = current() ?: return
-        if (takeover == Takeover.OnlyIfOurs && (now.key == prefs.wallpaperShown || !isOurs)) return
-        val which = if (manager.getWallpaperId(FLAG_LOCK) < 0) FLAG_SYSTEM or FLAG_LOCK else FLAG_SYSTEM
-        val measured: WallpaperTones
+    private fun show(screen: Screen, now: Shown, which: Int) {
         val framed = render(now.photo, now.framing)
+        val tones: WallpaperTones?
         val image = try {
-            measured = framed.measureTones()
+            tones = if (screen == Screen.Home) framed.measureTones() else null
             framed.save(Bitmap.CompressFormat.JPEG, PhotoQuality)
         } finally {
             framed.recycle()
@@ -178,9 +205,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
             image.delete()
         }
         check(id > 0)
-        store(measured, now.key)
-        prefs.wallpaperId = id
-        prefs.wallpaperShown = now.key
+        tones?.let { store(it, now.key) }
+        screen.prefs.id = id
+        screen.prefs.shown = now.key
     }
 
     private fun Bitmap.save(format: Bitmap.CompressFormat, quality: Int): File {
@@ -259,10 +286,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return Size(min(mode.physicalWidth, mode.physicalHeight), max(mode.physicalWidth, mode.physicalHeight))
     }
 
-    private enum class Takeover { Always, OnlyIfOurs }
-
     private companion object {
-        const val SAME_IMAGE_KEY = "same_image"
         val ClockArea = RectF(0.03f, 0.08f, 0.6f, 0.2f)
         val StatusBarArea = RectF(0f, 0f, 1f, 0.045f)
         val NavigationBarArea = RectF(0.1f, 0.945f, 0.9f, 1f)
@@ -277,6 +301,12 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 // The system draws a still wallpaper zoomed in on home (Android's default, 110%) and
 // zooms out only while the shade is open.
 const val SystemZoom = 1.1f
+
+enum class Screen(val file: String, val flag: Int) { Home("wallpaper", FLAG_SYSTEM), Lock("lock", FLAG_LOCK) }
+
+enum class LockScreen { MatchesHome, Separate }
+
+data class WallpaperChoice(val sameImage: Boolean, val light: Framing, val dark: Framing)
 
 enum class Tone { Dark, Light }
 

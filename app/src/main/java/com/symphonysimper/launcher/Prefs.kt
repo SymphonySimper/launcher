@@ -39,12 +39,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var contacts by bool("contacts", false, BackedUp)
     var engine by string("engine", DEFAULT_ENGINE, BackedUp)
     var customUrl by string("custom_url", "", BackedUp)
-    var sameImage by bool("same_image", false, BackedUp)
-    var wallpaperVersion by int("wallpaper_version", 0)
-    var lightFraming by framing("light")
-    var darkFraming by framing("dark")
-    var wallpaperId by int("wallpaper_id", 0)
-    var wallpaperShown by string("wallpaper_shown", "")
+    val home = ScreenWallpaper(sameImageKey = "same_image", key = "wallpaper", framingKey = "")
+    val lock = ScreenWallpaper(sameImageKey = "lock_same_image", key = "lock_wallpaper", framingKey = "lock_")
     var clockDarkText by bool("clock_dark_text", true)
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
     var navigationBarDarkIcons by bool("navigation_bar_dark_icons", true)
@@ -87,7 +83,9 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             )
             .put(
                 "wallpaper",
-                JSONObject().put("sameImageForBoth", sameImage),
+                JSONObject()
+                    .put("sameImageForBoth", home.sameImage)
+                    .put("lockSameImageForBoth", lock.sameImage),
             )
         // org.json escapes "/" which makes component names hard to read.
         return json.toString(2).replace("\\/", "/")
@@ -118,7 +116,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             contacts = s.optBoolean("contacts", contacts)
         }
         json.optJSONObject("wallpaper")?.let { w ->
-            sameImage = w.optBoolean("sameImageForBoth", sameImage)
+            home.sameImage = w.optBoolean("sameImageForBoth", home.sameImage)
+            lock.sameImage = w.optBoolean("lockSameImageForBoth", lock.sameImage)
         }
         initialized = true
     }
@@ -154,6 +153,17 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         launches = (listOf(key) + launches).take(MAX_LAUNCHES)
     }
 
+    inner class ScreenWallpaper(val sameImageKey: String, key: String, framingKey: String) {
+        var sameImage by bool(sameImageKey, false, BackedUp)
+        var version by int("${key}_version", 0)
+        var lightFraming by framingPref("${framingKey}light")
+        var darkFraming by framingPref("${framingKey}dark")
+        var id by int("${key}_id", 0)
+        var shown by string("${key}_shown", "")
+
+        fun framing(dark: Boolean) = if (dark) darkFraming else lightFraming
+    }
+
     private fun JSONArray.strings() = List(length()) { getString(it) }
 
     private fun bool(key: String, default: Boolean, storage: Storage = Local) =
@@ -168,7 +178,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     private fun optionalInt(key: String, storage: Storage) =
         pref(key, storage, if (sp.contains(key)) sp.getInt(key, 0) else null) { if (it == null) remove(key) else putInt(key, it) }
 
-    private fun framing(slot: String): ReadWriteProperty<Any?, Framing> {
+    private fun framingPref(slot: String): ReadWriteProperty<Any?, Framing> {
         val x = "${slot}_pan"
         val y = "${slot}_pan_y"
         val zoom = "${slot}_zoom"

@@ -110,10 +110,15 @@
 
     <!-- Wallpaper -->
     <string name="my_images">My images</string>
+    <string name="target_home">Home</string>
+    <string name="target_both">Both</string>
+    <string name="target_lock">Lock</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
     <string name="same_image">Same image for both</string>
     <string name="choose_image">Choose an image</string>
+    <string name="choose_lock_image">Choose a lock screen image</string>
+    <string name="choose_dark_lock_image">Choose a dark lock screen image</string>
     <string name="choose_dark_image">Choose a dark image</string>
     <string name="choose_light_image">Choose a light image</string>
     <string name="change_image">Change image</string>

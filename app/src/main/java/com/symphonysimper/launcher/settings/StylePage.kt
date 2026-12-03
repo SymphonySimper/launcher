@@ -63,6 +63,7 @@ import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.DEFAULT_SCALE
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.SplitGap
@@ -85,8 +86,8 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
     val prefs = LauncherApp.instance.prefs
     val context = LocalContext.current
     val wallpaper = LauncherApp.instance.wallpaper
-    val ours = remember(resumes, prefs.wallpaperId) { wallpaper.isOurs }
-    val seeds by produceState<List<Int>?>(null, resumes, prefs.wallpaperShown) {
+    val ours = remember(resumes, prefs.home.id) { wallpaper.isOurs(Screen.Home) }
+    val seeds by produceState<List<Int>?>(null, resumes, prefs.home.shown) {
         value = withContext(Dispatchers.IO) {
             context.getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.seeds().orEmpty()
         }
