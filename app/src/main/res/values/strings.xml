@@ -63,8 +63,14 @@
     <string name="search_engine">Search engine</string>
     <string name="contacts">Contacts</string>
     <string name="backup">Backup</string>
-    <string name="back_up_settings">Back up settings</string>
-    <string name="restore_settings">Restore settings</string>
+    <string name="back_up_settings">Back up to a file</string>
+    <string name="restore_settings">Restore from a file</string>
+    <string name="backed_up">Backed up to Google</string>
+    <string name="last_backup">Last backup %1$s</string>
+    <string name="just_now">just now</string>
+    <string name="not_backed_up">Not backed up yet</string>
+    <string name="changes_waiting">Changes waiting to back up</string>
+    <string name="backs_up_while_charging">Android backs up to your Google account while the phone charges</string>
     <string name="about">About</string>
     <string name="version">Version</string>
     <string name="google_play">Google Play</string>

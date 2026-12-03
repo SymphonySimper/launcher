@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -88,8 +93,9 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 StayAwakeTileRow(0, 1)
             }
             Group(stringResource(R.string.backup)) {
-                NavRow(0, 2, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.json") }
-                NavRow(1, 2, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+                GoogleBackupRow(resumes, 0, 3)
+                NavRow(1, 3, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.json") }
+                NavRow(2, 3, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
             }
             Group(stringResource(R.string.about)) {
                 NavRow(0, 4, Ic.info, stringResource(R.string.version), version, trailing = Ic.copy) { context.copy(version) }
@@ -113,4 +119,34 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             onDismiss = { confirmReset = false },
         )
     }
+}
+
+@Composable
+private fun GoogleBackupRow(resumes: Int, i: Int, n: Int) {
+    val prefs = LauncherApp.instance.prefs
+    val current by remember { derivedStateOf { prefs.backupHash() } }
+    val at = prefs.backedUpAt
+    val now = remember(resumes, at) { System.currentTimeMillis() }
+    val upToDate = at != 0L && prefs.backedUpHash == current
+    val title = when {
+        upToDate -> R.string.backed_up
+        at == 0L -> R.string.not_backed_up
+        else -> R.string.changes_waiting
+    }
+    val about = if (upToDate) {
+        val ago = if (now - at < DateUtils.MINUTE_IN_MILLIS) {
+            stringResource(R.string.just_now)
+        } else {
+            DateUtils.getRelativeTimeSpanString(at, now, DateUtils.MINUTE_IN_MILLIS).toString()
+        }
+        stringResource(R.string.last_backup, ago)
+    } else {
+        stringResource(R.string.backs_up_while_charging)
+    }
+    SegmentedListItem(
+        shapes = ListItemDefaults.segmentedShapes(i, n),
+        colors = itemColors,
+        leadingContent = { Lead(if (upToDate) Ic.cloudDone else Ic.cloudUpload) },
+        supportingContent = { Text(about) },
+    ) { Title(stringResource(title)) }
 }

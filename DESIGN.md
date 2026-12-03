@@ -247,6 +247,9 @@ Reuse these before building anything new.
 - A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an
   open-in-new icon instead of the chevron. The Version row ends in a copy icon and copies the version.
   Android shows its own copy confirmation, so it gets no snackbar.
+- The Backup group leads with a status row for the Google account backup. It isn't tappable. It says
+  "Backed up to Google" with the last backup time once Android has backed up the current settings.
+  Otherwise it says "Not backed up yet" or "Changes waiting to back up". The file rows follow it.
 - The main page ends with an About group (Version, Google Play, GitHub, Report a bug), then Reset
   settings on its own.
 - A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay

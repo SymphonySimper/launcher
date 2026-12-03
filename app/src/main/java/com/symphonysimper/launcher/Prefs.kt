@@ -58,6 +58,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var seedColor by optionalInt("seed_color", BackedUp)
     var launches by stringList("launches", Local)
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
+    var backedUpAt by long("backed_up_at", 0L)
+    var backedUpHash by int("backed_up_hash", 0)
 
     init {
         if (!sp.contains("welcomed")) sp.edit { putBoolean("welcomed", welcomed) }
@@ -90,6 +92,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         // org.json escapes "/" which makes component names hard to read.
         return json.toString(2).replace("\\/", "/")
     }
+
+    fun backupHash() = toJson().toByteArray().contentHashCode()
 
     fun fromJson(text: String) {
         val json = JSONObject(text)
@@ -171,6 +175,9 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
 
     private fun int(key: String, default: Int) =
         pref(key, Local, sp.getInt(key, default)) { putInt(key, it) }
+
+    private fun long(key: String, default: Long) =
+        pref(key, Local, sp.getLong(key, default)) { putLong(key, it) }
 
     private fun float(key: String, default: Float) =
         pref(key, Local, sp.getFloat(key, default)) { putFloat(key, it) }

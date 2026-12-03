@@ -11,7 +11,8 @@ import java.io.FileOutputStream
 
 class SettingsBackup : BackupAgent() {
     override fun onBackup(oldState: ParcelFileDescriptor?, data: BackupDataOutput, newState: ParcelFileDescriptor) {
-        val settings = LauncherApp.instance.prefs.toJson().toByteArray()
+        val prefs = LauncherApp.instance.prefs
+        val settings = prefs.toJson().toByteArray()
         val hash = settings.contentHashCode()
         val backedUp = oldState?.let { runCatching { DataInputStream(FileInputStream(it.fileDescriptor)).readInt() }.getOrNull() }
         if (hash != backedUp) {
@@ -19,6 +20,10 @@ class SettingsBackup : BackupAgent() {
             data.writeEntityData(settings, settings.size)
         }
         DataOutputStream(FileOutputStream(newState.fileDescriptor)).writeInt(hash)
+        if (data.transportFlags and FLAG_DEVICE_TO_DEVICE_TRANSFER == 0) {
+            prefs.backedUpAt = System.currentTimeMillis()
+            prefs.backedUpHash = hash
+        }
     }
 
     override fun onRestore(data: BackupDataInput, appVersionCode: Int, newState: ParcelFileDescriptor) {
