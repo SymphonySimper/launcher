@@ -79,11 +79,11 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
     }
 }
 
-fun Context.open(intent: Intent, fallback: Intent?, view: View?, bounds: Rect?) {
+fun Context.open(candidates: Sequence<Intent>, view: View?, bounds: Rect?) {
     val options = if (view != null && bounds != null) {
         ActivityOptions.makeClipRevealAnimation(view, bounds.left, bounds.top, bounds.width(), bounds.height()).toBundle()
     } else null
-    for (candidate in listOfNotNull(intent, fallback)) {
+    for (candidate in candidates) {
         try {
             startActivity(candidate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
             return
@@ -94,12 +94,45 @@ fun Context.open(intent: Intent, fallback: Intent?, view: View?, bounds: Rect?) 
     toast(R.string.no_app)
 }
 
-fun clockIntent() = Intent(AlarmClock.ACTION_SHOW_ALARMS)
+private val ClockPackages = listOf(
+    "com.google.android.deskclock",
+    "com.android.deskclock",
+    "com.oneplus.deskclock",
+    "com.coloros.alarmclock",
+    "com.sec.android.app.clockpackage",
+    "com.huawei.deskclock",
+    "com.hihonor.deskclock",
+    "com.android.BBKClock",
+    "com.asus.deskclock",
+    "com.sonyericsson.organizer",
+)
 
-fun calendarDayIntent(time: Long) =
-    Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath(time.toString()).build())
+private val CalendarPackages = listOf(
+    "com.google.android.calendar",
+    "com.android.calendar",
+    "com.oneplus.calendar",
+    "com.coloros.calendar",
+    "com.samsung.android.calendar",
+    "com.huawei.calendar",
+    "com.hihonor.calendar",
+    "com.bbk.calendar",
+)
 
-fun calendarAppIntent(): Intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
+fun Context.clockIntents() =
+    sequenceOf(Intent(AlarmClock.ACTION_SHOW_ALARMS)) +
+        appsFor(listOf(Intent(AlarmClock.ACTION_SET_ALARM), Intent(AlarmClock.ACTION_SET_TIMER)), ClockPackages)
+
+fun Context.calendarIntents(time: Long) =
+    sequenceOf(
+        Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath(time.toString()).build()),
+        Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR),
+    ) + appsFor(listOf(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)), CalendarPackages)
+
+private fun Context.appsFor(probes: List<Intent>, known: List<String>): Sequence<Intent> {
+    val pm = packageManager
+    val handlers = probes.asSequence().flatMap { pm.queryIntentActivities(it, 0) }.map { it.activityInfo.packageName }
+    return (handlers + known).distinct().mapNotNull(pm::getLaunchIntentForPackage)
+}
 
 fun Context.copy(text: String) =
     getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(text, text))

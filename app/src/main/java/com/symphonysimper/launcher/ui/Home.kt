@@ -65,9 +65,8 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.appInfo
-import com.symphonysimper.launcher.calendarAppIntent
-import com.symphonysimper.launcher.calendarDayIntent
-import com.symphonysimper.launcher.clockIntent
+import com.symphonysimper.launcher.calendarIntents
+import com.symphonysimper.launcher.clockIntents
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.openDockSettings
 import com.symphonysimper.launcher.ui.theme.LocalTones
@@ -265,7 +264,7 @@ private fun Clock(modifier: Modifier) {
             modifier = Modifier
                 .then(clockSource.modifier)
                 .clip(ClockTapShape)
-                .clickable { clockSource.open(clockIntent()) }
+                .clickable { clockSource.open(context.clockIntents()) }
                 .padding(horizontal = ClockTapPadding),
         )
         Text(
@@ -277,7 +276,7 @@ private fun Clock(modifier: Modifier) {
                 .padding(start = DateIndent)
                 .then(calendarSource.modifier)
                 .clip(ClockTapShape)
-                .clickable { calendarSource.open(calendarDayIntent(System.currentTimeMillis()), calendarAppIntent()) }
+                .clickable { calendarSource.open(context.calendarIntents(System.currentTimeMillis())) }
                 // Compose widens the touch area of small targets to 48dp, so this only sizes the highlight.
                 .padding(horizontal = ClockTapPadding, vertical = 4.dp),
         )

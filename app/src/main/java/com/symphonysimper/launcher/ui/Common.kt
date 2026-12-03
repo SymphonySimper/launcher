@@ -104,7 +104,7 @@ class LaunchSource(private val view: View) {
 
     fun launch(app: App) = view.context.launch(app, view, bounds)
 
-    fun open(intent: Intent, fallback: Intent? = null) = view.context.open(intent, fallback, view, bounds)
+    fun open(candidates: Sequence<Intent>) = view.context.open(candidates, view, bounds)
 }
 
 @Composable
