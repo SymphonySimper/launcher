@@ -1,7 +1,8 @@
 package com.symphonysimper.launcher.settings
 
+import android.app.WallpaperColors
 import android.app.WallpaperManager
-import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -30,7 +32,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,6 +43,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.WallpaperSource
+import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.distinctSeeds
 import com.symphonysimper.launcher.ui.theme.seedSwatch
@@ -48,37 +55,67 @@ import kotlinx.coroutines.withContext
 private class Choice(val seed: Int, val name: String)
 
 @Composable
-internal fun ColorsPage(onBack: () -> Unit) {
+internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val context = LocalContext.current
-    val wallpaperSeeds by produceState(emptyList<Int>()) { value = withContext(Dispatchers.IO) { wallpaperSeeds(context) } }
-    val wallpaper = wallpaperSeeds.mapIndexed { i, seed -> Choice(seed, stringResource(R.string.wallpaper_color, i + 1)) }
-    val basic = BasicColors.map { (seed, name) -> Choice(seed, stringResource(name)) }
-    PageScaffold(stringResource(R.string.colors), onBack) {
+    val wallpaper = LauncherApp.instance.wallpaper
+    val source = remember(resumes, prefs.wallpaperShown) { wallpaper.source }
+    val colors by produceState<WallpaperColors?>(null, resumes, prefs.wallpaperShown) {
+        value = withContext(Dispatchers.IO) {
+            context.getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+        }
+    }
+    PageScaffold(stringResource(R.string.wallpaper_style), onBack) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Group {
-                SegmentedListItem(
-                    onClick = { prefs.seedColor = null },
-                    shapes = ListItemDefaults.segmentedShapes(0, 1),
-                    colors = itemColors,
-                    leadingContent = { RadioButton(selected = prefs.seedColor == null, onClick = null) },
-                    supportingContent = { Text(stringResource(R.string.system_colors_about)) },
-                ) { Title(stringResource(R.string.system_colors)) }
+                NavRow(0, 1, Ic.image, stringResource(R.string.wallpaper), stringResource(source.label), onClick = openWallpaper)
             }
-            if (wallpaper.isNotEmpty()) {
-                Group(stringResource(R.string.wallpaper_colors)) { Swatches(wallpaper, prefs.seedColor) { prefs.seedColor = it } }
+            Colors(colors)
+            Spacer(Modifier.height(12.dp))
+            Group {
+                SwitchRow(0, 1, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
             }
-            Group(stringResource(R.string.basic_colors)) { Swatches(basic, prefs.seedColor) { prefs.seedColor = it } }
+        }
+    }
+}
+
+private val WallpaperSource.label
+    @StringRes get() = when (this) {
+        WallpaperSource.Pebbles -> R.string.pebbles
+        WallpaperSource.Images -> R.string.my_images
+        WallpaperSource.OtherApp -> R.string.other_app_wallpaper
+    }
+
+@Composable
+private fun Colors(colors: WallpaperColors?) {
+    val prefs = LauncherApp.instance.prefs
+    val chosen = prefs.seedColor
+    val choose = { seed: Int -> prefs.seedColor = seed }
+    val seeds = remember(colors) { colors?.seeds().orEmpty() }
+    val basic = BasicColors.map { (seed, name) -> Choice(seed, stringResource(name)) }
+    val kept = chosen.takeIf { colors != null && it !in seeds && basic.none { known -> known.seed == it } }
+    val fromWallpaper = seeds.mapIndexed { i, seed -> Choice(seed, stringResource(R.string.wallpaper_color, i + 1)) } +
+        listOfNotNull(kept?.let { Choice(it, stringResource(R.string.chosen_color)) })
+    val cards = listOf(fromWallpaper, basic).filter { it.isNotEmpty() }
+    Group(stringResource(R.string.colors)) {
+        SegmentedListItem(
+            onClick = { prefs.seedColor = null },
+            shapes = ListItemDefaults.segmentedShapes(0, cards.size + 1),
+            colors = itemColors,
+            leadingContent = { RadioButton(selected = chosen == null, onClick = null) },
+            supportingContent = { Text(stringResource(R.string.system_colors_about)) },
+        ) { Title(stringResource(R.string.system_colors)) }
+        cards.forEachIndexed { i, card ->
+            Swatches(card, chosen, ListItemDefaults.segmentedShapes(i + 1, cards.size + 1).shape, choose)
         }
     }
 }
 
 @Composable
-private fun Swatches(choices: List<Choice>, chosen: Int?, choose: (Int) -> Unit) {
+private fun Swatches(choices: List<Choice>, chosen: Int?, shape: Shape, choose: (Int) -> Unit) {
     Column(
         Modifier
-            .clip(ListItemDefaults.segmentedShapes(0, 1).shape)
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .background(MaterialTheme.colorScheme.surfaceBright, shape)
             .padding(8.dp),
     ) {
         choices.chunked(SwatchColumns).forEach { row ->
@@ -111,20 +148,17 @@ private fun Swatch(choice: Choice, selected: Boolean, onClick: () -> Unit) {
                 val stroke = RingWidth.toPx()
                 if (s > 0f) drawCircle(ring, outer - stroke / 2, style = Stroke(stroke * s))
                 val radius = outer - (stroke + RingGap.toPx()) * s
-                val corner = Offset(center.x - radius, center.y - radius)
-                val box = Size(radius * 2, radius * 2)
-                drawArc(top, 180f, 180f, true, corner, box)
-                drawArc(start, 90f, 90f, true, corner, box)
-                drawArc(end, 0f, 90f, true, corner, box)
+                val half = SplitGap.toPx() / 2
+                val piece = Size(radius * 2, radius * 2)
+                val at = Offset(center.x - radius, center.y - radius)
+                clipRect(bottom = center.y - half) { drawArc(top, 180f, 180f, true, at, piece) }
+                clipRect(top = center.y + half, right = center.x - half) { drawArc(start, 90f, 90f, true, at, piece) }
+                clipRect(top = center.y + half, left = center.x + half) { drawArc(end, 0f, 90f, true, at, piece) }
             },
     )
 }
 
-private fun wallpaperSeeds(context: Context): List<Int> {
-    val colors = context.getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        ?: return emptyList()
-    return distinctSeeds(listOfNotNull(colors.primaryColor, colors.secondaryColor, colors.tertiaryColor).map { it.toArgb() })
-}
+private fun WallpaperColors.seeds() = distinctSeeds(listOfNotNull(primaryColor, secondaryColor, tertiaryColor).map { it.toArgb() })
 
 private const val SwatchColumns = 4
 private val RingWidth = 3.dp

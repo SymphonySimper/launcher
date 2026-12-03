@@ -28,13 +28,14 @@
     <string name="back">Back</string>
     <string name="set_default">Set as default launcher</string>
     <string name="wallpaper_style">Wallpaper &amp; style</string>
+    <string name="wallpaper_style_about">Wallpaper, colors and dock icons</string>
     <string name="wallpaper">Wallpaper</string>
+    <string name="other_app_wallpaper">Set by another app</string>
     <string name="colors">Colors</string>
     <string name="system_colors">System</string>
     <string name="system_colors_about">The colors your phone picked</string>
-    <string name="wallpaper_colors">Wallpaper colors</string>
     <string name="wallpaper_color">Wallpaper color %1$d</string>
-    <string name="basic_colors">Basic colors</string>
+    <string name="chosen_color">Chosen color</string>
     <string name="color_red">Red</string>
     <string name="color_orange">Orange</string>
     <string name="color_yellow">Yellow</string>
@@ -71,7 +72,6 @@
     <string name="contacts_in_search">Contacts in search</string>
     <string name="contacts_about">Call or message people from search</string>
     <string name="badges_about">A dot on apps with something new</string>
-    <string name="wallpaper_about">Pebbles, or your own images</string>
     <string name="allow_on_phone">On in your backup. Allow it on this phone.</string>
 
     <!-- Dock and hidden apps -->

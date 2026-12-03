@@ -62,9 +62,10 @@ class SeedTest {
         assertColor(0xFFFFDAD5, tones.primary90, "primary90")
     }
 
-    @Test fun swatchIsPrimarySecondaryTertiary() {
+    @Test fun swatchShowsSecondaryAndTertiary() {
         val light = seedScheme(blue, dark = false)
-        assertEquals(listOf(light.primaryFixedDim, light.secondaryFixedDim, light.tertiaryFixedDim), seedSwatch(blue))
+        val (_, secondary, tertiary) = seedSwatch(blue)
+        assertEquals(listOf(light.secondaryFixedDim, light.tertiaryFixedDim), listOf(secondary, tertiary))
     }
 
     @Test fun wallpaperSeedsWithTheSameHueCollapse() {

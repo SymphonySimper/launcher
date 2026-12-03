@@ -46,19 +46,19 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 }
                 Spacer(Modifier.height(12.dp))
             }
-            Group(stringResource(R.string.wallpaper_style)) {
-                NavRow(0, 4, Ic.image, stringResource(R.string.wallpaper)) { open(Page.Wallpaper) }
-                NavRow(1, 4, Ic.palette, stringResource(R.string.colors)) { open(Page.Colors) }
-                SwitchRow(2, 4, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
-                SwitchRow(3, 4, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
+            Group {
+                NavRow(0, 1, Ic.palette, stringResource(R.string.wallpaper_style), stringResource(R.string.wallpaper_style_about)) {
+                    open(Page.Style)
+                }
+            }
+            Group(stringResource(R.string.home_drawer)) {
+                NavRow(0, 4, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
+                NavRow(1, 4, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
+                SwitchRow(2, 4, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
                     prefs.badges = on
                     if (on && !access.badges) access.askBadges()
                 })
-            }
-            Group(stringResource(R.string.home_drawer)) {
-                NavRow(0, 3, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
-                NavRow(1, 3, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
-                SwitchRow(2, 3, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
+                SwitchRow(3, 4, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
             }
             Group(stringResource(R.string.search)) {
                 NavRow(0, 2, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }

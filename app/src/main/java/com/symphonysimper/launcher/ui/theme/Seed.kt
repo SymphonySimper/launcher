@@ -26,7 +26,7 @@ fun seedTones(seed: Int): Tones = Palettes(seed).run {
     )
 }
 
-fun seedSwatch(seed: Int): List<Color> = Palettes(seed).run { listOf(primary.color(80), secondary.color(80), tertiary.color(80)) }
+fun seedSwatch(seed: Int): List<Color> = Palettes(seed).run { listOf(primary.color(50), secondary.color(80), tertiary.color(80)) }
 
 fun seedScheme(seed: Int, dark: Boolean): ColorScheme = Palettes(seed).run {
     fun Hct.at(light: Int, darkTone: Int) = color(if (dark) darkTone else light)

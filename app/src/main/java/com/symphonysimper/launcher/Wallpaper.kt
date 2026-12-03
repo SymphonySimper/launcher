@@ -100,11 +100,18 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         else -> WallpaperTones(Tone.Light, Tone.Light, Tone.Light, clockScrim = true)
     }
 
+    val source
+        get() = when {
+            !isOurs -> WallpaperSource.OtherApp
+            prefs.wallpaperShown.startsWith(PEBBLES) -> WallpaperSource.Pebbles
+            else -> WallpaperSource.Images
+        }
+
     val isOurs get() = manager.getWallpaperId(FLAG_SYSTEM) == prefs.wallpaperId
 
     fun showsPebbles(dark: Boolean) = prefs.wallpaperShown == pebblesKey(dark)
 
-    private fun pebblesKey(dark: Boolean) = "pebbles:$dark"
+    private fun pebblesKey(dark: Boolean) = "$PEBBLES$dark"
 
     fun photo(dark: Boolean) = File(context.filesDir, if (dark) "wallpaper_dark" else "wallpaper_light")
 
@@ -261,6 +268,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     private enum class Takeover { Always, OnlyIfOurs }
 
     private companion object {
+        const val PEBBLES = "pebbles:"
         val SOURCE_KEYS = setOf("wallpaper_images", "same_image")
         val ClockArea = RectF(0.03f, 0.08f, 0.6f, 0.2f)
         val StatusBarArea = RectF(0f, 0f, 1f, 0.045f)
@@ -275,6 +283,8 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
 // The system draws a still wallpaper zoomed in on home (Android's default, 110%) and
 // zooms out only while the shade is open.
 const val SystemZoom = 1.1f
+
+enum class WallpaperSource { Pebbles, Images, OtherApp }
 
 enum class Tone { Dark, Light }
 

@@ -15,7 +15,7 @@ tinted page, with controls sized and placed for one-handed use.
    the search bar, floating bottom controls are lifted above the gesture bar, and the result that
    Enter would open is the one nearest the thumb.
 3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode, unless the
-   user picks a color on the Colors page. Never hard-code a UI color.
+   user picks a color on the Wallpaper & style page. Never hard-code a UI color.
 4. **Calm surfaces.** Flat by default. Shadows only where something floats over content that could
    be the same color as it.
 5. **Fast.** Opening the drawer, dragging and launching must stay smooth. Animated values are read
@@ -66,7 +66,7 @@ straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB
 
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
 Pebbles wallpaper palette (see [Wallpaper](#wallpaper)) and the seeds of the basic colors
-(`ColorsPage.kt`).
+(`StylePage.kt`).
 
 A picked color is only a seed: its hue sets every palette, with Material's tonal spot chroma. The
 solver (`Hct.kt`) matches material-color-utilities to one step per channel. A scheme is built once
@@ -236,8 +236,8 @@ Reuse these before building anything new.
   tappable and the icon becomes a `primary` check. Stay awake gives every result a snackbar, except
   the user saying no. On the welcome page the check is the only feedback.
 - **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
-  checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake) and a Wallpaper row with a
-  chevron. Done is the page's one `primary` button, full width and lifted by `ThumbLift`. Done or
+  checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake) and a Wallpaper & style row
+  with a chevron. Done is the page's one `primary` button, full width and lifted by `ThumbLift`. Done or
   back closes it. It takes the place of home's one-time Stay awake tile prompt. Android brings up the
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
@@ -247,11 +247,17 @@ Reuse these before building anything new.
 - `Lead`: 40dp circle in `secondaryContainer` behind a row's icon.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
-- **Colors** (`ColorsPage`): a System radio row, then swatch cards, Wallpaper colors and Basic colors,
-  four to a row. A swatch is a `Control` circle: primary on top, secondary and tertiary below. The
-  chosen one shrinks inside a 3dp `primary` ring on `fastSpatialSpec`. Wallpaper colors with nearly
-  the same hue are shown once, since they'd make the same scheme. Near grays are left out, since they
-  have no hue to build one from.
+- **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: the Wallpaper row,
+  Colors, then Themed dock icons. The Wallpaper row says what's set (Pebbles, My images, Set by
+  another app) and opens the wallpaper page. The page has no preview of home.
+- Colors is one group: a System radio row, a card of wallpaper colors, a card of basic colors, four to a
+  row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
+  50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a
+  glitch. Draw nothing on top of a swatch. The chosen one shrinks inside a 3dp `primary` ring on
+  `fastSpatialSpec`. Wallpaper colors with nearly the same hue are shown once, since they'd make the
+  same scheme. Near grays are left out, since they have no hue to build one from. A chosen color stays
+  when the wallpaper changes, as one more swatch among the wallpaper colors. System follows the
+  wallpaper.
 - `AppListPage`: searchable app list with the search field at the bottom.
 - A page that collects apps (Dock, Hidden apps) lists only the apps it holds, ending in an
   `AddAppButton`. That opens `AddAppPage`, a picker of the apps it can still take. Each held app
@@ -276,8 +282,8 @@ Reuse these before building anything new.
   the GPU time of every drag frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
-- The main page is grouped by what a setting changes: **Wallpaper & style** (wallpaper, colors, themed
-  icons, badges), **Home & drawer** (dock, hidden apps, orientation), **Search**, **Quick Settings**
+- The main page leads with Wallpaper & style, then groups by what a setting changes: **Home & drawer**
+  (dock, hidden apps, badges, orientation), **Search**, **Quick Settings**
   (the Stay awake tile), **Backup**. A
   one-off action that fits no group stands alone without a header: Set as default launcher at the
   top (only while it isn't), Report a bug at the bottom. No catch-all "More" or "General" group, and
