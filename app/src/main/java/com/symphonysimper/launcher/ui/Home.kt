@@ -9,13 +9,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -160,16 +158,13 @@ fun Home(
             }
 
             Box(Modifier.offset { IntOffset(menuAt.x.roundToInt(), menuAt.y.roundToInt()) }) {
-                LauncherMenu(
-                    menuOpen,
+                LauncherMenu(menuOpen, arrow = false, onDismiss = { menuOpen = false }) {
                     listOf(
                         MenuEntry(Ic.settings, stringResource(R.string.system_settings), onSystemSettings),
                         MenuEntry(Ic.tune, stringResource(R.string.settings_label), onLauncherSettings),
                         MenuEntry(Ic.palette, stringResource(R.string.wallpaper_style), onStyleSettings),
-                    ),
-                    arrow = false,
-                    onDismiss = { menuOpen = false },
-                )
+                    )
+                }
             }
         }
     }
@@ -179,34 +174,20 @@ fun Home(
 private fun DockIcon(app: App, squish: Squish) {
     val context = LocalContext.current
     val source = rememberLaunchSource()
-    val press = remember { MutableInteractionSource() }
-    var menu by remember { mutableStateOf(false) }
+    val menu = rememberIconMenu()
     Box {
         AppIcon(
-            app, Sizes.AppIcon, source.modifier.indication(press, squish),
-            iconModifier = Modifier.semantics { contentDescription = app.label }.combinedClickable(
-                press,
-                indication = null,
-                onLongClick = {
-                    menu = true
-                    press.tryEmit(MenuInteraction.Open)
-                },
-            ) { source.launch(app) },
+            app, Sizes.AppIcon, source.modifier.indication(menu.press, squish),
+            iconModifier = Modifier.semantics { contentDescription = app.label }.launchOrShowMenu(menu) { source.launch(app) },
             badge = true,
             themed = LauncherApp.instance.prefs.themedDock,
         )
-        LauncherMenu(
-            menu,
+        LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
             listOf(
                 MenuEntry(Ic.dock, stringResource(R.string.edit_dock)) { context.openDockSettings() },
                 MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
-            ),
-            arrow = true,
-            onDismiss = {
-                menu = false
-                press.tryEmit(MenuInteraction.Close)
-            },
-        )
+            )
+        }
     }
 }
 

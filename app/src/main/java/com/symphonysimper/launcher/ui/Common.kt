@@ -281,13 +281,14 @@ val SplitGap = 2.dp
 @Composable
 fun LauncherMenu(
     open: Boolean,
-    entries: List<MenuEntry>,
     arrow: Boolean,
     onDismiss: () -> Unit,
+    entries: @Composable () -> List<MenuEntry>,
 ) {
     val shown = remember { MutableTransitionState(false) }
     shown.targetState = open
     if (!shown.currentState && !shown.targetState) return
+    val items = entries()
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
     val position = remember(arrow, statusBar) {
@@ -321,7 +322,7 @@ fun LauncherMenu(
                 },
             verticalArrangement = Arrangement.spacedBy(SplitGap),
         ) {
-            val ordered = if (position.below) entries.asReversed() else entries
+            val ordered = if (position.below) items.asReversed() else items
             ordered.forEachIndexed { i, entry ->
                 val shape = splitShape(top = i == 0, bottom = i == ordered.lastIndex)
                 val cardArrow = when {
