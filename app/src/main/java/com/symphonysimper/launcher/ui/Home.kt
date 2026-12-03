@@ -39,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -265,12 +264,15 @@ private fun Clock(modifier: Modifier, place: ClockPlace) {
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
     val color = toneColor(LauncherApp.instance.wallpaper.tones.clock)
     val density = LocalDensity.current
-    place.rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    remember(locale, is24, density) {
-        with(density) {
-            place.time.ink = widestTimeInk(time, locale, textPaint(TimeSize.toPx(), TimeSpacing.toPx()))
-            place.date.ink = widestDateInk(date, locale, textPaint(DateSize.toPx()))
-        }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val timeInk = remember(time, density) {
+        with(density) { widestTimeInk(time, locale, textPaint(TimeSize.toPx(), TimeSpacing.toPx())) }
+    }
+    val dateInk = remember(date, density) { with(density) { widestDateInk(date, locale, textPaint(DateSize.toPx())) } }
+    LaunchedEffect(timeInk, dateInk, rtl) {
+        place.time.ink = timeInk
+        place.date.ink = dateInk
+        place.rtl = rtl
         place.report()
     }
     val clockSource = rememberLaunchSource()
