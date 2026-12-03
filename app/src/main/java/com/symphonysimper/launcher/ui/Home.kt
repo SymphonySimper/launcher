@@ -296,7 +296,7 @@ private fun toneColor(tone: Tone) = when (tone) {
 private fun ClockScrim(drawer: DrawerState) {
     val tones = LauncherApp.instance.wallpaper.tones
     if (!tones.clockScrim) return
-    val color = toneColor(if (tones.clock == Tone.Dark) Tone.Light else Tone.Dark)
+    val color = if (tones.clock == Tone.Dark) toneColor(Tone.Light) else MaterialTheme.colorScheme.scrim
     val fade = remember(color) {
         Brush.verticalGradient(*ScrimFade.map { (at, alpha) -> at to color.copy(alpha = alpha) }.toTypedArray())
     }
