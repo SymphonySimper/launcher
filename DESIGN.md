@@ -89,7 +89,7 @@ is missing, add a token there.
 
 | Token | Size | For |
 |---|---|---|
-| `MinTouch` | 48dp | Smallest anything tappable can be; inline icon buttons (clear, back, remove). |
+| `MinTouch` | 48dp | Smallest anything tappable can be; inline icon buttons (`InlineIconButton`: clear, back, remove). |
 | `Control` | 56dp | Buttons, toggles, menu rows, the search field. |
 | `ControlLarge` | 64dp | Search result rows and controls floating over content. |
 | `Icon` | 24dp | Icons. |
