@@ -5,5 +5,5 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 object Badges {
-    var counts by mutableStateOf<Map<String, Int>>(emptyMap())
+    var packages by mutableStateOf<Set<String>>(emptySet())
 }

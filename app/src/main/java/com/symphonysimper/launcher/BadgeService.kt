@@ -10,14 +10,13 @@ class BadgeService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) = refresh()
     override fun onNotificationRemoved(sbn: StatusBarNotification) = refresh()
     override fun onListenerDisconnected() {
-        Badges.counts = emptyMap()
+        Badges.packages = emptySet()
     }
 
     private fun refresh() {
         val active = try { activeNotifications } catch (_: SecurityException) { null } ?: return
-        Badges.counts = active
+        Badges.packages = active
             .filter { !it.isOngoing && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
-            .groupingBy { it.packageName }
-            .eachCount()
+            .mapTo(HashSet()) { it.packageName }
     }
 }

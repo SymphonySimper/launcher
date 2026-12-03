@@ -130,7 +130,7 @@ fun AppIcon(
     themed: Boolean = false,
 ) {
     val prefs = LauncherApp.instance.prefs
-    val dot = badge && prefs.badges && (Badges.counts[app.pkg] ?: 0) > 0
+    val dot = badge && prefs.badges && app.pkg in Badges.packages
     val motion = MaterialTheme.motionScheme
     val dotScale = animateFloatAsState(if (dot) 1f else 0f, if (dot) motion.fastSpatialSpec() else motion.fastEffectsSpec())
     val color = MaterialTheme.colorScheme.primary
