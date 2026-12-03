@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -173,7 +175,8 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
     val prefs = LauncherApp.instance.prefs
     val repo = LauncherApp.instance.apps
     val drawer = rememberDrawerState()
-    var query by remember { mutableStateOf("") }
+    val search = rememberTextFieldState()
+    val query by remember { derivedStateOf { search.text.toString() } }
     val searchFocus = remember { FocusRequester() }
     var focusOnOpen by remember { mutableStateOf(false) }
 
@@ -200,7 +203,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
             if (focusOnOpen) searchFocus.requestFocus()
         } else {
             focusManager.clearFocus()
-            query = ""
+            search.clearText()
         }
         focusOnOpen = false
     }
@@ -253,8 +256,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int) {
             Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, drawer = drawer)
         }
         SearchField(
-            value = query,
-            onValueChange = { query = it },
+            state = search,
             onSearch = ::onEnter,
             focusRequester = searchFocus,
             color = MaterialTheme.colorScheme.secondaryContainer,

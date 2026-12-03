@@ -15,11 +15,11 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -39,11 +39,12 @@ internal fun AppListPage(
     onBack: () -> Unit,
     list: LazyListScope.(query: String) -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
+    val search = rememberTextFieldState()
+    val query by remember { derivedStateOf { search.text.toString() } }
     PageScaffold(
         title, onBack,
         bottom = {
-            SearchField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp))
+            SearchField(search, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp))
         },
     ) {
         LazyColumn(

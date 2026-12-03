@@ -33,7 +33,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -216,8 +218,7 @@ val SearchBarGap = 10.dp
 
 @Composable
 fun SearchField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester = FocusRequester(),
     onSearch: () -> Unit = {},
@@ -227,15 +228,14 @@ fun SearchField(
 ) {
     val colors = MaterialTheme.colorScheme
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        singleLine = true,
+        state = state,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        onKeyboardAction = { onSearch() },
         modifier = modifier.focusRequester(focusRequester),
-        decorationBox = { field ->
+        decorator = { field ->
             Row(
                 Modifier
                     .height(Sizes.Control)
@@ -247,8 +247,8 @@ fun SearchField(
                 Icon(Ic.search, null, tint = iconColor)
                 Spacer(Modifier.width(14.dp))
                 Box(Modifier.weight(1f)) { field() }
-                if (value.isNotEmpty()) {
-                    InlineIconButton(Ic.close, stringResource(R.string.clear), { onValueChange("") }, contentColor)
+                if (state.text.isNotEmpty()) {
+                    InlineIconButton(Ic.close, stringResource(R.string.clear), state::clearText, contentColor)
                 } else {
                     Spacer(Modifier.width(14.dp))
                 }
