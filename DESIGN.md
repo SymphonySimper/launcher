@@ -257,8 +257,9 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
-- A row about another app leads with that app's own icon, not a generic glyph (Google Play, `AppLead` on the
-  Contacts page). It follows the same themed setting as the thing it controls.
+- A row about another app leads with that app's own icon, not a generic glyph. It's themed, so it
+  sits well next to the round `Lead` icons. Google Play is always themed. The Contacts page's
+  `AppLead`s follow "Themed button icons", since they preview it.
 - Settings that only matter inside one feature get their own page behind a `NavRow`, with the
   feature's switch first. The row's description sums up the state, like "WhatsApp, Call" or "Off".
 - A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an

@@ -163,5 +163,5 @@ private fun GoogleBackupRow(resumes: Int, i: Int, n: Int) {
 @Composable
 private fun PlayStoreLead() {
     val store = LauncherApp.instance.apps.ofPackage(PLAY_STORE)
-    if (store != null) AppIcon(store, Sizes.RowLead) else Lead(Ic.shop)
+    if (store != null) AppIcon(store, Sizes.RowLead, themed = true) else Lead(Ic.shop)
 }

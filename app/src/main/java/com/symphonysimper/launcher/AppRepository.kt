@@ -131,9 +131,8 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             prefs.themedDrawer -> apps.mapTo(this) { it.key }
             prefs.themedDock -> addAll(prefs.dock)
         }
-        if (prefs.themedContacts) {
-            listOf(dialer, messaging, WHATSAPP).mapNotNullTo(this) { pkg -> apps.firstOrNull { it.pkg == pkg && it.user == me }?.key }
-        }
+        val packages = if (prefs.themedContacts) listOf(PLAY_STORE, dialer, messaging, WHATSAPP) else listOf(PLAY_STORE)
+        packages.mapNotNullTo(this) { pkg -> apps.firstOrNull { it.pkg == pkg && it.user == me }?.key }
     }
 
     fun find(key: String): App? = all.firstOrNull { it.key == key }
