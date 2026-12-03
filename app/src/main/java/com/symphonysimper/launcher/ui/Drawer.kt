@@ -8,6 +8,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
@@ -25,6 +27,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -55,17 +58,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -106,11 +108,14 @@ private const val TYPING_SETTLE_MS = 60L
 
 private val ResultsRise = 24.dp
 
+private val TrayPad = 16.dp
+private val TrayShadow = 3.dp
+private val TrayShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
-    val page = MaterialTheme.colorScheme.pageBackground
     val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarSpace()
-    Surface(color = page, modifier = Modifier.fillMaxSize()) {
+    Surface(color = MaterialTheme.colorScheme.pageBackground, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
             val rise = with(LocalDensity.current) { ResultsRise.roundToPx() }
@@ -126,13 +131,19 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
                 else Results(query, url, answer, appResults, contacts, bottom)
             }
         }
+        val sheetHeight = LocalWindowInfo.current.containerSize.height
         Spacer(
-            Modifier.fillMaxSize().graphicsLayer().drawBehind {
-                val screenBottom = size.height * drawer.progress
-                val top = screenBottom - bottom.toPx()
-                val solid = top + SearchBarGap.toPx()
-                drawRect(Brush.verticalGradient(0f to page.copy(alpha = 0f), 1f to page, startY = top, endY = solid), Offset(0f, top))
-            },
+            Modifier
+                .fillMaxSize()
+                .wrapContentHeight(Alignment.Bottom)
+                .height(bottom - SearchBarGap + TrayPad)
+                .graphicsLayer {
+                    translationY = -(1f - drawer.progress) * sheetHeight
+                    shape = TrayShape
+                    shadowElevation = TrayShadow.toPx()
+                }
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, TrayShape)
+                .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } },
         )
     }
 }
