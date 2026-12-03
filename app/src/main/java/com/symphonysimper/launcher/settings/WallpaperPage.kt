@@ -42,6 +42,7 @@ import com.symphonysimper.launcher.WallpaperChoice
 import com.symphonysimper.launcher.goHome
 import com.symphonysimper.launcher.isDarkMode
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.splitPill
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark

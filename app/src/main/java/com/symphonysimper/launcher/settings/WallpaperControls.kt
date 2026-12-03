@@ -14,14 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
@@ -52,20 +49,9 @@ import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.IconLabel
+import com.symphonysimper.launcher.ui.SplitJoint
+import com.symphonysimper.launcher.ui.splitPill
 import com.symphonysimper.launcher.ui.theme.Sizes
-
-private val JointCorner = 4.dp
-
-internal fun splitPill(start: Boolean = true, end: Boolean = true): Shape {
-    val round = CornerSize(50)
-    val joint = CornerSize(JointCorner)
-    return RoundedCornerShape(
-        topStart = if (start) round else joint,
-        topEnd = if (end) round else joint,
-        bottomEnd = if (end) round else joint,
-        bottomStart = if (start) round else joint,
-    )
-}
 
 private val FloatShadow = 3.dp
 
@@ -149,7 +135,7 @@ internal fun SlotPicker(selected: Slot, onSelect: (Slot) -> Unit) {
                 val start = gap + at * (item + gap)
                 val left = if (layoutDirection == LayoutDirection.Ltr) start else size.width - start - item
                 val round = CornerRadius(item / 2)
-                val end = CornerRadius(lerp(item / 2, JointCorner.toPx(), (at - last + 1).coerceIn(0f, 1f)))
+                val end = CornerRadius(lerp(item / 2, SplitJoint.toPx(), (at - last + 1).coerceIn(0f, 1f)))
                 val (leftCorner, rightCorner) = if (layoutDirection == LayoutDirection.Ltr) round to end else end to round
                 path.reset()
                 path.addRoundRect(

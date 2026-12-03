@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -282,7 +283,7 @@ private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val to
 
 fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = true, end: Boolean = true): Shape {
     val big = 24.dp
-    val small = 4.dp
+    val small = SplitJoint
     return RoundedCornerShape(
         topStart = if (top && start) big else small,
         topEnd = if (top && end) big else small,
@@ -290,6 +291,19 @@ fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = tru
         bottomEnd = if (bottom && end) big else small,
     )
 }
+
+fun splitPill(start: Boolean = true, end: Boolean = true): Shape {
+    val round = CornerSize(50)
+    val joint = CornerSize(SplitJoint)
+    return RoundedCornerShape(
+        topStart = if (start) round else joint,
+        topEnd = if (end) round else joint,
+        bottomEnd = if (end) round else joint,
+        bottomStart = if (start) round else joint,
+    )
+}
+
+val SplitJoint = 4.dp
 
 val SplitGap = 2.dp
 
