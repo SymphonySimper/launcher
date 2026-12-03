@@ -7,6 +7,7 @@ studio_jbr := `for d in "$(grep -o '/nix/store/[a-z0-9]*-android-studio-unwrappe
 export JAVA_HOME := env("JAVA_HOME", studio_jbr)
 
 keep_installed := "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"
+emulator_libs := "nixpkgs#xorg.libX11 nixpkgs#xorg.libxcb nixpkgs#xorg.libXext nixpkgs#xorg.libXfixes nixpkgs#xorg.libXrender nixpkgs#xorg.libXdamage nixpkgs#xorg.libXcomposite nixpkgs#xorg.libXcursor nixpkgs#xorg.libXi nixpkgs#xorg.libXrandr nixpkgs#xorg.libXtst nixpkgs#xorg.libICE nixpkgs#xorg.libSM nixpkgs#xorg.libXau nixpkgs#xorg.libXdmcp nixpkgs#libglvnd nixpkgs#libpulseaudio nixpkgs#nss nixpkgs#nspr nixpkgs#zlib nixpkgs#expat nixpkgs#alsa-lib nixpkgs#dbus nixpkgs#freetype nixpkgs#libxkbcommon nixpkgs#systemd nixpkgs#libbsd nixpkgs#libpng"
 
 [private]
 default:
@@ -76,13 +77,37 @@ stats:
 log:
     adb logcat --pid="$(adb shell pidof {{dev_package}})"
 
-# Regenerate the baseline profile on the dev build and save it for release
+# Regenerate the baseline profile on an emulator Gradle starts, and save it for release
 profile:
-    ./gradlew :app:generateDevBaselineProfile {{keep_installed}}
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # The emulator's prebuilt binaries look for these libraries in FHS paths, which NixOS doesn't have.
+    if [ -e /etc/NIXOS ]; then
+        export LD_LIBRARY_PATH="$(nix build --no-link --print-out-paths {{emulator_libs}} | sed 's|$|/lib|' | paste -sd:)"
+    fi
+    ./gradlew :app:generateDevBaselineProfile
     mv app/src/dev/generated/baselineProfiles/*.txt app/src/release/generated/baselineProfiles/
     rm -r app/src/dev/generated
 
-# Run the startup and scrolling benchmarks on the dev build
-bench:
+# Run the startup and scrolling benchmarks on the phone's dev build, keeping its settings
+bench: dev-home
+    #!/usr/bin/env bash
+    set -euo pipefail
+    saved="$(mktemp)"
+    adb shell am start -n {{dev_home}} >/dev/null
+    sleep 1
+    adb shell dumpsys activity {{dev_home}} export-settings | sed -n '/^{/,/^}/p' > "$saved"
+    # Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its data.
+    restore() {
+        just dev-home
+        adb shell am start -n {{dev_home}} >/dev/null
+        sleep 1
+        adb shell dumpsys activity {{dev_home}} import-settings "$(base64 -w0 "$saved")"
+        adb shell cmd notification allow_listener {{dev_package}}/{{package}}.BadgeService
+        if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 34 ]; then
+            echo "Settings restored. Pick the dev build's wallpaper again, the reinstall dropped it."
+        fi
+    }
+    trap restore EXIT
     ./gradlew :baselineprofile:connectedBenchmarkDevAndroidTest {{keep_installed}} \
         -Pandroid.testInstrumentationRunnerArguments.class={{package}}.baselineprofile.LauncherBenchmarks

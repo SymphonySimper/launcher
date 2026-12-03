@@ -19,6 +19,13 @@ android {
 
     targetProjectPath = ":app"
 
+    testOptions.managedDevices.localDevices.create("pixel6Api36") {
+        device = "Pixel 6"
+        sdkVersion = 36
+        systemImageSource = "google_apis_playstore"
+        testedAbi = "x86_64"
+    }
+
     buildTypes {
         create("dev")
     }
@@ -29,8 +36,11 @@ android {
     }
 }
 
+// Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its data.
+// So the profile records on an API 36 emulator, never on a connected phone.
 baselineProfile {
-    useConnectedDevices = true
+    managedDevices += "pixel6Api36"
+    useConnectedDevices = false
 }
 
 androidComponents {

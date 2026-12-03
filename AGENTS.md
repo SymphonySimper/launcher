@@ -22,8 +22,10 @@ launcher fast, lean and idle when nothing is happening:
 - **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer and
   search run, so it's compiled ahead of time; the result is committed in `app/src/release/generated`.
   After adding a screen or reworking a main path, extend `Journeys.kt` and regenerate with
-  `just profile`. It records on the dev build and saves the result for release.
-  `just bench` (`LauncherBenchmarks`) measures the gain.
+  `just profile`. It records the dev build on an API 36 emulator that Gradle starts, and saves the
+  result for release. Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its
+  data. So never record on the phone. `just bench` (`LauncherBenchmarks`) measures the gain on the
+  phone and restores the dev build's settings afterwards. Pick its wallpaper again after a bench.
 - **Test on the dev build, not the phone's real launcher.** The dev build
   (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
   with Google's key, so a local release build can't install over a Play install.
