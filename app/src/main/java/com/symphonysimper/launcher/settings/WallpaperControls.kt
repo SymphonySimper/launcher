@@ -1,7 +1,7 @@
 package com.symphonysimper.launcher.settings
 
-import android.app.Activity
 import androidx.annotation.StringRes
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -152,10 +151,9 @@ internal fun SlotPicker(selected: Slot, onSelect: (Slot) -> Unit) {
 
 @Composable
 internal fun SystemBarIcons(lightIcons: Boolean) {
-    val view = LocalView.current
-    DisposableEffect(lightIcons) {
-        val window = (view.context as Activity).window
-        val bars = WindowCompat.getInsetsController(window, view)
+    val window = LocalActivity.current?.window ?: return
+    DisposableEffect(window, lightIcons) {
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
         val status = bars.isAppearanceLightStatusBars
         val navigation = bars.isAppearanceLightNavigationBars
         bars.isAppearanceLightStatusBars = !lightIcons
