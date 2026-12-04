@@ -42,7 +42,7 @@ private fun SetupRow(
 ) {
     val shapes = ListItemDefaults.segmentedShapes(i, n)
     val doneLabel = stringResource(R.string.done)
-    val lead = @Composable { BadgeLead(icon, if (done) Ic.check else pending, doneLabel.takeIf { done }) }
+    val lead = @Composable { BadgeLead(icon, if (done) Ic.check else pending, doneLabel.takeIf { done }, pending = !done) }
     val support = @Composable { Text(description) }
     if (done) {
         SegmentedListItem(
