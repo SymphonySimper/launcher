@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
@@ -41,6 +43,19 @@ object Ic {
     val edit by icon("M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z")
     val link by icon("M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 0-10z")
     val portrait by icon("M10 16h4c.55 0 1-.45 1-1v-3c0-.55-.45-1-1-1v-1c0-1.11-.9-2-2-2-1.11 0-2 .9-2 2v1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1zm.8-6c0-.66.54-1.2 1.2-1.2.66 0 1.2.54 1.2 1.2v1h-2.4v-1zM17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z")
+    val lawnicons by lazy {
+        ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 52f, viewportHeight = 52f)
+            .addGroup(translationX = -27.6f, translationY = -26.8f)
+            .addPath(
+                PathParser().parsePathString("M37.08,35.79C34.06,38.81 34.06,43.71 37.08,46.73C40.1,49.75 44.99,49.75 48.02,46.73C51.04,43.71 51.04,38.81 48.02,35.79C44.99,32.77 40.1,32.77 37.08,35.79Z M58.3,37.46C58.3,35.6 59.81,34.09 61.67,34.09H69.26C71.13,34.09 72.64,35.6 72.64,37.46V45.06C72.64,46.92 71.13,48.43 69.26,48.43H61.67C59.81,48.43 58.3,46.92 58.3,45.06V37.46Z M40.6,57.99C41.69,56.12 44.39,56.12 45.47,57.99L50.89,67.38C51.98,69.25 50.62,71.6 48.46,71.6H37.62C35.45,71.6 34.1,69.25 35.18,67.38L40.6,57.99Z M62.15,69.75C62.83,70.88 64.06,71.63 65.47,71.63C66.88,71.63 68.11,70.88 68.78,69.75C69.38,68.76 70.33,67.81 71.32,67.21C72.45,66.54 73.2,65.31 73.2,63.9C73.2,62.49 72.45,61.26 71.32,60.58C70.33,59.99 69.38,59.03 68.78,58.04C68.11,56.92 66.88,56.16 65.47,56.16C64.06,56.16 62.83,56.92 62.15,58.04C61.56,59.03 60.6,59.99 59.61,60.58C58.49,61.26 57.73,62.49 57.73,63.9C57.73,65.31 58.49,66.54 59.61,67.21C60.6,67.81 61.56,68.76 62.15,69.75Z").toNodes(),
+                fill = ink,
+                stroke = ink,
+                strokeLineWidth = 4.5f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+            .build()
+    }
     val apps by icon("M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z")
     val bug by icon("M20 8h-2.81a5.985 5.985 0 0 0-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5c-.49 0-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z")
     val palette by icon("M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10a2.5 2.5 0 0 0 2.5-2.5c0-.61-.23-1.2-.64-1.67a.53.53 0 0 1-.13-.33c0-.28.22-.5.5-.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9zm5.5 11c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm-3-4c-.83 0-1.5-.67-1.5-1.5S13.67 6 14.5 6s1.5.67 1.5 1.5S15.33 9 14.5 9zM5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S7.33 13 6.5 13 5 12.33 5 11.5zm6-4c0 .83-.67 1.5-1.5 1.5S8 8.33 8 7.5 8.67 6 9.5 6s1.5.67 1.5 1.5z")
@@ -53,9 +68,11 @@ object Ic {
     val check by icon("M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z")
 
     @SuppressLint("HardcodedColor")
+    private val ink = SolidColor(Color.Black)
+
     private fun icon(path: String) = lazy {
         ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-            .addPath(PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black))
+            .addPath(PathParser().parsePathString(path).toNodes(), fill = ink)
             .build()
     }
 }

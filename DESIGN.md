@@ -246,8 +246,13 @@ Reuse these before building anything new.
   The dot and its notch pop in on `fastSpatialSpec` and shrink away on `fastEffectsSpec`.
   With `themed = true` it shows the app's monochrome layer the way Pixel does: `primary90`
   behind `neutralVariant30` in light, `neutral20` behind `primary90` in dark (`LocalTones`).
-  Apps without one keep their normal icon. The dock is themed by default and the drawer (and
-  search) is not. Only the icons that are shown themed are loaded themed.
+  Apps without one use their Lawnicons glyph when Lawnicons is installed, and keep their normal
+  icon otherwise. Installing or removing Lawnicons is the switch. The dock is themed by default
+  and the drawer (and search) is not. Only the icons that are shown themed are loaded themed. When
+  Lawnicons changes, the new glyphs replace the old ones in place, so nothing flashes.
+  Themed glyphs and legacy icons are centred and scaled so their longer side spans 60% and 66% of
+  the icon, since their padding varies. Adaptive icons stay as shipped, like on Pixel, and so does
+  artwork that runs off its canvas. No app gets special sizes.
   Icons come from the app's own resources, the icon its developer shipped. Phone icon themes
   (Samsung's at least) only change what `LauncherApps` returns, so a theme can't wrap or recolor
   them. There's no switch to use the phone's theme: our own style already sets the look.
@@ -301,8 +306,12 @@ Reuse these before building anything new.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: the Wallpaper row,
-  Colors, then Themed dock icons and Themed drawer icons. The Wallpaper row says what's set (My
-  images, Set by another app) and opens the wallpaper page. The page has no preview of home.
+  Colors, then Themed dock icons, Themed drawer icons and, while either is on, Lawnicons. The
+  Lawnicons row's lead is the Lawnicons logo, filled to match the other leads, with the check badge
+  while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
+  Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
+  launcher, so it ends in open-in-new. The Wallpaper row says what's set (My images, Set by another
+  app) and opens the wallpaper page. The page has no preview of home.
 - Colors is one group: a System radio row, a card of wallpaper colors, a card of basic colors and a
   custom color card. Swatches sit four to a row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
   50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a

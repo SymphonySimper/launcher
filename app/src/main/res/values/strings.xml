@@ -54,6 +54,8 @@
     <string name="custom_color">Custom color</string>
     <string name="themed_dock">Themed dock icons</string>
     <string name="themed_drawer">Themed drawer icons</string>
+    <string name="lawnicons">Lawnicons</string>
+    <string name="lawnicons_about">For apps without a themed icon</string>
     <string name="layout_size">Home &amp; drawer size</string>
     <string name="size_percent">%1$d%%</string>
     <string name="size_default">%1$d%%, default</string>
@@ -98,6 +100,7 @@
     <string name="welcome">Welcome</string>
     <string name="welcome_intro">Set up what you need now. You can change all of it later in Launcher settings.</string>
     <string name="restored_from_account">Your dock, hidden apps and search came back from your Google account.</string>
+    <string name="installed">Installed</string>
     <string name="done">Done</string>
     <string name="press_home">Press Home to come back here</string>
     <string name="contacts_in_search">Contacts in search</string>

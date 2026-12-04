@@ -197,6 +197,7 @@ fun Context.openSystemSettings() = start(Intent(Settings.ACTION_SETTINGS))
 const val GITHUB_URL = "https://github.com/SymphonySimper/launcher"
 const val PLAY_STORE = "com.android.vending"
 const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.symphonysimper.launcher"
+const val LAWNICONS_URL = "https://play.google.com/store/apps/details?id=app.lawnchair.lawnicons.play"
 
 val Context.versionName: String get() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
 

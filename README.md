@@ -18,7 +18,9 @@
   your alarms, or the date to open today in your calendar.
 - **App drawer.** Swipe up anywhere and it follows your finger. Swipe down for notifications.
 - **Notification dots** on apps that have notifications, with no counts and no red.
-- **Themed icons** in the dock and the drawer, the way Pixel does them.
+- **Themed icons** in the dock and the drawer, the way Pixel does them. Install
+  [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) and apps without a themed icon of
+  their own get one from it. Wallpaper & style shows whether it's installed and links to it.
 - **Work and private apps.** Work profile apps sit in the drawer with the system's work badge.
   Private space has its own section at the end of the drawer, with a button to lock or unlock it.
 - **Hidden apps**, kept out of the drawer. Each one can still show up in search, or stay out of it too.
@@ -40,7 +42,7 @@ These are left out on purpose, to keep the launcher fast, light and simple:
 - App icons or shortcuts on the home screen, beyond the dock
 - Folders
 - More than one home page
-- Icon packs
+- Icon packs (Lawnicons can fill in themed icons for apps that have none)
 - A news feed or a Google Discover page
 - App shortcuts in the long-press menu
 - Notification counts on icons
@@ -64,6 +66,7 @@ This launcher borrows ideas from these open-source apps:
 - [KISS](https://github.com/Neamar/KISS): search as the main way to open apps and contacts
 - [Coffee](https://github.com/mueller-ma/Coffee): the Stay awake tile and its notification
 - [Doodle](https://github.com/patzly/doodle-android): the light and dark live wallpaper
+- [Lawnicons](https://github.com/LawnchairLauncher/lawnicons): themed icons for apps that have none, and its logo in settings
 
 ## License
 

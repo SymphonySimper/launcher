@@ -76,6 +76,11 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val badges = ConcurrentHashMap<UserHandle, IconRenderer.Badge>()
     private val monochromes = mutableStateMapOf<String, ImageBitmap>()
     private val noMonochrome = ConcurrentHashMap.newKeySet<String>()
+    private val stale = mutableSetOf<String>()
+    private val fromPack = mutableSetOf<String>()
+    private var packStale = false
+    private var packGeneration = 0
+    private var loadedPack: ThemedIconPack? = null
     private var loadJob: Job? = null
     private var shownIconPx = iconPx
     private var shownLocales = context.resources.configuration.locales
@@ -93,6 +98,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         private set
 
     var messaging by mutableStateOf<String?>(null)
+        private set
+
+    var iconPack by mutableStateOf<String?>(null)
         private set
 
     fun start() {
@@ -121,8 +129,17 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         badges.clear()
         monochromes.clear()
         noMonochrome.clear()
+        stale.clear()
+        fromPack.clear()
         shownIconPx = px
         return true
+    }
+
+    private fun packChanged() {
+        packGeneration++
+        loadedPack = null
+        stale += fromPack
+        stale += noMonochrome
     }
 
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
@@ -147,7 +164,13 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val browserPkg = defaultBrowser()
             val dialerPkg = defaultDialer()
             val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
+            val pack = ThemedIconPack.find(context)
             withContext(Dispatchers.Main) {
+                if (pack != iconPack || packStale) {
+                    iconPack = pack
+                    packStale = false
+                    packChanged()
+                }
                 browser = browserPkg
                 dialer = dialerPkg
                 messaging = messagingPkg
@@ -223,18 +246,49 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
 
     private suspend fun syncMonochromes(themed: Set<String>, apps: List<App>) {
         val wanted = apps.filter { it.key in themed }
-        (monochromes.keys - themed).forEach { monochromes.remove(it) }
-        val missing = wanted.filter { it.key !in monochromes && it.key !in noMonochrome }
+        (monochromes.keys - themed).forEach {
+            monochromes.remove(it)
+            fromPack -= it
+        }
+        val missing = wanted.filter { it.key in stale || (it.key !in monochromes && it.key !in noMonochrome) }
         if (missing.isEmpty()) return
-        val rendered = withContext(Dispatchers.Default) {
+        val packName = iconPack
+        val generation = packGeneration
+        val cachedPack = loadedPack
+        val packages = apps.mapTo(HashSet()) { it.pkg }
+        val (rendered, pack) = withContext(Dispatchers.Default) {
             val density = density
             val sizePx = iconPx
-            missing.map { app ->
-                val info = launcherApps.resolveActivity(Intent(Intent.ACTION_MAIN).setComponent(app.component), app.user)
-                app.key to info?.let { IconRenderer.renderMonochrome(iconOf(it, density), sizePx) }
+            val pack = lazy {
+                packName?.let { name ->
+                    cachedPack?.takeIf { it.pack == name && it.covers(packages) } ?: ThemedIconPack.load(context, name, packages)
+                }
             }
+            val rendered = missing.map { app ->
+                val info = launcherApps.resolveActivity(Intent(Intent.ACTION_MAIN).setComponent(app.component), app.user)
+                val native = info?.let { IconRenderer.renderMonochrome(iconOf(it, density), sizePx) }
+                val glyph = if (info != null && native == null) {
+                    pack.value?.glyph(app.pkg, density)?.let { IconRenderer.renderGlyph(it, sizePx) }
+                } else {
+                    null
+                }
+                Triple(app.key, native ?: glyph, glyph != null)
+            }
+            rendered to if (pack.isInitialized()) pack.value else cachedPack
         }
-        rendered.forEach { (key, bitmap) -> if (bitmap != null) monochromes[key] = bitmap else noMonochrome += key }
+        if (generation != packGeneration) return
+        loadedPack = pack
+        rendered.forEach { (key, bitmap, packed) ->
+            if (bitmap != null) {
+                monochromes[key] = bitmap
+                noMonochrome -= key
+            } else {
+                monochromes.remove(key)
+                noMonochrome += key
+            }
+            if (packed) fromPack += key else fromPack -= key
+            stale -= key
+        }
     }
 
     fun resetSettings() {
@@ -267,10 +321,11 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         )
     }
 
-    private fun changed(packageName: String) {
+    private fun changed(packageName: String, user: UserHandle) {
         icons.keys.removeAll { it.startsWith("$packageName/") }
-        monochromes.keys.filter { it.startsWith("$packageName/") }.forEach { monochromes.remove(it) }
+        stale += monochromes.keys.filter { it.startsWith("$packageName/") }
         noMonochrome.removeAll { it.startsWith("$packageName/") }
+        if (packageName == iconPack && user == me) packStale = true
         reload()
     }
 
@@ -292,9 +347,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     private val callback = object : LauncherApps.Callback() {
-        override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(packageName)
-        override fun onPackageAdded(packageName: String, user: UserHandle) = changed(packageName)
-        override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName)
+        override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(packageName, user)
+        override fun onPackageAdded(packageName: String, user: UserHandle) = changed(packageName, user)
+        override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName, user)
         override fun onPackagesAvailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = reload()
         override fun onPackagesUnavailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = reload()
     }
@@ -328,7 +383,7 @@ object IconRenderer {
             canvas.drawColor(Color.WHITE)
             val inset = (size * LEGACY_INSET).toInt()
             icon.setBounds(inset, inset, size - inset, size - inset)
-            icon.draw(canvas)
+            canvas.drawBitmap(icon.fitted(size, 1 - 2 * LEGACY_INSET), 0f, 0f, null)
         }
         val outside = squircle(size.toFloat()).apply { fillType = Path.FillType.INVERSE_WINDING }
         canvas.drawPath(outside, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
@@ -341,7 +396,7 @@ object IconRenderer {
         val bitmap = createBitmap(size, size)
         badged.setBounds(0, 0, size, size)
         badged.draw(Canvas(bitmap))
-        return Badge(BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP), bitmap.discBounds())
+        return Badge(BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP), bitmap.visibleBounds())
     }
 
     // Android's badge is a disc with a soft shadow. Only the disc is drawn, so the notch stays crisp.
@@ -354,7 +409,7 @@ object IconRenderer {
         canvas.drawOval(disc, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = badge.image })
     }
 
-    private fun Bitmap.discBounds(): RectF? {
+    private fun Bitmap.visibleBounds(): RectF? {
         val pixels = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
         var left = width
         var top = height
@@ -372,16 +427,37 @@ object IconRenderer {
 
     fun renderMonochrome(icon: Drawable, size: Int): ImageBitmap? {
         val mono = (icon as? AdaptiveIconDrawable)?.monochrome ?: return null
-        val bitmap = createBitmap(size, size)
-        val canvas = Canvas(bitmap)
         val outset = (size * AdaptiveIconDrawable.getExtraInsetFraction()).toInt()
-        mono.setBounds(-outset, -outset, size + outset, size + outset)
-        mono.draw(canvas)
-        canvas.drawColor(Color.WHITE, PorterDuff.Mode.SRC_IN)
+        return tinted(mono, size, -outset)
+    }
+
+    fun renderGlyph(glyph: Drawable, size: Int): ImageBitmap = tinted(glyph, size, (size * GLYPH_INSET).toInt())
+
+    private fun tinted(drawable: Drawable, size: Int, inset: Int): ImageBitmap {
+        drawable.setBounds(inset, inset, size - inset, size - inset)
+        val bitmap = drawable.fitted(size, GLYPH_SPAN)
+        Canvas(bitmap).drawColor(Color.WHITE, PorterDuff.Mode.SRC_IN)
         return bitmap.toGpu()
     }
 
+    private fun Drawable.fitted(size: Int, span: Float): Bitmap {
+        val bitmap = createBitmap(size, size)
+        val canvas = Canvas(bitmap)
+        draw(canvas)
+        val shown = bitmap.visibleBounds() ?: return bitmap
+        if (shown.left <= 0 || shown.top <= 0 || shown.right >= size || shown.bottom >= size) return bitmap
+        val scale = size * span / maxOf(shown.width(), shown.height())
+        bitmap.eraseColor(Color.TRANSPARENT)
+        canvas.translate(size / 2f, size / 2f)
+        canvas.scale(scale, scale)
+        canvas.translate(-shown.centerX(), -shown.centerY())
+        draw(canvas)
+        return bitmap
+    }
+
     private const val LEGACY_INSET = 0.17f
+    private const val GLYPH_INSET = 0.2f
+    private const val GLYPH_SPAN = 0.6f
     private const val HALF_ALPHA = 0x80
 }
 

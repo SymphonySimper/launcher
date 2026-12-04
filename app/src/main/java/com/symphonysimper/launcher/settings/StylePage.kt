@@ -57,11 +57,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.DEFAULT_SCALE
+import com.symphonysimper.launcher.LAWNICONS_URL
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
+import com.symphonysimper.launcher.launch
+import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.AppLabel
 import com.symphonysimper.launcher.ui.AppLabelGap
@@ -100,11 +104,24 @@ internal fun StylePage(resumes: Int, onBack: () -> Unit, openWallpaper: () -> Un
             Colors(seeds)
             Spacer(Modifier.height(12.dp))
             Group {
-                SwitchRow(0, 2, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
-                SwitchRow(1, 2, Ic.apps, stringResource(R.string.themed_drawer), prefs.themedDrawer, { prefs.themedDrawer = it })
+                val themed = prefs.themedDock || prefs.themedDrawer
+                val rows = if (themed) 3 else 2
+                SwitchRow(0, rows, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
+                SwitchRow(1, rows, Ic.apps, stringResource(R.string.themed_drawer), prefs.themedDrawer, { prefs.themedDrawer = it })
+                if (themed) Lawnicons()
             }
             LayoutSize()
         }
+    }
+}
+
+@Composable
+private fun Lawnicons() {
+    val context = LocalContext.current
+    val apps = LauncherApp.instance.apps
+    val installed = stringResource(R.string.installed).takeIf { apps.iconPack != null }
+    NavRow(2, 3, { BadgeLead(Ic.lawnicons, installed) }, stringResource(R.string.lawnicons), stringResource(R.string.lawnicons_about), Ic.openInNew) {
+        apps.ofPackage(apps.iconPack)?.let { context.launch(it) } ?: context.openUrl(LAWNICONS_URL.toUri())
     }
 }
 

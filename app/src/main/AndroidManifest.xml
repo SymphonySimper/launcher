@@ -28,6 +28,9 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <intent>
+            <action android:name="app.lawnchair.icons.THEMED_ICON" />
+        </intent>
         <package android:name="com.whatsapp" />
         <package android:name="com.android.vending" />
     </queries>
