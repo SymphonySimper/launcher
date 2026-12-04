@@ -47,7 +47,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.R
@@ -198,10 +197,10 @@ private fun Swatch(name: String, selected: Boolean, pieces: () -> List<Color>, o
 }
 
 @Composable
-internal fun SwatchLead(seed: Int?, size: Dp) {
+internal fun SwatchLead(seed: Int?) {
     val fallback = MaterialTheme.colorScheme.primary
     val pieces = remember(seed, fallback) { seedSwatch(seed ?: fallback.toArgb()) }
-    Spacer(Modifier.size(size).drawBehind { drawSwatch(pieces, this.size.minDimension / 2) })
+    Spacer(Modifier.size(Sizes.RowLead).drawBehind { drawSwatch(pieces, size.minDimension / 2) })
 }
 
 private fun DrawScope.drawSwatch(pieces: List<Color>, radius: Float) {

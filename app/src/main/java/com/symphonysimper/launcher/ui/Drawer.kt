@@ -371,7 +371,7 @@ private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
 private val CellShape = RoundedCornerShape(20.dp)
 
 @Composable
-private fun AppCell(app: App, modifier: Modifier = Modifier, highlight: Boolean = false) {
+private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
     val context = LocalContext.current
     val source = rememberLaunchSource()
     val menu = rememberIconMenu()

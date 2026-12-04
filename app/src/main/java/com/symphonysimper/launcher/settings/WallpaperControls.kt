@@ -19,7 +19,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -41,16 +40,15 @@ internal fun RoundButton(
     label: String,
     size: Dp,
     modifier: Modifier = Modifier,
-    shape: Shape = CircleShape,
     containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     onClick: () -> Unit,
 ) {
     FilledIconButton(
         onClick = onClick,
-        shape = shape,
+        shape = CircleShape,
         colors = IconButtonDefaults.filledIconButtonColors(containerColor = containerColor, contentColor = contentColor),
-        modifier = modifier.size(size).shadow(FloatShadow, shape),
+        modifier = modifier.size(size).shadow(FloatShadow, CircleShape),
     ) { Icon(icon, label, Modifier.size(Sizes.Icon)) }
 }
 

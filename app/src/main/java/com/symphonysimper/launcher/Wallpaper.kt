@@ -254,7 +254,8 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
     // finished file. It's already screen sized, so the system has nothing to crop. Android 13
     // fails to apply a crop that's a fraction of a pixel narrower than the screen.
     private fun Bitmap.setAs(which: Int): Int {
-        val image = save(Bitmap.CompressFormat.JPEG, PhotoQuality)
+        val image = File(context.cacheDir, "wallpaper_set")
+        image.outputStream().use { compress(Bitmap.CompressFormat.JPEG, PhotoQuality, it) }
         val id = try {
             image.inputStream().use { manager.setStream(it, null, true, which) }
         } finally {
@@ -262,12 +263,6 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         }
         check(id > 0)
         return id
-    }
-
-    private fun Bitmap.save(format: Bitmap.CompressFormat, quality: Int): File {
-        val file = File(context.cacheDir, "wallpaper_set")
-        file.outputStream().use { compress(format, quality, it) }
-        return file
     }
 
     @SuppressLint("SoftwareBitmap")

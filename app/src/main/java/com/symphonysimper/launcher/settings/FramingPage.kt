@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -103,7 +102,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
             Spacer(Modifier.weight(1f))
             if (resettable) {
                 val use = if (local.fallback(place)?.screen == place.screen) R.string.use_light else R.string.use_home
-                FloatPill(Ic.undo, stringResource(use), CircleShape, Modifier.height(Sizes.MinTouch)) {
+                FloatPill(Ic.undo, stringResource(use), Modifier.height(Sizes.MinTouch)) {
                     local = local.withoutOwn(place)
                     framing.value = local.framing(place)
                 }
@@ -125,7 +124,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
             Chip(stringResource(hint), Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FloatPill(Ic.image, stringResource(R.string.change), CircleShape, Modifier.weight(1f).height(Sizes.ControlLarge)) {
+                FloatPill(Ic.image, stringResource(R.string.change), Modifier.weight(1f).height(Sizes.ControlLarge)) {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
                 RoundButton(
@@ -161,16 +160,15 @@ private fun Chip(text: String, modifier: Modifier = Modifier) {
 private fun FloatPill(
     icon: ImageVector,
     text: String,
-    shape: Shape,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
-        shape = shape,
+        shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceBright, contentColor = MaterialTheme.colorScheme.onSurface),
         contentPadding = PaddingValues(horizontal = 16.dp),
-        modifier = modifier.shadow(FloatShadow, shape),
+        modifier = modifier.shadow(FloatShadow, CircleShape),
     ) { IconLabel(icon, text) }
 }
 

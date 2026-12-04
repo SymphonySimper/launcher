@@ -114,7 +114,7 @@ internal fun StylePage(session: ThemeSession, onBack: () -> Unit, openFraming: (
                     onClick = { picking = true },
                     shapes = ListItemDefaults.segmentedShapes(0, rows),
                     colors = itemColors,
-                    leadingContent = { SwatchLead(theme.seed(mode).takeIf { wallpaper.ours } ?: look.seed, Sizes.RowLead) },
+                    leadingContent = { SwatchLead(theme.seed(mode).takeIf { wallpaper.ours } ?: look.seed) },
                     trailingContent = { Icon(Ic.chevron, null) },
                 ) { Text(stringResource(R.string.color)) }
                 SwitchRow(1, rows, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
