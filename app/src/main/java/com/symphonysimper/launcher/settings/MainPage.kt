@@ -52,7 +52,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { context.writeStream(uri) }.use { backup.save(it) } }
                 .onSuccess { notify(R.string.backup_saved) }
-                .onFailure { notify(R.string.save_failed) }
+                .onFailure { notify(R.string.save_failed, failed = true) }
         }
     }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -60,7 +60,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { context.readStream(uri) }.use { backup.restore(it) } }
                 .onSuccess { notify(R.string.backup_restored) }
-                .onFailure { notify(R.string.not_a_backup) }
+                .onFailure { notify(R.string.not_a_backup, failed = true) }
         }
     }
 

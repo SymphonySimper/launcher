@@ -67,7 +67,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
         uri ?: return@rememberLauncherForActivityResult
         val stamp = local.nextStamp()
         session.storePicture(stamp, uri) { stored ->
-            if (!stored) return@storePicture notify(R.string.image_failed)
+            if (!stored) return@storePicture notify(R.string.image_failed, failed = true)
             local = local.withPicture(place, stamp)
             framing.value = Framing()
         }
@@ -109,33 +109,34 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
             }
         }
 
-        Column(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(start = 12.dp, end = 12.dp, bottom = Sizes.ThumbLift),
-        ) {
-            val borrowed = !local.owns(place) && !local.hasOwn(place) && !moved
-            val hint = when {
-                !borrowed -> R.string.framing_hint
-                local.fallback(place)?.screen == place.screen -> R.string.same_as_light
-                else -> R.string.same_as_home
-            }
-            Chip(stringResource(hint), Modifier.align(Alignment.CenterHorizontally))
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FloatPill(Ic.image, stringResource(R.string.change), Modifier.weight(1f).height(Sizes.ControlLarge)) {
-                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        SnackbarAnchor(Modifier.align(Alignment.BottomCenter)) {
+            Column(
+                Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(start = 12.dp, end = 12.dp, bottom = Sizes.ThumbLift),
+            ) {
+                val borrowed = !local.owns(place) && !local.hasOwn(place) && !moved
+                val hint = when {
+                    !borrowed -> R.string.framing_hint
+                    local.fallback(place)?.screen == place.screen -> R.string.same_as_light
+                    else -> R.string.same_as_home
                 }
-                RoundButton(
-                    Ic.check,
-                    stringResource(R.string.done),
-                    size = Sizes.ControlLarge,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ) {
-                    val now = framing.value
-                    onDone(if (now == local.framing(place)) local else local.withFraming(place, now))
+                Chip(stringResource(hint), Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FloatPill(Ic.image, stringResource(R.string.change), Modifier.weight(1f).height(Sizes.ControlLarge)) {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                    RoundButton(
+                        Ic.check,
+                        stringResource(R.string.done),
+                        size = Sizes.ControlLarge,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                        val now = framing.value
+                        onDone(if (now == local.framing(place)) local else local.withFraming(place, now))
+                    }
                 }
             }
         }

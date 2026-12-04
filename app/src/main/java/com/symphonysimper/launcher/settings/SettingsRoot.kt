@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.TwoRowsTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
@@ -29,12 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -51,11 +50,8 @@ import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.pageBackground
-import kotlinx.coroutines.launch
 
 internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Size(Main), Style(Main), Framing(Style) }
-
-internal val LocalNotify = staticCompositionLocalOf<(Int) -> Unit> { {} }
 
 @Composable
 internal fun SettingsRoot(resumes: Int, start: Page) {
@@ -73,13 +69,9 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
-    val notify: (Int) -> Unit = { message ->
-        scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(resources.getString(message))
-        }
-    }
-    CompositionLocalProvider(LocalNotify provides notify) {
+    val notify = remember(scope, resources) { Notify(scope, snackbar, resources) }
+    val lift = remember { mutableIntStateOf(0) }
+    CompositionLocalProvider(LocalNotify provides notify, LocalSnackbarLift provides lift) {
         Box(Modifier.fillMaxSize()) {
             AnimatedContent(page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "page") {
                 when (it) {
@@ -103,10 +95,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     }
                 }
             }
-            SnackbarHost(
-                snackbar,
-                Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
-            )
+            NoticeHost(snackbar, lift.intValue, Modifier.align(Alignment.BottomCenter))
         }
     }
 }
@@ -149,7 +138,7 @@ internal fun PageScaffold(
                 scrollBehavior = scroll,
             )
             Column(Modifier.weight(1f), content = content)
-            bottom?.invoke()
+            if (bottom != null) SnackbarAnchor(content = bottom)
         }
     }
 }

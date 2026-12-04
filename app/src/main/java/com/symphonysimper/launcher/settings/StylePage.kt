@@ -44,7 +44,7 @@ internal fun StylePage(session: ThemeSession, onBack: () -> Unit, openFraming: (
     var picking by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        session.pickFirst(uri, onReady = openFraming, onFailed = { notify(R.string.image_failed) })
+        session.pickFirst(uri, onReady = openFraming, onFailed = { notify(R.string.image_failed, failed = true) })
     }
     PageScaffold(
         stringResource(R.string.wallpaper_style),
