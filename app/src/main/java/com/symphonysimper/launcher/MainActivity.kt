@@ -6,6 +6,7 @@ import android.util.Base64
 import android.view.MotionEvent
 import java.io.FileDescriptor
 import java.io.PrintWriter
+import org.json.JSONObject
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -147,8 +148,8 @@ class MainActivity : ComponentActivity() {
     override fun dump(prefix: String, fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
         val prefs = LauncherApp.instance.prefs
         when (args?.firstOrNull()) {
-            "export-settings" -> writer.println(prefs.toJson())
-            "import-settings" -> runCatching { prefs.fromJson(String(Base64.decode(args.getOrNull(1), Base64.DEFAULT))) }
+            "export-settings" -> writer.println(prefs.toJson().pretty())
+            "import-settings" -> runCatching { prefs.fromJson(JSONObject(String(Base64.decode(args.getOrNull(1), Base64.DEFAULT)))) }
                 .onSuccess { writer.println("Settings restored") }
                 .onFailure { writer.println("That isn't a launcher backup: ${it.message}") }
             else -> super.dump(prefix, fd, writer, args)

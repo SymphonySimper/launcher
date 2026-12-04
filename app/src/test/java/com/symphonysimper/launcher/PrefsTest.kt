@@ -1,13 +1,13 @@
 package com.symphonysimper.launcher
 
 import android.content.SharedPreferences
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class PrefsTest {
-    private var backups = 0
-    private fun prefs() = Prefs(FakePreferences()) { backups++ }
+    private fun prefs() = Prefs(FakePreferences())
 
     @Test fun roundTrip() {
         val from = prefs().apply {
@@ -23,10 +23,11 @@ class PrefsTest {
             customUrl = "https://example.com/?q=%s"
             portraitOnly = false
             haptics = true
+            layoutScale = 0.85f
             theme = theme.withLook(Mode.Dark, Look(seed = 0xFF1B6EF3.toInt(), themedDock = false, themedDrawer = true))
         }
         val to = prefs()
-        to.fromJson(from.toJson())
+        to.fromJson(JSONObject(from.toJson().pretty()))
         assertEquals(from.dock, to.dock)
         assertEquals(from.hidden, to.hidden)
         assertEquals(from.searchOnly, to.searchOnly)
@@ -39,13 +40,14 @@ class PrefsTest {
         assertEquals(from.customUrl, to.customUrl)
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.haptics, to.haptics)
+        assertEquals(from.layoutScale, to.layoutScale)
         assertEquals(from.theme.looks, to.theme.looks)
         assertEquals(true, to.initialized)
     }
 
     @Test fun hiddenWinsOverSearchOnly() {
         val prefs = prefs()
-        prefs.fromJson("""{"version": 1, "hiddenApps": ["a/.A"], "searchOnlyApps": ["a/.A", "b/.B"]}""")
+        prefs.fromJson(JSONObject("""{"version": 1, "hiddenApps": ["a/.A"], "searchOnlyApps": ["a/.A", "b/.B"]}"""))
         assertEquals(setOf("b/.B"), prefs.searchOnly)
     }
 
@@ -64,22 +66,22 @@ class PrefsTest {
     @Test fun systemColorRoundTrips() {
         val from = prefs()
         val to = prefs().apply { theme = theme.withLook(Mode.Light, Look(seed = 0xFF1B6EF3.toInt())) }
-        to.fromJson(from.toJson())
+        to.fromJson(JSONObject(from.toJson().pretty()))
         assertEquals(null, to.theme.look(Mode.Light).seed)
     }
 
     @Test fun backupWithoutLooksKeepsThem() {
         val prefs = prefs().apply { theme = theme.withLook(Mode.Light, Look(seed = 0xFF1B6EF3.toInt())) }
-        prefs.fromJson("""{"version": 1}""")
+        prefs.fromJson(JSONObject("""{"version": 1}"""))
         assertEquals(0xFF1B6EF3.toInt(), prefs.theme.look(Mode.Light).seed)
     }
 
     @Test fun oldBackupLooksApplyToBothModes() {
         val prefs = prefs()
-        prefs.fromJson("""{"version": 1, "themedIcons": {"dock": false, "drawer": true}, "color": "#1B6EF3"}""")
+        prefs.fromJson(JSONObject("""{"version": 1, "themedIcons": {"dock": false, "drawer": true}, "color": "#1B6EF3"}"""))
         val look = Look(seed = 0xFF1B6EF3.toInt(), themedDock = false, themedDrawer = true)
         assertEquals(mapOf(Mode.Light to look, Mode.Dark to look), prefs.theme.looks)
-        prefs.fromJson("""{"version": 1, "color": "system"}""")
+        prefs.fromJson(JSONObject("""{"version": 1, "color": "system"}"""))
         assertEquals(null, prefs.theme.look(Mode.Dark).seed)
     }
 
@@ -90,20 +92,14 @@ class PrefsTest {
         assertEquals(Look(), prefs.theme.look(Mode.Light))
     }
 
-    @Test fun rejectsUnknownVersion() {
-        assertThrows(IllegalArgumentException::class.java) { prefs().fromJson("""{"version": 2}""") }
+    @Test fun scaleStaysInRange() {
+        val prefs = prefs()
+        prefs.fromJson(JSONObject("""{"version": 1, "layoutScale": 3}"""))
+        assertEquals(MAX_SCALE, prefs.layoutScale)
     }
 
-    @Test fun onlyBackedUpSettingsAskForBackup() {
-        val prefs = prefs()
-        prefs.recordLaunch("a/.A")
-        prefs.home.id = 3
-        prefs.clockPlace = "x"
-        assertEquals(0, backups)
-        prefs.badges = false
-        assertEquals(1, backups)
-        prefs.badges = false
-        assertEquals(1, backups)
+    @Test fun rejectsUnknownVersion() {
+        assertThrows(IllegalArgumentException::class.java) { prefs().fromJson(JSONObject("""{"version": 2}""")) }
     }
 
     @Test fun launchesKeepTheNewestFirst() {

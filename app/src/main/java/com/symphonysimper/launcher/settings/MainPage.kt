@@ -1,6 +1,5 @@
 package com.symphonysimper.launcher.settings
 
-import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -9,11 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import com.symphonysimper.launcher.Backup
 import com.symphonysimper.launcher.GITHUB_URL
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PLAY_STORE
@@ -50,21 +46,20 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val access = rememberAccess(resumes)
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     val version = remember { context.versionName }
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    val backup = remember { Backup(LauncherApp.instance) }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BackupType)) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        val json = prefs.toJson()
         scope.launch {
-            withContext(Dispatchers.IO) { runCatching { context.writeStream(uri).use { it.write(json.toByteArray()) } } }
-                .onSuccess { notify(R.string.settings_saved) }
+            runCatching { withContext(Dispatchers.IO) { context.writeStream(uri) }.use { backup.save(it) } }
+                .onSuccess { notify(R.string.backup_saved) }
                 .onFailure { notify(R.string.save_failed) }
         }
     }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
-            withContext(Dispatchers.IO) { runCatching { context.readStream(uri).use { it.reader().readText() } } }
-                .mapCatching(prefs::fromJson)
-                .onSuccess { notify(R.string.settings_restored) }
+            runCatching { withContext(Dispatchers.IO) { context.readStream(uri) }.use { backup.restore(it) } }
+                .onSuccess { notify(R.string.backup_restored) }
                 .onFailure { notify(R.string.not_a_backup) }
         }
     }
@@ -100,9 +95,8 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 StayAwakeTileRow(0, 1)
             }
             Group(stringResource(R.string.backup)) {
-                GoogleBackupRow(resumes, 0, 3)
-                NavRow(1, 3, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.json") }
-                NavRow(2, 3, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+                NavRow(0, 2, Ic.download, stringResource(R.string.back_up_settings), stringResource(R.string.back_up_about)) { export.launch("launcher-backup.zip") }
+                NavRow(1, 2, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(BackupTypes) }
             }
             Group(stringResource(R.string.about)) {
                 NavRow(0, 4, Ic.info, stringResource(R.string.version), version, trailing = Ic.copy) { context.copy(version) }
@@ -128,33 +122,5 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     }
 }
 
-@Composable
-private fun GoogleBackupRow(resumes: Int, i: Int, n: Int) {
-    val prefs = LauncherApp.instance.prefs
-    val current by remember { derivedStateOf { prefs.backupHash() } }
-    val at = prefs.backedUpAt
-    val now = remember(resumes, at) { System.currentTimeMillis() }
-    val upToDate = at != 0L && prefs.backedUpHash == current
-    val title = when {
-        upToDate -> R.string.backed_up
-        at == 0L -> R.string.not_backed_up
-        else -> R.string.changes_waiting
-    }
-    val about = if (upToDate) {
-        val ago = if (now - at < DateUtils.MINUTE_IN_MILLIS) {
-            stringResource(R.string.just_now)
-        } else {
-            DateUtils.getRelativeTimeSpanString(at, now, DateUtils.MINUTE_IN_MILLIS).toString()
-        }
-        stringResource(R.string.last_backup, ago)
-    } else {
-        stringResource(R.string.backs_up_while_charging)
-    }
-    SegmentedListItem(
-        shapes = ListItemDefaults.segmentedShapes(i, n),
-        colors = itemColors,
-        leadingContent = { Lead(if (upToDate) Ic.cloudDone else Ic.cloudUpload) },
-        supportingContent = { Text(about) },
-    ) { Title(stringResource(title)) }
-}
-
+private const val BackupType = "application/zip"
+private val BackupTypes = arrayOf(BackupType, "application/json", "text/plain", "application/octet-stream")

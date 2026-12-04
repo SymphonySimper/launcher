@@ -3,9 +3,7 @@ package com.symphonysimper.launcher.settings
 import android.app.StatusBarManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -79,9 +77,6 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val activity = LocalActivity.current
     val access = rememberAccess(resumes)
-    @Composable
-    fun about(wanted: Boolean, allowed: Boolean, @StringRes usual: Int) =
-        stringResource(if (prefs.restoredFromAccount && wanted && !allowed) R.string.allow_on_phone else usual)
     val leave: () -> Unit = {
         welcomeWaitsForHome = false
         activity?.finish()
@@ -106,17 +101,6 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             )
-            if (prefs.restoredFromAccount) {
-                Group {
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(0, 1),
-                        colors = itemColors,
-                        leadingContent = { Lead(Ic.cloudDone) },
-                        supportingContent = { Text(stringResource(R.string.restored_from_account)) },
-                    ) { Title(stringResource(R.string.settings_restored)) }
-                }
-                Spacer(Modifier.height(12.dp))
-            }
             Group {
                 SetupRow(0, 5, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
                     welcomeWaitsForHome = true
@@ -124,12 +108,12 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                 }
                 SetupRow(
                     1, 5, Ic.person, stringResource(R.string.contacts_in_search),
-                    about(prefs.contacts, access.contacts, R.string.contacts_about),
+                    stringResource(R.string.contacts_about),
                     access.contactsOn, access.askContacts,
                 )
                 SetupRow(
                     2, 5, Ic.bell, stringResource(R.string.notification_badges),
-                    about(prefs.badges, access.badges, R.string.badges_about),
+                    stringResource(R.string.badges_about),
                     access.badgesOn,
                 ) {
                     prefs.badges = true

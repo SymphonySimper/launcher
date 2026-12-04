@@ -68,10 +68,6 @@ restore file="launcher-settings.json":
     @sleep 1
     adb shell dumpsys activity {{home}} import-settings "$(base64 -w0 {{file}})"
 
-# Back up the dev build to the Google account now, instead of waiting for the phone to charge
-cloud-backup:
-    adb shell bmgr backupnow {{dev_package}}
-
 # Show the dev build's memory and frame stats
 stats:
     adb shell dumpsys meminfo {{dev_package}} | sed -n '/App Summary/,/TOTAL SWAP/p'

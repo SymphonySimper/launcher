@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.DEFAULT_SCALE
+import com.symphonysimper.launcher.MAX_SCALE
+import com.symphonysimper.launcher.MIN_SCALE
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.AppIcon
@@ -133,7 +135,7 @@ private fun LayoutSize() {
     val prefs = LauncherApp.instance.prefs
     val repo = LauncherApp.instance.apps
     val chosen = prefs.layoutScale
-    val state = remember { SliderState(chosen, steps = ScaleSteps, trackRange = MinScale..MaxScale) }
+    val state = remember { SliderState(chosen, steps = ScaleSteps, trackRange = MIN_SCALE..MAX_SCALE) }
     LaunchedEffect(chosen) { if (!state.isDragging) state.value = chosen }
     val shown = animateFloatAsState(state.value, MaterialTheme.motionScheme.fastSpatialSpec())
     val apps = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find).ifEmpty { repo.all }.take(PreviewApps) }
@@ -144,13 +146,13 @@ private fun LayoutSize() {
                 .background(MaterialTheme.colorScheme.surfaceBright, ListItemDefaults.segmentedShapes(0, 1).shape)
                 .padding(8.dp),
         ) {
-            Scaled(MaxScale) {
+            Scaled(MAX_SCALE) {
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .padding(vertical = 12.dp)
                         .graphicsLayer {
-                            scaleX = shown.value / MaxScale
+                            scaleX = shown.value / MAX_SCALE
                             scaleY = scaleX
                         },
                     horizontalArrangement = Arrangement.SpaceAround,
@@ -201,12 +203,10 @@ private fun PreviewCell(app: App, themed: Boolean, modifier: Modifier) {
     }
 }
 
-private const val MinScale = 0.75f
-private const val MaxScale = 1.1f
 private const val ScaleStepsPerUnit = 20f
 private const val ScaleSteps = 6
 private const val DefaultPercent = 100
-private const val DefaultFraction = (DEFAULT_SCALE - MinScale) / (MaxScale - MinScale)
+private const val DefaultFraction = (DEFAULT_SCALE - MIN_SCALE) / (MAX_SCALE - MIN_SCALE)
 private val DefaultMarkHeight = 10.dp
 private val DefaultMarkWidth = 3.dp
 private val TickSize = 4.dp

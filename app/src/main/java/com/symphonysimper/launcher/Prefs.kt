@@ -5,8 +5,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
-import com.symphonysimper.launcher.Storage.BackedUp
-import com.symphonysimper.launcher.Storage.Local
 import java.io.Serializable
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -17,30 +15,32 @@ const val CENTERED = 0.5f
 const val MIN_ZOOM = 1f
 const val MAX_ZOOM = 4f
 const val DEFAULT_SCALE = 1f
+const val MIN_SCALE = 0.75f
+const val MAX_SCALE = 1.1f
 private const val MAX_LAUNCHES = 100
 private const val DEFAULT_ENGINE = "google"
+
+// org.json escapes "/" which makes component names hard to read.
+fun JSONObject.pretty(): String = toString(2).replace("\\/", "/")
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
 data class Framing(val x: Float = CENTERED, val y: Float = CENTERED, val zoom: Float = MIN_ZOOM) : Serializable
 
-private enum class Storage { Local, BackedUp }
-
-class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) {
+class Prefs(val sp: SharedPreferences) {
 
     var initialized by bool("initialized", false)
     var welcomed by bool("welcomed", initialized)
-    var restoredFromAccount by bool("restored_from_account", false)
-    var dock by stringList("dock", BackedUp)
-    var hidden by stringSet("hidden", BackedUp)
-    var searchOnly by stringSet("search_only", BackedUp)
-    var badges by bool("badges", true, BackedUp)
-    var contacts by bool("contacts", false, BackedUp)
-    var contactWhatsApp by bool("contact_whatsapp", true, BackedUp)
-    var contactMessage by bool("contact_message", false, BackedUp)
-    var contactCall by bool("contact_call", true, BackedUp)
-    var engine by string("engine", DEFAULT_ENGINE, BackedUp)
-    var customUrl by string("custom_url", "", BackedUp)
+    var dock by stringList("dock")
+    var hidden by stringSet("hidden")
+    var searchOnly by stringSet("search_only")
+    var badges by bool("badges", true)
+    var contacts by bool("contacts", false)
+    var contactWhatsApp by bool("contact_whatsapp", true)
+    var contactMessage by bool("contact_message", false)
+    var contactCall by bool("contact_call", true)
+    var engine by string("engine", DEFAULT_ENGINE)
+    var customUrl by string("custom_url", "")
     val home = ScreenWallpaper("wallpaper")
     val lock = ScreenWallpaper("lock_wallpaper")
     var theme by theme("theme")
@@ -56,45 +56,37 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var stayAwakeTileOffered by bool("stay_awake_tile_offered", false)
     var stayAwakeTileAdded by bool("stay_awake_tile_added", false)
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
-    var portraitOnly by bool("portrait_only", true, BackedUp)
-    var haptics by bool("haptics", false, BackedUp)
-    var launches by stringList("launches", Local)
+    var portraitOnly by bool("portrait_only", true)
+    var haptics by bool("haptics", false)
+    var launches by stringList("launches")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
-    var backedUpAt by long("backed_up_at", 0L)
-    var backedUpHash by int("backed_up_hash", 0)
 
     init {
         if (!sp.contains("welcomed")) sp.edit { putBoolean("welcomed", welcomed) }
     }
 
-    fun toJson(): String {
-        val json = JSONObject()
-            .put("version", 1)
-            .put("dock", JSONArray(dock))
-            .put("hiddenApps", JSONArray(hidden.sorted()))
-            .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
-            .put("notificationBadges", badges)
-            .put("portraitOnly", portraitOnly)
-            .put("haptics", haptics)
-            .put("looks", theme.looksJson())
-            .put(
-                "search",
-                JSONObject()
-                    .put("engine", engine)
-                    .put("customUrl", customUrl)
-                    .put("contacts", contacts)
-                    .put("contactWhatsApp", contactWhatsApp)
-                    .put("contactMessage", contactMessage)
-                    .put("contactCall", contactCall),
-            )
-        // org.json escapes "/" which makes component names hard to read.
-        return json.toString(2).replace("\\/", "/")
-    }
+    fun toJson(): JSONObject = JSONObject()
+        .put("version", 1)
+        .put("dock", JSONArray(dock))
+        .put("hiddenApps", JSONArray(hidden.sorted()))
+        .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
+        .put("notificationBadges", badges)
+        .put("portraitOnly", portraitOnly)
+        .put("haptics", haptics)
+        .put("layoutScale", layoutScale.toBigDecimal())
+        .put("looks", theme.looksJson())
+        .put(
+            "search",
+            JSONObject()
+                .put("engine", engine)
+                .put("customUrl", customUrl)
+                .put("contacts", contacts)
+                .put("contactWhatsApp", contactWhatsApp)
+                .put("contactMessage", contactMessage)
+                .put("contactCall", contactCall),
+        )
 
-    fun backupHash() = toJson().toByteArray().contentHashCode()
-
-    fun fromJson(text: String) {
-        val json = JSONObject(text)
+    fun fromJson(json: JSONObject) {
         require(json.optInt("version") == 1) { "Unknown backup version" }
         json.optJSONArray("dock")?.let { dock = it.strings().take(MAX_DOCK) }
         json.optJSONArray("hiddenApps")?.let { hidden = it.strings().toSet() }
@@ -103,6 +95,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         if (json.has("notificationBadges")) badges = json.getBoolean("notificationBadges")
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         if (json.has("haptics")) haptics = json.getBoolean("haptics")
+        json.optDouble("layoutScale").takeIf { it.isFinite() }?.let { layoutScale = it.toFloat().coerceIn(MIN_SCALE, MAX_SCALE) }
         oldLook(json)?.let { look -> theme = theme.copy(looks = Mode.entries.associateWith { look }) }
         json.optJSONObject("looks")?.let { theme = theme.copy(looks = Theme.looksFrom(it)) }
         json.optJSONObject("search")?.let { s ->
@@ -180,36 +173,32 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
 
     private fun JSONArray.strings() = List(length()) { getString(it) }
 
-    private fun bool(key: String, default: Boolean, storage: Storage = Local) =
-        pref(storage, sp.getBoolean(key, default)) { putBoolean(key, it) }
+    private fun bool(key: String, default: Boolean) =
+        pref(sp.getBoolean(key, default)) { putBoolean(key, it) }
 
     private fun int(key: String, default: Int) =
-        pref(Local, sp.getInt(key, default)) { putInt(key, it) }
-
-    private fun long(key: String, default: Long) =
-        pref(Local, sp.getLong(key, default)) { putLong(key, it) }
+        pref(sp.getInt(key, default)) { putInt(key, it) }
 
     private fun float(key: String, default: Float) =
-        pref(Local, sp.getFloat(key, default)) { putFloat(key, it) }
+        pref(sp.getFloat(key, default)) { putFloat(key, it) }
 
     private fun theme(key: String) =
-        pref(BackedUp, sp.getString(key, null)?.let { runCatching { Theme.fromJson(JSONObject(it)) }.getOrNull() } ?: Theme()) {
+        pref(sp.getString(key, null)?.let { runCatching { Theme.fromJson(JSONObject(it)) }.getOrNull() } ?: Theme()) {
             putString(key, it.toJson().toString())
         }
 
-    private fun string(key: String, default: String, storage: Storage = Local) =
-        pref(storage, sp.getString(key, default) ?: default) { putString(key, it) }
+    private fun string(key: String, default: String) =
+        pref(sp.getString(key, default) ?: default) { putString(key, it) }
 
-    private fun stringSet(key: String, storage: Storage) =
-        pref(storage, sp.getStringSet(key, null)?.toSet() ?: emptySet()) { putStringSet(key, it) }
+    private fun stringSet(key: String) =
+        pref(sp.getStringSet(key, null)?.toSet() ?: emptySet()) { putStringSet(key, it) }
 
-    private fun stringList(key: String, storage: Storage) =
-        pref(storage, sp.getString(key, null)?.let { JSONArray(it).strings() } ?: emptyList()) {
+    private fun stringList(key: String) =
+        pref(sp.getString(key, null)?.let { JSONArray(it).strings() } ?: emptyList()) {
             putString(key, JSONArray(it).toString())
         }
 
     private fun <T> pref(
-        storage: Storage,
         initial: T,
         write: SharedPreferences.Editor.(T) -> Unit,
     ) = object : ReadWriteProperty<Any?, T> {
@@ -219,7 +208,6 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             if (state.value == value) return
             state.value = value
             sp.edit { write(value) }
-            if (storage == BackedUp) backedUpChanged()
         }
     }
 }
