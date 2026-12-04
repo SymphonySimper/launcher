@@ -72,6 +72,9 @@ android {
     buildFeatures {
         compose = true
     }
+    lint {
+        warningsAsErrors = true
+    }
     sourceSets {
         getByName("dev").baselineProfiles.directories += "src/release/generated/baselineProfiles"
     }
@@ -90,6 +93,12 @@ baselineProfile {
     dexLayoutOptimization = true
 }
 
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -100,6 +109,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
+    lintChecks(project(":lint"))
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
 }

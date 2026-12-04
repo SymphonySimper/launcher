@@ -1,0 +1,106 @@
+package com.symphonysimper.launcher.lint
+
+import com.android.resources.ResourceType
+import com.android.tools.lint.client.api.UElementHandler
+import com.android.tools.lint.detector.api.ConstantEvaluator
+import com.android.tools.lint.detector.api.Detector
+import com.android.tools.lint.detector.api.Issue
+import com.android.tools.lint.detector.api.JavaContext
+import com.android.tools.lint.detector.api.SourceCodeScanner
+import com.intellij.psi.PsiClass
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiMember
+import com.intellij.psi.PsiMethod
+import org.jetbrains.uast.UCallExpression
+import org.jetbrains.uast.UElement
+import org.jetbrains.uast.UQualifiedReferenceExpression
+import org.jetbrains.uast.UReferenceExpression
+import org.jetbrains.uast.UResolvable
+import org.jetbrains.uast.USimpleNameReferenceExpression
+
+class BannedApiDetector : Detector(), SourceCodeScanner {
+    private val reported = HashSet<PsiElement>()
+
+    override fun getApplicableMethodNames() = CALLS.flatMap { it.names }
+
+    override fun getApplicableReferenceNames() = REFERENCES.flatMap { it.names }
+
+    override fun getApplicableUastTypes() = listOf(UQualifiedReferenceExpression::class.java)
+
+    override fun appliesToResourceRefs() = true
+
+    override fun visitMethodCall(context: JavaContext, node: UCallExpression, method: PsiMethod) {
+        val ban = CALLS.find(context, method) ?: return
+        if (ban.issue == HardcodedColor && node.valueArguments.any { ConstantEvaluator.evaluate(context, it) == null }) return
+        report(context, ban.issue, node)
+    }
+
+    override fun visitReference(context: JavaContext, reference: UReferenceExpression, referenced: PsiElement) {
+        REFERENCES.find(context, referenced)?.let { report(context, it.issue, reference) }
+    }
+
+    // Compose's named colors return a value class. UAST can't resolve their mangled getters, so this matches the receiver.
+    override fun createUastHandler(context: JavaContext) = object : UElementHandler() {
+        override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression) {
+            val receiver = (node.receiver as? UResolvable)?.resolve() as? PsiClass
+            val name = (node.selector as? USimpleNameReferenceExpression)?.identifier
+            if (receiver?.qualifiedName?.removeSuffix(".Companion") == COLOR && name in NAMED_COLORS) {
+                report(context, HardcodedColor, node)
+            }
+        }
+    }
+
+    override fun visitResourceReference(
+        context: JavaContext,
+        node: UElement,
+        type: ResourceType,
+        name: String,
+        isFramework: Boolean,
+    ) {
+        if (isFramework && type == ResourceType.COLOR && name.startsWith("system_")) report(context, HardcodedColor, node)
+    }
+
+    private fun report(context: JavaContext, issue: Issue, node: UElement) {
+        val allowed = ALLOWED_IN[issue]?.let { it in context.file.invariantSeparatorsPath } == true
+        if (!allowed && node.sourcePsi?.let(reported::add) != false) context.report(issue, node)
+    }
+}
+
+private class Ban(val issue: Issue, val pkg: String, val names: List<String>)
+
+private const val COLOR = "androidx.compose.ui.graphics.Color"
+
+private val NAMED_COLORS =
+    setOf("Black", "DarkGray", "Gray", "LightGray", "White", "Red", "Green", "Blue", "Yellow", "Cyan", "Magenta")
+
+private val ALLOWED_IN = mapOf(HardcodedColor to "/ui/theme/", Toast to "/Actions.kt")
+
+private val CALLS = listOf(
+    Ban(HardcodedColor, "androidx.compose.ui.graphics", listOf("Color")),
+    Ban(ViewHaptics, "android.view", listOf("performHapticFeedback")),
+    Ban(SharpShape, "androidx.compose.foundation.shape", listOf("CutCornerShape", "AbsoluteCutCornerShape")),
+    Ban(Toast, "android.widget", listOf("makeText")),
+    Ban(ActivityEdgeToEdge, "androidx.activity", listOf("enableEdgeToEdge")),
+)
+
+private val REFERENCES = listOf(
+    Ban(SharpShape, "androidx.compose.ui.graphics", listOf("RectangleShape")),
+    Ban(
+        TextWeight,
+        "androidx.compose.ui.text.font",
+        listOf("Thin", "ExtraLight", "Light", "Medium", "SemiBold", "Bold", "ExtraBold", "Black") +
+            listOf(100, 200, 300, 500, 600, 700, 800, 900).map { "W$it" },
+    ),
+    Ban(
+        SoftwareBitmap,
+        "android.graphics",
+        listOf("ALPHA_8", "RGB_565", "ARGB_4444", "ARGB_8888", "RGBA_F16", "RGBA_1010102", "ALLOCATOR_SOFTWARE"),
+    ),
+)
+
+private fun List<Ban>.find(context: JavaContext, target: PsiElement): Ban? {
+    val member = target as? PsiMember ?: return null
+    val pkg = context.evaluator.getPackage(member)?.qualifiedName
+    val name = if (member is PsiMethod) member.name.removePrefix("get") else member.name
+    return firstOrNull { it.pkg == pkg && name in it.names }
+}
