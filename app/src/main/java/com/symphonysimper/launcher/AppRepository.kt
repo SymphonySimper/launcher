@@ -366,6 +366,8 @@ fun Bitmap.toGpu(): ImageBitmap {
 }
 
 object IconRenderer {
+    private val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
+
     fun render(icon: Drawable, size: Int): Bitmap {
         val bitmap = createBitmap(size, size)
         val canvas = Canvas(bitmap)
@@ -382,7 +384,7 @@ object IconRenderer {
         }
         val outside = Path().apply { addSquircle(size.toFloat(), size.toFloat()) }.asAndroidPath()
             .apply { fillType = android.graphics.Path.FillType.INVERSE_WINDING }
-        canvas.drawPath(outside, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+        canvas.drawPath(outside, clear)
         return bitmap
     }
 
@@ -401,7 +403,7 @@ object IconRenderer {
         val canvas = Canvas(icon)
         val gap = NotchGap * icon.width
         val notch = RectF(disc).apply { inset(-gap, -gap) }
-        canvas.drawOval(notch, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+        canvas.drawOval(notch, clear)
         canvas.drawOval(disc, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = badge.image })
     }
 
