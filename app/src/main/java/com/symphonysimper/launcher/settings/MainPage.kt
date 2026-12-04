@@ -31,6 +31,7 @@ import com.symphonysimper.launcher.reportBug
 import com.symphonysimper.launcher.versionName
 import com.symphonysimper.launcher.ui.Ic
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -78,14 +79,15 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 }
             }
             Group(stringResource(R.string.home_drawer)) {
-                NavRow(0, 5, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
-                NavRow(1, 5, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
-                SwitchRow(2, 5, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
+                NavRow(0, 6, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
+                NavRow(1, 6, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
+                NavRow(2, 6, Ic.resize, stringResource(R.string.layout_size), stringResource(R.string.size_percent, (prefs.layoutScale * 100).roundToInt())) { open(Page.Size) }
+                SwitchRow(3, 6, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
                     prefs.badges = on
                     if (on && !access.badges) access.askBadges()
                 })
-                SwitchRow(3, 5, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
-                SwitchRow(4, 5, Ic.vibration, stringResource(R.string.haptics), prefs.haptics, { prefs.haptics = it })
+                SwitchRow(4, 6, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
+                SwitchRow(5, 6, Ic.vibration, stringResource(R.string.haptics), prefs.haptics, { prefs.haptics = it })
             }
             Group(stringResource(R.string.search)) {
                 NavRow(0, 2, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
