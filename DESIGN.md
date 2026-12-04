@@ -10,12 +10,12 @@ tinted page, with controls sized and placed for one-handed use.
 ## Principles
 
 1. **Nothing has a sharp corner.** Every surface, button, highlight, menu arrow and drag shadow is
-   rounded. If a shape has a point, round it.
+   rounded. If a shape has a point, round it (`SharpShape`).
 2. **Thumb first.** Things people tap often sit near the bottom. Search results grow upwards from
    the search bar, floating bottom controls are lifted above the gesture bar, and the result that
    Enter would open is the one nearest the thumb.
 3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode, unless the
-   user picks a color on the Wallpaper & style page. Never hard-code a UI color.
+   user picks a color on the Wallpaper & style page. Never hard-code a UI color (`HardcodedColor`).
 4. **Calm surfaces.** Flat by default. Shadows only where something floats over content that could
    be the same color as it.
 5. **Fast.** Opening the drawer, dragging and launching must stay smooth. Animated values are read
@@ -76,7 +76,7 @@ per color and mode, and never while System is chosen.
 ## Type
 
 - Everything is **regular weight**. `RegularType` in `Theme.kt` removes Material's medium weight,
-  because some phones draw it nearly bold. Don't set `FontWeight.Medium` or `Bold`.
+  because some phones draw it nearly bold. Don't set `FontWeight.Medium` or `Bold` (`TextWeight`).
 - Row and result text: `bodyLarge`. App labels under icons: `bodyMedium` with no letter spacing,
   so names like "HDFC Bank App" fit. Section headers: `labelLarge` in `onSurfaceVariant`.
 - Row titles are one line with an ellipsis (`Title()` in settings).
@@ -84,8 +84,8 @@ per color and mode, and never while System is chosen.
 
 ## Sizes
 
-Always use the tokens in `ui/theme/Sizes.kt`, never a literal dp for something tappable. If a size
-is missing, add a token there.
+Always use the tokens in `ui/theme/Sizes.kt`, never a literal dp for something tappable
+(`LiteralTouchSize`). If a size is missing, add a token there.
 
 | Token | Size | For |
 |---|---|---|
@@ -214,6 +214,7 @@ covers both with no seam.
 - **The navigation bar is always transparent**, 3-button navigation included. Call
   `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
   asks Android for a scrim behind the buttons, and asks again on every configuration change.
+  (`ActivityEdgeToEdge`)
 - An activity that only asks Android for something uses `Theme.Launcher.Invisible`. The platform's
   translucent theme paints black bars that slide with the window.
 
@@ -354,7 +355,7 @@ Reuse these before building anything new.
   no two rows with the same title.
 
 **Feedback.** In settings, messages go through `LocalNotify` (a snackbar), not a toast. Toasts are
-only for failures in `Actions.kt`, which runs outside Compose.
+only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 
 ## Icons
 
@@ -416,7 +417,7 @@ only for failures in `Actions.kt`, which runs outside Compose.
 - With Haptics on, every hold that opens a menu gives the system's long-press haptic.
   `combinedClickable` does it for icons. Home's empty-space hold calls `performHapticFeedback(LongPress)`
   itself. Haptics is off by default. `LauncherTheme` then provides a `LocalHapticFeedback` that does
-  nothing, so always go through `LocalHapticFeedback`, never the `View`.
+  nothing, so always go through `LocalHapticFeedback`, never the `View` (`ViewHaptics`).
 - Holding an app icon never opens the app when the finger lifts. Use `combinedClickable` with an
   `onLongClick`.
 - **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size

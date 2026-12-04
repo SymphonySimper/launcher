@@ -5,6 +5,13 @@
 Before changing anything visible, read [DESIGN.md](DESIGN.md): colors, sizes, shapes, components and
 motion the launcher already uses. Follow it, and add to it when you settle a new pattern.
 
+## Checks
+
+`just check` runs lint and the tests. A pre-push hook runs it, and a commit-msg hook checks the
+commit format. Gradle turns both hooks on. The lint rules in `lint/` enforce parts of this file and
+DESIGN.md. Each rule names its check. Suppress one with `@SuppressLint("<id>")` only where the
+rule doesn't hold, like a bitmap whose pixels are read.
+
 ## Performance
 
 Speed, memory and battery come first, with no trade-offs on any of them. Every change keeps the
@@ -12,11 +19,11 @@ launcher fast, lean and idle when nothing is happening:
 
 - **Nothing runs off screen.** Listeners, receivers and timers are tied to the lifecycle
   (`LifecycleStartEffect`), not just to composition, so they stop while another app is open. No
-  polling; react to system events.
+  polling; react to system events. (`ListenerInEffect`, `Polling`)
 - **Animate in the draw phase.** Values that change every frame are read only inside `graphicsLayer`
   or draw lambdas, never during composition.
 - **Bitmaps are GPU-only** (`Bitmap.Config.HARDWARE`) unless their pixels must be read, and decoded no
-  larger than they're shown.
+  larger than they're shown. (`SoftwareBitmap`)
 - **Prove it on the dev build** (`just install`, optimized like release): compare `dumpsys meminfo`
   and `dumpsys gfxinfo` before and after anything that might cost memory or frames.
 - **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer and
@@ -48,12 +55,13 @@ launcher fast, lean and idle when nothing is happening:
 ## Code
 
 - **No comments that explain our own code.** Make names and types say it instead: an enum, not a
-  nullable `Boolean`; `suspend` on IO, not "call off the main thread". Only comment on behavior of
+  nullable `Boolean` (`NullableBoolean`); `suspend` on IO, not "call off the main thread". Only comment on behavior of
   Android or a library that the code can't show.
 - **Write comments in short, plain sentences**: one fact per sentence, about 20 words at most. Split
   a long sentence instead of chaining clauses with commas, semicolons or colons.
+  (`LongCommentSentence`)
 - **No dead code.** Remove unused parameters, defaults every caller overrides, and branches that can't
-  run, rather than keeping them for later.
+  run, rather than keeping them for later. (`UnusedParameter`)
 
 ## Known OEM issues
 

@@ -9,7 +9,7 @@ The [justfile](justfile) has the common tasks; run `just` to list them. `just in
 dev build on a connected phone. It's optimized like a release, but has its own package
 (`com.symphonysimper.launcher.dev`, shown as "Launcher dev"), so it installs next to the Play or
 GitHub copy without touching it. `just profile` and `just bench` run on the dev build too.
-`just test` runs the unit tests. `just install-release` installs the release build itself, which only installs over a GitHub
+`just test` runs the unit tests, and `just check` runs lint too, as the pre-push hook does. `just install-release` installs the release build itself, which only installs over a GitHub
 release. `just backup` / `just restore` save and bring back the launcher's settings over adb. It uses Android Studio's bundled JDK when `JAVA_HOME` isn't set.
 
 ## Releasing
