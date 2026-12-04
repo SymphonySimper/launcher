@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -104,6 +105,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         scope.launch(Dispatchers.Main) {
             snapshotFlow { prefs.layoutScale }.drop(1).collect { if (dropIconsIfResized()) reload() }
         }
+        scope.launch(Dispatchers.Main) {
+            snapshotFlow { prefs.phoneIconTheme }.drop(1).collect {
+                dropIcons()
+                reload()
+            }
+        }
     }
 
     fun onConfigurationChanged(config: Configuration) {
@@ -116,12 +123,16 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private fun dropIconsIfResized(): Boolean {
         val px = iconPx
         if (px == shownIconPx) return false
+        dropIcons()
+        shownIconPx = px
+        return true
+    }
+
+    private fun dropIcons() {
         icons.clear()
         badges.clear()
         monochromes.clear()
         noMonochrome.clear()
-        shownIconPx = px
-        return true
     }
 
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
@@ -189,7 +200,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
                     component = info.componentName,
                     user = info.user,
                     label = info.label.toString(),
-                    icon = icons.getOrPut(key) { renderIcon(info.getIcon(density), sizePx, info.user) },
+                    icon = icons.getOrPut(key) { renderIcon(iconOf(info, density), sizePx, info.user) },
                     inPrivateSpace = info.user == space?.user,
                 )
             }
@@ -199,6 +210,15 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     // Apps in the main profile keep the plain component as their key, so saved docks still match.
     private fun key(component: ComponentName, user: UserHandle): String =
         if (user == me) component.flattenToString() else "${component.flattenToString()}#${users.getSerialNumberForUser(user)}"
+
+    private fun iconOf(info: LauncherActivityInfo, density: Int): Drawable =
+        if (prefs.phoneIconTheme) info.getIcon(density) else shippedIcon(info, density) ?: info.getIcon(density)
+
+    // OEM icon themes (Samsung's, at least) replace what LauncherApps returns, not the app's own resources.
+    private fun shippedIcon(info: LauncherActivityInfo, density: Int): Drawable? = runCatching {
+        context.packageManager.getResourcesForApplication(info.applicationInfo)
+            .getDrawableForDensity(info.activityInfo.iconResource, density, null)
+    }.getOrNull()
 
     private fun renderIcon(icon: Drawable, size: Int, user: UserHandle): ImageBitmap {
         val bitmap = IconRenderer.render(icon, size)
@@ -222,7 +242,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val sizePx = iconPx
             missing.map { app ->
                 val info = launcherApps.resolveActivity(Intent(Intent.ACTION_MAIN).setComponent(app.component), app.user)
-                app.key to info?.getIcon(density)?.let { IconRenderer.renderMonochrome(it, sizePx) }
+                app.key to info?.let { IconRenderer.renderMonochrome(iconOf(it, density), sizePx) }
             }
         }
         rendered.forEach { (key, bitmap) -> if (bitmap != null) monochromes[key] = bitmap else noMonochrome += key }
