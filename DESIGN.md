@@ -275,7 +275,10 @@ Reuse these before building anything new.
   layer in the same round `Lead` as every other row (`Lead(pkg, fallback)` in `Rows.kt`). Google
   Play, WhatsApp and Message do this. An app without a monochrome layer gets the fallback glyph.
 - Settings that only matter inside one feature get their own page behind a `NavRow`, with the
-  feature's switch first. The row's description sums up the state, like "WhatsApp, Call" or "Off".
+  feature's switch first.
+- A row gets a description only when its title alone doesn't say what it does or why, like Stay
+  awake, Lawnicons or the welcome checklist. No descriptions that list what's inside a page or sum
+  up its state.
 - A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an
   open-in-new icon instead of the chevron. The Version row ends in a copy icon and copies the version.
   Android shows its own copy confirmation, so it gets no snackbar.
