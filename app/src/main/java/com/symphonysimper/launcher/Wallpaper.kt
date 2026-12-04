@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher
 
+import android.annotation.SuppressLint
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.app.WallpaperManager.FLAG_LOCK
@@ -283,6 +284,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
         return file
     }
 
+    @SuppressLint("SoftwareBitmap")
     private fun render(photo: File, framing: Framing): Bitmap {
         val screen = screenSize()
         return ImageDecoder.decodeBitmap(ImageDecoder.createSource(photo)) { decoder, info, _ ->
@@ -399,8 +401,8 @@ class Wallpaper(private val context: Context, private val prefs: Prefs) : Shared
     }
 }
 
-// The system draws a still wallpaper zoomed in on home (Android's default, 110%) and
-// zooms out only while the shade is open.
+// The system draws a still wallpaper zoomed in on home, 110% by Android's default.
+// It zooms out only while the shade is open.
 const val SystemZoom = 1.1f
 
 enum class Screen(val file: String, val flag: Int) { Home("wallpaper", FLAG_SYSTEM), Lock("lock", FLAG_LOCK) }
@@ -415,6 +417,7 @@ data class WallpaperTones(val clock: Tone, val statusBar: Tone, val navigationBa
 
 fun Context.isDarkMode() = resources.configuration.isNightModeActive
 
+@SuppressLint("SoftwareBitmap")
 fun decodeCovering(file: File, w: Int, h: Int): Bitmap? {
     if (!file.exists()) return null
     return runCatching {

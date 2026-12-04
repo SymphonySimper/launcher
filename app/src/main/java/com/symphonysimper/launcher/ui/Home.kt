@@ -117,8 +117,8 @@ fun Home(
                 rememberDraggableState { dy ->
                     drawer.drag(dy)
                     if (drawer.progress > 0f) canPullShade = false
-                    // Android only lets the system drag the shade with a finger. The next best thing is to
-                    // open it as soon as the swipe is known to go down (past the touch slop).
+                    // Android only lets the system drag the shade with a finger. The next best thing is
+                    // opening it as soon as the swipe goes down, past the touch slop.
                     if (canPullShade && dy > 0f) {
                         canPullShade = false
                         shadePulled = true

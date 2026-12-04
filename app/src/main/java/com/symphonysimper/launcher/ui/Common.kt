@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.ui
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Rect
 import android.view.View
@@ -147,6 +148,7 @@ fun AppIcon(
             if (s > 0f) drawCircle(color, DotRadius * this.size.width * s, dotCenter())
         },
     ) {
+        @SuppressLint("HardcodedColor")
         val notched = iconModifier
             .size(size)
             // Its own layer, so the notch clears the icon only and shows what's behind.

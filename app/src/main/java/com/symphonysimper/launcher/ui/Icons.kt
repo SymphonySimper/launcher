@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -51,6 +52,7 @@ object Ic {
     val shop by icon("M16 6V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H2v13c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6h-6zm-6-2h4v2h-4V4zM9 18V9l7.5 4L9 18z")
     val check by icon("M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z")
 
+    @SuppressLint("HardcodedColor")
     private fun icon(path: String) = lazy {
         ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
             .addPath(PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black))

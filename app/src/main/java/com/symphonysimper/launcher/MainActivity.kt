@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -86,7 +85,7 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         // An app that opens with a focused text field keeps the keyboard up. The launcher only learns
-        // that it closed once it's back on screen, so its first frames would be laid out above it.
+        // it closed once it's back on screen. Its first frames would then be laid out above the keyboard.
         WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
     }
 
@@ -241,6 +240,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
         }
     }
 
+    val scrim = MaterialTheme.colorScheme.scrim
     Box(Modifier.fillMaxSize().onSizeChanged { drawer.range = it.height.toFloat() }) {
         Home(
             dock = dock,
@@ -252,7 +252,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
         Box(
             Modifier.fillMaxSize().drawBehind {
                 val p = drawer.progress
-                if (p > 0f && p < 1f) drawRect(Color.Black, alpha = ScrimAlpha * p)
+                if (p > 0f && p < 1f) drawRect(scrim, alpha = ScrimAlpha * p)
             },
         )
         Box(

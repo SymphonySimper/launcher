@@ -184,26 +184,26 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     private fun JSONArray.strings() = List(length()) { getString(it) }
 
     private fun bool(key: String, default: Boolean, storage: Storage = Local) =
-        pref(key, storage, sp.getBoolean(key, default)) { putBoolean(key, it) }
+        pref(storage, sp.getBoolean(key, default)) { putBoolean(key, it) }
 
     private fun int(key: String, default: Int) =
-        pref(key, Local, sp.getInt(key, default)) { putInt(key, it) }
+        pref(Local, sp.getInt(key, default)) { putInt(key, it) }
 
     private fun long(key: String, default: Long) =
-        pref(key, Local, sp.getLong(key, default)) { putLong(key, it) }
+        pref(Local, sp.getLong(key, default)) { putLong(key, it) }
 
     private fun float(key: String, default: Float) =
-        pref(key, Local, sp.getFloat(key, default)) { putFloat(key, it) }
+        pref(Local, sp.getFloat(key, default)) { putFloat(key, it) }
 
     private fun optionalInt(key: String, storage: Storage) =
-        pref(key, storage, if (sp.contains(key)) sp.getInt(key, 0) else null) { if (it == null) remove(key) else putInt(key, it) }
+        pref(storage, if (sp.contains(key)) sp.getInt(key, 0) else null) { if (it == null) remove(key) else putInt(key, it) }
 
     private fun framingPref(slot: String): ReadWriteProperty<Any?, Framing> {
         val x = "${slot}_pan"
         val y = "${slot}_pan_y"
         val zoom = "${slot}_zoom"
         val stored = Framing(sp.getFloat(x, CENTERED), sp.getFloat(y, CENTERED), sp.getFloat(zoom, MIN_ZOOM))
-        return pref(x, Local, stored) {
+        return pref(Local, stored) {
             putFloat(x, it.x)
             putFloat(y, it.y)
             putFloat(zoom, it.zoom)
@@ -211,18 +211,17 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     }
 
     private fun string(key: String, default: String, storage: Storage = Local) =
-        pref(key, storage, sp.getString(key, default) ?: default) { putString(key, it) }
+        pref(storage, sp.getString(key, default) ?: default) { putString(key, it) }
 
     private fun stringSet(key: String, storage: Storage) =
-        pref(key, storage, sp.getStringSet(key, null)?.toSet() ?: emptySet()) { putStringSet(key, it) }
+        pref(storage, sp.getStringSet(key, null)?.toSet() ?: emptySet()) { putStringSet(key, it) }
 
     private fun stringList(key: String, storage: Storage) =
-        pref(key, storage, sp.getString(key, null)?.let { JSONArray(it).strings() } ?: emptyList()) {
+        pref(storage, sp.getString(key, null)?.let { JSONArray(it).strings() } ?: emptyList()) {
             putString(key, JSONArray(it).toString())
         }
 
     private fun <T> pref(
-        key: String,
         storage: Storage,
         initial: T,
         write: SharedPreferences.Editor.(T) -> Unit,
