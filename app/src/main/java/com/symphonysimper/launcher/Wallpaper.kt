@@ -94,7 +94,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         if (prefs.tonesFor == prefs.home.shown) return storedTones()
         val now = current(Screen.Home) ?: return unknownTones(context.isDarkMode())
         if (now.key != prefs.home.shown) return unknownTones(now.dark)
-        val measured = runCatching { measure(now) }.getOrDefault(unknownTones(now.dark))
+        val measured = runCatching { measure(now.photo, now.framing, now.seed) }.getOrDefault(unknownTones(now.dark))
         return measured.also { store(it, now.key) }
     }
 
@@ -210,25 +210,13 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         return Shown(picture, key, photo, framing, seed, dark)
     }
 
-    private fun showBoth(home: Shown, lock: Shown) {
-        val framed = render(home.photo, home.framing)
-        try {
-            prefs.lock.id = framed.setAs(FLAG_LOCK)
-            prefs.lock.shown = lock.key
-            bake(framed, home)
-        } finally {
-            framed.recycle()
-        }
+    private fun showBoth(home: Shown, lock: Shown) = rendered(home.photo, home.framing) {
+        prefs.lock.id = it.setAs(FLAG_LOCK)
+        prefs.lock.shown = lock.key
+        bake(it, home)
     }
 
-    private fun showHome(now: Shown) {
-        val framed = render(now.photo, now.framing)
-        try {
-            bake(framed, now)
-        } finally {
-            framed.recycle()
-        }
-    }
+    private fun showHome(now: Shown) = rendered(now.photo, now.framing) { bake(it, now) }
 
     private fun bake(framed: Bitmap, now: Shown) {
         val tones = framed.makeLegible(now.seed, bake = true)
@@ -239,14 +227,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         main.post { ours = true }
     }
 
-    private fun showLock(now: Shown) {
-        val framed = render(now.photo, now.framing)
-        try {
-            prefs.lock.id = framed.setAs(FLAG_LOCK)
-            prefs.lock.shown = now.key
-        } finally {
-            framed.recycle()
-        }
+    private fun showLock(now: Shown) = rendered(now.photo, now.framing) {
+        prefs.lock.id = it.setAs(FLAG_LOCK)
+        prefs.lock.shown = now.key
     }
 
     // The system forgets the old wallpaper's colors as soon as a set starts. If anyone asks for
@@ -282,16 +265,17 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         }
     }
 
-    private fun measure(now: Shown) = measure(now.photo, now.framing, now.seed)
-
-    private fun measure(photo: File, framing: Framing, seed: Int?): WallpaperTones {
+    private inline fun <T> rendered(photo: File, framing: Framing, use: (Bitmap) -> T): T {
         val framed = render(photo, framing)
         try {
-            return framed.makeLegible(seed, bake = false)
+            return use(framed)
         } finally {
             framed.recycle()
         }
     }
+
+    private fun measure(photo: File, framing: Framing, seed: Int?) =
+        rendered(photo, framing) { it.makeLegible(seed, bake = false) }
 
     suspend fun clockTone(photo: File, framing: Framing, seed: Int?): Tone? =
         withContext(Dispatchers.IO) { runCatching { measure(photo, framing, seed).clock }.getOrNull() }
