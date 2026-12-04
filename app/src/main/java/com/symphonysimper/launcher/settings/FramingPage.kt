@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
@@ -49,8 +50,6 @@ import com.symphonysimper.launcher.Theme
 import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.IconLabel
-import com.symphonysimper.launcher.ui.SplitGap
-import com.symphonysimper.launcher.ui.splitPill
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark
 import org.json.JSONObject
@@ -104,7 +103,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
             Spacer(Modifier.weight(1f))
             if (resettable) {
                 val use = if (local.fallback(place)?.screen == place.screen) R.string.use_light else R.string.use_home
-                FloatPill(Ic.undo, stringResource(use), CircleShape, primary = false, Modifier.height(Sizes.MinTouch)) {
+                FloatPill(Ic.undo, stringResource(use), CircleShape, Modifier.height(Sizes.MinTouch)) {
                     local = local.withoutOwn(place)
                     framing.value = local.framing(place)
                 }
@@ -125,12 +124,17 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
             }
             Chip(stringResource(hint), Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
-                val labels = listOf(stringResource(R.string.change), stringResource(R.string.done))
-                FloatPill(Ic.image, labels[0], splitPill(end = false), primary = false, Modifier.weight(1f).height(Sizes.ControlLarge), labels) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FloatPill(Ic.image, stringResource(R.string.change), CircleShape, Modifier.weight(1f).height(Sizes.ControlLarge)) {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                FloatPill(Ic.check, labels[1], splitPill(start = false), primary = true, Modifier.weight(1f).height(Sizes.ControlLarge), labels) {
+                RoundButton(
+                    Ic.check,
+                    stringResource(R.string.done),
+                    size = Sizes.ControlLarge,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
                     val now = framing.value
                     onDone(if (now == local.framing(place)) local else local.withFraming(place, now))
                 }
@@ -145,7 +149,7 @@ private fun Chip(text: String, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 1,
+        textAlign = TextAlign.Center,
         modifier = modifier
             .shadow(FloatShadow, CircleShape)
             .background(MaterialTheme.colorScheme.surfaceBright, CircleShape)
@@ -158,22 +162,16 @@ private fun FloatPill(
     icon: ImageVector,
     text: String,
     shape: Shape,
-    primary: Boolean,
     modifier: Modifier,
-    group: List<String> = listOf(text),
     onClick: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     Button(
         onClick = onClick,
         shape = shape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (primary) colors.primary else colors.surfaceBright,
-            contentColor = if (primary) colors.onPrimary else colors.onSurface,
-        ),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceBright, contentColor = MaterialTheme.colorScheme.onSurface),
         contentPadding = PaddingValues(horizontal = 16.dp),
         modifier = modifier.shadow(FloatShadow, shape),
-    ) { IconLabel(icon, text, group) }
+    ) { IconLabel(icon, text) }
 }
 
 private val ClockBelowBar = 32.dp

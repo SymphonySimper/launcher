@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -307,17 +306,6 @@ fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = tru
         topEnd = if (top && end) big else small,
         bottomStart = if (bottom && start) big else small,
         bottomEnd = if (bottom && end) big else small,
-    )
-}
-
-fun splitPill(start: Boolean = true, end: Boolean = true): Shape {
-    val round = CornerSize(50)
-    val joint = CornerSize(SplitJoint)
-    return RoundedCornerShape(
-        topStart = if (start) round else joint,
-        topEnd = if (end) round else joint,
-        bottomEnd = if (end) round else joint,
-        bottomStart = if (start) round else joint,
     )
 }
 
