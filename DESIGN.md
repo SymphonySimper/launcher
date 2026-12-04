@@ -81,7 +81,9 @@ launcher's wallpaper is set, and the system's colors otherwise.
   because some phones draw it nearly bold. Don't set `FontWeight.Medium` or `Bold` (`TextWeight`).
 - Row and result text: `bodyLarge`. App labels under icons: `bodyMedium` with no letter spacing,
   so names like "HDFC Bank App" fit. Section headers: `labelLarge` in `onSurfaceVariant`.
-- Row titles are one line with an ellipsis (`Title()` in settings).
+- Settings row titles wrap; never cut them to one line, so they stay readable at large font sizes.
+  The collapsed page title is the one exception: one line with an ellipsis, since the full title
+  sits right below it when the page is scrolled to the top.
 - The home clock is the one custom style (84sp, tight letter spacing). Don't add more.
 
 ## Sizes
