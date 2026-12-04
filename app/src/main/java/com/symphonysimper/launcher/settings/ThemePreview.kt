@@ -56,7 +56,10 @@ import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.ui.AppIcon
+import com.symphonysimper.launcher.ui.ClockStart
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.TimeSize
+import com.symphonysimper.launcher.ui.TimeSpacing
 import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -184,7 +187,7 @@ internal fun MiniClock(screen: Screen, lightText: Boolean, modifier: Modifier) {
     val ink = if (lightText) tones.neutral90 else tones.neutral10
     val time = remember { DateFormat.getTimeFormat(context).format(Date()).substringBefore(' ') }
     when (screen) {
-        Screen.Home -> Text(time, color = ink, fontSize = 84.sp, letterSpacing = (-3).sp, modifier = modifier.padding(start = 26.dp))
+        Screen.Home -> Text(time, color = ink, fontSize = TimeSize, letterSpacing = TimeSpacing, modifier = modifier.padding(start = ClockStart))
         Screen.Lock -> Text(time, color = ink, fontSize = 96.sp, textAlign = TextAlign.Center, modifier = modifier.fillMaxWidth())
     }
 }

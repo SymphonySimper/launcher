@@ -214,7 +214,7 @@ private fun rememberHomeSettle(): Animatable<Float, AnimationVector1D> {
 private val HomeLift = 40.dp
 private const val HomeShrink = 0.04f
 
-private val ClockStart = 26.dp
+internal val ClockStart = 26.dp
 
 private val DateIndent = 3.dp
 
@@ -307,8 +307,8 @@ private fun Clock(modifier: Modifier, place: ClockPlace) {
 
 private val ClockTapShape = RoundedCornerShape(16.dp)
 
-private val TimeSize = 84.sp
-private val TimeSpacing = (-3).sp
+internal val TimeSize = 84.sp
+internal val TimeSpacing = (-3).sp
 private val DateSize = 19.sp
 
 @Composable
