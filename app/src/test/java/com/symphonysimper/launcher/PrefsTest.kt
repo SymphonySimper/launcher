@@ -76,15 +76,6 @@ class PrefsTest {
         assertEquals(0xFF1B6EF3.toInt(), prefs.theme.look(Mode.Light).seed)
     }
 
-    @Test fun oldBackupLooksApplyToBothModes() {
-        val prefs = prefs()
-        prefs.fromJson(JSONObject("""{"version": 1, "themedIcons": {"dock": false, "drawer": true}, "color": "#1B6EF3"}"""))
-        val look = Look(seed = 0xFF1B6EF3.toInt(), themedDock = false, themedDrawer = true)
-        assertEquals(mapOf(Mode.Light to look, Mode.Dark to look), prefs.theme.looks)
-        prefs.fromJson(JSONObject("""{"version": 1, "color": "system"}"""))
-        assertEquals(null, prefs.theme.look(Mode.Dark).seed)
-    }
-
     @Test fun resetKeepsPictures() {
         val prefs = prefs().apply { theme = Theme().withPicture(Place.HomeLight, 1).withLook(Mode.Light, Look(themedDock = false)) }
         prefs.resetLooksAndSwitches()

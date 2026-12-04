@@ -475,7 +475,7 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 A backup (`Backup.kt`) is one zip file: `settings.json` and the theme's pictures as
 `pictures/<stamp>.jpg`. `settings.json` is the adb export (`Prefs.toJson`) plus the whole theme.
 The zip streams the JPEGs as they are, with no base64 and no whole file in memory.
-Restore also takes the older plain JSON backups. It stores the pictures through the same path as a
+Restore takes only this zip. It stores the pictures through the same path as a
 picked photo, under new stamps, so they fit this phone's screen. Then it sets the theme and the
 wallpaper. Stay awake, launch history and permissions aren't part of a backup.
 

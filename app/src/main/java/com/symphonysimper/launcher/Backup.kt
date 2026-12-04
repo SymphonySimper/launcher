@@ -31,14 +31,9 @@ class Backup(private val app: LauncherApp) {
     }
 
     suspend fun restore(from: InputStream) {
-        val stream = from.buffered()
-        if (!stream.isZip()) {
-            val text = withContext(Dispatchers.IO) { stream.reader().readText() }
-            return prefs.fromJson(JSONObject(text))
-        }
         val inbox = File(app.cacheDir, "restore")
         try {
-            val settings = withContext(Dispatchers.IO) { unzip(stream, inbox) }
+            val settings = withContext(Dispatchers.IO) { unzip(from, inbox) }
             val json = JSONObject(requireNotNull(settings) { "No settings in the backup" })
             val theme = json.optJSONObject("theme")?.let { stored(Theme.fromJson(it), inbox) }
             prefs.fromJson(json)
@@ -77,16 +72,8 @@ class Backup(private val app: LauncherApp) {
         return saved.copy(serial = next, pictures = saved.pictures.mapValues { stamps.getValue(it.value) })
     }
 
-    private fun InputStream.isZip(): Boolean {
-        mark(ZipMagic.size)
-        val head = ByteArray(ZipMagic.size).also { read(it) }
-        reset()
-        return head.contentEquals(ZipMagic)
-    }
-
     private companion object {
         const val SETTINGS = "settings.json"
         val PictureName = Regex("pictures/(\\d+)\\.jpg")
-        val ZipMagic = byteArrayOf('P'.code.toByte(), 'K'.code.toByte())
     }
 }

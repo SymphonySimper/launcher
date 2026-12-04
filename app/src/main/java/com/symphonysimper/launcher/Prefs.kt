@@ -96,7 +96,6 @@ class Prefs(val sp: SharedPreferences) {
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         if (json.has("haptics")) haptics = json.getBoolean("haptics")
         json.optDouble("layoutScale").takeIf { it.isFinite() }?.let { layoutScale = it.toFloat().coerceIn(MIN_SCALE, MAX_SCALE) }
-        oldLook(json)?.let { look -> theme = theme.copy(looks = Mode.entries.associateWith { look }) }
         json.optJSONObject("looks")?.let { theme = theme.copy(looks = Theme.looksFrom(it)) }
         json.optJSONObject("search")?.let { s ->
             engine = s.optString("engine", engine)
@@ -122,18 +121,6 @@ class Prefs(val sp: SharedPreferences) {
         haptics = false
         theme = theme.copy(looks = emptyMap())
         layoutScale = DEFAULT_SCALE
-    }
-
-    private fun oldLook(json: JSONObject): Look? {
-        val icons = json.optJSONObject("themedIcons")
-        val color = json.optString("color")
-        if (icons == null && color.isEmpty()) return null
-        val default = Look()
-        return Look(
-            seed = Theme.parseHex(color),
-            themedDock = icons?.optBoolean("dock", default.themedDock) ?: default.themedDock,
-            themedDrawer = icons?.optBoolean("drawer", default.themedDrawer) ?: default.themedDrawer,
-        )
     }
 
     fun visibility(key: String) = when (key) {

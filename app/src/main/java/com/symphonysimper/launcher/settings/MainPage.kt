@@ -123,4 +123,4 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
 }
 
 private const val BackupType = "application/zip"
-private val BackupTypes = arrayOf(BackupType, "application/json", "text/plain", "application/octet-stream")
+private val BackupTypes = arrayOf(BackupType, "application/octet-stream")
