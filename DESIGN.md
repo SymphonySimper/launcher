@@ -303,8 +303,8 @@ Reuse these before building anything new.
   System screens open in the page's own task, so back returns to it.
 - `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
   badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
-  installed, an outlined plus for something a tap adds (row-colour fill, thin `outline` ring,
-  `onSurfaceVariant` plus). Only done is filled and gets the theme color.
+  installed, a plus for something a tap adds, in the lead's own `secondaryContainer` tint
+  with an `onSecondaryContainer` plus, so it reads as part of the icon. Only done gets the theme color.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks, and it edits the
