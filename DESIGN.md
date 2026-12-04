@@ -33,7 +33,7 @@ The roles have fixed jobs:
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
 | `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. |
 | `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, a checked toggle, the row being dragged, the circle behind a settings row icon. Also the launcher's search bar (see below). |
-| `primary` / `onPrimary` | The single main action on a screen (Done when framing a picture, the edit badge on the theme preview, Set wallpaper) or a done mark (the check on a done setup row). Use sparingly. |
+| `primary` / `onPrimary` | The single main action on a screen (the Done tick when framing a picture, the edit badge on the theme preview, Set wallpaper) or a done mark (the check on a done setup row). Use sparingly. |
 | `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
@@ -119,7 +119,6 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 |---|---|---|
 | Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
 | `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
-| `splitPill(start, end)` | The same idea for pills: fully round outside, 4dp at the join. The Change \| Done split when framing a picture. | `ui/Common.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
 | `SquircleShape` | The plate behind themed icons, matching the icon shape. | `ui/Icons.kt` |
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
@@ -320,8 +319,8 @@ Reuse these before building anything new.
   launcher, so it ends in open-in-new.
 - **Framing** (`FramingPage`) is the picture full screen, with only the clock over it, where home or
   the lock screen draws it. Top row: Back, a chip naming the place ("Dark · Lock") and, while the
-  place has its own picture or framing, Use home (or Use light). Bottom: a hint chip, then the Change
-  | Done split. Change picks a new picture. Done keeps the framing.
+  place has its own picture or framing, Use home (or Use light). Bottom: a hint chip, then a wide
+  Change pill and a round `primary` Done tick. Change picks a new picture. Done keeps the framing.
 - **Color sheet** (`ColorSheet`), a bottom sheet: a card of the picture's colors, a card of basic colors
   and a custom color card. Swatches sit four to a row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
   50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a
