@@ -28,8 +28,7 @@
   notification shows while it's on, with a button to turn it off.
 - **Light and dark wallpapers.** Pick one image for light mode and one for dark, and home swaps them
   when the mode changes. The lock screen can match home or have its own light and dark images.
-- **Back up and restore** your settings to a file. With Android backup on, they also come back on
-  their own when you install Launcher on a new phone.
+- **Back up and restore** everything to one file: settings, wallpapers and colors.
 - **No internet access.** The launcher doesn't have the permission, so it can't track you or show ads.
 
 Needs Android 13 or newer.

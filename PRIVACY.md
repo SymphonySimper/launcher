@@ -17,10 +17,9 @@ You can turn contacts and badges off in the launcher's settings or in Android's 
 
 ## Settings
 
-Your launcher settings (dock, hidden apps and so on) are stored on your phone. If you use **Back up
-settings**, they're saved to a file you choose. If backup is on in Android's settings, Android saves
-them in your Google account's backup. Launcher doesn't send them anywhere itself. Wallpaper photos
-aren't included.
+Your launcher settings (dock, hidden apps, wallpaper photos and so on) are stored on your phone. If
+you use **Back up to a file**, they're saved to a file you choose, wallpaper photos included.
+Launcher opts out of Android's Google account backup, and it doesn't send them anywhere itself.
 
 ## Other apps
 

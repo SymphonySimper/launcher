@@ -278,9 +278,9 @@ Reuse these before building anything new.
 - A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an
   open-in-new icon instead of the chevron. The Version row ends in a copy icon and copies the version.
   Android shows its own copy confirmation, so it gets no snackbar.
-- The Backup group leads with a status row for the Google account backup. It isn't tappable. It says
-  "Backed up to Google" with the last backup time once Android has backed up the current settings.
-  Otherwise it says "Not backed up yet" or "Changes waiting to back up". The file rows follow it.
+- The Backup group has two rows: Back up to a file and Restore from a file. There's no Google
+  account backup or device transfer (`res/xml/no_backup.xml`). A backup happens only when the user saves one, so it's
+  always clear when and what.
 - The main page ends with an About group (Version, Google Play, GitHub, Report a bug), then Reset
   settings on its own.
 - A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
@@ -296,9 +296,6 @@ Reuse these before building anything new.
   back closes it. It takes the place of home's one-time Stay awake tile prompt. Android brings up the
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
-- When the settings came back from the Google account backup, a "Settings restored" card leads the
-  welcome page. A row whose setting was on in the backup, but which Android hasn't allowed on this
-  phone yet, says "On in your backup. Allow it on this phone."
 - `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
   `primary` check at its bottom corner, ringed in the row colour, for something done or installed.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
@@ -469,9 +466,18 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 - Short, plain labels. Buttons and menu items are verbs: "Add app", "Hide", "Turn off". Toggles keep
   one label (the thing they switch) and show whether it's on with their fill, and an outlined icon
   that fills in.
-- Messages say what happened in a few words: "Settings saved", "Couldn't use that image",
+- Messages say what happened in a few words: "Backup saved", "Couldn't use that image",
   "That isn't a launcher backup". No "successfully", no error codes.
 - Name things the way the system does (Wallpaper & style, Quick Settings, Notification badges).
+
+## Backup
+
+A backup (`Backup.kt`) is one zip file: `settings.json` and the theme's pictures as
+`pictures/<stamp>.jpg`. `settings.json` is the adb export (`Prefs.toJson`) plus the whole theme.
+The zip streams the JPEGs as they are, with no base64 and no whole file in memory.
+Restore also takes the older plain JSON backups. It stores the pictures through the same path as a
+picked photo, under new stamps, so they fit this phone's screen. Then it sets the theme and the
+wallpaper. Stay awake, launch history and permissions aren't part of a backup.
 
 ## Themes and wallpaper
 
@@ -483,9 +489,8 @@ place that borrows a picture also borrows its framing. "Use home" or "Use light"
 picture and framing. Color and themed icons apply whoever set the wallpaper. Without our wallpaper
 only a chosen color applies, since the picture's colors wouldn't match.
 
-The theme is one JSON pref, backed up with the other settings. Its pictures live in
-`filesDir/theme` (`ThemeStore.kt`), named by a stamp the theme counts up. The settings backup carries
-the looks but not the pictures. Pictures are stored as JPEG, no wider than twice the screen on their
+The theme is one JSON pref. Its pictures live in `filesDir/theme` (`ThemeStore.kt`), named by a
+stamp the theme counts up. Pictures are stored as JPEG, no wider than twice the screen on their
 short side. Edits save at once. Pictures nothing uses are pruned when Wallpaper & style closes.
 
 The launcher sets the theme as an ordinary still wallpaper (`Wallpaper.kt`). It sets the place for

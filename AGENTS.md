@@ -46,12 +46,10 @@ launcher fast, lean and idle when nothing is happening:
   `adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity export-settings` prints the
   backup JSON (keep the part from `{` to `}`), and `... import-settings $(base64 -w0 backup.json)`
   restores it. The launcher must be on screen for both (`just backup` and `just restore` open it).
+  It carries the settings, not the theme pictures. A shell argument can't hold pictures. The in-app
+  zip backup carries both.
   An uninstall also drops notification access for badges; give it back with
   `adb shell cmd notification allow_listener com.symphonysimper.launcher/com.symphonysimper.launcher.BadgeService`.
-- **Google account backup runs only while the phone charges**, after a setting changes. To test the
-  Backup status row in settings without waiting, run `just cloud-backup`
-  (`adb shell bmgr backupnow com.symphonysimper.launcher.dev`). Dev and Play each have their own
-  backup, because they're different packages.
 
 ## Code
 
