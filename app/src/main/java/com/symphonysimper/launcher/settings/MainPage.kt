@@ -102,7 +102,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             Group(stringResource(R.string.about)) {
                 NavRow(0, 4, Ic.info, stringResource(R.string.version), version, trailing = Ic.copy) { context.copy(version) }
                 NavRow(1, 4, { Lead(PLAY_STORE, Ic.shop) }, stringResource(R.string.google_play), trailing = Ic.openInNew) { context.openUrl(PLAY_URL.toUri()) }
-                NavRow(2, 4, Ic.code, stringResource(R.string.github), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) }
+                NavRow(2, 4, Ic.github, stringResource(R.string.github), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) }
                 NavRow(3, 4, Ic.bug, stringResource(R.string.report_bug), trailing = Ic.openInNew) { context.reportBug() }
             }
             Spacer(Modifier.height(24.dp))
