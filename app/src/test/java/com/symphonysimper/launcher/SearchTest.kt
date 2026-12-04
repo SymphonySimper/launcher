@@ -41,4 +41,22 @@ class SearchTest {
     @Test fun firstWordStartWins() {
         assertEquals(5, SearchName("Play Store").match("s")?.at)
     }
+
+    private fun settings(query: String, names: List<String> = listOf("Launcher settings", "Haptics", "Hidden apps", "Reset settings")) =
+        rankSettings(names.map { it to SearchName(it) }, query)
+
+    @Test fun settingsNeedTwoLetters() {
+        assertEquals(emptyList<String>(), settings("h"))
+        assertEquals(listOf("Haptics"), settings("hap"))
+    }
+
+    @Test fun settingsMatchWordStartsThenInitials() {
+        assertEquals(listOf("Haptics", "Hidden apps"), settings("ha"))
+        assertEquals(listOf("Launcher settings", "Reset settings"), settings("settings"))
+        assertEquals(emptyList<String>(), settings("aptic"))
+    }
+
+    @Test fun settingsShowAtMostThree() {
+        assertEquals(listOf("Dock", "Docs", "Dots"), settings("do", listOf("Dock", "Docs", "Dots", "Door")))
+    }
 }

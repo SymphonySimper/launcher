@@ -58,6 +58,7 @@ import com.symphonysimper.launcher.ui.Drawer
 import com.symphonysimper.launcher.ui.Home
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.rememberContacts
+import com.symphonysimper.launcher.ui.rememberSettings
 import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
 import com.symphonysimper.launcher.ui.searchBarBottom
@@ -225,6 +226,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
     val uses = remember(prefs.launches) { prefs.launches.groupingBy { it }.eachCount() }
     val appResults = remember(searchable, query, uses) { rankApps(searchable, query, uses) }
     val contacts = rememberContacts(query)
+    val settings = rememberSettings(query)
     val url = remember(query) { webUrl(query) }
     val answer = remember(query) { calculate(query) }
 
@@ -235,6 +237,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
             answer != null -> context.copy(answer)
             appResults.isNotEmpty() -> context.launch(appResults.first())
             contacts.isNotEmpty() -> context.openContact(contacts.first())
+            settings.isNotEmpty() -> context.openSetting(settings.first())
             else -> context.webSearch(query)
         }
     }
@@ -264,7 +267,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
                 clip = true
             },
         ) {
-            Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, drawer = drawer)
+            Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, settings = settings, drawer = drawer)
         }
         SearchField(
             state = search,

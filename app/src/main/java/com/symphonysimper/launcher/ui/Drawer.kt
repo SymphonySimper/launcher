@@ -40,6 +40,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -64,8 +65,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +82,11 @@ import com.symphonysimper.launcher.ENGINES
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.SearchName
+import com.symphonysimper.launcher.openSetting
+import com.symphonysimper.launcher.rankSettings
+import com.symphonysimper.launcher.settings.SearchableSettings
+import com.symphonysimper.launcher.settings.Setting
 import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.WHATSAPP
 import com.symphonysimper.launcher.appInfo
@@ -111,7 +119,7 @@ private val ResultsRise = 24.dp
 private val FadeAbove = 16.dp
 
 @Composable
-fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, drawer: DrawerState) {
+fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, settings: List<Setting>, drawer: DrawerState) {
     val solid = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarBottom() + Sizes.Control / 2
     val fadeLength = FadeAbove + Sizes.Control / 2
     val bottom = solid + fadeLength
@@ -129,7 +137,7 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
                 label = "search",
             ) { blank ->
                 if (blank) AppGrid(apps, drawer, bottom)
-                else Results(query, url, answer, appResults, contacts, bottom)
+                else Results(query, url, answer, appResults, contacts, settings, bottom)
             }
         }
         val sheetHeight = LocalWindowInfo.current.containerSize.height
@@ -213,7 +221,7 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
 }
 
 @Composable
-private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, contacts: List<Contact>, bottom: Dp) {
+private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, contacts: List<Contact>, settings: List<Setting>, bottom: Dp) {
     val context = LocalContext.current
     val enterOpensBottomRow = url != null || answer != null
     val browser = rememberAppIcon(LauncherApp.instance.apps.browser)
@@ -224,7 +232,19 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
                 .padding(start = 12.dp, end = 12.dp, bottom = bottom),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
+            WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty() && settings.isEmpty())
+            if (settings.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(SplitGap)) {
+                    settings.asReversed().forEachIndexed { i, setting ->
+                        SettingRow(
+                            setting = setting,
+                            highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty() && i == settings.lastIndex,
+                            top = i == 0,
+                            bottom = i == settings.lastIndex,
+                        ) { context.openSetting(setting) }
+                    }
+                }
+            }
             if (contacts.isNotEmpty()) {
                 val repo = LauncherApp.instance.apps
                 val whatsApp = rememberApp(WHATSAPP)
@@ -261,6 +281,28 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
             if (url != null) UrlRow(query.trim(), browser) { context.openUrl(url) }
             else if (answer != null) AnswerRow(answer) { context.copy(answer) }
         }
+    }
+}
+
+@Composable
+fun rememberSettings(query: String): List<Setting> {
+    val resources = LocalResources.current
+    val configuration = LocalConfiguration.current
+    val names = remember(resources, configuration) { SearchableSettings.map { it to SearchName(resources.getString(it.title)) } }
+    return remember(names, query) { rankSettings(names, query) }
+}
+
+@Composable
+private fun SettingRow(setting: Setting, highlight: Boolean, top: Boolean, bottom: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Segment(splitShape(top, bottom), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
+        Box(
+            Modifier.size(Sizes.RowLead).clip(CircleShape).background(if (highlight) colors.surfaceBright else colors.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(setting.icon, null, tint = colors.onSecondaryContainer)
+        }
+        Text(stringResource(setting.title), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

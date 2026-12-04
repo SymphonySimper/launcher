@@ -18,6 +18,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.settings.Page
+import com.symphonysimper.launcher.settings.Setting
 import com.symphonysimper.launcher.settings.SettingsRoot
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
 import com.symphonysimper.launcher.ui.theme.pageBackground
@@ -65,6 +66,8 @@ fun Context.openDockSettings() = openSettings(Page.Dock)
 fun Context.openStyleSettings() = openSettings(Page.Style)
 
 fun Context.openWelcome() = openSettings(Page.Welcome)
+
+fun Context.openSetting(setting: Setting) = openSettings(setting.page)
 
 internal var welcomeWaitsForHome = false
 
