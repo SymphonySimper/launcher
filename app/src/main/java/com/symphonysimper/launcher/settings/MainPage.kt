@@ -97,7 +97,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 StayAwakeTileRow(0, 1)
             }
             Group(stringResource(R.string.backup)) {
-                NavRow(0, 2, Ic.download, stringResource(R.string.back_up_settings), stringResource(R.string.back_up_about)) { export.launch("launcher-backup.zip") }
+                NavRow(0, 2, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.zip") }
                 NavRow(1, 2, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(BackupTypes) }
             }
             Group(stringResource(R.string.about)) {
