@@ -312,7 +312,8 @@ Reuse these before building anything new.
   as home"). While the theme has a picture but another app set the wallpaper, a full-width `primary`
   Set wallpaper button sits under the preview. Then Home | Lock, then one group: Color (opens the
   color sheet), Themed dock icons, Themed drawer icons and, while either is on, Lawnicons. Color and
-  themed icons are per mode. The page ends with Home & drawer size.
+  themed icons are per mode. Nothing on the page applies to both modes, so the light | dark toggle
+  covers all of it.
 - The Lawnicons row's lead is the Lawnicons logo, filled to match the other leads, with the check
   badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
   Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
@@ -337,7 +338,9 @@ Reuse these before building anything new.
   tapping its swatch, chooses that hue. A chosen color that isn't among the picture or basic colors
   shows here, e.g. a picture color after the picture changed.
   The swatch and track read the slider in the draw phase, so dragging doesn't recompose.
-- **Home & drawer size** is the last card on Wallpaper & style: a preview of the dock apps with their
+- **Home & drawer size** (`SizePage`) has its own page, opened from Home & drawer on the main page,
+  whose row shows the current percent. It applies to both modes, so it stays off Wallpaper & style
+  and its preview uses the mode the phone is in. One card: a preview of the dock apps with their
   labels, then a stepped slider. A short line on the track marks 100%, the default, in place of a
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
@@ -360,7 +363,7 @@ Reuse these before building anything new.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page leads with Wallpaper & style, then groups by what a setting changes: **Home & drawer**
-  (dock, hidden apps, badges, orientation), **Search**, **Quick Settings**
+  (dock, hidden apps, size, badges, orientation), **Search**, **Quick Settings**
   (the Stay awake tile), **Backup**. A
   one-off action that fits no group stands alone without a header: Set as default launcher at the
   top (only while it isn't), Reset settings and Report a bug at the bottom. No catch-all "More" or "General" group, and
