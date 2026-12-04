@@ -149,12 +149,14 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
             look().themedDrawer -> apps.mapTo(this) { it.key }
             look().themedDock -> addAll(prefs.dock)
         }
-        listOf(PLAY_STORE, WHATSAPP, messaging, dialer).mapNotNullTo(this) { pkg -> apps.firstOrNull { it.pkg == pkg && it.user == me }?.key }
+        listOf(PLAY_STORE, WHATSAPP, messaging, dialer).mapNotNullTo(this) { pkg -> apps.mine(pkg)?.key }
     }
 
     fun find(key: String): App? = all.firstOrNull { it.key == key }
 
-    fun ofPackage(pkg: String?): App? = all.firstOrNull { it.pkg == pkg && it.user == me }
+    fun ofPackage(pkg: String?): App? = all.mine(pkg)
+
+    private fun List<App>.mine(pkg: String?) = firstOrNull { it.pkg == pkg && it.user == me }
 
     private fun reload() {
         loadJob?.cancel()
@@ -299,7 +301,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
     private fun applyDefaults(list: List<App>) {
         val hide = setOf(context.packageName, "com.android.stk")
         prefs.hidden = list.filter { it.pkg in hide }.map { it.key }.toSet()
-        prefs.dock = defaultDockPackages().mapNotNull { pkg -> list.firstOrNull { it.pkg == pkg && it.user == me }?.key }
+        prefs.dock = defaultDockPackages().mapNotNull { pkg -> list.mine(pkg)?.key }
             .distinct().take(MAX_DOCK)
         prefs.initialized = true
     }
