@@ -68,7 +68,7 @@ private object NoHaptics : HapticFeedback {
 fun LauncherTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val dark = isSystemInDarkTheme()
-    val seed = LauncherApp.instance.prefs.seedColor
+    val seed = LauncherApp.instance.wallpaper.seed(dark)
     val scheme = if (seed == null) systemScheme(context, dark) else remember(seed, dark) { seedScheme(seed, dark) }
     val tones = if (seed == null) systemTones(context) else remember(seed) { seedTones(seed) }
     val haptics = if (LauncherApp.instance.prefs.haptics) LocalHapticFeedback.current else NoHaptics

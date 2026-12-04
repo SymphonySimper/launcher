@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,7 +48,7 @@ class SettingsActivity : ComponentActivity() {
 @Composable
 private fun WindowBackground() {
     val window = LocalActivity.current?.window ?: return
-    val followsSystem = LauncherApp.instance.prefs.seedColor == null
+    val followsSystem = LauncherApp.instance.wallpaper.seed(isSystemInDarkTheme()) == null
     val color = if (followsSystem) colorResource(R.color.settings_page) else MaterialTheme.colorScheme.pageBackground
     LaunchedEffect(window, color) { window.setBackgroundDrawable(color.toArgb().toDrawable()) }
 }

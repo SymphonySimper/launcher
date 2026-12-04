@@ -13,6 +13,8 @@ class LauncherApp : Application() {
         private set
     lateinit var wallpaper: Wallpaper
         private set
+    lateinit var themes: ThemeStore
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -20,10 +22,13 @@ class LauncherApp : Application() {
         val backup = BackupManager(this)
         prefs = Prefs(getSharedPreferences("launcher", MODE_PRIVATE), backup::dataChanged)
         if (prefs.backedUpAt == 0L) backup.dataChanged()
-        apps = AppRepository(this, prefs)
+        themes = ThemeStore(this)
+        wallpaper = Wallpaper(this, prefs, themes)
+        apps = AppRepository(this, prefs) { wallpaper.look }
         apps.start()
-        wallpaper = Wallpaper(this, prefs)
+        if (!prefs.themesMigrated) themes.migrate(prefs) { wallpaper.isOurs(Screen.Home) }
         wallpaper.follow()
+        Shuffler(this, prefs, themes, wallpaper).start()
         StayAwake.resume(this)
         contacts = ContactSearch(this, prefs)
     }

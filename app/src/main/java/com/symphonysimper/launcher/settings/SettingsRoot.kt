@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
@@ -24,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +48,7 @@ import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import kotlinx.coroutines.launch
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), Wallpaper(Style) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), Themes(Style), ThemeEditor(Themes), Framing(ThemeEditor) }
 
 internal val LocalNotify = staticCompositionLocalOf<(Int) -> Unit> { {} }
 
@@ -56,7 +58,17 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     var trail by rememberSaveable { mutableStateOf(listOf(start)) }
     val page = trail.last()
     val open = { next: Page -> trail = trail + next }
-    val back = { trail = if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page) }
+    val session = rememberThemeSession()
+    val back = {
+        when (page) {
+            Page.ThemeEditor -> session.closeEditor()
+            Page.Framing -> if (session.original == null) session.discardNew()
+            else -> Unit
+        }
+        trail = if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page)
+    }
+    val inThemes = Page.Themes in trail
+    LaunchedEffect(inThemes) { if (!inThemes) session.release() }
     BackHandler(trail.size > 1 || page.parent != null, back)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -83,8 +95,17 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     }
                     Page.Engine -> EnginePage(back)
                     Page.Contacts -> ContactsPage(resumes, back)
-                    Page.Style -> StylePage(resumes, back) { open(Page.Wallpaper) }
-                    Page.Wallpaper -> WallpaperPage(resumes, back)
+                    Page.Style -> StylePage(back) { open(Page.Themes) }
+                    Page.Themes -> ThemesPage(session, back, openEditor = { open(Page.ThemeEditor) }, openFraming = { open(Page.Framing) })
+                    Page.ThemeEditor -> ThemeEditor(session, back) { open(Page.Framing) }
+                    Page.Framing -> FramingPage(session, back) { framed ->
+                        if (session.original == null) {
+                            session.keepNew(framed) { trail = trail.dropLast(1) + Page.ThemeEditor }
+                        } else {
+                            session.framed(framed)
+                            trail = trail.dropLast(1)
+                        }
+                    }
                 }
             }
             SnackbarHost(
@@ -100,6 +121,7 @@ internal fun PageScaffold(
     title: String,
     onBack: (() -> Unit)?,
     bottom: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.pageBackground
@@ -118,6 +140,7 @@ internal fun PageScaffold(
                     InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
                 }
             },
+            actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),
             scrollBehavior = scroll,
         )

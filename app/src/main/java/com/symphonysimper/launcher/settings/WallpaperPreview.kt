@@ -1,35 +1,26 @@
 package com.symphonysimper.launcher.settings
 
 import android.graphics.Bitmap
-import androidx.compose.animation.Crossfade
+import java.io.File
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -39,34 +30,33 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.core.graphics.get
 import com.symphonysimper.launcher.CENTERED
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.MAX_ZOOM
 import com.symphonysimper.launcher.MIN_ZOOM
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
+import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.decodeCovering
 import com.symphonysimper.launcher.toGpu
-import com.symphonysimper.launcher.ui.Ic
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
-
-internal data class Preview(val screen: Screen, val dark: Boolean, val image: PreviewImage?)
 
 internal class PreviewImage(val bitmap: ImageBitmap, val darkUnderStatusBar: Boolean)
 
 @Composable
-internal fun rememberWallpaperImage(screen: Screen, dark: Boolean, version: Int, picks: Int, size: IntSize): PreviewImage? {
+internal fun rememberPicture(file: File, size: IntSize): PreviewImage? {
     var image by remember { mutableStateOf<PreviewImage?>(null) }
-    LaunchedEffect(screen, dark, version, picks, size) {
+    LaunchedEffect(file, size) {
         image = withContext(Dispatchers.IO) {
-            val file = LauncherApp.instance.wallpaper.draftOrPhoto(screen, dark)
             decodeCovering(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.let { decoded ->
                 val darkUnderStatusBar = decoded.isDarkUnderStatusBar()
                 PreviewImage(decoded.toGpu(), darkUnderStatusBar)
@@ -75,6 +65,24 @@ internal fun rememberWallpaperImage(screen: Screen, dark: Boolean, version: Int,
     }
     return image
 }
+
+@Composable
+internal fun rememberClockTone(photo: File, framing: State<Framing>, seed: Int?, screen: Screen): Tone? {
+    var tone by remember { mutableStateOf<Tone?>(null) }
+    LaunchedEffect(photo, seed, screen) {
+        if (screen != Screen.Home) {
+            tone = null
+            return@LaunchedEffect
+        }
+        snapshotFlow { framing.value }.collectLatest {
+            delay(ClockSettle)
+            tone = LauncherApp.instance.wallpaper.clockTone(photo, it, seed)
+        }
+    }
+    return tone
+}
+
+private const val ClockSettle = 150L
 
 private fun Bitmap.isDarkUnderStatusBar(): Boolean {
     var sum = 0f
@@ -87,43 +95,11 @@ private fun Bitmap.isDarkUnderStatusBar(): Boolean {
     return sum / n < 0.5f
 }
 
-@Composable
-internal fun WallpaperArt(shown: Preview, framingOf: (Screen, Boolean) -> MutableState<Framing>, onChoose: () -> Unit, modifier: Modifier) {
-    Crossfade(shown, modifier, label = "wallpaper") { state ->
-        if (state.image != null) {
-            FramedImage(state.image.bitmap, framingOf(state.screen, state.dark))
-        } else {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                    .clickable(onClick = onChoose),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Icon(Ic.add, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(
-                        when (state.screen) {
-                            Screen.Home -> if (state.dark) R.string.choose_dark_image else R.string.choose_image
-                            Screen.Lock -> if (state.dark) R.string.choose_dark_lock_image else R.string.choose_lock_image
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
 private const val PanStep = 0.1f
 private const val ZoomStep = 1.25f
-private const val MaxZoom = 4f
 
 @Composable
-private fun FramedImage(image: ImageBitmap, framing: MutableState<Framing>) {
+internal fun FramedImage(image: ImageBitmap, framing: MutableState<Framing>) {
     fun moveBy(x: Float = 0f, y: Float = 0f): Boolean {
         val now = framing.value
         framing.value = now.copy(x = (now.x + x).coerceIn(0f, 1f), y = (now.y + y).coerceIn(0f, 1f))
@@ -152,22 +128,23 @@ private fun FramedImage(image: ImageBitmap, framing: MutableState<Framing>) {
                 }
             }
             .semantics { customActions = actions },
-    ) {
-        val shown = framing.value
-        val scaled = image.coverSize(size) * shown.zoom
-        drawImage(
-            image,
-            dstOffset = IntOffset(
-                ((size.width - scaled.width) * shown.x).roundToInt(),
-                ((size.height - scaled.height) * shown.y).roundToInt(),
-            ),
-            dstSize = IntSize(ceil(scaled.width).toInt(), ceil(scaled.height).toInt()),
-        )
-    }
+    ) { drawFramed(image, framing.value) }
+}
+
+internal fun DrawScope.drawFramed(image: ImageBitmap, framing: Framing) {
+    val scaled = image.coverSize(size) * framing.zoom
+    drawImage(
+        image,
+        dstOffset = IntOffset(
+            ((size.width - scaled.width) * framing.x).roundToInt(),
+            ((size.height - scaled.height) * framing.y).roundToInt(),
+        ),
+        dstSize = IntSize(ceil(scaled.width).toInt(), ceil(scaled.height).toInt()),
+    )
 }
 
 private fun Framing.transformed(image: ImageBitmap, box: Size, centroid: Offset, pan: Offset, zoomBy: Float): Framing {
-    val nextZoom = (zoom * zoomBy).coerceIn(MIN_ZOOM, MaxZoom)
+    val nextZoom = (zoom * zoomBy).coerceIn(MIN_ZOOM, MAX_ZOOM)
     val cover = image.coverSize(box)
     val before = cover * zoom
     val after = cover * nextZoom

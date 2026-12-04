@@ -35,9 +35,6 @@
     <string name="wallpaper_style_about">Wallpaper, colors and icons</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="other_app_wallpaper">Set by another app</string>
-    <string name="colors">Colors</string>
-    <string name="system_colors">System</string>
-    <string name="system_colors_about">The colors your phone picked</string>
     <string name="wallpaper_color">Wallpaper color %1$d</string>
     <string name="color_red">Red</string>
     <string name="color_orange">Orange</string>
@@ -88,9 +85,9 @@
     <string name="reset_settings">Reset settings</string>
     <string name="reset_settings_title">Reset settings?</string>
     <string name="reset_goes_back">Goes back to default</string>
-    <string name="reset_goes_back_about">Dock, hidden apps, colors, size, search and switches</string>
+    <string name="reset_goes_back_about">Dock, hidden apps, size, search and switches</string>
     <string name="reset_stays">Stays as it is</string>
-    <string name="reset_stays_about">Wallpaper and permissions</string>
+    <string name="reset_stays_about">Themes, wallpaper and permissions</string>
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="settings_reset">Settings reset</string>
@@ -124,23 +121,45 @@
     <string name="url_needs_placeholder" formatted="false">Put %s where the search words go</string>
     <string name="url_needs_https">Start with https://</string>
 
+    <!-- Themes -->
+    <string name="themes">Themes</string>
+    <string name="theme_number">Theme %1$d</string>
+    <string name="new_theme">New theme</string>
+    <string name="in_use">In use</string>
+    <string name="more_options">More options</string>
+    <string name="theme_options">Options for %1$s</string>
+    <string name="edit">Edit</string>
+    <string name="rename">Rename</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="export">Export</string>
+    <string name="delete">Delete</string>
+    <string name="import_themes">Import</string>
+    <string name="export_all">Export all</string>
+    <string name="delete_theme">Delete %1$s?</string>
+    <string name="delete_theme_about">Its pictures and colors go too. A wallpaper it set stays until you pick another.</string>
+    <string name="themes_saved">Themes saved</string>
+    <string name="themes_added">Themes added</string>
+    <string name="no_themes_found">No themes in that file</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="shuffle_about">Changes while the screen is off</string>
+    <string name="shuffle_off">Off</string>
+    <string name="shuffle_hourly">Hourly</string>
+    <string name="shuffle_daily">Daily</string>
+    <string name="color">Color</string>
+    <string name="edit_framing">Edit picture</string>
+    <string name="place_tag">%1$s · %2$s</string>
+    <string name="framing_hint">Drag to move · pinch to zoom</string>
+    <string name="same_as_home">Same picture as home</string>
+    <string name="same_as_light">Same picture as light</string>
+    <string name="use_home">Use home</string>
+    <string name="use_light">Use light</string>
+    <string name="change">Change</string>
+
     <!-- Wallpaper -->
-    <string name="my_images">My images</string>
     <string name="target_home">Home</string>
-    <string name="target_both">Both</string>
     <string name="target_lock">Lock</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
-    <string name="same_image">Same image for both</string>
-    <string name="choose_image">Choose an image</string>
-    <string name="choose_lock_image">Choose a lock screen image</string>
-    <string name="choose_dark_lock_image">Choose a dark lock screen image</string>
-    <string name="choose_dark_image">Choose a dark image</string>
-    <string name="choose_light_image">Choose a light image</string>
-    <string name="change_image">Change image</string>
-    <string name="change_dark_image">Change dark image</string>
-    <string name="change_light_image">Change light image</string>
-    <string name="set_wallpaper">Set wallpaper</string>
     <string name="image_failed">Couldn\'t use that image</string>
     <string name="move_image_left">Move image left</string>
     <string name="move_image_right">Move image right</string>

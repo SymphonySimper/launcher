@@ -21,13 +21,9 @@ class PrefsTest {
             contactCall = false
             engine = "custom"
             customUrl = "https://example.com/?q=%s"
-            home.sameImage = true
-            lock.sameImage = true
             portraitOnly = false
             haptics = true
-            themedDock = false
-            themedDrawer = true
-            seedColor = 0xFF1B6EF3.toInt()
+            shuffle = Shuffle.Daily
         }
         val to = prefs()
         to.fromJson(from.toJson())
@@ -41,13 +37,9 @@ class PrefsTest {
         assertEquals(from.contactCall, to.contactCall)
         assertEquals(from.engine, to.engine)
         assertEquals(from.customUrl, to.customUrl)
-        assertEquals(from.home.sameImage, to.home.sameImage)
-        assertEquals(from.lock.sameImage, to.lock.sameImage)
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.haptics, to.haptics)
-        assertEquals(from.themedDock, to.themedDock)
-        assertEquals(from.themedDrawer, to.themedDrawer)
-        assertEquals(from.seedColor, to.seedColor)
+        assertEquals(from.shuffle, to.shuffle)
         assertEquals(true, to.initialized)
     }
 
@@ -69,17 +61,17 @@ class PrefsTest {
         assertEquals(setOf("b/.B"), prefs.searchOnly)
     }
 
-    @Test fun systemColorRoundTrips() {
+    @Test fun shuffleOffRoundTrips() {
         val from = prefs()
-        val to = prefs().apply { seedColor = 0xFF1B6EF3.toInt() }
+        val to = prefs().apply { shuffle = Shuffle.Hourly }
         to.fromJson(from.toJson())
-        assertEquals(null, to.seedColor)
+        assertEquals(Shuffle.Off, to.shuffle)
     }
 
-    @Test fun oldBackupKeepsColor() {
-        val prefs = prefs().apply { seedColor = 0xFF1B6EF3.toInt() }
-        prefs.fromJson("""{"version": 1}""")
-        assertEquals(0xFF1B6EF3.toInt(), prefs.seedColor)
+    @Test fun oldBackupKeepsShuffle() {
+        val prefs = prefs().apply { shuffle = Shuffle.Daily }
+        prefs.fromJson("""{"version": 1, "seedColor": "#1B6EF3"}""")
+        assertEquals(Shuffle.Daily, prefs.shuffle)
     }
 
     @Test fun rejectsUnknownVersion() {
@@ -89,8 +81,9 @@ class PrefsTest {
     @Test fun onlyBackedUpSettingsAskForBackup() {
         val prefs = prefs()
         prefs.recordLaunch("a/.A")
-        prefs.home.lightFraming = Framing(x = 0.2f)
-        prefs.lock.darkFraming = Framing(x = 0.2f)
+        prefs.home.id = 3
+        prefs.shuffleBag = listOf("a")
+        prefs.shuffledAt = 1L
         assertEquals(0, backups)
         prefs.badges = false
         assertEquals(1, backups)

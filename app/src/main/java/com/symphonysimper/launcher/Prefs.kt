@@ -15,13 +15,18 @@ const val MAX_DOCK = 4
 const val DEFAULT_TIMEOUT = 60_000
 const val CENTERED = 0.5f
 const val MIN_ZOOM = 1f
+const val MAX_ZOOM = 4f
 const val DEFAULT_SCALE = 1f
 private const val MAX_LAUNCHES = 100
-private const val SYSTEM_COLOR = "system"
 private const val DEFAULT_ENGINE = "google"
-private const val OPAQUE = 0xFF shl 24
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
+
+enum class Shuffle(val key: String, val hours: Int) {
+    Off("off", 0),
+    Hourly("hourly", 1),
+    Daily("daily", 24),
+}
 
 data class Framing(val x: Float = CENTERED, val y: Float = CENTERED, val zoom: Float = MIN_ZOOM) : Serializable
 
@@ -42,8 +47,13 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var contactCall by bool("contact_call", true, BackedUp)
     var engine by string("engine", DEFAULT_ENGINE, BackedUp)
     var customUrl by string("custom_url", "", BackedUp)
-    val home = ScreenWallpaper(sameImageKey = "same_image", key = "wallpaper", framingKey = "")
-    val lock = ScreenWallpaper(sameImageKey = "lock_same_image", key = "lock_wallpaper", framingKey = "lock_")
+    val home = ScreenWallpaper("wallpaper")
+    val lock = ScreenWallpaper("lock_wallpaper")
+    var activeTheme by theme("active_theme")
+    var themesMigrated by bool("themes_migrated", false)
+    var shuffle by enum("shuffle", Shuffle.Off, Shuffle.entries, Shuffle::key, BackedUp)
+    var shuffledAt by long("shuffled_at", 0L)
+    var shuffleBag by stringList("shuffle_bag", Local)
     var clockDarkText by bool("clock_dark_text", true)
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
     var navigationBarDarkIcons by bool("navigation_bar_dark_icons", true)
@@ -57,9 +67,6 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true, BackedUp)
     var haptics by bool("haptics", false, BackedUp)
-    var themedDock by bool("themed_dock", true, BackedUp)
-    var themedDrawer by bool("themed_drawer", false, BackedUp)
-    var seedColor by optionalInt("seed_color", BackedUp)
     var launches by stringList("launches", Local)
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
     var backedUpAt by long("backed_up_at", 0L)
@@ -78,8 +85,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             .put("notificationBadges", badges)
             .put("portraitOnly", portraitOnly)
             .put("haptics", haptics)
-            .put("themedIcons", JSONObject().put("dock", themedDock).put("drawer", themedDrawer))
-            .put("color", seedColor?.let { "#%06X".format(it and 0xFFFFFF) } ?: SYSTEM_COLOR)
+            .put("shuffle", shuffle.key)
             .put(
                 "search",
                 JSONObject()
@@ -89,12 +95,6 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
                     .put("contactWhatsApp", contactWhatsApp)
                     .put("contactMessage", contactMessage)
                     .put("contactCall", contactCall),
-            )
-            .put(
-                "wallpaper",
-                JSONObject()
-                    .put("sameImageForBoth", home.sameImage)
-                    .put("lockSameImageForBoth", lock.sameImage),
             )
         // org.json escapes "/" which makes component names hard to read.
         return json.toString(2).replace("\\/", "/")
@@ -112,15 +112,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         if (json.has("notificationBadges")) badges = json.getBoolean("notificationBadges")
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         if (json.has("haptics")) haptics = json.getBoolean("haptics")
-        json.optJSONObject("themedIcons")?.let { t ->
-            themedDock = t.optBoolean("dock", themedDock)
-            themedDrawer = t.optBoolean("drawer", themedDrawer)
-        }
-        when (val color = json.optString("color")) {
-            "" -> Unit
-            SYSTEM_COLOR -> seedColor = null
-            else -> color.removePrefix("#").toIntOrNull(16)?.let { seedColor = it or OPAQUE }
-        }
+        Shuffle.entries.firstOrNull { it.key == json.optString("shuffle") }?.let { shuffle = it }
         json.optJSONObject("search")?.let { s ->
             engine = s.optString("engine", engine)
             customUrl = s.optString("customUrl", customUrl)
@@ -128,10 +120,6 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             contactWhatsApp = s.optBoolean("contactWhatsApp", contactWhatsApp)
             contactMessage = s.optBoolean("contactMessage", contactMessage)
             contactCall = s.optBoolean("contactCall", contactCall)
-        }
-        json.optJSONObject("wallpaper")?.let { w ->
-            home.sameImage = w.optBoolean("sameImageForBoth", home.sameImage)
-            lock.sameImage = w.optBoolean("lockSameImageForBoth", lock.sameImage)
         }
         initialized = true
     }
@@ -147,9 +135,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         customUrl = ""
         portraitOnly = true
         haptics = false
-        themedDock = true
-        themedDrawer = false
-        seedColor = null
+        shuffle = Shuffle.Off
         layoutScale = DEFAULT_SCALE
     }
 
@@ -170,15 +156,22 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         launches = (listOf(key) + launches).take(MAX_LAUNCHES)
     }
 
-    inner class ScreenWallpaper(val sameImageKey: String, key: String, framingKey: String) {
-        var sameImage by bool(sameImageKey, false, BackedUp)
-        var version by int("${key}_version", 0)
-        var lightFraming by framingPref("${framingKey}light")
-        var darkFraming by framingPref("${framingKey}dark")
+    inner class ScreenWallpaper(key: String) {
         var id by int("${key}_id", 0)
         var shown by string("${key}_shown", "")
+    }
 
-        fun framing(dark: Boolean) = if (dark) darkFraming else lightFraming
+    fun forgetOldWallpaperKeys() = sp.edit {
+        OldWallpaperKeys.forEach(::remove)
+        for (slot in listOf("light", "dark", "lock_light", "lock_dark")) for (end in listOf("_pan", "_pan_y", "_zoom")) remove(slot + end)
+        putBoolean("themes_migrated", true)
+    }
+
+    private companion object {
+        val OldWallpaperKeys = listOf(
+            "same_image", "lock_same_image", "wallpaper_version", "lock_wallpaper_version",
+            "seed_color", "themed_dock", "themed_drawer",
+        )
     }
 
     private fun JSONArray.strings() = List(length()) { getString(it) }
@@ -195,20 +188,13 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     private fun float(key: String, default: Float) =
         pref(Local, sp.getFloat(key, default)) { putFloat(key, it) }
 
-    private fun optionalInt(key: String, storage: Storage) =
-        pref(storage, if (sp.contains(key)) sp.getInt(key, 0) else null) { if (it == null) remove(key) else putInt(key, it) }
-
-    private fun framingPref(slot: String): ReadWriteProperty<Any?, Framing> {
-        val x = "${slot}_pan"
-        val y = "${slot}_pan_y"
-        val zoom = "${slot}_zoom"
-        val stored = Framing(sp.getFloat(x, CENTERED), sp.getFloat(y, CENTERED), sp.getFloat(zoom, MIN_ZOOM))
-        return pref(Local, stored) {
-            putFloat(x, it.x)
-            putFloat(y, it.y)
-            putFloat(zoom, it.zoom)
+    private fun theme(key: String) =
+        pref(Local, sp.getString(key, null)?.let { runCatching { Theme.fromJson(JSONObject(it)) }.getOrNull() }) {
+            if (it == null) remove(key) else putString(key, it.toJson().toString())
         }
-    }
+
+    private fun <T> enum(key: String, default: T, entries: List<T>, name: (T) -> String, storage: Storage) =
+        pref(storage, sp.getString(key, null)?.let { stored -> entries.firstOrNull { name(it) == stored } } ?: default) { putString(key, name(it)) }
 
     private fun string(key: String, default: String, storage: Storage = Local) =
         pref(storage, sp.getString(key, default) ?: default) { putString(key, it) }
