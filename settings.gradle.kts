@@ -26,3 +26,8 @@ rootProject.name = "launcher"
 include(":app")
 include(":baselineprofile")
 include(":lint")
+
+providers.exec {
+    commandLine("git", "config", "core.hooksPath", ".githooks")
+    isIgnoreExitValue = true
+}.result.get()

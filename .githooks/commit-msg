@@ -1,0 +1,15 @@
+#!/bin/sh
+subject=$(grep -v '^#' "$1" | head -n 1)
+
+fail() {
+    echo "commit-msg: $1 (see Commit messages in AGENTS.md)" >&2
+    echo "  $subject" >&2
+    exit 1
+}
+
+echo "$subject" | grep -Eq '^[a-z]+: [^A-Z ]' || fail "use '<scope>: <message>', both lowercase"
+case $subject in
+    project:*) fail "use the 'repo' scope, not 'project'" ;;
+    *.) fail "drop the trailing period" ;;
+esac
+[ ${#subject} -le 72 ] || fail "keep the subject at 72 characters or fewer"

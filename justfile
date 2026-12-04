@@ -21,6 +21,10 @@ build:
 test:
     ./gradlew :app:testDebugUnitTest
 
+# Run lint, the lint rules' tests and the unit tests, as the pre-push hook does
+check:
+    ./gradlew --quiet :lint:test :app:lintDebug :app:testDebugUnitTest
+
 # Install the dev build next to the Play or GitHub copy (judge speed and smoothness on this one)
 install: && dev-home
     ./gradlew :app:installDev
