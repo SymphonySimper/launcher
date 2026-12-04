@@ -90,13 +90,6 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         }
     }
 
-    fun refreshOurs() {
-        scope.launch {
-            val mine = isOurs(Screen.Home)
-            withContext(Dispatchers.Main) { ours = mine }
-        }
-    }
-
     private fun ourTones(): WallpaperTones {
         if (prefs.tonesFor == prefs.home.shown) return storedTones()
         val now = current(Screen.Home) ?: return unknownTones(context.isDarkMode())
