@@ -294,7 +294,7 @@ Reuse these before building anything new.
   Stay awake's lead has a plus badge, since the tap adds a tile. The lead keeps
   its icon, so a done row still says what it is. Rows never end in a bare check, add or download
   icon: the end is only for a switch, a chevron, open-in-new or copy. Stay awake gives every result
-  a snackbar, except the user saying no. On the welcome page the badge is the only feedback.
+  a snackbar, except the user saying no, on the main page and the welcome page alike.
 - **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
   checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake) and a Wallpaper & style row
   with a chevron. Done is the page's one `primary` button, full width and lifted by `ThumbLift`. Done or
@@ -377,6 +377,11 @@ Reuse these before building anything new.
 
 **Feedback.** In settings, messages go through `LocalNotify` (a snackbar), not a toast. Toasts are
 only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
+- The snackbar (`NoticeHost`) is a dark pill in `inverseSurface`, only as wide as its text, with a
+  check for something done or an error mark when `failed = true`. It has no action and goes away by
+  itself. It sits `ThumbLift` above the navigation bar, or just above a page's bottom controls when
+  they're wrapped in `SnackbarAnchor` (`PageScaffold`'s `bottom` and the framing page do this), so
+  it never covers a button.
 
 ## Icons
 
