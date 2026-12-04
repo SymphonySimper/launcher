@@ -116,7 +116,7 @@ internal fun StylePage(session: ThemeSession, onBack: () -> Unit, openFraming: (
                     colors = itemColors,
                     leadingContent = { SwatchLead(theme.seed(mode).takeIf { wallpaper.ours } ?: look.seed, Sizes.RowLead) },
                     trailingContent = { Icon(Ic.chevron, null) },
-                ) { Title(stringResource(R.string.color)) }
+                ) { Text(stringResource(R.string.color)) }
                 SwitchRow(1, rows, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
                 SwitchRow(2, rows, Ic.apps, stringResource(R.string.themed_drawer), look.themedDrawer, { setLook(look.copy(themedDrawer = it)) })
                 if (themed) Lawnicons(3, rows)

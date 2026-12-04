@@ -88,7 +88,7 @@ private fun InfoRow(i: Int, n: Int, icon: ImageVector, title: String, about: Str
         Lead(icon)
         Spacer(Modifier.width(16.dp))
         Column {
-            Title(title)
+            Text(title)
             Text(about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

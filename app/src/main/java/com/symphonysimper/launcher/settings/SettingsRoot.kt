@@ -14,13 +14,15 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.TwoRowsTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -38,7 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MAX_DOCK
 import com.symphonysimper.launcher.R
@@ -115,28 +120,38 @@ internal fun PageScaffold(
 ) {
     val background = MaterialTheme.colorScheme.pageBackground
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(background)
-            .nestedScroll(scroll.nestedScrollConnection)
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
-    ) {
-        LargeFlexibleTopAppBar(
-            title = { Text(title) },
-            navigationIcon = {
-                if (onBack != null) {
-                    InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
-                }
-            },
-            actions = actions,
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),
-            scrollBehavior = scroll,
-        )
-        Column(Modifier.weight(1f), content = content)
-        bottom?.invoke()
+    ProvideTextStyle(Hyphenated) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(background)
+                .nestedScroll(scroll.nestedScrollConnection)
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
+        ) {
+            TwoRowsTopAppBar(
+                title = { expanded ->
+                    if (expanded) {
+                        Text(title, Modifier.paddingFromBaseline(bottom = ExpandedTitleGap), style = MaterialTheme.typography.displaySmall)
+                    } else {
+                        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
+                navigationIcon = {
+                    if (onBack != null) {
+                        InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
+                    }
+                },
+                actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),
+                collapsedHeight = TopAppBarDefaults.LargeAppBarCollapsedHeight,
+                expandedHeight = TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight,
+                scrollBehavior = scroll,
+            )
+            Column(Modifier.weight(1f), content = content)
+            bottom?.invoke()
+        }
     }
 }
 
-@Composable
-internal fun Title(text: String) = Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private val ExpandedTitleGap = 22.dp
+private val Hyphenated = TextStyle(hyphens = Hyphens.Auto)

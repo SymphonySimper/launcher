@@ -41,7 +41,7 @@ private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, descripti
             colors = itemColors,
             leadingContent = lead,
             supportingContent = support,
-        ) { Title(title) }
+        ) { Text(title) }
     } else {
         SegmentedListItem(
             onClick = onClick,
@@ -49,7 +49,7 @@ private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, descripti
             colors = itemColors,
             leadingContent = lead,
             supportingContent = support,
-        ) { Title(title) }
+        ) { Text(title) }
     }
 }
 

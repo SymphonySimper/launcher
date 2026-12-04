@@ -100,7 +100,7 @@ internal fun NavRow(
         leadingContent = lead,
         supportingContent = description?.let { { Text(it) } },
         trailingContent = { Icon(trailing, null) },
-    ) { Title(title) }
+    ) { Text(title) }
 }
 
 @Composable
@@ -129,7 +129,7 @@ internal fun SwitchRow(
         colors = itemColors,
         leadingContent = lead,
         trailingContent = { MonoSwitch(checked) },
-    ) { Title(title) }
+    ) { Text(title) }
 }
 
 @Composable

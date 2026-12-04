@@ -48,7 +48,7 @@ internal fun EnginePage(onBack: () -> Unit) {
                             )
                         }
                     } else null,
-                ) { Title(name) }
+                ) { Text(name) }
             }
         }
     }

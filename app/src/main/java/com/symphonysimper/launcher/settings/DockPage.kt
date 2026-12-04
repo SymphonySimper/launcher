@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -139,7 +140,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                             },
                         )
                     },
-                ) { Title(app.label) }
+                ) { Text(app.label) }
             }
             if (order.size < MAX_DOCK) {
                 item(key = AddKey) { AddAppButton(onAdd) }

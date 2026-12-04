@@ -16,6 +16,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
@@ -93,5 +94,5 @@ private fun AppRow(app: App, shapes: ListItemShapes, onClick: () -> Unit) {
         shapes = shapes,
         colors = itemColors,
         leadingContent = { AppIcon(app, Sizes.RowLead) },
-    ) { Title(app.label) }
+    ) { Text(app.label) }
 }
