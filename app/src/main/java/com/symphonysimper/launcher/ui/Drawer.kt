@@ -40,7 +40,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -82,6 +81,7 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.SearchName
 import com.symphonysimper.launcher.anyNameMatches
 import com.symphonysimper.launcher.openLauncherSettings
+import com.symphonysimper.launcher.settings.Lead
 import com.symphonysimper.launcher.settings.SettingNames
 import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.WHATSAPP
@@ -269,12 +269,7 @@ fun rememberShowSettings(query: String): Boolean {
 private fun SettingsRow(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = false) {
-        Box(
-            Modifier.size(Sizes.RowLead).clip(CircleShape).background(colors.secondaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Ic.tune, null, tint = colors.onSecondaryContainer)
-        }
+        Lead(Ic.tune)
         Text(stringResource(R.string.settings_label), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -323,7 +318,6 @@ private fun ResultIcon(image: ImageBitmap?, fallback: ImageVector, label: String
     if (image != null) Image(image, label, Modifier.size(32.dp))
     else Icon(fallback, label, tint = MaterialTheme.colorScheme.onSurface)
 }
-
 
 @Composable
 private fun UrlRow(text: String, browser: ImageBitmap?, onClick: () -> Unit) {
