@@ -15,7 +15,7 @@ tinted page, with controls sized and placed for one-handed use.
    the search bar, floating bottom controls are lifted above the gesture bar, and the result that
    Enter would open is the one nearest the thumb.
 3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode, unless the
-   user picks a color on the Wallpaper & style page. Never hard-code a UI color (`HardcodedColor`).
+   user picks a color for a theme. Never hard-code a UI color (`HardcodedColor`).
 4. **Calm surfaces.** Flat by default. Shadows only where something floats over content that could
    be the same color as it.
 5. **Fast.** Opening the drawer, dragging and launching must stay smooth. Animated values are read
@@ -33,10 +33,11 @@ The roles have fixed jobs:
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
 | `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. |
 | `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, a checked toggle, the row being dragged, the circle behind a settings row icon. Also the launcher's search bar (see below). |
-| `primary` / `onPrimary` | The single main action on a screen ("Set wallpaper") or a strong on/off state ("Same image for both"). Use sparingly. |
+| `primary` / `onPrimary` | The single main action on a screen (Done when framing a picture, the edit badge on a theme preview) or a done mark (the check on the theme in use). Use sparingly. |
 | `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
+| `surfaceContainerHighest` | Unselected toggles in a connected group (`ConnectedToggles`), so they show on both the page and a row. Also the placeholder behind a picture that's still loading. |
 
 **Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
 tonal: `secondaryContainer` with its icon, text and clear button in `onSecondaryContainer`. It sits
@@ -55,7 +56,7 @@ Drawn straight, its glyphs are kept once per scale while home moves, which cost 
   behind the time (3:1) and the date (4.5:1), keeping their hue and chroma. The change is a smooth
   field, grown and blurred around whichever pixels fall short, so it reads as soft light or shade
   rather than a box, and a photo that's readable already isn't touched. The lock screen gets the
-  clean image as its own copy, and `lock.shown` starting `home:` keeps the pair showing as Both.
+  clean image as its own copy.
   Home reports where the clock and date ink can reach (`ClockPlace.kt`, the widest digit, month and
   weekday in the locale) as screen fractions in `clockPlace`, mapped through the 110% home zoom. A
   new place re-bakes once layout settles. Don't use a text shadow or a scrim here: a shadow reads as
@@ -67,11 +68,11 @@ Drawn straight, its glyphs are kept once per scale while home moves, which cost 
   (`colorScheme.scrim`). It's one gradient that stays put while home moves, with no blur.
 
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
-seeds of the basic colors (`StylePage.kt`).
+seeds of the basic colors (`ColorSheet.kt`).
 
 A picked color is only a seed: its hue sets every palette, with Material's tonal spot chroma. The
 solver (`Hct.kt`) matches material-color-utilities to one step per channel. A scheme is built once
-per color and mode, and never while System is chosen.
+per color and mode. A theme without a chosen color uses its picture's first color.
 
 ## Type
 
@@ -115,7 +116,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 |---|---|---|
 | Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
 | `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
-| `splitPill(start, end)` | The same idea for pills: fully round outside, 4dp at the join. Wallpaper page split button. | `ui/Common.kt` |
+| `splitPill(start, end)` | The same idea for pills: fully round outside, 4dp at the join. The Change \| Done split when framing a picture. | `ui/Common.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
 | `SquircleShape` | The plate behind themed icons, matching the icon shape. | `ui/Icons.kt` |
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
@@ -132,15 +133,11 @@ The user describes UI with these names:
 
 - **Split button** ("split thingy"): pieces joined by a 2dp gap, round on the outside and 4dp where
   they meet. The search result rows (contact | WhatsApp | Call) are the reference.
-- **Connected button group**: toggles inside one pill, the selected one filled with
-  `secondaryContainer`. A whole group can be the leading part of a split button, e.g. the wallpaper
-  page's `[sun | link | moon]` slot picker split from `[pencil]`. Check which pieces form one block
-  before splitting things apart.
-- **Slot picker** (`SlotPicker`): a connected group where exactly one stop is ever chosen, so a
-  single `secondaryContainer` circle slides between the stops instead of each toggle filling its
-  own. It's drawn behind the row and moved in the draw phase. Where the group meets a split, the
-  circle's end turns to the 4dp join as it reaches the last stop. "Same image for both" is the
-  middle stop of Light · Same · Dark, not a modifier on the other two.
+- **Connected button group** (`ConnectedToggles`): Material's connected `ToggleButton`s, one chosen.
+  The chosen one fills with `secondaryContainer`, the rest with `surfaceContainerHighest`. Used for
+  light | dark and Home | Lock in the theme editor, and Off | Hourly | Daily for shuffle. A whole group
+  can be the leading part of a split button. Check which pieces form one block before splitting
+  things apart.
 
 ## Elevation
 
@@ -150,7 +147,7 @@ shadow. Add a shadow only when something floats over content that might match it
 | What | Shadow |
 |---|---|
 | Long-press menu | 3dp |
-| Controls over the wallpaper preview (`FloatShadow`) | 3dp |
+| Controls over a full-screen picture while framing (`FloatShadow`) | 3dp |
 | A row being dragged | 6dp, animated in with the lift |
 
 The drawer sheet has no shadow. It's told apart from home by its solid color and the flat black scrim
@@ -204,7 +201,7 @@ covers both with no seam.
 - **Contact buttons are app glyphs**: each app's monochrome layer in `onSurface`, with no tile
   (`AppGlyph` in `Common.kt`). An app without one gets our fallback glyph. Settings rows about those
   apps use the same glyphs, so a button looks the same in both places.
-- **Floating controls** (wallpaper page): top row under the status bar, bottom row lifted by
+- **Floating controls** (framing a picture): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
   as `SystemBarIcons()` does. On home they follow the wallpaper's top and bottom strips
@@ -305,28 +302,48 @@ Reuse these before building anything new.
   `primary` check at its bottom corner, ringed in the row colour, for something done or installed.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
-- **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: the Wallpaper row,
-  Colors, then Themed dock icons, Themed drawer icons and, while either is on, Lawnicons. The
-  Lawnicons row's lead is the Lawnicons logo, filled to match the other leads, with the check badge
-  while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
+- **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: a Themes row,
+  the Shuffle card, then Home & drawer size. The Themes row's lead is the theme in use's thumbnail,
+  and its description names it, or says another app set the wallpaper.
+- **Themes** (`ThemesPage`) lists every theme as a row: thumbnail, name and a more button. Tapping a
+  row applies it. The theme in use fills with `secondaryContainer`, and its thumbnail gets a
+  `primary` check badge. A row's menu is Edit, Rename, Duplicate, Export and Delete. Delete asks
+  first. The page's more menu has Import and Export all. New theme is an extended FAB lifted by
+  `ThumbLift`. It opens the photo picker, then framing. Done there keeps the new theme.
+- A theme thumbnail (`ThemeThumb`) is a rounded square collage of the pictures the theme owns: one,
+  two side by side, or up to four quarters. The pieces are split by `SplitGap` lines in the row's
+  color. The collage is rendered once to a small JPEG in the theme's folder. The page holds the
+  visible ones and an LRU of 64 in memory.
+- **Theme editor** (`ThemeEditor`): the title bar ends in a light | dark connected group. Below it is
+  a phone-shaped preview of the place being edited, half the page wide, with the clock and, for home,
+  the dock and search bar. It's a scaled copy of the real layout (`MiniScreen`). On home the clock
+  takes the tone home would bake (`clockTone`). A `primary` edit badge at its corner opens framing. The whole
+  preview takes the tap too. A place that borrows another's picture says so in a chip ("Same
+  picture as home"). Under it, Home | Lock, then one group: Color (opens the color sheet), Themed dock
+  icons, Themed drawer icons and, while either is on, Lawnicons. Color and themed icons are per mode.
+- The Lawnicons row's lead is the Lawnicons logo, filled to match the other leads, with the check
+  badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
   Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
-  launcher, so it ends in open-in-new. The Wallpaper row says what's set (My images, Set by another
-  app) and opens the wallpaper page. The page has no preview of home.
-- Colors is one group: a System radio row, a card of wallpaper colors, a card of basic colors and a
-  custom color card. Swatches sit four to a row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
+  launcher, so it ends in open-in-new.
+- **Framing** (`FramingPage`) is the picture full screen, with only the clock over it, where home or
+  the lock screen draws it. Top row: Back, a chip naming the place ("Dark · Lock") and, while the
+  place has its own picture or framing, Use home (or Use light). Bottom: a hint chip, then the Change
+  | Done split. Change picks a new picture. Done keeps the framing.
+- **Color sheet** (`ColorSheet`), a bottom sheet: a card of the picture's colors, a card of basic colors
+  and a custom color card. Swatches sit four to a row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
   50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a
   glitch. Draw nothing on top of a swatch. The chosen one shrinks inside a 3dp `primary` ring on
-  `fastSpatialSpec`. Wallpaper colors with nearly the same hue are shown once, since they'd make the
-  same scheme. Near grays are left out, since they have no hue to build one from. System follows the
-  wallpaper.
+  `fastSpatialSpec`. Picture colors with nearly the same hue are shown once, since they'd make the
+  same scheme. Near grays are left out, since they have no hue to build one from. Choosing the first
+  picture color stores no color, so the theme follows its picture.
 - The basic colors are 12 hues spread around the circle, not shades. A seed keeps only its hue, so
   brown would match orange and navy would match indigo. Add a basic color only where the hue circle
   has a gap.
 - The custom card is a swatch in the first column and a hue slider across the other three. The track
   is a rainbow of the swatch's top color at each hue, so it shows what you'll get. It's cut around the
-  thumb like Material's track. The slider follows whatever color is chosen, or the system's primary
-  under System. Letting go of it, or tapping its swatch, chooses that hue. A chosen color that isn't
-  among the wallpaper or basic colors shows here, e.g. a wallpaper color after the wallpaper changed.
+  thumb like Material's track. The slider follows whatever color is chosen. Letting go of it, or
+  tapping its swatch, chooses that hue. A chosen color that isn't among the picture or basic colors
+  shows here, e.g. a picture color after the picture changed.
   The swatch and track read the slider in the draw phase, so dragging doesn't recompose.
 - **Home & drawer size** is the last card on Wallpaper & style: a preview of the dock apps with their
   labels, then a stepped slider. A short line on the track marks 100%, the default, in place of a
@@ -342,21 +359,12 @@ Reuse these before building anything new.
   is the same split with a "select all" toggle per column. A toggle fills only when every app shown
   has that state. Its text says how many are in search ("2 of 5 in search"), so a mixed list reads
   at a glance.
-- Wallpaper page controls: `RoundButton`, `TargetPicker`, `SlotPicker`, `PillToggle`. The top row
-  is Back and the Home · Both · Lock target picker, a connected group whose highlight slides like the
-  slot picker's. Both, the middle stop, means the lock screen uses the home images. Each target keeps
-  its own Light · Same · Dark and framing. The single
-  `primary` round button at the end of the bottom row is "Set wallpaper" (check), shown while
-  something changed or the current wallpaper isn't the one the launcher set. It hides once it is. Tapping it goes straight
-  home while the wallpaper is set in the background. New colors re-theme the phone and relaunch
-  whatever is on screen. On Motorola's Android 13, a home swipe during that relaunch can freeze the
-  whole display.
 - A photo preview moves under the finger and zooms with a pinch, up to 4x (`FramedImage`). It zooms
   around the fingers and never past the image's edges. There are no zoom or crop handles. Screen
   readers get the same as actions. Each image keeps its own `Framing` (position and zoom). A new
   image starts centered, without zoom.
-  Only the empty "Choose an image" preview takes a tap. A ripple over a full-screen photo doubled
-  the GPU time of every drag frame.
+  Nothing over a full-screen photo takes a tap. A ripple there doubled the GPU time of every drag
+  frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page leads with Wallpaper & style, then groups by what a setting changes: **Home & drawer**
@@ -454,7 +462,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - A destructive action asks in a bottom sheet, not a dialog (`ResetSheet`). It has a title, rows for
   what changes and what stays, then Cancel (outlined) and the action (filled `error`) side by side,
   `Control` high and lifted by `ThumbLift`. Reset settings resets what the launcher owns. The
-  wallpaper, permissions, Stay awake and launch history stay.
+  themes, the wallpaper, permissions, Stay awake and launch history stay.
 
 ## Orientation
 
@@ -471,23 +479,40 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
   "That isn't a launcher backup". No "successfully", no error codes.
 - Name things the way the system does (Wallpaper & style, Quick Settings, Notification badges).
 
-## Wallpaper
+## Themes and wallpaper
 
-The launcher sets the user's light and dark images as an ordinary still wallpaper (`Wallpaper.kt`)
-and swaps them when the mode changes, as long as it's still the wallpaper the launcher set. With only
-one image picked, both modes use it.
+A theme (`Themes.kt`) is a name, up to four pictures and, per mode, a color and themed icon
+switches. Its pictures fill four places: Home and Lock, each Light and Dark. Only Home · Light must
+have its own. Lock · Light and Home · Dark fall back to Home · Light. Lock · Dark falls back to
+Lock · Light when that has its own picture, and to Home · Dark otherwise. A place that borrows a picture
+also borrows its framing. "Use home" or "Use light" drops a place's own picture and framing.
 
-The lock screen either matches home or has its own images (`LockScreen`). There's no setting for
-it: the system's state is the truth. A lock screen with no wallpaper id of its own shares home's.
-Both sets home and lock in one call. Home sets only home. Android then moves the old shared image to
-the lock screen, so the lock screen stays as it was. Lock sets only the lock screen. Each screen
-swaps on its own when the mode changes, and only while its wallpaper is still the one the launcher
-set. If another app gives the lock screen its own wallpaper, the launcher leaves it alone until the
-user picks Both or Lock. Clock and bar tones are measured for home only. Photos switch without a fade. The system then takes Material You
+Themes live in `filesDir/themes` (`ThemeStore.kt`): an `index.json` of every theme, and a folder per
+theme with its pictures and thumbnail. Only the index is read to list themes. Pictures are stored as
+JPEG, no wider than twice the screen on their short side. Editing works on a copy. Pictures nothing
+uses are pruned when the editor closes.
+
+The launcher sets the active theme as an ordinary still wallpaper (`Wallpaper.kt`). It sets the
+place for the current mode on each screen, and swaps them when the mode changes. Each screen swaps
+only while its wallpaper is still the one the launcher set. If another app sets a wallpaper, the
+launcher leaves it alone until the user applies a theme. A lock screen with no wallpaper id of its
+own shares home's. When both screens show the same picture they're set in one call. Clock and bar
+tones are measured for home only. Photos switch without a fade. The system then takes Material You
 colors from the image itself, which works the same with every maker's theming.
 
+**Shuffle** (Off, Hourly, Daily) applies the next theme from a shuffled bag when the screen turns off
+and the time has passed (`Shuffler.kt`). It listens only while shuffle is on, holds a wake lock for
+at most 30 s while it sets, and skips while another app owns the wallpaper. Applying a theme by hand
+restarts the wait.
+
+**Import and export** use a zip: a folder per theme holding `theme.json` and one JPEG per owned place
+(`homeLight.jpg`). Export stores without compression, since JPEGs don't shrink. Import caps every
+entry and skips any theme that's broken. It renames clashes ("Coast 2"). A small JPEG is moved in as
+is. Larger pictures are re-encoded one at a time, while the rest run in parallel.
+
 The launcher used to draw its own wallpaper, Pebbles. Where it's still set, `Wallpaper` forgets it
-was ours, so it stays as a plain wallpaper the launcher never swaps.
+was ours, so it stays as a plain wallpaper the launcher never swaps. The single light and dark
+images from before themes became the first theme.
 
 A photo is set already framed: `Wallpaper` decodes it at screen size with its `Framing` and gives the
 system that, with no crop hint. Android 13 fails to apply a crop hint that's a fraction of a pixel
