@@ -173,7 +173,7 @@ covers both with no seam.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). It sits 24dp above the gesture bar for thumb reach. Above 3-button
   navigation or the keyboard the gap is 10dp, since those already lift it (`searchBarBottom()`).
-- **Results grow upwards.** Order from the top: web search, Launcher settings, contacts, apps, then a
+- **Results grow upwards.** Order from the top: Launcher settings, web search, contacts, apps, then a
   link or an answer nearest the thumb. Contacts run best match last, so the best one sits nearest
   the thumb. The best
   match is highlighted with `secondaryContainer`, because Enter opens it. A link or an answer takes
@@ -189,7 +189,8 @@ covers both with no seam.
   row then shows that number under the name in `bodyMedium` `onSurfaceVariant`, and Call dials it.
 - **Settings are found by name.** From two letters, a query that starts a word or matches the
   initials of any setting's name ("wallpaper", "haptics") shows one Launcher settings row. It opens
-  the main settings page, never a single setting. The settings are few, so one row is clearer than
+  the main settings page, never a single setting. It's the least likely result ("wallpaper" may mean
+  new wallpapers), so it sits at the top and Enter never opens it. The settings are few, so one row is clearer than
   a row per setting. The names are in `SettingNames` (`settings/Searchable.kt`), and a new setting
   adds its name there. The row has the tune icon in the round settings lead.
 - **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row

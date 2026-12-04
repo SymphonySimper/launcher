@@ -237,7 +237,6 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
             answer != null -> context.copy(answer)
             appResults.isNotEmpty() -> context.launch(appResults.first())
             contacts.isNotEmpty() -> context.openContact(contacts.first())
-            showSettings -> context.openLauncherSettings()
             else -> context.webSearch(query)
         }
     }

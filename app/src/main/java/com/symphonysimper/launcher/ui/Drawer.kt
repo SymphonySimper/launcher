@@ -231,8 +231,8 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
                 .padding(start = 12.dp, end = 12.dp, bottom = bottom),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty() && !showSettings)
-            if (showSettings) SettingsRow(highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty()) { context.openLauncherSettings() }
+            if (showSettings) SettingsRow { context.openLauncherSettings() }
+            WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
             if (contacts.isNotEmpty()) {
                 val repo = LauncherApp.instance.apps
                 val whatsApp = rememberApp(WHATSAPP)
@@ -281,11 +281,11 @@ fun rememberShowSettings(query: String): Boolean {
 }
 
 @Composable
-private fun SettingsRow(highlight: Boolean, onClick: () -> Unit) {
+private fun SettingsRow(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
+    Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = false) {
         Box(
-            Modifier.size(Sizes.RowLead).clip(CircleShape).background(if (highlight) colors.surfaceBright else colors.secondaryContainer),
+            Modifier.size(Sizes.RowLead).clip(CircleShape).background(colors.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Ic.tune, null, tint = colors.onSecondaryContainer)
