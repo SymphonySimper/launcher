@@ -290,7 +290,8 @@ Reuse these before building anything new.
 - A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
   awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
   at the end, like Android's own rows that open a dialog, and the whole row adds it. Once it's
-  added, the row stops being tappable and its lead gets a check badge (`BadgeLead`). The lead keeps
+  added, the row stops being tappable and its lead gets a check badge (`BadgeLead`). Until then,
+  Stay awake's lead has a plus badge, since the tap adds a tile. The lead keeps
   its icon, so a done row still says what it is. Rows never end in a bare check, add or download
   icon: the end is only for a switch, a chevron, open-in-new or copy. Stay awake gives every result
   a snackbar, except the user saying no. On the welcome page the badge is the only feedback.
@@ -301,7 +302,8 @@ Reuse these before building anything new.
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
 - `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
-  `primary` check at its bottom corner, ringed in the row colour, for something done or installed.
+  `primary` badge at its bottom corner, ringed in the row colour: a check for something done or
+  installed, a plus for something a tap adds.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks, and it edits the
