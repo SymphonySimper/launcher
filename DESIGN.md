@@ -281,10 +281,12 @@ Reuse these before building anything new.
 - The main page ends with an About group (Version, Google Play, GitHub, Report a bug), then Reset
   settings on its own.
 - A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
-  awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and a trailing
-  add icon instead of a chevron, and the whole row adds it. Once it's added, the row stops being
-  tappable and the icon becomes a `primary` check. Stay awake gives every result a snackbar, except
-  the user saying no. On the welcome page the check is the only feedback.
+  awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
+  at the end, like Android's own rows that open a dialog, and the whole row adds it. Once it's
+  added, the row stops being tappable and its lead gets a check badge (`BadgeLead`). The lead keeps
+  its icon, so a done row still says what it is. Rows never end in a bare check, add or download
+  icon: the end is only for a switch, a chevron, open-in-new or copy. Stay awake gives every result
+  a snackbar, except the user saying no. On the welcome page the badge is the only feedback.
 - **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
   checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake) and a Wallpaper & style row
   with a chevron. Done is the page's one `primary` button, full width and lifted by `ThumbLift`. Done or
@@ -294,7 +296,8 @@ Reuse these before building anything new.
 - When the settings came back from the Google account backup, a "Settings restored" card leads the
   welcome page. A row whose setting was on in the backup, but which Android hasn't allowed on this
   phone yet, says "On in your backup. Allow it on this phone."
-- `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon.
+- `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
+  `primary` check at its bottom corner, ringed in the row colour, for something done or installed.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks: the Wallpaper row,

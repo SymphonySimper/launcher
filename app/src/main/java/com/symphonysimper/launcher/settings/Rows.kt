@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -48,6 +49,19 @@ internal fun Lead(icon: ImageVector) = LeadCircle { Icon(icon, null, tint = Mate
 @Composable
 internal fun Lead(pkg: String?, fallback: ImageVector) = LeadCircle {
     AppGlyph(LauncherApp.instance.apps.ofPackage(pkg), fallback, null, MaterialTheme.colorScheme.onSecondaryContainer)
+}
+
+@Composable
+internal fun BadgeLead(icon: ImageVector, done: String?) = Box {
+    Lead(icon)
+    if (done != null) {
+        Box(
+            Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceBright).padding(2.dp).clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Ic.check, done, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onPrimary) }
+    }
 }
 
 @Composable

@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -35,7 +34,8 @@ import com.symphonysimper.launcher.welcomeWaitsForHome
 @Composable
 private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, description: String, done: Boolean, onClick: () -> Unit) {
     val shapes = ListItemDefaults.segmentedShapes(i, n)
-    val lead = @Composable { Lead(icon) }
+    val doneLabel = stringResource(R.string.done)
+    val lead = @Composable { BadgeLead(icon, doneLabel.takeIf { done }) }
     val support = @Composable { Text(description) }
     if (done) {
         SegmentedListItem(
@@ -43,7 +43,6 @@ private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, descripti
             colors = itemColors,
             leadingContent = lead,
             supportingContent = support,
-            trailingContent = { Icon(Ic.check, stringResource(R.string.added), tint = MaterialTheme.colorScheme.primary) },
         ) { Title(title) }
     } else {
         SegmentedListItem(
@@ -52,7 +51,6 @@ private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, descripti
             colors = itemColors,
             leadingContent = lead,
             supportingContent = support,
-            trailingContent = { Icon(Ic.add, null) },
         ) { Title(title) }
     }
 }
