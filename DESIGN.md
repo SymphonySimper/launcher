@@ -302,8 +302,8 @@ Reuse these before building anything new.
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
 - `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
-  `primary` badge at its bottom corner, ringed in the row colour: a check for something done or
-  installed, a plus for something a tap adds.
+  badge at its bottom corner, ringed in the row colour: a `primary` check for something done or
+  installed, an `onSurfaceVariant` plus for something a tap adds. Only done gets the theme color.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks, and it edits the
