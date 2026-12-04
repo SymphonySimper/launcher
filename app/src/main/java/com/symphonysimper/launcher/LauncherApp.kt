@@ -26,9 +26,8 @@ class LauncherApp : Application() {
         wallpaper = Wallpaper(this, prefs, themes)
         apps = AppRepository(this, prefs) { wallpaper.look }
         apps.start()
-        if (!prefs.themesMigrated) themes.migrate(prefs) { wallpaper.isOurs(Screen.Home) }
+        if (!prefs.themesMigrated) themes.migrate(prefs)
         wallpaper.follow()
-        Shuffler(this, prefs, themes, wallpaper).start()
         StayAwake.resume(this)
         contacts = ContactSearch(this, prefs)
     }

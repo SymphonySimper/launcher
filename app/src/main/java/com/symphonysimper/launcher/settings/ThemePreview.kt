@@ -19,14 +19,10 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -34,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,55 +67,7 @@ import java.util.Date
 import kotlin.math.ceil
 
 @Composable
-internal fun ThemeEditor(session: ThemeSession, onBack: () -> Unit, openFraming: () -> Unit) {
-    val theme = session.draft ?: return
-    val mode = session.mode
-    val look = theme.look(mode)
-    val setLook = { next: Look -> session.draft = theme.withLook(mode, next) }
-    var picking by rememberSaveable { mutableStateOf(false) }
-    PageScaffold(
-        theme.name,
-        onBack,
-        actions = {
-            ConnectedToggles(
-                Mode.entries, mode,
-                Modifier.width(Sizes.MinTouch * 2 + 8.dp).padding(end = 8.dp),
-                height = Sizes.MinTouch,
-                onSelect = { session.mode = it },
-            ) { Icon(if (it == Mode.Light) Ic.sun else Ic.moon, stringResource(if (it == Mode.Light) R.string.light else R.string.dark)) }
-        },
-    ) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-            EditorPreview(theme, session.place, look, Modifier.align(Alignment.CenterHorizontally), openFraming)
-            ConnectedToggles(
-                Screen.entries, session.screen,
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
-                onSelect = { session.screen = it },
-            ) { Text(stringResource(if (it == Screen.Home) R.string.target_home else R.string.target_lock)) }
-            Group {
-                val themed = look.themedDock || look.themedDrawer
-                val rows = if (themed) 4 else 3
-                SegmentedListItem(
-                    onClick = { picking = true },
-                    shapes = ListItemDefaults.segmentedShapes(0, rows),
-                    colors = itemColors,
-                    leadingContent = { SwatchLead(theme.seed(mode), Sizes.RowLead) },
-                    trailingContent = { Icon(Ic.chevron, null) },
-                ) { Title(stringResource(R.string.color)) }
-                SwitchRow(1, rows, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
-                SwitchRow(2, rows, Ic.apps, stringResource(R.string.themed_drawer), look.themedDrawer, { setLook(look.copy(themedDrawer = it)) })
-                if (themed) Lawnicons(3, rows)
-            }
-        }
-    }
-    if (picking) {
-        val colors = theme.colors[mode].orEmpty()
-        ColorSheet(colors, look.seed, onChoose = { setLook(look.copy(seed = it.takeUnless { seed -> seed == colors.firstOrNull() })) }) { picking = false }
-    }
-}
-
-@Composable
-private fun Lawnicons(i: Int, n: Int) {
+internal fun Lawnicons(i: Int, n: Int) {
     val context = LocalContext.current
     val apps = LauncherApp.instance.apps
     val installed = stringResource(R.string.installed).takeIf { apps.iconPack != null }
@@ -130,14 +77,14 @@ private fun Lawnicons(i: Int, n: Int) {
 }
 
 @Composable
-private fun EditorPreview(theme: Theme, place: Place, look: Look, modifier: Modifier, openFraming: () -> Unit) {
+internal fun ThemePreview(theme: Theme, place: Place, look: Look, modifier: Modifier, onEdit: () -> Unit) {
     val screen = windowSize()
     val screenWidth = screen.width
     val screenHeight = screen.height
     val framing = theme.framing(place)
     var box by remember { mutableStateOf(IntSize.Zero) }
     val shape = RoundedCornerShape(PreviewCorner)
-    val label = stringResource(R.string.edit_framing)
+    val label = stringResource(if (theme.hasPicture) R.string.edit_framing else R.string.choose_picture)
     Box(modifier.padding(top = 8.dp)) {
         Box(
             Modifier
@@ -146,26 +93,41 @@ private fun EditorPreview(theme: Theme, place: Place, look: Look, modifier: Modi
                 .aspectRatio(screenWidth / screenHeight)
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .clickable(onClickLabel = label, onClick = openFraming)
+                .clickable(onClickLabel = label, onClick = onEdit)
                 .onSizeChanged { box = it },
         ) {
-            if (box != IntSize.Zero) {
-                val zoom = ceil(framing.zoom).toInt()
-                val photo = LauncherApp.instance.themes.picture(theme, place)
-                val seed = theme.seed(place.mode)
-                val image = rememberPicture(photo, IntSize(box.width * zoom, box.height * zoom))
-                val clock = rememberClockTone(photo, rememberUpdatedState(framing), seed, place.screen)
-                if (image != null) {
-                    Canvas(Modifier.fillMaxSize()) { drawFramed(image.bitmap, framing) }
-                    ModeTheme(seed, place.mode == Mode.Dark) {
-                        Scaled(box.width / (screenWidth.value * LocalDensity.current.density)) {
-                            val lightText = clock?.let { it == Tone.Light } ?: image.darkUnderStatusBar
-                            MiniScreen(place.screen, look, lightText, screenWidth, screenHeight)
+            val photo = LauncherApp.instance.themes.picture(theme, place)
+            val seed = theme.seed(place.mode)
+            val dark = place.mode == Mode.Dark
+            val scale = box.width / (screenWidth.value * LocalDensity.current.density)
+            when {
+                box == IntSize.Zero -> {}
+                photo == null -> ModeTheme(seed, dark) {
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                        Scaled(scale) { MiniScreen(place.screen, look, dark, screenWidth, screenHeight) }
+                        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Ic.image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.height(8.dp))
+                            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                else -> {
+                    val zoom = ceil(framing.zoom).toInt()
+                    val image = rememberPicture(photo, IntSize(box.width * zoom, box.height * zoom))
+                    val clock = rememberClockTone(photo, rememberUpdatedState(framing), seed, place.screen)
+                    if (image != null) {
+                        Canvas(Modifier.fillMaxSize()) { drawFramed(image.bitmap, framing) }
+                        ModeTheme(seed, dark) {
+                            Scaled(scale) {
+                                val lightText = clock?.let { it == Tone.Light } ?: image.darkUnderStatusBar
+                                MiniScreen(place.screen, look, lightText, screenWidth, screenHeight)
+                            }
                         }
                     }
                 }
             }
-            if (!theme.owns(place)) {
+            if (theme.hasPicture && !theme.owns(place)) {
                 val same = if (theme.fallback(place)?.screen == place.screen) R.string.same_as_light else R.string.same_as_home
                 Text(
                     stringResource(same),
@@ -180,12 +142,12 @@ private fun EditorPreview(theme: Theme, place: Place, look: Look, modifier: Modi
             }
         }
         RoundButton(
-            Ic.edit, label,
+            if (theme.hasPicture) Ic.edit else Ic.add, label,
             size = Sizes.MinTouch,
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).offset(BadgeOut, BadgeOut),
-            onClick = openFraming,
+            onClick = onEdit,
         )
     }
 }

@@ -23,7 +23,7 @@ class PrefsTest {
             customUrl = "https://example.com/?q=%s"
             portraitOnly = false
             haptics = true
-            shuffle = Shuffle.Daily
+            theme = theme.withLook(Mode.Dark, Look(seed = 0xFF1B6EF3.toInt(), themedDock = false, themedDrawer = true))
         }
         val to = prefs()
         to.fromJson(from.toJson())
@@ -39,7 +39,7 @@ class PrefsTest {
         assertEquals(from.customUrl, to.customUrl)
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.haptics, to.haptics)
-        assertEquals(from.shuffle, to.shuffle)
+        assertEquals(from.theme.looks, to.theme.looks)
         assertEquals(true, to.initialized)
     }
 
@@ -61,17 +61,33 @@ class PrefsTest {
         assertEquals(setOf("b/.B"), prefs.searchOnly)
     }
 
-    @Test fun shuffleOffRoundTrips() {
+    @Test fun systemColorRoundTrips() {
         val from = prefs()
-        val to = prefs().apply { shuffle = Shuffle.Hourly }
+        val to = prefs().apply { theme = theme.withLook(Mode.Light, Look(seed = 0xFF1B6EF3.toInt())) }
         to.fromJson(from.toJson())
-        assertEquals(Shuffle.Off, to.shuffle)
+        assertEquals(null, to.theme.look(Mode.Light).seed)
     }
 
-    @Test fun oldBackupKeepsShuffle() {
-        val prefs = prefs().apply { shuffle = Shuffle.Daily }
-        prefs.fromJson("""{"version": 1, "seedColor": "#1B6EF3"}""")
-        assertEquals(Shuffle.Daily, prefs.shuffle)
+    @Test fun backupWithoutLooksKeepsThem() {
+        val prefs = prefs().apply { theme = theme.withLook(Mode.Light, Look(seed = 0xFF1B6EF3.toInt())) }
+        prefs.fromJson("""{"version": 1}""")
+        assertEquals(0xFF1B6EF3.toInt(), prefs.theme.look(Mode.Light).seed)
+    }
+
+    @Test fun oldBackupLooksApplyToBothModes() {
+        val prefs = prefs()
+        prefs.fromJson("""{"version": 1, "themedIcons": {"dock": false, "drawer": true}, "color": "#1B6EF3"}""")
+        val look = Look(seed = 0xFF1B6EF3.toInt(), themedDock = false, themedDrawer = true)
+        assertEquals(mapOf(Mode.Light to look, Mode.Dark to look), prefs.theme.looks)
+        prefs.fromJson("""{"version": 1, "color": "system"}""")
+        assertEquals(null, prefs.theme.look(Mode.Dark).seed)
+    }
+
+    @Test fun resetKeepsPictures() {
+        val prefs = prefs().apply { theme = Theme().withPicture(Place.HomeLight, 1).withLook(Mode.Light, Look(themedDock = false)) }
+        prefs.resetLooksAndSwitches()
+        assertEquals(mapOf(Place.HomeLight to 1), prefs.theme.pictures)
+        assertEquals(Look(), prefs.theme.look(Mode.Light))
     }
 
     @Test fun rejectsUnknownVersion() {
@@ -82,8 +98,7 @@ class PrefsTest {
         val prefs = prefs()
         prefs.recordLaunch("a/.A")
         prefs.home.id = 3
-        prefs.shuffleBag = listOf("a")
-        prefs.shuffledAt = 1L
+        prefs.clockPlace = "x"
         assertEquals(0, backups)
         prefs.badges = false
         assertEquals(1, backups)

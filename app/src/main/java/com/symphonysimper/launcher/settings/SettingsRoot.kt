@@ -25,7 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +48,7 @@ import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import kotlinx.coroutines.launch
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), Themes(Style), ThemeEditor(Themes), Framing(ThemeEditor) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), Framing(Style) }
 
 internal val LocalNotify = staticCompositionLocalOf<(Int) -> Unit> { {} }
 
@@ -60,15 +60,10 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     val open = { next: Page -> trail = trail + next }
     val session = rememberThemeSession()
     val back = {
-        when (page) {
-            Page.ThemeEditor -> session.closeEditor()
-            Page.Framing -> if (session.original == null) session.discardNew()
-            else -> Unit
-        }
+        if (page == Page.Style) session.leave()
         trail = if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page)
     }
-    val inThemes = Page.Themes in trail
-    LaunchedEffect(inThemes) { if (!inThemes) session.release() }
+    LifecycleStartEffect(Unit) { onStopOrDispose { if (Page.Style in trail) LauncherApp.instance.wallpaper.follow() } }
     BackHandler(trail.size > 1 || page.parent != null, back)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -95,16 +90,10 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     }
                     Page.Engine -> EnginePage(back)
                     Page.Contacts -> ContactsPage(resumes, back)
-                    Page.Style -> StylePage(back) { open(Page.Themes) }
-                    Page.Themes -> ThemesPage(session, back, openEditor = { open(Page.ThemeEditor) }, openFraming = { open(Page.Framing) })
-                    Page.ThemeEditor -> ThemeEditor(session, back) { open(Page.Framing) }
+                    Page.Style -> StylePage(session, back) { open(Page.Framing) }
                     Page.Framing -> FramingPage(session, back) { framed ->
-                        if (session.original == null) {
-                            session.keepNew(framed) { trail = trail.dropLast(1) + Page.ThemeEditor }
-                        } else {
-                            session.framed(framed)
-                            trail = trail.dropLast(1)
-                        }
+                        session.framed(framed)
+                        trail = trail.dropLast(1)
                     }
                 }
             }

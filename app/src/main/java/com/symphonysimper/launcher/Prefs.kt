@@ -22,12 +22,6 @@ private const val DEFAULT_ENGINE = "google"
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
-enum class Shuffle(val key: String, val hours: Int) {
-    Off("off", 0),
-    Hourly("hourly", 1),
-    Daily("daily", 24),
-}
-
 data class Framing(val x: Float = CENTERED, val y: Float = CENTERED, val zoom: Float = MIN_ZOOM) : Serializable
 
 private enum class Storage { Local, BackedUp }
@@ -49,11 +43,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
     var customUrl by string("custom_url", "", BackedUp)
     val home = ScreenWallpaper("wallpaper")
     val lock = ScreenWallpaper("lock_wallpaper")
-    var activeTheme by theme("active_theme")
+    var theme by theme("theme")
     var themesMigrated by bool("themes_migrated", false)
-    var shuffle by enum("shuffle", Shuffle.Off, Shuffle.entries, Shuffle::key, BackedUp)
-    var shuffledAt by long("shuffled_at", 0L)
-    var shuffleBag by stringList("shuffle_bag", Local)
     var clockDarkText by bool("clock_dark_text", true)
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
     var navigationBarDarkIcons by bool("navigation_bar_dark_icons", true)
@@ -85,7 +76,7 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
             .put("notificationBadges", badges)
             .put("portraitOnly", portraitOnly)
             .put("haptics", haptics)
-            .put("shuffle", shuffle.key)
+            .put("looks", theme.looksJson())
             .put(
                 "search",
                 JSONObject()
@@ -112,7 +103,8 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         if (json.has("notificationBadges")) badges = json.getBoolean("notificationBadges")
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         if (json.has("haptics")) haptics = json.getBoolean("haptics")
-        Shuffle.entries.firstOrNull { it.key == json.optString("shuffle") }?.let { shuffle = it }
+        oldLook(json)?.let { look -> theme = theme.copy(looks = Mode.entries.associateWith { look }) }
+        json.optJSONObject("looks")?.let { theme = theme.copy(looks = Theme.looksFrom(it)) }
         json.optJSONObject("search")?.let { s ->
             engine = s.optString("engine", engine)
             customUrl = s.optString("customUrl", customUrl)
@@ -135,8 +127,20 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         customUrl = ""
         portraitOnly = true
         haptics = false
-        shuffle = Shuffle.Off
+        theme = theme.copy(looks = emptyMap())
         layoutScale = DEFAULT_SCALE
+    }
+
+    private fun oldLook(json: JSONObject): Look? {
+        val icons = json.optJSONObject("themedIcons")
+        val color = json.optString("color")
+        if (icons == null && color.isEmpty()) return null
+        val default = Look()
+        return Look(
+            seed = Theme.parseHex(color),
+            themedDock = icons?.optBoolean("dock", default.themedDock) ?: default.themedDock,
+            themedDrawer = icons?.optBoolean("drawer", default.themedDrawer) ?: default.themedDrawer,
+        )
     }
 
     fun visibility(key: String) = when (key) {
@@ -189,12 +193,9 @@ class Prefs(val sp: SharedPreferences, private val backedUpChanged: () -> Unit) 
         pref(Local, sp.getFloat(key, default)) { putFloat(key, it) }
 
     private fun theme(key: String) =
-        pref(Local, sp.getString(key, null)?.let { runCatching { Theme.fromJson(JSONObject(it)) }.getOrNull() }) {
-            if (it == null) remove(key) else putString(key, it.toJson().toString())
+        pref(BackedUp, sp.getString(key, null)?.let { runCatching { Theme.fromJson(JSONObject(it)) }.getOrNull() } ?: Theme()) {
+            putString(key, it.toJson().toString())
         }
-
-    private fun <T> enum(key: String, default: T, entries: List<T>, name: (T) -> String, storage: Storage) =
-        pref(storage, sp.getString(key, null)?.let { stored -> entries.firstOrNull { name(it) == stored } } ?: default) { putString(key, name(it)) }
 
     private fun string(key: String, default: String, storage: Storage = Local) =
         pref(storage, sp.getString(key, default) ?: default) { putString(key, it) }

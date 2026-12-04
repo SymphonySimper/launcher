@@ -58,13 +58,14 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
 
     private var dark by mutableStateOf(context.isDarkMode())
 
-    val theme get() = prefs.activeTheme?.takeIf { ours }
-
     val look get() = look(dark)
 
-    fun look(dark: Boolean) = theme?.look(Mode.of(dark)) ?: Look()
+    fun look(dark: Boolean) = prefs.theme.look(Mode.of(dark))
 
-    fun seed(dark: Boolean) = theme?.seed(Mode.of(dark))
+    fun seed(dark: Boolean): Int? {
+        val mode = Mode.of(dark)
+        return if (ours) prefs.theme.seed(mode) else prefs.theme.look(mode).seed
+    }
 
     private val main = Handler(Looper.getMainLooper())
 
@@ -137,22 +138,25 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         }
     }
 
-    suspend fun apply(theme: Theme) = withContext(worker) {
-        prefs.activeTheme = theme
-        prefs.shuffledAt = System.currentTimeMillis()
-        runCatching { show(force = true) }
+    fun choose() {
+        ours = true
+        scope.launch { showChosen() }
     }
 
-    fun choose(theme: Theme) {
-        prefs.activeTheme = theme
-        ours = true
+    fun claim(screen: Screen) {
         scope.launch {
-            apply(theme).onFailure {
-                val mine = isOurs(Screen.Home)
-                withContext(Dispatchers.Main) {
-                    ours = mine
-                    context.toast(R.string.wallpaper_failed)
-                }
+            if (isOurs(screen)) return@launch
+            withContext(Dispatchers.Main) { ours = true }
+            showChosen()
+        }
+    }
+
+    private suspend fun showChosen() {
+        runCatching { show(force = true) }.onFailure {
+            val mine = isOurs(Screen.Home)
+            withContext(Dispatchers.Main) {
+                ours = mine
+                context.toast(R.string.wallpaper_failed)
             }
         }
     }
@@ -201,13 +205,13 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
     private class Shown(val picture: String, val key: String, val photo: File, val framing: Framing, val seed: Int?, val dark: Boolean)
 
     private fun current(screen: Screen): Shown? {
-        val theme = prefs.activeTheme ?: return null
+        val theme = prefs.theme
         val dark = context.isDarkMode()
         val mode = Mode.of(dark)
         val place = Place.of(screen, mode)
-        val photo = store.picture(theme, place).takeIf { it.exists() } ?: return null
+        val photo = store.picture(theme, place)?.takeIf { it.exists() } ?: return null
         val framing = theme.framing(place)
-        val picture = "${theme.id}/${photo.name}:${framing.x},${framing.y},${framing.zoom}"
+        val picture = "${photo.name}:${framing.x},${framing.y},${framing.zoom}"
         val seed = theme.seed(mode)
         val key = if (screen == Screen.Home) "$picture:$seed:${prefs.clockPlace}" else picture
         return Shown(picture, key, photo, framing, seed, dark)

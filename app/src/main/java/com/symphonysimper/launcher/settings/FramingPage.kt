@@ -57,7 +57,7 @@ import org.json.JSONObject
 
 @Composable
 internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (Theme) -> Unit) {
-    val start = session.draft ?: return
+    val start = session.framing ?: return
     val notify = LocalNotify.current
     val place = session.place
     var local by rememberSaveable(stateSaver = ThemeSaver) { mutableStateOf(start) }
@@ -68,7 +68,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         val stamp = local.nextStamp()
-        session.storePicture(local, stamp, uri) { stored ->
+        session.storePicture(stamp, uri) { stored ->
             if (!stored) return@storePicture notify(R.string.image_failed)
             local = local.withPicture(place, stamp)
             framing.value = Framing()
@@ -76,7 +76,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
     }
 
     val window = LocalWindowInfo.current.containerSize
-    val photo = LauncherApp.instance.themes.picture(local, place)
+    val photo = LauncherApp.instance.themes.picture(local, place) ?: return
     val seed = local.seed(place.mode)
     val image = rememberPicture(photo, window)
     val clock = rememberClockTone(photo, framing, seed, place.screen)

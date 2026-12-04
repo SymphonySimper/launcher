@@ -1,5 +1,19 @@
 package com.symphonysimper.launcher.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.symphonysimper.launcher.Look
+import com.symphonysimper.launcher.Mode
+import com.symphonysimper.launcher.Screen
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +50,6 @@ import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.DEFAULT_SCALE
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.Shuffle
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.AppLabel
 import com.symphonysimper.launcher.ui.AppLabelGap
@@ -47,48 +60,72 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-internal fun StylePage(onBack: () -> Unit, openThemes: () -> Unit) {
-    val prefs = LauncherApp.instance.prefs
+internal fun StylePage(session: ThemeSession, onBack: () -> Unit, openFraming: () -> Unit) {
     val wallpaper = LauncherApp.instance.wallpaper
-    val active = prefs.activeTheme?.takeIf { wallpaper.ours }
-    PageScaffold(stringResource(R.string.wallpaper_style), onBack) {
+    val notify = LocalNotify.current
+    val theme = session.theme
+    val mode = session.mode
+    val look = theme.look(mode)
+    val setLook = { next: Look -> session.theme = theme.withLook(mode, next) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        session.pickFirst(uri, onReady = openFraming, onFailed = { notify(R.string.image_failed) })
+    }
+    PageScaffold(
+        stringResource(R.string.wallpaper_style),
+        onBack,
+        actions = {
+            ConnectedToggles(
+                Mode.entries, mode,
+                Modifier.width(Sizes.MinTouch * 2 + 8.dp).padding(end = 8.dp),
+                height = Sizes.MinTouch,
+                onSelect = { session.mode = it },
+            ) { Icon(if (it == Mode.Light) Ic.sun else Ic.moon, stringResource(if (it == Mode.Light) R.string.light else R.string.dark)) }
+        },
+    ) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            ThemePreview(theme, session.place, look, Modifier.align(Alignment.CenterHorizontally)) {
+                if (theme.hasPicture) {
+                    session.frame()
+                    openFraming()
+                } else {
+                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+            }
+            if (theme.hasPicture && !wallpaper.ours) {
+                Button(
+                    onClick = wallpaper::choose,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 24.dp).height(Sizes.Control),
+                ) { Text(stringResource(R.string.set_wallpaper)) }
+            }
+            ConnectedToggles(
+                Screen.entries, session.screen,
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
+                onSelect = { session.screen = it },
+            ) { Text(stringResource(if (it == Screen.Home) R.string.target_home else R.string.target_lock)) }
             Group {
-                NavRow(
-                    0, 2,
-                    lead = { if (active != null) ThemeThumb(active, Sizes.RowLead, MaterialTheme.colorScheme.surfaceBright, null, null) else Lead(Ic.image) },
-                    title = stringResource(R.string.themes),
-                    description = active?.name ?: stringResource(R.string.other_app_wallpaper),
-                    onClick = openThemes,
-                )
-                ShuffleCard()
+                val themed = look.themedDock || look.themedDrawer
+                val rows = if (themed) 4 else 3
+                SegmentedListItem(
+                    onClick = { picking = true },
+                    shapes = ListItemDefaults.segmentedShapes(0, rows),
+                    colors = itemColors,
+                    leadingContent = { SwatchLead(theme.seed(mode).takeIf { wallpaper.ours } ?: look.seed, Sizes.RowLead) },
+                    trailingContent = { Icon(Ic.chevron, null) },
+                ) { Title(stringResource(R.string.color)) }
+                SwitchRow(1, rows, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
+                SwitchRow(2, rows, Ic.apps, stringResource(R.string.themed_drawer), look.themedDrawer, { setLook(look.copy(themedDrawer = it)) })
+                if (themed) Lawnicons(3, rows)
             }
             LayoutSize()
         }
     }
-}
-
-@Composable
-private fun ShuffleCard() {
-    val prefs = LauncherApp.instance.prefs
-    Column(
-        Modifier
-            .background(MaterialTheme.colorScheme.surfaceBright, ListItemDefaults.segmentedShapes(1, 2).shape)
-            .padding(16.dp),
-    ) {
-        Title(stringResource(R.string.shuffle))
-        Text(stringResource(R.string.shuffle_about), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(12.dp))
-        ConnectedToggles(Shuffle.entries, prefs.shuffle, Modifier.fillMaxWidth(), onSelect = { prefs.shuffle = it }) {
-            Text(stringResource(it.label), maxLines = 1)
-        }
+    if (picking) {
+        val colors = theme.colors[mode].orEmpty()
+        ColorSheet(colors, look.seed, onChoose = { setLook(look.copy(seed = it.takeUnless { seed -> seed == colors.firstOrNull() })) }) { picking = false }
     }
-}
-
-private val Shuffle.label get() = when (this) {
-    Shuffle.Off -> R.string.shuffle_off
-    Shuffle.Hourly -> R.string.shuffle_hourly
-    Shuffle.Daily -> R.string.shuffle_daily
 }
 
 @Composable

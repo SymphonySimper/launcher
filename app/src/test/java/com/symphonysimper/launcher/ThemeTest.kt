@@ -3,11 +3,10 @@ package com.symphonysimper.launcher
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ThemeTest {
-    private val base = Theme("t", "Coast", 1, mapOf(Place.HomeLight to 1), emptyMap(), emptyMap(), emptyMap())
+    private val base = Theme().withPicture(Place.HomeLight, 1)
 
     @Test fun everyPlaceFallsBackToHomeLight() {
         Place.entries.forEach { assertEquals(Place.HomeLight, base.source(it)) }
@@ -62,21 +61,15 @@ class ThemeTest {
 
     @Test fun fromJsonClampsAndTrims() {
         val json = JSONObject(
-            """{"id": "x", "name": "  ${"n".repeat(100)}  ", "pictures": {"homeLight": 1}, "framing": {"homeLight": [3, -1, 99]}}""",
+            """{"pictures": {"homeLight": 1}, "framing": {"homeLight": [3, -1, 99]}}""",
         )
         val theme = Theme.fromJson(json)
-        assertEquals(Theme.MaxNameLength, theme.name.length)
         assertEquals(Framing(1f, 0f, MAX_ZOOM), theme.framing(Place.HomeLight))
     }
 
-    @Test fun fromJsonNeedsHomePicture() {
-        assertThrows(IllegalArgumentException::class.java) { Theme.fromJson(JSONObject("""{"id": "x", "pictures": {}}""")) }
-    }
-
-    @Test fun uniqueNamesCountUp() {
-        assertEquals("Coast", uniqueName("Coast", listOf("Dunes")))
-        assertEquals("Coast 2", uniqueName("Coast", listOf("Coast")))
-        assertEquals("Coast 3", uniqueName("Coast 2", listOf("Coast", "Coast 2")))
-        assertEquals("Coast 201", uniqueName("Coast", (1..200).map { "Coast $it" } + "Coast"))
+    @Test fun picturesNeedHomeLight() {
+        val theme = Theme.fromJson(JSONObject("""{"pictures": {"lockDark": 2}}"""))
+        assertFalse(theme.hasPicture)
+        assertEquals(null, theme.picture(Place.LockDark))
     }
 }
