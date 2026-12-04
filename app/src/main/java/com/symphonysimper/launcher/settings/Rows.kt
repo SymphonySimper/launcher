@@ -1,7 +1,6 @@
 package com.symphonysimper.launcher.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,9 +59,9 @@ internal fun BadgeLead(icon: ImageVector, badge: ImageVector?, label: String?, p
         Box(
             Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).clip(CircleShape)
                 .background(colors.surfaceBright).padding(2.dp).clip(CircleShape)
-                .then(if (pending) Modifier.border(PendingRing, colors.outline, CircleShape) else Modifier.background(colors.primary)),
+                .background(if (pending) colors.secondaryContainer else colors.primary),
             contentAlignment = Alignment.Center,
-        ) { Icon(badge, label, Modifier.size(12.dp), tint = if (pending) colors.onSurfaceVariant else colors.onPrimary) }
+        ) { Icon(badge, label, Modifier.size(12.dp), tint = if (pending) colors.onSecondaryContainer else colors.onPrimary) }
     }
 }
 
@@ -142,4 +141,3 @@ private fun MonoSwitch(checked: Boolean) = Switch(
         { Icon(Ic.check, null, Modifier.size(SwitchDefaults.IconSize)) }
     } else null,
 )
-private val PendingRing = 1.5.dp
