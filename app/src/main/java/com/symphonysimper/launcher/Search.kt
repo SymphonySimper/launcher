@@ -3,7 +3,6 @@ package com.symphonysimper.launcher
 import java.text.Normalizer
 
 private const val MAX_APPS = 8
-private const val MAX_SETTINGS = 3
 private const val MIN_SETTINGS_QUERY = 2
 private const val MIN_FUZZY = 3
 
@@ -63,12 +62,7 @@ fun rankApps(apps: List<App>, query: String, uses: Map<String, Int>): List<App> 
         .map { it.app }
 }
 
-fun <T> rankSettings(settings: List<Pair<T, SearchName>>, query: String): List<T> {
+fun anyNameMatches(names: List<SearchName>, query: String): Boolean {
     val q = searchQuery(query)
-    if (q.length < MIN_SETTINGS_QUERY) return emptyList()
-    return settings
-        .mapNotNull { (setting, name) -> name.match(q)?.takeIf { it.match <= Match.Initials }?.let { setting to it } }
-        .sortedBy { it.second.match }
-        .take(MAX_SETTINGS)
-        .map { it.first }
+    return q.length >= MIN_SETTINGS_QUERY && names.any { name -> name.match(q)?.let { it.match <= Match.Initials } == true }
 }

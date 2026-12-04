@@ -173,9 +173,9 @@ covers both with no seam.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). It sits 24dp above the gesture bar for thumb reach. Above 3-button
   navigation or the keyboard the gap is 10dp, since those already lift it (`searchBarBottom()`).
-- **Results grow upwards.** Order from the top: web search, settings, contacts, apps, then a link or
-  an answer nearest the thumb. Settings and contacts run best match last, so the best one sits
-  nearest the thumb. The best
+- **Results grow upwards.** Order from the top: web search, Launcher settings, contacts, apps, then a
+  link or an answer nearest the thumb. Contacts run best match last, so the best one sits nearest
+  the thumb. The best
   match is highlighted with `secondaryContainer`, because Enter opens it. A link or an answer takes
   the highlight when there is one. When nothing else matches, the web search row lights up, since
   Enter searches the web.
@@ -187,10 +187,11 @@ covers both with no seam.
 - **Contacts match names and numbers.** A query of 3 or more digits also finds a contact whose
   number holds those digits anywhere: start, end, then middle (`matchNumbers` in `Contacts.kt`). The
   row then shows that number under the name in `bodyMedium` `onSurfaceVariant`, and Call dials it.
-- **Settings are searchable.** From two letters, a query that starts a word or matches the initials
-  of a setting's title shows up to three settings (`SearchableSettings` in `settings/Searchable.kt`).
-  A row has the setting's icon in the round settings lead, then its title. A tap opens the page the
-  setting is on. A new settings row or page gets an entry there.
+- **Settings are found by name.** From two letters, a query that starts a word or matches the
+  initials of any setting's name ("wallpaper", "haptics") shows one Launcher settings row. It opens
+  the main settings page, never a single setting. The settings are few, so one row is clearer than
+  a row per setting. The names are in `SettingNames` (`settings/Searchable.kt`), and a new setting
+  adds its name there. The row has the tune icon in the round settings lead.
 - **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
   (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
   drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
