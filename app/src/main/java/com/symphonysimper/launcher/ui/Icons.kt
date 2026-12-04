@@ -3,6 +3,7 @@ package com.symphonysimper.launcher.ui
 import android.annotation.SuppressLint
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -75,9 +76,9 @@ object Ic {
     }
 }
 
-val SquircleShape = GenericShape { size, _ ->
-    val w = size.width
-    val h = size.height
+val SquircleShape = GenericShape { size, _ -> addSquircle(size.width, size.height) }
+
+fun Path.addSquircle(w: Float, h: Float) {
     moveTo(.5f * w, 0f)
     cubicTo(.92f * w, 0f, w, .08f * h, w, .5f * h)
     cubicTo(w, .92f * h, .92f * w, h, .5f * w, h)

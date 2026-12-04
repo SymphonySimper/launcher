@@ -14,7 +14,6 @@ import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
@@ -36,11 +35,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.net.toUri
 import com.symphonysimper.launcher.ui.NotchGap
+import com.symphonysimper.launcher.ui.addSquircle
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -364,15 +366,6 @@ fun Bitmap.toGpu(): ImageBitmap {
 }
 
 object IconRenderer {
-    fun squircle(size: Float) = Path().apply {
-        moveTo(.5f * size, 0f)
-        cubicTo(.92f * size, 0f, size, .08f * size, size, .5f * size)
-        cubicTo(size, .92f * size, .92f * size, size, .5f * size, size)
-        cubicTo(.08f * size, size, 0f, .92f * size, 0f, .5f * size)
-        cubicTo(0f, .08f * size, .08f * size, 0f, .5f * size, 0f)
-        close()
-    }
-
     fun render(icon: Drawable, size: Int): Bitmap {
         val bitmap = createBitmap(size, size)
         val canvas = Canvas(bitmap)
@@ -387,7 +380,8 @@ object IconRenderer {
             icon.setBounds(inset, inset, size - inset, size - inset)
             canvas.drawBitmap(icon.fitted(size, 1 - 2 * LEGACY_INSET), 0f, 0f, null)
         }
-        val outside = squircle(size.toFloat()).apply { fillType = Path.FillType.INVERSE_WINDING }
+        val outside = Path().apply { addSquircle(size.toFloat(), size.toFloat()) }.asAndroidPath()
+            .apply { fillType = android.graphics.Path.FillType.INVERSE_WINDING }
         canvas.drawPath(outside, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
         return bitmap
     }
