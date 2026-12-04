@@ -285,7 +285,7 @@ Reuse these before building anything new.
 - The Backup group has two rows: Back up to a file and Restore from a file. There's no Google
   account backup or device transfer (`res/xml/no_backup.xml`). A backup happens only when the user saves one, so it's
   always clear when and what.
-- The main page ends with an About group (Version, Google Play, GitHub, Report a bug), then Reset
+- The main page ends with an About group (Version, Google Play, GitHub with the GitHub mark, Report a bug), then Reset
   settings on its own.
 - A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
   awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
@@ -302,8 +302,9 @@ Reuse these before building anything new.
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
 - `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
-  badge at its bottom corner, ringed in the row colour: a `primary` check for something done or
-  installed, an `onSurfaceVariant` plus for something a tap adds. Only done gets the theme color.
+  badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
+  installed, an outlined plus for something a tap adds (row-colour fill, thin `outline` ring,
+  `onSurfaceVariant` plus). Only done is filled and gets the theme color.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Wallpaper & style** (`StylePage`) is the one place for how the launcher looks, and it edits the
