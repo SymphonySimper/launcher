@@ -207,6 +207,11 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
         val stopWatching = wallpaper.watchColors()
         onStopOrDispose { stopWatching() }
     }
+    val contactSearch = LauncherApp.instance.contacts
+    LifecycleStartEffect(contactSearch, prefs.contacts) {
+        val stopWatching = contactSearch.watch()
+        onStopOrDispose { stopWatching() }
+    }
     SystemBarIcons(drawer)
     BackHandler(drawer.open) { drawer.animateTo(false) }
     LaunchedEffect(drawer.open) {

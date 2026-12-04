@@ -49,10 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,12 +91,10 @@ import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.message
 import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openUrl
-import com.symphonysimper.launcher.searchContacts
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.webSearch
 import com.symphonysimper.launcher.whatsApp
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 
 private const val COLUMNS = 4
@@ -111,7 +106,6 @@ private object DrawerColumns : GridCells {
         return with(GridCells.Fixed(count)) { calculateCrossAxisCellSizes(availableSize, spacing) }
     }
 }
-private const val TYPING_SETTLE_MS = 60L
 
 private val ResultsRise = 24.dp
 
@@ -161,18 +155,9 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
 
 @Composable
 fun rememberContacts(query: String): List<Contact> {
-    val context = LocalContext.current
     val enabled = LauncherApp.instance.prefs.contacts
-    var contacts by remember { mutableStateOf(emptyList<Contact>()) }
-    LaunchedEffect(query, enabled) {
-        if (query.isBlank() || !enabled) {
-            contacts = emptyList()
-            return@LaunchedEffect
-        }
-        delay(TYPING_SETTLE_MS)
-        contacts = context.searchContacts(query)
-    }
-    return contacts
+    val index = LauncherApp.instance.contacts.index
+    return remember(index, query, enabled) { if (enabled && index != null) index.search(query) else emptyList() }
 }
 
 @Composable

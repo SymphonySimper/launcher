@@ -7,6 +7,8 @@ import android.content.res.Configuration
 class LauncherApp : Application() {
     lateinit var prefs: Prefs
         private set
+    lateinit var contacts: ContactSearch
+        private set
     lateinit var apps: AppRepository
         private set
     lateinit var wallpaper: Wallpaper
@@ -23,6 +25,7 @@ class LauncherApp : Application() {
         wallpaper = Wallpaper(this, prefs)
         wallpaper.follow()
         StayAwake.resume(this)
+        contacts = ContactSearch(this, prefs)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
