@@ -31,7 +31,6 @@ import com.symphonysimper.launcher.reportBug
 import com.symphonysimper.launcher.versionName
 import com.symphonysimper.launcher.ui.Ic
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -74,14 +73,14 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
             Group {
-                NavRow(0, 1, Ic.palette, stringResource(R.string.wallpaper_style), stringResource(R.string.wallpaper_style_about)) {
+                NavRow(0, 1, Ic.palette, stringResource(R.string.wallpaper_style)) {
                     open(Page.Style)
                 }
             }
             Group(stringResource(R.string.home_drawer)) {
                 NavRow(0, 6, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
                 NavRow(1, 6, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
-                NavRow(2, 6, Ic.resize, stringResource(R.string.layout_size), stringResource(R.string.size_percent, (prefs.layoutScale * 100).roundToInt())) { open(Page.Size) }
+                NavRow(2, 6, Ic.resize, stringResource(R.string.layout_size)) { open(Page.Size) }
                 SwitchRow(3, 6, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
                     prefs.badges = on
                     if (on && !access.badges) access.askBadges()
@@ -91,7 +90,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
             Group(stringResource(R.string.search)) {
                 NavRow(0, 2, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
-                NavRow(1, 2, Ic.person, stringResource(R.string.contacts), contactsSummary(access.contactsOn)) { open(Page.Contacts) }
+                NavRow(1, 2, Ic.person, stringResource(R.string.contacts)) { open(Page.Contacts) }
             }
             Group(stringResource(R.string.quick_settings)) {
                 StayAwakeTileRow(0, 1)

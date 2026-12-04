@@ -120,7 +120,7 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                     access.askBadges()
                 }
                 StayAwakeTileRow(3, 5)
-                NavRow(4, 5, Ic.palette, stringResource(R.string.wallpaper_style), stringResource(R.string.wallpaper_style_about)) {
+                NavRow(4, 5, Ic.palette, stringResource(R.string.wallpaper_style)) {
                     open(Page.Style)
                 }
             }

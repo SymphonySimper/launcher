@@ -35,15 +35,3 @@ internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
         }
     }
 }
-
-@Composable
-internal fun contactsSummary(on: Boolean): String {
-    if (!on) return stringResource(R.string.off)
-    val prefs = LauncherApp.instance.prefs
-    val buttons = listOfNotNull(
-        "WhatsApp".takeIf { prefs.contactWhatsApp },
-        stringResource(R.string.message).takeIf { prefs.contactMessage },
-        stringResource(R.string.call).takeIf { prefs.contactCall },
-    )
-    return if (buttons.isEmpty()) stringResource(R.string.no_buttons) else buttons.joinToString(", ")
-}

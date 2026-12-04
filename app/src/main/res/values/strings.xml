@@ -19,8 +19,6 @@
     <string name="call">Call</string>
     <string name="message">Message</string>
     <string name="contact_buttons">Buttons on each contact</string>
-    <string name="no_buttons">No buttons</string>
-    <string name="off">Off</string>
 
     <!-- Messages -->
     <string name="no_app">No app can open this</string>
@@ -32,7 +30,6 @@
     <string name="back">Back</string>
     <string name="set_default">Set as default launcher</string>
     <string name="wallpaper_style">Wallpaper &amp; style</string>
-    <string name="wallpaper_style_about">Wallpaper, colors and icons</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="wallpaper_color">Wallpaper color %1$d</string>
     <string name="color_red">Red</string>
