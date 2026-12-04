@@ -105,12 +105,6 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         scope.launch(Dispatchers.Main) {
             snapshotFlow { prefs.layoutScale }.drop(1).collect { if (dropIconsIfResized()) reload() }
         }
-        scope.launch(Dispatchers.Main) {
-            snapshotFlow { prefs.phoneIconTheme }.drop(1).collect {
-                dropIcons()
-                reload()
-            }
-        }
     }
 
     fun onConfigurationChanged(config: Configuration) {
@@ -123,16 +117,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private fun dropIconsIfResized(): Boolean {
         val px = iconPx
         if (px == shownIconPx) return false
-        dropIcons()
-        shownIconPx = px
-        return true
-    }
-
-    private fun dropIcons() {
         icons.clear()
         badges.clear()
         monochromes.clear()
         noMonochrome.clear()
+        shownIconPx = px
+        return true
     }
 
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
@@ -211,8 +201,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private fun key(component: ComponentName, user: UserHandle): String =
         if (user == me) component.flattenToString() else "${component.flattenToString()}#${users.getSerialNumberForUser(user)}"
 
-    private fun iconOf(info: LauncherActivityInfo, density: Int): Drawable =
-        if (prefs.phoneIconTheme) info.getIcon(density) else shippedIcon(info, density) ?: info.getIcon(density)
+    private fun iconOf(info: LauncherActivityInfo, density: Int): Drawable = shippedIcon(info, density) ?: info.getIcon(density)
 
     // OEM icon themes (Samsung's, at least) replace what LauncherApps returns, not the app's own resources.
     private fun shippedIcon(info: LauncherActivityInfo, density: Int): Drawable? = runCatching {
