@@ -30,10 +30,19 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.welcomeWaitsForHome
 
 @Composable
-private fun SetupRow(i: Int, n: Int, icon: ImageVector, title: String, description: String, done: Boolean, onClick: () -> Unit) {
+private fun SetupRow(
+    i: Int,
+    n: Int,
+    icon: ImageVector,
+    title: String,
+    description: String,
+    done: Boolean,
+    pending: ImageVector? = null,
+    onClick: () -> Unit,
+) {
     val shapes = ListItemDefaults.segmentedShapes(i, n)
     val doneLabel = stringResource(R.string.done)
-    val lead = @Composable { BadgeLead(icon, doneLabel.takeIf { done }) }
+    val lead = @Composable { BadgeLead(icon, if (done) Ic.check else pending, doneLabel.takeIf { done }) }
     val support = @Composable { Text(description) }
     if (done) {
         SegmentedListItem(
@@ -60,6 +69,7 @@ internal fun StayAwakeTileRow(i: Int, n: Int) {
     SetupRow(
         i, n, Ic.coffee, stringResource(R.string.stay_awake_label), stringResource(R.string.stay_awake_about),
         LauncherApp.instance.prefs.stayAwakeTileAdded,
+        pending = Ic.add,
     ) {
         context.requestAddStayAwakeTile { result ->
             when (result) {
@@ -109,7 +119,7 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
                 SetupRow(
                     1, 5, Ic.person, stringResource(R.string.contacts_in_search),
                     stringResource(R.string.contacts_about),
-                    access.contactsOn, access.askContacts,
+                    access.contactsOn, onClick = access.askContacts,
                 )
                 SetupRow(
                     2, 5, Ic.bell, stringResource(R.string.notification_badges),

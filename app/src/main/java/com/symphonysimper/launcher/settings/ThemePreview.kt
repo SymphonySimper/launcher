@@ -73,8 +73,8 @@ import kotlin.math.ceil
 internal fun Lawnicons(i: Int, n: Int) {
     val context = LocalContext.current
     val apps = LauncherApp.instance.apps
-    val installed = stringResource(R.string.installed).takeIf { apps.iconPack != null }
-    NavRow(i, n, { BadgeLead(Ic.lawnicons, installed) }, stringResource(R.string.lawnicons), stringResource(R.string.lawnicons_about), Ic.openInNew) {
+    val installed = apps.iconPack != null
+    NavRow(i, n, { BadgeLead(Ic.lawnicons, Ic.check.takeIf { installed }, stringResource(R.string.installed)) }, stringResource(R.string.lawnicons), stringResource(R.string.lawnicons_about), Ic.openInNew) {
         apps.ofPackage(apps.iconPack)?.let { context.launch(it) } ?: context.openUrl(LAWNICONS_URL.toUri())
     }
 }

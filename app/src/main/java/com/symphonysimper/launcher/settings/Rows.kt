@@ -52,15 +52,15 @@ internal fun Lead(pkg: String?, fallback: ImageVector) = LeadCircle {
 }
 
 @Composable
-internal fun BadgeLead(icon: ImageVector, done: String?) = Box {
+internal fun BadgeLead(icon: ImageVector, badge: ImageVector?, label: String?) = Box {
     Lead(icon)
-    if (done != null) {
+    if (badge != null) {
         Box(
             Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceBright).padding(2.dp).clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center,
-        ) { Icon(Ic.check, done, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onPrimary) }
+        ) { Icon(badge, label, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onPrimary) }
     }
 }
 
