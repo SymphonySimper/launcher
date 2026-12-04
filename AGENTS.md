@@ -9,7 +9,8 @@ motion the launcher already uses. Follow it, and add to it when you settle a new
 
 `just check` runs lint and the tests. A pre-push hook runs it, and a commit-msg hook checks the
 commit format. Gradle turns both hooks on. The lint rules in `lint/` enforce parts of this file and
-DESIGN.md. Each rule names its check. Suppress one with `@SuppressLint("<id>")` only where the
+DESIGN.md. Each rule names its check. The checks catch common cases only. The written rule still
+applies where they're silent. Suppress one with `@SuppressLint("<id>")` only where the
 rule doesn't hold, like a bitmap whose pixels are read.
 
 ## Performance
