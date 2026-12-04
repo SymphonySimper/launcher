@@ -55,6 +55,22 @@ launcher fast, lean and idle when nothing is happening:
 - **No dead code.** Remove unused parameters, defaults every caller overrides, and branches that can't
   run, rather than keeping them for later.
 
+## Known OEM issues
+
+These come from the phone's own system, not our code. Don't spend time measuring or fixing them
+unless the user asks. Only re-check one if a report doesn't match what's described here.
+
+- **Slow home press on OnePlus (ColorOS/OxygenOS 16).** Pressing home takes about 950 ms with any
+  third-party launcher. The stock launcher takes 510–555 ms. ColorOS sends the home press through
+  its own recents animation (`AbsSwipeUpHandler` in `com.android.launcher`). That window covers our
+  home until `RecentsController.finish`. Our home has already drawn by 135–190 ms. Lawnchair takes
+  the same 941–973 ms on the same phone. Animation scales don't change it. Measured 2026-12-02 on a
+  CPH2613. To confirm a report, compare `ACTION_UP, keyCode=KEYCODE_HOME` with
+  `RecentsController.finish` in logcat.
+- **Stuck recents screen after a dark/light switch on OnePlus.** The next home press can leave the
+  OEM recents screen up: a zoomed wallpaper with no dock or clock. A second press reaches home. The
+  same OEM path causes it.
+
 ## Commit messages
 
 Use the format `<scope>: <message>`.
