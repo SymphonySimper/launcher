@@ -43,8 +43,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
-import com.symphonysimper.launcher.LAWNICONS_URL
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Look
 import com.symphonysimper.launcher.Mode
@@ -53,8 +51,6 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.Theme
 import com.symphonysimper.launcher.Tone
-import com.symphonysimper.launcher.launch
-import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.ClockStart
 import com.symphonysimper.launcher.ui.Ic
@@ -68,16 +64,6 @@ import com.symphonysimper.launcher.ui.theme.tones
 import com.symphonysimper.launcher.ui.theme.systemScheme
 import java.util.Date
 import kotlin.math.ceil
-
-@Composable
-internal fun Lawnicons(i: Int, n: Int) {
-    val context = LocalContext.current
-    val apps = LauncherApp.instance.apps
-    val installed = apps.iconPack != null
-    NavRow(i, n, { BadgeLead(Ic.lawnicons, Ic.check.takeIf { installed }, stringResource(R.string.installed)) }, stringResource(R.string.lawnicons), stringResource(R.string.lawnicons_about), Ic.openInNew) {
-        apps.ofPackage(apps.iconPack)?.let { context.launch(it) } ?: context.openUrl(LAWNICONS_URL.toUri())
-    }
-}
 
 @Composable
 internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, look: Look, modifier: Modifier, onEdit: () -> Unit) {

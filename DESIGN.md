@@ -382,11 +382,11 @@ Reuse these before building anything new.
   in use. For the theme in use it says Set wallpaper while another app set the wallpaper, and stays
   on the page. Otherwise it's a disabled "Active theme" in `secondaryContainer` with a check circle,
   so the editor always tells whether this is the theme in use. Under the preview come Home | Lock,
-  then one group: Color (opens the
-  color sheet), Themed dock icons, Themed drawer icons and, while either is on, Lawnicons. Color and
+  then one group: Color (opens the color sheet), Themed dock icons and Themed drawer icons. Color and
   themed icons are per mode. Nothing on the page applies to both modes, so the light | dark toggle
   covers all of it.
-- The Lawnicons row's lead is the Lawnicons logo, filled to match the other leads, with the check
+- The Lawnicons row sits under Themes on the main page. It's the same for every theme, so it isn't
+  in the editor. Its lead is the Lawnicons logo, filled to match the other leads, with the check
   badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
   Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
   launcher, so it ends in open-in-new.
@@ -452,7 +452,7 @@ Reuse these before building anything new.
   frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
-- The main page leads with Themes, then groups by what a setting changes: **Home & drawer**
+- The main page leads with Themes and Lawnicons, then groups by what a setting changes: **Home & drawer**
   (dock, hidden apps, size, badges, orientation), **Search**, **Quick Settings**
   (the Stay awake tile), **Backup**. A
   one-off action that fits no group stands alone without a header: Set as default launcher at the

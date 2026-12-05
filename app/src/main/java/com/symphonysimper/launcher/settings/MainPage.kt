@@ -21,7 +21,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.symphonysimper.launcher.GITHUB_URL
+import com.symphonysimper.launcher.LAWNICONS_URL
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.PLAY_URL
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.copy
@@ -67,9 +69,10 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
             Group {
-                NavRow(0, 1, Ic.palette, stringResource(R.string.themes)) {
+                NavRow(0, 2, Ic.palette, stringResource(R.string.themes)) {
                     open(Page.Themes)
                 }
+                Lawnicons(1, 2)
             }
             Group(stringResource(R.string.home_drawer)) {
                 NavRow(0, 6, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
@@ -145,5 +148,15 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             },
             onDismiss = { restoring = null },
         )
+    }
+}
+
+@Composable
+private fun Lawnicons(i: Int, n: Int) {
+    val context = LocalContext.current
+    val apps = LauncherApp.instance.apps
+    val installed = apps.iconPack != null
+    NavRow(i, n, { BadgeLead(Ic.lawnicons, Ic.check.takeIf { installed }, stringResource(R.string.installed)) }, stringResource(R.string.lawnicons), stringResource(R.string.lawnicons_about), Ic.openInNew) {
+        apps.ofPackage(apps.iconPack)?.let { context.launch(it) } ?: context.openUrl(LAWNICONS_URL.toUri())
     }
 }

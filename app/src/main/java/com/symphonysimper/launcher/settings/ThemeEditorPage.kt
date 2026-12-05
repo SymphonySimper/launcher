@@ -138,18 +138,15 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                 onSelect = { session.screen = it },
             ) { option, _ -> Text(stringResource(if (option == Screen.Home) R.string.target_home else R.string.target_lock)) }
             Group {
-                val themed = look.themedDock || look.themedDrawer
-                val rows = if (themed) 4 else 3
                 SegmentedListItem(
                     onClick = { picking = true },
-                    shapes = ListItemDefaults.segmentedShapes(0, rows),
+                    shapes = ListItemDefaults.segmentedShapes(0, 3),
                     colors = itemColors,
                     leadingContent = { SwatchLead(theme.seed(mode).takeIf { !active || wallpaper.ours } ?: look.seed) },
                     trailingContent = { Icon(Ic.chevron, null) },
                 ) { Text(stringResource(R.string.color)) }
-                SwitchRow(1, rows, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
-                SwitchRow(2, rows, Ic.apps, stringResource(R.string.themed_drawer), look.themedDrawer, { setLook(look.copy(themedDrawer = it)) })
-                if (themed) Lawnicons(3, rows)
+                SwitchRow(1, 3, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
+                SwitchRow(2, 3, Ic.apps, stringResource(R.string.themed_drawer), look.themedDrawer, { setLook(look.copy(themedDrawer = it)) })
             }
         }
     }
