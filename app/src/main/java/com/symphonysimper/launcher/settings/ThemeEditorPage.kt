@@ -74,16 +74,11 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
         onBack,
         bottom = if (theme.hasPicture || theme.archived) {
             {
-                if (theme.archived) {
-                    val kind = if (theme.hasPicture) BottomButtonKind.Other else BottomButtonKind.Main
-                    BottomButton(Ic.unarchive, stringResource(R.string.unarchive), kind) { library.setArchived(setOf(theme.id), false) }
-                }
-                if (theme.hasPicture) {
-                    when {
-                        !active -> BottomButton(Ic.check, stringResource(R.string.use_theme)) { use(theme.id) }
-                        !wallpaper.ours -> BottomButton(Ic.image, stringResource(R.string.set_wallpaper), onClick = wallpaper::choose)
-                        else -> BottomButton(Ic.checkCircle, stringResource(R.string.active_theme), BottomButtonKind.State)
-                    }
+                when {
+                    theme.archived -> BottomButton(Ic.unarchive, stringResource(R.string.unarchive)) { library.setArchived(setOf(theme.id), false) }
+                    !active -> BottomButton(Ic.check, stringResource(R.string.use_theme)) { use(theme.id) }
+                    !wallpaper.ours -> BottomButton(Ic.image, stringResource(R.string.set_wallpaper), onClick = wallpaper::choose)
+                    else -> BottomButton(Ic.checkCircle, stringResource(R.string.active_theme), BottomButtonKind.State)
                 }
             }
         } else {
@@ -107,7 +102,7 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                         if (library.deletable(theme.id)) {
                             add(MenuEntry(Ic.delete, stringResource(R.string.delete)) { library.delete(setOf(theme.id))?.let(onDeleted) })
                         }
-                        if (!theme.archived) add(MenuEntry(Ic.archive, stringResource(R.string.archive)) { library.setArchived(setOf(theme.id), true) })
+                        if (!theme.archived && !active) add(MenuEntry(Ic.archive, stringResource(R.string.archive)) { library.setArchived(setOf(theme.id), true) })
                         if (theme.hasPicture) {
                             add(MenuEntry(Ic.share, stringResource(R.string.share)) { share(setOf(theme.id)) })
                             add(MenuEntry(Ic.copy, stringResource(R.string.duplicate)) { library.duplicate(theme.id)?.let { session.edit(it.id) } })

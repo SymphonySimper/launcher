@@ -147,25 +147,27 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
                 if (chosen.any { it.hasPicture }) {
                     InlineIconButton(Ic.share, stringResource(R.string.share), { share(selection.keys) })
                 }
-                val archive = chosen.any { !it.archived }
-                InlineIconButton(
-                    if (archive) Ic.archive else Ic.unarchive,
-                    stringResource(if (archive) R.string.archive else R.string.unarchive),
-                    {
-                        val ids = selection.keys
-                        library.setArchived(ids, archive)
-                        selection.clear()
-                        val message = if (archive) R.plurals.themes_archived else R.plurals.themes_unarchived
-                        notify(resources.getQuantityString(message, ids.size, ids.size), action = NoticeAction(R.string.undo) { library.setArchived(ids, !archive) })
-                    },
-                )
+                val archive = shelf == Shelf.Themes
+                if (!archive || chosen.none { it.id == activeId }) {
+                    InlineIconButton(
+                        if (archive) Ic.archive else Ic.unarchive,
+                        stringResource(if (archive) R.string.archive else R.string.unarchive),
+                        {
+                            val ids = selection.keys
+                            library.setArchived(ids, archive)
+                            selection.clear()
+                            val message = if (archive) R.plurals.themes_archived else R.plurals.themes_unarchived
+                            notify(resources.getQuantityString(message, ids.size, ids.size), action = NoticeAction(R.string.undo) { library.setArchived(ids, !archive) })
+                        },
+                    )
+                }
                 if (chosen.all { library.deletable(it.id) }) {
                     InlineIconButton(Ic.delete, stringResource(R.string.delete), {
                         library.delete(selection.keys)?.let { deleted -> notify(deleted.message(resources), action = NoticeAction(R.string.undo) { library.undo(deleted) }) }
                         selection.clear()
                     })
                 }
-            } else if (themes.count { it.inShuffle } >= 2) {
+            } else if (shelf == Shelf.Themes && themes.count { it.inShuffle } >= 2) {
                 ShufflePill(prefs.shuffle) { shuffling = true }
             }
         },

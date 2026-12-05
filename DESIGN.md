@@ -392,12 +392,13 @@ Reuse these before building anything new.
   the theme and goes home. It doesn't stay in settings: on Moto, the system re-theme that follows a
   wallpaper change can leave recents stuck if a gesture lands while settings is up.
 - **Archived** themes stay on the phone and can still be used, but Shuffle skips them. Archive is in
-  the selection bar and the editor's ⋮ menu. Unarchive is in the selection bar and the archived
-  theme's editor bottom bar. Using a theme unarchives it. Both keep the theme's place in the list,
+  the selection bar and the editor's ⋮ menu, but not for the theme in use. Unarchive is in the
+  selection bar and the archived theme's editor bottom bar. An archived theme can't be used until
+  it's unarchived. Both keep the theme's place in the list,
   so unarchiving puts it back where it was. The selection bar's Archive and Unarchive show a
   snackbar with Undo, since the themes leave the shelf on screen.
 - The title bar holds the Shuffle pill, shown only with at least two themes that have pictures and
-  aren't archived. Off, it's just the shuffle icon. On, it says "Hourly" or "Daily". It opens a
+  aren't archived. It hides on the Archived shelf, since Shuffle skips those. Off, it's just the shuffle icon. On, it says "Hourly" or "Daily". It opens a
   sheet: Off, Every hour, Every day, and a line on how it picks.
 - Import theme (outlined) and New theme (main) share the bottom bar, side by side. The bar
   hides while themes are selected. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
@@ -405,7 +406,7 @@ Reuse these before building anything new.
   name that's taken gets " 2", " 3" and so on.
 - **Theme editor** (`ThemeEditorPage`) is titled with the theme's name. The title bar ends in a
   light | dark sliding toggle and a ⋮ menu: Rename (a dialog), Duplicate (opens the copy), Share
-  (the share sheet with `<name>.zip`), Archive (not on an archived theme), and Delete. Delete isn't offered for
+  (the share sheet with `<name>.zip`), Archive (not on an archived theme or the one in use), and Delete. Delete isn't offered for
   the theme in use or the only theme. It goes back to Themes with an Undo snackbar. Below it is a phone-shaped
   preview of the place being edited, half the page wide, with the clock and, for home, the dock and
   search bar. It's a scaled copy of the real layout (`MiniScreen`) in that mode's colors, so dark mode
@@ -413,11 +414,11 @@ Reuse these before building anything new.
   With no picture yet the preview is the mode's plain surface with "Choose a picture" in the middle.
   A `primary` badge at its corner (add, then edit) opens the photo picker or framing. The whole
   preview takes the tap too. A place that borrows another's picture says so in a chip ("Same picture
-  as home"). A theme with a picture ends its bottom bar with one button. It says Use theme when the theme isn't
+  as home"). A theme with a picture has one bottom button. It says Use theme when the theme isn't
   in use. For the theme in use it says Set wallpaper while another app set the wallpaper, and stays
   on the page. Otherwise it's a disabled "Active theme" in `secondaryContainer` with a check circle,
-  so the editor always tells whether this is the theme in use. An archived theme adds Unarchive
-  before it (outlined, or main when the theme has no picture yet), so the bar also says it's archived. Under the preview come Home | Lock,
+  so the editor always tells whether this is the theme in use. An archived theme's only button
+  is Unarchive. Use theme comes back once it's unarchived. Under the preview come Home | Lock,
   then one group: Color (opens the color sheet), Themed dock icons and Themed drawer icons. Color and
   themed icons are per mode. Nothing on the page applies to both modes, so the light | dark toggle
   covers all of it.
@@ -474,8 +475,8 @@ Reuse these before building anything new.
   (`SelectedMark`): a squircle for apps, `ThumbShape` for themes. Rows keep their other controls,
   except a leading remove button, which shrinks away while selecting. Build it with `Selection`, `rememberSelection` and `selectableRow`
   (`Selection.kt`), and pass the selection to `PageScaffold`.
-- Themes' selection actions are Share (one zip of all the chosen themes), Archive or Unarchive
-  (Unarchive when every chosen theme is archived) and Delete. Delete shows only when no chosen
+- Themes' selection actions are Share (one zip of all the chosen themes), Archive (on the Themes
+  shelf, not with the theme in use chosen) or Unarchive (on the Archived shelf) and Delete. Delete shows only when no chosen
   theme is in use. It deletes them all at once, with one Undo.
 - `HiddenRow`: one segmented list row (`surfaceBright`, 16dp outer corners): the remove button, the
   app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
