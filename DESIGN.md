@@ -50,8 +50,8 @@ The roles have fixed jobs:
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
 | `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. |
 | `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged, the circle behind a settings row icon. Also the launcher's search bar (see below). |
-| `primary` / `onPrimary` | The single main action on a screen (the Done tick when framing a picture, the edit badge on the theme preview, Set wallpaper) or a done mark (the check on a done setup row). Use sparingly. |
-| `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. |
+| `primary` / `onPrimary` | The single main action on a screen (the Done tick when framing a picture, the edit badge on the theme preview, Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
+| `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. A page's main bottom button (`BottomButton`): Add app, New theme, Use theme, Set wallpaper. Calmer than `primary`, so it doesn't outshine the list's selected toggles. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
 | `surfaceContainerHighest` | The track of a sliding toggle (`SlidingToggle`), so it shows on both the page and a row. Also the placeholder behind a picture that's still loading. |
@@ -185,7 +185,7 @@ only where a side-by-side shows it reads better, and note it below.
 | Snackbar pill | `Level3`, 6dp, as M3's snackbar |
 | A row being dragged (M3 dragged list item) | `Level4`, 8dp, animated in with the lift |
 
-Icon buttons, FAB menu items and the edit badge on the theme preview are flat, as in Material 3.
+Icon buttons, bottom buttons and the edit badge on the theme preview are flat, as in Material 3.
 Material 3 components keep their own default elevation.
 
 The drawer sheet has no shadow. It's told apart from home by its solid color and the flat black scrim
@@ -355,7 +355,7 @@ Reuse these before building anything new.
   picture), its name and a chevron. The whole card opens the editor, as every row with a chevron
   does. There's no split: a chevron never gets a piece of its own. The theme in use gets the
   `primary` check badge on its collage. Archived themes follow under an "Archived" header.
-- **Using a theme** is the editor's full-width `primary` Use theme button under the preview. It uses
+- **Using a theme** is the editor's Use theme bottom button. It uses
   the theme and goes home. It doesn't stay in settings: on Moto, the system re-theme that follows a
   wallpaper change can leave recents stuck if a gesture lands while settings is up.
 - **Archived** themes stay on the phone and can still be used, but Shuffle skips them. Archive and
@@ -364,9 +364,8 @@ Reuse these before building anything new.
 - The title bar holds the Shuffle pill, shown only with at least two themes that have pictures and
   aren't archived. Off, it's just the shuffle icon. On, it says "Hourly" or "Daily". It opens a
   sheet: Off, Every hour, Every day, and a line on how it picks.
-- New theme and Import theme sit in a `FloatingActionButtonMenu` at the bottom end, lifted by
-  `ThumbLift`. As in Material 3, only the toggle button has a shadow; the items are flat. It hides
-  while themes are selected. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
+- Import theme (outlined) and New theme (main) share the bottom bar, side by side. The bar
+  hides while themes are selected. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
   Import theme takes a theme zip (or a full backup, whose themes are added and settings ignored). A
   name that's taken gets " 2", " 3" and so on.
 - **Theme editor** (`ThemeEditorPage`) is titled with the theme's name. The title bar ends in a
@@ -379,9 +378,11 @@ Reuse these before building anything new.
   With no picture yet the preview is the mode's plain surface with "Choose a picture" in the middle.
   A `primary` badge at its corner (add, then edit) opens the photo picker or framing. The whole
   preview takes the tap too. A place that borrows another's picture says so in a chip ("Same picture
-  as home"). A theme with a picture that isn't in use has a full-width `primary` Use theme button
-  under the preview. While the theme in use has a picture but another app set the wallpaper, the same
-  button says Set wallpaper and stays on the page. Then Home | Lock, then one group: Color (opens the
+  as home"). A theme with a picture has one bottom button. It says Use theme when the theme isn't
+  in use. For the theme in use it says Set wallpaper while another app set the wallpaper, and stays
+  on the page. Otherwise it's a disabled "Active theme" in `secondaryContainer` with a check circle,
+  so the editor always tells whether this is the theme in use. Under the preview come Home | Lock,
+  then one group: Color (opens the
   color sheet), Themed dock icons, Themed drawer icons and, while either is on, Lawnicons. Color and
   themed icons are per mode. Nothing on the page applies to both modes, so the light | dark toggle
   covers all of it.
@@ -417,12 +418,13 @@ Reuse these before building anything new.
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
 - `AppListPage`: app list, with a search field at the bottom when given one. Add app searches. Hidden
   apps doesn't, since it holds only a few apps and selection covers acting on many.
-- **Adding goes in a floating button.** A page that collects things (Dock, Hidden apps, Themes) has
-  its add button as a FAB at the bottom end, never as the last item of the list, so it's in reach
-  however long the list is. It is the Medium FAB (80dp, 28dp icon), the Expressive size for a page's
-  main action. Dock and Hidden apps use `AddFab` (a plus, "Add app") and Themes a Medium
-  `ToggleFloatingActionButton`, all lifted by `ThumbLift`. It hides while the page is full or has a
-  selection. Lists end with `FabRoom` so the last row scrolls clear of it.
+- **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
+  reach however long the list is. `BottomButtons` puts full-width `Control` high buttons in the
+  page's bottom slot, where Add app keeps its search field, lifted by `ThumbLift`. Two buttons share
+  the row equally. Each `BottomButton` has a leading icon. `Main` is `primaryContainer`, `Other` is
+  outlined, `State` is a disabled `secondaryContainer` status. The bar slides away while the page is
+  full or has a selection. The settings have no FABs. A floating button over the list hid its last
+  row, and a FAB menu hid Import behind a tap.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
   the apps it can still take. Each held app has a leading remove button.
 - **Selecting.** Lists whose items share actions (Hidden apps, Themes) select like Android's own

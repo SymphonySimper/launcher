@@ -5,7 +5,6 @@ import android.content.res.Resources
 import android.graphics.ImageDecoder
 import android.graphics.Rect
 import android.util.LruCache
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -33,8 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButtonMenu
-import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -43,18 +39,15 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleFloatingActionButton
-import androidx.compose.material3.ToggleFloatingActionButtonDefaults
-import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -119,7 +112,6 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
     val activeId = prefs.activeTheme.id
     val selection = rememberSelection(themes.mapTo(HashSet()) { it.id })
     val chosen = themes.filter { it.id in selection }
-    var menu by rememberSaveable { mutableStateOf(false) }
     var shuffling by rememberSaveable { mutableStateOf(false) }
     val tiles = remember { LruCache<String, ImageBitmap>(TileCacheSize) }
     val use = rememberUseTheme()
@@ -139,11 +131,16 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
         }
     }
     val share = rememberShareThemes()
-    BackHandler(menu) { menu = false }
 
     PageScaffold(
         stringResource(R.string.themes),
         onBack,
+        bottom = {
+            BottomButtons(!selection.active) {
+                BottomButton(Ic.upload, stringResource(R.string.import_theme), BottomButtonKind.Other) { import.launch(ThemeFileTypes) }
+                BottomButton(Ic.palette, stringResource(R.string.new_theme)) { onEdit(library.create().id, true) }
+            }
+        },
         selection = selection,
         actions = {
             if (selection.active) {
@@ -170,74 +167,33 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
             }
         },
     ) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            val (archived, current) = themes.partition { it.archived }
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = FabRoom),
-                verticalArrangement = Arrangement.spacedBy(SplitGap),
-            ) {
-                listOf(current, archived).forEachIndexed { group, list ->
-                    if (group == 1 && list.isNotEmpty()) {
-                        item(key = ArchivedKey) {
-                            Text(
-                                stringResource(R.string.archived),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.animateItem().padding(start = 16.dp, top = 18.dp, bottom = 6.dp),
-                            )
-                        }
-                    }
-                    itemsIndexed(list, key = { _, theme -> theme.id }) { i, theme ->
-                        ThemeRow(
-                            theme,
-                            active = theme.id == activeId,
-                            selection = selection,
-                            shape = splitShape(top = i == 0, bottom = i == list.lastIndex),
-                            tiles = tiles,
-                            modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-                            onOpen = { onEdit(theme.id, false) },
+        val (archived, current) = themes.partition { it.archived }
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(SplitGap),
+        ) {
+            listOf(current, archived).forEachIndexed { group, list ->
+                if (group == 1 && list.isNotEmpty()) {
+                    item(key = ArchivedKey) {
+                        Text(
+                            stringResource(R.string.archived),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.animateItem().padding(start = 16.dp, top = 18.dp, bottom = 6.dp),
                         )
                     }
                 }
-            }
-            FabVisibility(!selection.active, Modifier) {
-                SnackbarAnchor {
-                    FloatingActionButtonMenu(
-                        expanded = menu,
-                        button = {
-                            ToggleFloatingActionButton(
-                                checked = menu,
-                                onCheckedChange = { menu = it },
-                                containerSize = ToggleFloatingActionButtonDefaults.containerSizeMedium(),
-                                containerCornerRadius = ToggleFloatingActionButtonDefaults.containerCornerRadiusMedium(),
-                            ) {
-                                Icon(
-                                    if (menu) Ic.close else Ic.add,
-                                    stringResource(if (menu) R.string.close_menu else R.string.add_theme),
-                                    Modifier.animateIcon({ checkedProgress }, size = ToggleFloatingActionButtonDefaults.iconSizeMedium()),
-                                )
-                            }
-                        },
-                        modifier = Modifier.padding(bottom = Sizes.ThumbLift - FabMenuOwnPadding),
-                    ) {
-                        FloatingActionButtonMenuItem(
-                            onClick = {
-                                menu = false
-                                onEdit(library.create().id, true)
-                            },
-                            text = { Text(stringResource(R.string.new_theme)) },
-                            icon = { Icon(Ic.palette, null) },
-                        )
-                        FloatingActionButtonMenuItem(
-                            onClick = {
-                                menu = false
-                                import.launch(ThemeFileTypes)
-                            },
-                            text = { Text(stringResource(R.string.import_theme)) },
-                            icon = { Icon(Ic.upload, null) },
-                        )
-                    }
+                itemsIndexed(list, key = { _, theme -> theme.id }) { i, theme ->
+                    ThemeRow(
+                        theme,
+                        active = theme.id == activeId,
+                        selection = selection,
+                        shape = splitShape(top = i == 0, bottom = i == list.lastIndex),
+                        tiles = tiles,
+                        modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+                        onOpen = { onEdit(theme.id, false) },
+                    )
                 }
             }
         }
@@ -437,5 +393,4 @@ internal val ThemeFileTypes = arrayOf("application/zip", "application/octet-stre
 private val RowHeight = 72.dp
 private val ThumbSize = 48.dp
 private val ThumbShape = RoundedCornerShape(12.dp)
-private val FabMenuOwnPadding = 16.dp
 private const val TileCacheSize = 120

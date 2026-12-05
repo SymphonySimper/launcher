@@ -1,38 +1,39 @@
 package com.symphonysimper.launcher.settings
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFloatingActionButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
@@ -40,7 +41,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.searchQuery
 import com.symphonysimper.launcher.ui.AppIcon
-import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.theme.Sizes
 
@@ -48,29 +49,18 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 internal fun AppListPage(
     title: String,
     onBack: () -> Unit,
-    search: TextFieldState?,
+    bottom: @Composable () -> Unit,
     selection: Selection<*>? = null,
     actions: @Composable RowScope.() -> Unit = {},
-    fab: (@Composable BoxScope.() -> Unit)? = null,
     list: LazyListScope.() -> Unit,
 ) {
-    PageScaffold(
-        title, onBack,
-        bottom = search?.let {
-            { SearchField(it, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp)) }
-        },
-        selection = selection,
-        actions = actions,
-    ) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = if (fab != null) FabRoom else 4.dp),
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                content = list,
-            )
-            fab?.invoke(this)
-        }
+    PageScaffold(title, onBack, bottom, selection, actions) {
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            content = list,
+        )
     }
 }
 
@@ -84,7 +74,11 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
     val all = LauncherApp.instance.apps.all
     val search = rememberTextFieldState()
     val query by remember { derivedStateOf { search.text.toString() } }
-    AppListPage(stringResource(R.string.add_app), onBack, search) {
+    AppListPage(
+        stringResource(R.string.add_app),
+        onBack,
+        bottom = { SearchField(search, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp)) },
+    ) {
         val apps = all.filter(offer).matching(query)
         itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
             AppRow(app, ListItemDefaults.segmentedShapes(i, apps.size)) {
@@ -96,26 +90,59 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
 }
 
 @Composable
-internal fun BoxScope.AddFab(label: String, visible: Boolean, onClick: () -> Unit) {
-    FabVisibility(visible, Modifier.padding(end = 16.dp, bottom = Sizes.ThumbLift)) {
-        MediumFloatingActionButton(onClick = onClick) {
-            Icon(Ic.add, label, Modifier.size(FloatingActionButtonDefaults.MediumIconSize))
-        }
+internal fun BottomButtons(visible: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible,
+        enter = expandVertically(motion.fastEffectsSpec()) + fadeIn(motion.fastEffectsSpec()),
+        exit = shrinkVertically(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
+    ) {
+        Row(
+            Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = Sizes.ThumbLift),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            content = content,
+        )
     }
 }
 
 @Composable
-internal fun BoxScope.FabVisibility(visible: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
-    val motion = MaterialTheme.motionScheme
-    AnimatedVisibility(
-        visible,
-        Modifier.align(Alignment.BottomEnd).then(modifier),
-        enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
-        exit = scaleOut(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
-    ) { content() }
+internal fun RowScope.BottomButton(icon: ImageVector, label: String, kind: BottomButtonKind = BottomButtonKind.Main, onClick: () -> Unit = {}) {
+    val colors = MaterialTheme.colorScheme
+    val modifier = Modifier.weight(1f).height(Sizes.Control)
+    val content: @Composable RowScope.() -> Unit = {
+        Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(Sizes.Control)))
+        Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(Sizes.Control)))
+        ControlButton.Label { Text(label) }
+    }
+    when (kind) {
+        BottomButtonKind.Main -> Button(
+            onClick = onClick,
+            modifier = modifier,
+            shapes = ControlButton.shapes,
+            colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
+            contentPadding = ControlButton.contentPadding,
+            content = content,
+        )
+        BottomButtonKind.Other -> OutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            shapes = ControlButton.shapes,
+            contentPadding = ControlButton.contentPadding,
+            content = content,
+        )
+        BottomButtonKind.State -> Button(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = false,
+            shapes = ControlButton.shapes,
+            colors = ButtonDefaults.buttonColors(disabledContainerColor = colors.secondaryContainer, disabledContentColor = colors.onSecondaryContainer),
+            contentPadding = ControlButton.contentPadding,
+            content = content,
+        )
+    }
 }
 
-internal val FabRoom = 136.dp
+internal enum class BottomButtonKind { Main, Other, State }
 
 @Composable
 private fun AppRow(app: App, shapes: ListItemShapes, onClick: () -> Unit) {

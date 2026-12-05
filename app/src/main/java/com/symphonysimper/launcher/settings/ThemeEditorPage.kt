@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Look
 import com.symphonysimper.launcher.Mode
@@ -77,6 +75,19 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
     PageScaffold(
         theme.name,
         onBack,
+        bottom = if (theme.hasPicture) {
+            {
+                BottomButtons {
+                    when {
+                        !active -> BottomButton(Ic.check, stringResource(R.string.use_theme)) { use(theme.id) }
+                        !wallpaper.ours -> BottomButton(Ic.image, stringResource(R.string.set_wallpaper), onClick = wallpaper::choose)
+                        else -> BottomButton(Ic.checkCircle, stringResource(R.string.active_theme), BottomButtonKind.State)
+                    }
+                }
+            }
+        } else {
+            null
+        },
         actions = {
             SlidingToggle(
                 Mode.entries, mode,
@@ -121,17 +132,9 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
             }
-            if (theme.hasPicture && (!active || !wallpaper.ours)) {
-                Button(
-                    onClick = { if (active) wallpaper.choose() else use(theme.id) },
-                    shapes = ControlButton.shapes,
-                    contentPadding = ControlButton.contentPadding,
-                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 24.dp).height(Sizes.Control),
-                ) { ControlButton.Label { Text(stringResource(if (active) R.string.set_wallpaper else R.string.use_theme)) } }
-            }
             SlidingToggle(
                 Screen.entries, session.screen,
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 16.dp),
                 onSelect = { session.screen = it },
             ) { option, _ -> Text(stringResource(if (option == Screen.Home) R.string.target_home else R.string.target_lock)) }
             Group {

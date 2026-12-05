@@ -1,8 +1,8 @@
 package com.symphonysimper.launcher.settings
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -48,7 +48,7 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
     AppListPage(
         stringResource(R.string.hidden_apps),
         onBack,
-        search = null,
+        bottom = { BottomButtons(!selection.active) { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) } },
         selection = selection,
         actions = {
             if (selection.active) {
@@ -61,7 +61,6 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
                 }
             }
         },
-        fab = { AddFab(stringResource(R.string.add_app), !selection.active, onAdd) },
     ) {
         itemsIndexed(held, key = { _, app -> app.key }) { i, app ->
             HiddenRow(

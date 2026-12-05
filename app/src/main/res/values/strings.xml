@@ -35,8 +35,6 @@
     <string name="imported_theme_name">Theme</string>
     <string name="new_theme">New theme</string>
     <string name="import_theme">Import theme</string>
-    <string name="add_theme">Add theme</string>
-    <string name="close_menu">Close menu</string>
     <string name="edit_theme">Edit %1$s</string>
     <string name="in_use">In use</string>
     <string name="shuffle">Shuffle</string>
@@ -60,6 +58,7 @@
         <item quantity="other">%1$d themes deleted</item>
     </plurals>
     <string name="use_theme">Use theme</string>
+    <string name="active_theme">Active theme</string>
     <string name="archive">Archive</string>
     <string name="unarchive">Unarchive</string>
     <string name="archived">Archived</string>
