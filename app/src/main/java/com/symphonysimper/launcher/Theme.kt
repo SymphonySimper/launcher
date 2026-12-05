@@ -13,7 +13,7 @@ enum class Mode(val key: String) {
     }
 }
 
-enum class Place(val screen: Screen, val mode: Mode, val key: String) {
+enum class WallpaperSlot(val screen: Screen, val mode: Mode, val key: String) {
     HomeLight(Screen.Home, Mode.Light, "homeLight"),
     HomeDark(Screen.Home, Mode.Dark, "homeDark"),
     LockLight(Screen.Lock, Mode.Light, "lockLight"),
@@ -29,46 +29,46 @@ data class Look(val seed: Int? = null, val themedDock: Boolean = true, val theme
 
 data class Theme(
     val serial: Int = 0,
-    val pictures: Map<Place, Int> = emptyMap(),
-    val framings: Map<Place, Framing> = emptyMap(),
+    val pictures: Map<WallpaperSlot, Int> = emptyMap(),
+    val framings: Map<WallpaperSlot, Framing> = emptyMap(),
     val looks: Map<Mode, Look> = emptyMap(),
     val colors: Map<Mode, List<Int>> = emptyMap(),
 ) {
-    fun owns(place: Place) = place in pictures
+    fun owns(slot: WallpaperSlot) = slot in pictures
 
-    fun fallback(place: Place): Place? = when (place) {
-        Place.HomeLight -> null
-        Place.HomeDark, Place.LockLight -> Place.HomeLight
-        Place.LockDark -> if (owns(Place.LockLight)) Place.LockLight else Place.HomeDark
+    fun fallback(slot: WallpaperSlot): WallpaperSlot? = when (slot) {
+        WallpaperSlot.HomeLight -> null
+        WallpaperSlot.HomeDark, WallpaperSlot.LockLight -> WallpaperSlot.HomeLight
+        WallpaperSlot.LockDark -> if (owns(WallpaperSlot.LockLight)) WallpaperSlot.LockLight else WallpaperSlot.HomeDark
     }
 
-    fun source(place: Place): Place = if (owns(place)) place else fallback(place)?.let(::source) ?: place
+    fun source(slot: WallpaperSlot): WallpaperSlot = if (owns(slot)) slot else fallback(slot)?.let(::source) ?: slot
 
-    fun picture(place: Place): Int? = pictures[source(place)]
+    fun picture(slot: WallpaperSlot): Int? = pictures[source(slot)]
 
     val hasPicture get() = pictures.isNotEmpty()
 
-    fun framing(place: Place): Framing = framings[place] ?: fallback(place)?.takeUnless { owns(place) }?.let(::framing) ?: Framing()
+    fun framing(slot: WallpaperSlot): Framing = framings[slot] ?: fallback(slot)?.takeUnless { owns(slot) }?.let(::framing) ?: Framing()
 
-    fun hasOwn(place: Place) = owns(place) || place in framings
+    fun hasOwn(slot: WallpaperSlot) = owns(slot) || slot in framings
 
     fun look(mode: Mode) = looks[mode] ?: Look()
 
     fun seed(mode: Mode): Int? = look(mode).seed ?: colors[mode]?.firstOrNull()
 
-    fun withPicture(place: Place, stamp: Int): Theme {
-        val next = copy(pictures = pictures + (place to stamp), serial = maxOf(serial, stamp))
-        return next.copy(framings = framings - next.borrowers(place) - place)
+    fun withPicture(slot: WallpaperSlot, stamp: Int): Theme {
+        val next = copy(pictures = pictures + (slot to stamp), serial = maxOf(serial, stamp))
+        return next.copy(framings = framings - next.borrowers(slot) - slot)
     }
 
-    fun withFraming(place: Place, framing: Framing) = copy(framings = framings + (place to framing))
+    fun withFraming(slot: WallpaperSlot, framing: Framing) = copy(framings = framings + (slot to framing))
 
-    fun withoutOwn(place: Place): Theme {
-        if (!owns(place)) return copy(framings = framings - place)
-        return copy(pictures = pictures - place, framings = framings - borrowers(place) - place)
+    fun withoutOwn(slot: WallpaperSlot): Theme {
+        if (!owns(slot)) return copy(framings = framings - slot)
+        return copy(pictures = pictures - slot, framings = framings - borrowers(slot) - slot)
     }
 
-    private fun borrowers(place: Place) = Place.entries.filter { !owns(it) && source(it) == place }
+    private fun borrowers(slot: WallpaperSlot) = WallpaperSlot.entries.filter { !owns(it) && source(it) == slot }
 
     fun withLook(mode: Mode, look: Look) = copy(looks = looks + (mode to look))
 
@@ -76,8 +76,8 @@ data class Theme(
 
     fun toJson(): JSONObject = JSONObject()
         .put("serial", serial)
-        .put("pictures", JSONObject().apply { pictures.forEach { (place, stamp) -> put(place.key, stamp) } })
-        .put("framing", JSONObject().apply { framings.forEach { (place, f) -> put(place.key, JSONArray().put(f.x).put(f.y).put(f.zoom)) } })
+        .put("pictures", JSONObject().apply { pictures.forEach { (slot, stamp) -> put(slot.key, stamp) } })
+        .put("framing", JSONObject().apply { framings.forEach { (slot, f) -> put(slot.key, JSONArray().put(f.x).put(f.y).put(f.zoom)) } })
         .put("looks", looksJson())
         .put("colors", JSONObject().apply { colors.forEach { (mode, list) -> put(mode.key, JSONArray(list.map(::hex))) } })
 
@@ -98,12 +98,12 @@ data class Theme(
             val pictures = json.optJSONObject("pictures")
             val framing = json.optJSONObject("framing")
             val colors = json.optJSONObject("colors")
-            val owned = Place.entries.mapNotNull { place -> pictures?.optInt(place.key, 0)?.takeIf { it > 0 }?.let { place to it } }.toMap()
-                .takeIf { Place.HomeLight in it }.orEmpty()
+            val owned = WallpaperSlot.entries.mapNotNull { slot -> pictures?.optInt(slot.key, 0)?.takeIf { it > 0 }?.let { slot to it } }.toMap()
+                .takeIf { WallpaperSlot.HomeLight in it }.orEmpty()
             return Theme(
                 serial = maxOf(json.optInt("serial"), owned.values.maxOrNull() ?: 0),
                 pictures = owned,
-                framings = Place.entries.mapNotNull { place -> framing?.optJSONArray(place.key)?.toFraming()?.let { place to it } }.toMap(),
+                framings = WallpaperSlot.entries.mapNotNull { slot -> framing?.optJSONArray(slot.key)?.toFraming()?.let { slot to it } }.toMap(),
                 looks = looksFrom(json.optJSONObject("looks")),
                 colors = Mode.entries.mapNotNull { mode ->
                     colors?.optJSONArray(mode.key)?.let { list -> mode to List(list.length()) { list.optString(it) }.mapNotNull(::parseHex).take(MaxColors) }

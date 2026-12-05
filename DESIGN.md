@@ -501,7 +501,7 @@ wallpaper. Stay awake, launch history and permissions aren't part of a backup.
 
 ## Themes and wallpaper
 
-There's one theme (`Themes.kt`): up to four pictures and, per mode, a color and themed icon
+There's one theme (`Theme.kt`): up to four pictures and, per mode, a color and themed icon
 switches. Its pictures fill four places: Home and Lock, each Light and Dark. Home · Light is the
 first picture and the others are optional. Lock · Light and Home · Dark fall back to Home · Light.
 Lock · Dark falls back to Lock · Light when that has its own picture, and to Home · Dark otherwise. A

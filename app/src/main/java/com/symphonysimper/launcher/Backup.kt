@@ -13,7 +13,7 @@ import org.json.JSONObject
 
 class Backup(private val app: LauncherApp) {
     private val prefs = app.prefs
-    private val themes = app.themes
+    private val pictures = app.pictures
 
     suspend fun save(to: OutputStream) {
         val theme = prefs.theme
@@ -24,7 +24,7 @@ class Backup(private val app: LauncherApp) {
                 zip.write(settings.toByteArray())
                 theme.pictures.values.toSet().forEach { stamp ->
                     zip.putNextEntry(ZipEntry("pictures/$stamp.jpg"))
-                    themes.picture(stamp).inputStream().use { it.copyTo(zip) }
+                    pictures.picture(stamp).inputStream().use { it.copyTo(zip) }
                 }
             }
         }
@@ -44,7 +44,7 @@ class Backup(private val app: LauncherApp) {
         } finally {
             val kept = prefs.theme
             withContext(Dispatchers.IO) { inbox.deleteRecursively() }
-            themes.prune(kept)
+            pictures.prune(kept)
         }
     }
 
@@ -68,7 +68,7 @@ class Backup(private val app: LauncherApp) {
     private suspend fun stored(saved: Theme, inbox: File): Theme {
         var next = prefs.theme.serial
         val stamps = saved.pictures.values.toSet().associateWith { ++next }
-        stamps.forEach { (old, new) -> themes.storePicture(new, ImageDecoder.createSource(File(inbox, "$old"))) }
+        stamps.forEach { (old, new) -> pictures.storePicture(new, ImageDecoder.createSource(File(inbox, "$old"))) }
         return saved.copy(serial = next, pictures = saved.pictures.mapValues { stamps.getValue(it.value) })
     }
 

@@ -12,15 +12,15 @@ class LauncherApp : Application() {
         private set
     lateinit var wallpaper: Wallpaper
         private set
-    lateinit var themes: ThemeStore
+    lateinit var pictures: ThemePictures
         private set
 
     override fun onCreate() {
         super.onCreate()
         instance = this
         prefs = Prefs(getSharedPreferences("launcher", MODE_PRIVATE))
-        themes = ThemeStore(this)
-        wallpaper = Wallpaper(this, prefs, themes)
+        pictures = ThemePictures(this)
+        wallpaper = Wallpaper(this, prefs, pictures)
         apps = AppRepository(this, prefs) { wallpaper.look }
         apps.start()
         wallpaper.follow()

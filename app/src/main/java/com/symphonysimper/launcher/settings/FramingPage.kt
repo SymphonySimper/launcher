@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Mode
-import com.symphonysimper.launcher.Place
+import com.symphonysimper.launcher.WallpaperSlot
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.Theme
@@ -57,35 +57,35 @@ import org.json.JSONObject
 internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (Theme) -> Unit) {
     val start = session.framing ?: return
     val notify = LocalNotify.current
-    val place = session.place
+    val slot = session.slot
     var local by rememberSaveable(stateSaver = ThemeSaver) { mutableStateOf(start) }
-    val framing = rememberSaveable { mutableStateOf(local.framing(place)) }
-    val moved by remember { derivedStateOf { framing.value != local.framing(place) } }
-    val resettable by remember { derivedStateOf { place != Place.HomeLight && (local.hasOwn(place) || moved) } }
+    val framing = rememberSaveable { mutableStateOf(local.framing(slot)) }
+    val moved by remember { derivedStateOf { framing.value != local.framing(slot) } }
+    val resettable by remember { derivedStateOf { slot != WallpaperSlot.HomeLight && (local.hasOwn(slot) || moved) } }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         val stamp = local.nextStamp()
         session.storePicture(stamp, uri) { stored ->
             if (!stored) return@storePicture notify(R.string.image_failed, failed = true)
-            local = local.withPicture(place, stamp)
+            local = local.withPicture(slot, stamp)
             framing.value = Framing()
         }
     }
 
     val window = LocalWindowInfo.current.containerSize
-    val photo = LauncherApp.instance.themes.picture(local, place) ?: return
-    val seed = local.seed(place.mode)
+    val photo = LauncherApp.instance.pictures.picture(local, slot) ?: return
+    val seed = local.seed(slot.mode)
     val image = rememberPicture(photo, window)
-    val clock = rememberClockTone(photo, framing, seed, place.screen)
+    val clock = rememberClockTone(photo, framing, seed, slot.screen)
     SystemBarIcons(lightIcons = image?.darkUnderStatusBar ?: MaterialTheme.colorScheme.isDark)
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
         if (image != null) {
             FramedImage(image.bitmap, framing)
-            ModeTheme(seed, place.mode == Mode.Dark) {
+            ModeTheme(seed, slot.mode == Mode.Dark) {
                 MiniClock(
-                    place.screen,
+                    slot.screen,
                     clock?.let { it == Tone.Light } ?: image.darkUnderStatusBar,
                     Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = Sizes.Control + ClockBelowBar),
                 )
@@ -98,13 +98,13 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RoundButton(Ic.back, stringResource(R.string.back), size = Sizes.Control, onClick = onBack)
-            Chip(stringResource(R.string.place_tag, stringResource(place.mode.label), stringResource(place.screen.label)))
+            Chip(stringResource(R.string.place_tag, stringResource(slot.mode.label), stringResource(slot.screen.label)))
             Spacer(Modifier.weight(1f))
             if (resettable) {
-                val use = if (local.fallback(place)?.screen == place.screen) R.string.use_light else R.string.use_home
+                val use = if (local.fallback(slot)?.screen == slot.screen) R.string.use_light else R.string.use_home
                 FloatPill(Ic.undo, stringResource(use), Modifier.height(Sizes.MinTouch)) {
-                    local = local.withoutOwn(place)
-                    framing.value = local.framing(place)
+                    local = local.withoutOwn(slot)
+                    framing.value = local.framing(slot)
                 }
             }
         }
@@ -115,10 +115,10 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(start = 12.dp, end = 12.dp, bottom = Sizes.ThumbLift),
             ) {
-                val borrowed = !local.owns(place) && !local.hasOwn(place) && !moved
+                val borrowed = !local.owns(slot) && !local.hasOwn(slot) && !moved
                 val hint = when {
                     !borrowed -> R.string.framing_hint
-                    local.fallback(place)?.screen == place.screen -> R.string.same_as_light
+                    local.fallback(slot)?.screen == slot.screen -> R.string.same_as_light
                     else -> R.string.same_as_home
                 }
                 Chip(stringResource(hint), Modifier.align(Alignment.CenterHorizontally))
@@ -135,7 +135,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                     ) {
                         val now = framing.value
-                        onDone(if (now == local.framing(place)) local else local.withFraming(place, now))
+                        onDone(if (now == local.framing(slot)) local else local.withFraming(slot, now))
                     }
                 }
             }

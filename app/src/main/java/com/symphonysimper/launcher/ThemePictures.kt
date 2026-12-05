@@ -16,12 +16,12 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class ThemeStore(private val context: Context) {
+class ThemePictures(private val context: Context) {
     private val root = File(context.filesDir, "theme")
 
     fun picture(stamp: Int) = File(root, "$stamp")
 
-    fun picture(theme: Theme, place: Place) = theme.picture(place)?.let(::picture)
+    fun picture(theme: Theme, slot: WallpaperSlot) = theme.picture(slot)?.let(::picture)
 
     suspend fun storePicture(stamp: Int, source: ImageDecoder.Source) = withContext(Dispatchers.IO) {
         root.mkdirs()
@@ -47,7 +47,7 @@ class ThemeStore(private val context: Context) {
     }
 
     suspend fun colors(theme: Theme, mode: Mode): List<Int> = withContext(Dispatchers.IO) {
-        val file = picture(theme, Place.of(Screen.Home, mode)) ?: return@withContext emptyList()
+        val file = picture(theme, WallpaperSlot.of(Screen.Home, mode)) ?: return@withContext emptyList()
         runCatching { colorsOf(file) }.getOrDefault(emptyList())
     }
 

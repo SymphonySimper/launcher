@@ -77,9 +77,9 @@ class PrefsTest {
     }
 
     @Test fun resetKeepsPictures() {
-        val prefs = prefs().apply { theme = Theme().withPicture(Place.HomeLight, 1).withLook(Mode.Light, Look(themedDock = false)) }
+        val prefs = prefs().apply { theme = Theme().withPicture(WallpaperSlot.HomeLight, 1).withLook(Mode.Light, Look(themedDock = false)) }
         prefs.resetLooksAndSwitches()
-        assertEquals(mapOf(Place.HomeLight to 1), prefs.theme.pictures)
+        assertEquals(mapOf(WallpaperSlot.HomeLight to 1), prefs.theme.pictures)
         assertEquals(Look(), prefs.theme.look(Mode.Light))
     }
 

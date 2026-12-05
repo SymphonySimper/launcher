@@ -35,7 +35,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class Wallpaper(private val context: Context, private val prefs: Prefs, private val store: ThemeStore) {
+class Wallpaper(private val context: Context, private val prefs: Prefs, private val store: ThemePictures) {
     private val manager = context.getSystemService(WallpaperManager::class.java)
     private val worker = Dispatchers.Default.limitedParallelism(1)
     private val scope = CoroutineScope(SupervisorJob() + worker)
@@ -191,9 +191,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         val theme = prefs.theme
         val dark = context.isDarkMode()
         val mode = Mode.of(dark)
-        val place = Place.of(screen, mode)
-        val photo = store.picture(theme, place)?.takeIf { it.exists() } ?: return null
-        val framing = theme.framing(place)
+        val slot = WallpaperSlot.of(screen, mode)
+        val photo = store.picture(theme, slot)?.takeIf { it.exists() } ?: return null
+        val framing = theme.framing(slot)
         val picture = "${photo.name}:${framing.x},${framing.y},${framing.zoom}"
         val seed = theme.seed(mode)
         val key = if (screen == Screen.Home) "$picture:$seed:${prefs.clockPlace}" else picture

@@ -48,7 +48,7 @@ import com.symphonysimper.launcher.LAWNICONS_URL
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Look
 import com.symphonysimper.launcher.Mode
-import com.symphonysimper.launcher.Place
+import com.symphonysimper.launcher.WallpaperSlot
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.Theme
@@ -80,11 +80,11 @@ internal fun Lawnicons(i: Int, n: Int) {
 }
 
 @Composable
-internal fun ThemePreview(theme: Theme, place: Place, look: Look, modifier: Modifier, onEdit: () -> Unit) {
+internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, look: Look, modifier: Modifier, onEdit: () -> Unit) {
     val screen = windowSize()
     val screenWidth = screen.width
     val screenHeight = screen.height
-    val framing = theme.framing(place)
+    val framing = theme.framing(slot)
     var box by remember { mutableStateOf(IntSize.Zero) }
     val shape = RoundedCornerShape(PreviewCorner)
     val label = stringResource(if (theme.hasPicture) R.string.edit_framing else R.string.choose_picture)
@@ -99,15 +99,15 @@ internal fun ThemePreview(theme: Theme, place: Place, look: Look, modifier: Modi
                 .clickable(onClickLabel = label, onClick = onEdit)
                 .onSizeChanged { box = it },
         ) {
-            val photo = LauncherApp.instance.themes.picture(theme, place)
-            val seed = theme.seed(place.mode)
-            val dark = place.mode == Mode.Dark
+            val photo = LauncherApp.instance.pictures.picture(theme, slot)
+            val seed = theme.seed(slot.mode)
+            val dark = slot.mode == Mode.Dark
             val scale = box.width / (screenWidth.value * LocalDensity.current.density)
             when {
                 box == IntSize.Zero -> {}
                 photo == null -> ModeTheme(seed, dark) {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-                        Scaled(scale) { MiniScreen(place.screen, look, dark, screenWidth, screenHeight) }
+                        Scaled(scale) { MiniScreen(slot.screen, look, dark, screenWidth, screenHeight) }
                         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Ic.image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
@@ -118,20 +118,20 @@ internal fun ThemePreview(theme: Theme, place: Place, look: Look, modifier: Modi
                 else -> {
                     val zoom = ceil(framing.zoom).toInt()
                     val image = rememberPicture(photo, IntSize(box.width * zoom, box.height * zoom))
-                    val clock = rememberClockTone(photo, rememberUpdatedState(framing), seed, place.screen)
+                    val clock = rememberClockTone(photo, rememberUpdatedState(framing), seed, slot.screen)
                     if (image != null) {
                         Canvas(Modifier.fillMaxSize()) { drawFramed(image.bitmap, framing) }
                         ModeTheme(seed, dark) {
                             Scaled(scale) {
                                 val lightText = clock?.let { it == Tone.Light } ?: image.darkUnderStatusBar
-                                MiniScreen(place.screen, look, lightText, screenWidth, screenHeight)
+                                MiniScreen(slot.screen, look, lightText, screenWidth, screenHeight)
                             }
                         }
                     }
                 }
             }
-            if (theme.hasPicture && !theme.owns(place)) {
-                val same = if (theme.fallback(place)?.screen == place.screen) R.string.same_as_light else R.string.same_as_home
+            if (theme.hasPicture && !theme.owns(slot)) {
+                val same = if (theme.fallback(slot)?.screen == slot.screen) R.string.same_as_light else R.string.same_as_home
                 Text(
                     stringResource(same),
                     style = MaterialTheme.typography.labelMedium,

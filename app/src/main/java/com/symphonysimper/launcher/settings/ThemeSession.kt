@@ -12,7 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Mode
-import com.symphonysimper.launcher.Place
+import com.symphonysimper.launcher.WallpaperSlot
 import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.Theme
 import kotlinx.coroutines.CoroutineScope
@@ -22,11 +22,11 @@ import org.json.JSONObject
 @Stable
 internal class ThemeSession(private val scope: CoroutineScope) {
     private val app = LauncherApp.instance
-    private val store = app.themes
+    private val store = app.pictures
 
     var mode by mutableStateOf(Mode.of(app.resources.configuration.isNightModeActive))
     var screen by mutableStateOf(Screen.Home)
-    val place get() = Place.of(screen, mode)
+    val slot get() = WallpaperSlot.of(screen, mode)
 
     var framing by mutableStateOf<Theme?>(null)
         private set
@@ -47,7 +47,7 @@ internal class ThemeSession(private val scope: CoroutineScope) {
             if (!stored) return@storePicture onFailed()
             mode = Mode.Light
             screen = Screen.Home
-            framing = theme.withPicture(Place.HomeLight, stamp)
+            framing = theme.withPicture(WallpaperSlot.HomeLight, stamp)
             onReady()
         }
     }
@@ -66,7 +66,7 @@ internal class ThemeSession(private val scope: CoroutineScope) {
         scope.launch {
             val colored = next.copy(
                 colors = Mode.entries.associateWith { mode ->
-                    val home = Place.of(Screen.Home, mode)
+                    val home = WallpaperSlot.of(Screen.Home, mode)
                     val same = before.picture(home) == next.picture(home) && before.colors[mode] != null
                     if (same) before.colors.getValue(mode) else store.colors(next, mode)
                 },

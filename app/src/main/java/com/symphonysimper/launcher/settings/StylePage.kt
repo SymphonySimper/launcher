@@ -59,7 +59,7 @@ internal fun StylePage(session: ThemeSession, onBack: () -> Unit, openFraming: (
         },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-            ThemePreview(theme, session.place, look, Modifier.align(Alignment.CenterHorizontally)) {
+            ThemePreview(theme, session.slot, look, Modifier.align(Alignment.CenterHorizontally)) {
                 if (theme.hasPicture) {
                     session.frame()
                     openFraming()
