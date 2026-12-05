@@ -57,4 +57,29 @@ class SearchTest {
         assertTrue(settings("ha"))
         assertFalse(settings("aptic"))
     }
+
+    private class Item(name: String, override val starred: Boolean = false) : SearchItem {
+        override val searchName = SearchName(name)
+        override val useKey = name
+    }
+
+    private fun bestNames(names: List<String>, query: String, uses: Map<String, Int> = emptyMap(), limit: Int = 8, starred: Set<String> = emptySet()) =
+        bestNameMatches(names.map { Item(it, it in starred) }, query, UseCounts(uses), limit).map { it.useKey }
+
+    @Test fun betterMatchesComeFirst() {
+        assertEquals(listOf("Maps", "Google Maps", "Gmail"), bestNames(listOf("Gmail", "Google Maps", "Maps"), "ma"))
+        assertEquals(listOf("Maps", "Google Maps", "Gmail"), bestNames(listOf("Gmail", "Google Maps", "Maps"), "ma", mapOf("Gmail" to 9)))
+    }
+
+    @Test fun usesBreakTiesBeforeStarsAndPosition() {
+        val names = listOf("Ravi A", "Ravi B", "Ravi C")
+        assertEquals(names, bestNames(names, "ravi"))
+        assertEquals(listOf("Ravi B", "Ravi A", "Ravi C"), bestNames(names, "ravi", starred = setOf("Ravi B")))
+        assertEquals(listOf("Ravi C", "Ravi B", "Ravi A"), bestNames(names, "ravi", mapOf("Ravi C" to 1), starred = setOf("Ravi B")))
+    }
+
+    @Test fun keepsOnlyTheBestUpToTheLimit() {
+        assertEquals(listOf("Ravi C", "Ravi A"), bestNames(listOf("Ravi A", "Ravi B", "Ravi C"), "ravi", mapOf("Ravi C" to 1), limit = 2))
+        assertTrue(bestNames(listOf("Ravi"), "ravi", limit = 0).isEmpty())
+    }
 }

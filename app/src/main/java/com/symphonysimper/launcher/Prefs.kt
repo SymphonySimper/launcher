@@ -1,6 +1,8 @@
 package com.symphonysimper.launcher
 
 import android.content.SharedPreferences
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import org.json.JSONArray
@@ -17,7 +19,7 @@ const val MAX_ZOOM = 4f
 const val DEFAULT_SCALE = 1f
 const val MIN_SCALE = 0.75f
 const val MAX_SCALE = 1.1f
-private const val MAX_LAUNCHES = 100
+private const val MAX_RECENT_USES = 100
 private const val DEFAULT_ENGINE = "google"
 
 // org.json escapes "/" which makes component names hard to read.
@@ -58,8 +60,8 @@ class Prefs(val sp: SharedPreferences) {
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true)
     var haptics by bool("haptics", false)
-    var launches by stringList("launches")
-    var contactLaunches by stringList("contact_launches")
+    val appUses = RecentUses("launches")
+    val contactUses = RecentUses("contact_uses")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
 
     init {
@@ -137,12 +139,14 @@ class Prefs(val sp: SharedPreferences) {
         searchOnly = if (visibility == Visibility.SearchOnly) searchOnly + keys else searchOnly - keys
     }
 
-    fun recordLaunch(key: String) {
-        launches = (listOf(key) + launches).take(MAX_LAUNCHES)
-    }
+    inner class RecentUses(prefKey: String) {
+        var keys by stringList(prefKey)
+            private set
+        val counts by derivedStateOf { UseCounts(keys.groupingBy { it }.eachCount()) }
 
-    fun recordContact(lookupKey: String) {
-        contactLaunches = (listOf(lookupKey) + contactLaunches).take(MAX_LAUNCHES)
+        fun record(useKey: String) {
+            keys = (listOf(useKey) + keys).take(MAX_RECENT_USES)
+        }
     }
 
     inner class ScreenWallpaper(key: String) {

@@ -49,37 +49,21 @@ data class ContactEntry(
     val name: String,
     val numbers: List<PhoneNumber>,
     val whatsAppNumber: String?,
-    val starred: Boolean,
-) {
-    val searchName = SearchName(name)
+    override val starred: Boolean,
+) : SearchItem {
+    override val searchName = SearchName(name)
+    override val useKey get() = lookupKey
     val phone get() = (numbers.firstOrNull { it.primary } ?: numbers.firstOrNull())?.shown
 
     fun toContact(matchedNumber: String?) = Contact(id, lookupKey, name, matchedNumber ?: phone, whatsAppNumber, matchedNumber)
 }
 
-private enum class NumberHit { Start, End, Inside }
+private enum class NumberMatch { Start, End, Inside }
 
-private class RankedContact(val entry: ContactEntry, val match: Int, val at: Int, val uses: Int, val number: String? = null)
-
-private val ByRank = Comparator<RankedContact> { a, b ->
-    when {
-        a.match != b.match -> a.match.compareTo(b.match)
-        a.uses != b.uses -> b.uses.compareTo(a.uses)
-        a.entry.starred != b.entry.starred -> b.entry.starred.compareTo(a.entry.starred)
-        a.at != b.at -> a.at.compareTo(b.at)
-        else -> a.entry.name.compareTo(b.entry.name)
-    }
-}
-
-private fun ArrayList<RankedContact>.offer(ranked: RankedContact, limit: Int) {
-    if (size == limit && ByRank.compare(ranked, last()) >= 0) return
-    val at = binarySearch(ranked, ByRank).let { if (it < 0) -it - 1 else it }
-    add(at, ranked)
-    if (size > limit) removeAt(limit)
-}
+private class NumberHit(val match: NumberMatch, val form: Int)
 
 class ContactIndex(val entries: Map<Long, ContactEntry>) {
-    private val list = entries.values.toList()
+    private val sortedEntries = entries.values.sortedByName { it.name }
     private val digits: String
     private val starts: IntArray
     private val owners: IntArray
@@ -90,7 +74,7 @@ class ContactIndex(val entries: Map<Long, ContactEntry>) {
         val startList = ArrayList<Int>()
         val ownerList = ArrayList<Int>()
         val shownList = ArrayList<String>()
-        list.forEachIndexed { owner, entry ->
+        sortedEntries.forEachIndexed { owner, entry ->
             for (number in entry.numbers) {
                 for (form in number.digitForms) {
                     startList += packed.length
@@ -106,21 +90,22 @@ class ContactIndex(val entries: Map<Long, ContactEntry>) {
         shown = shownList.toTypedArray()
     }
 
-    fun search(query: String, uses: Map<String, Int>): List<Contact> {
+    fun search(query: String, uses: UseCounts): List<Contact> {
         val found = LinkedHashMap<Long, Contact>()
-        for (entry in byName(searchQuery(query), uses)) found[entry.id] = entry.toContact(null)
+        for (entry in bestNameMatches(sortedEntries, query, uses, MAX_CONTACTS)) found[entry.id] = entry.toContact(null)
         val trimmed = query.trim()
         val queryDigits = trimmed.filter(Char::isDigit)
         if (trimmed.matches(NUMBER_QUERY) && queryDigits.length >= MIN_NUMBER_DIGITS) {
-            val room = MAX_CONTACTS - found.size
-            val best = ArrayList<RankedContact>(room + 1)
-            for ((owner, hit) in byNumber(queryDigits)) {
-                val entry = list[owner]
-                val number = shown[hit.second]
-                if (entry.id in found) found[entry.id] = entry.toContact(number)
-                else if (room > 0) best.offer(RankedContact(entry, hit.first.ordinal, 0, uses[entry.lookupKey] ?: 0, number), room)
+            val best = BestMatches<Int>(MAX_CONTACTS - found.size)
+            for ((owner, hit) in bestNumberHits(queryDigits)) {
+                val entry = sortedEntries[owner]
+                if (entry.id in found) found[entry.id] = entry.toContact(shown[hit.form])
+                else if (best.canTake(hit.match)) best.offer(RankedMatch(hit.form, hit.match, at = 0, uses[entry], entry.starred, order = owner))
             }
-            for (ranked in best) found[ranked.entry.id] = ranked.entry.toContact(ranked.number)
+            for (form in best.items()) {
+                val entry = sortedEntries[owners[form]]
+                found[entry.id] = entry.toContact(shown[form])
+            }
         }
         return found.values.toList()
     }
@@ -131,29 +116,19 @@ class ContactIndex(val entries: Map<Long, ContactEntry>) {
             edits.forEach { put(it.id, it) }
         })
 
-    private fun byName(query: String, uses: Map<String, Int>): List<ContactEntry> {
-        if (query.isEmpty()) return emptyList()
-        val best = ArrayList<RankedContact>(MAX_CONTACTS + 1)
-        for (entry in list) {
-            val hit = entry.searchName.match(query) ?: continue
-            best.offer(RankedContact(entry, hit.match.ordinal, hit.at, uses[entry.lookupKey] ?: 0), MAX_CONTACTS)
-        }
-        return best.map { it.entry }
-    }
-
-    private fun byNumber(query: String): Map<Int, Pair<NumberHit, Int>> {
-        val best = HashMap<Int, Pair<NumberHit, Int>>()
+    private fun bestNumberHits(query: String): Map<Int, NumberHit> {
+        val best = HashMap<Int, NumberHit>()
         var at = digits.indexOf(query)
         while (at >= 0) {
             val form = starts.binarySearch(at).let { if (it < 0) -it - 2 else it }
             val end = if (form + 1 < starts.size) starts[form + 1] - 1 else digits.length - 1
-            val hit = when {
-                at == starts[form] -> NumberHit.Start
-                at + query.length == end -> NumberHit.End
-                else -> NumberHit.Inside
+            val match = when {
+                at == starts[form] -> NumberMatch.Start
+                at + query.length == end -> NumberMatch.End
+                else -> NumberMatch.Inside
             }
             val old = best[owners[form]]
-            if (old == null || hit < old.first) best[owners[form]] = hit to form
+            if (old == null || match < old.match) best[owners[form]] = NumberHit(match, form)
             at = digits.indexOf(query, at + 1)
         }
         return best
@@ -219,7 +194,8 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
             Contacts.CONTENT_URI,
             arrayOf(Contacts._ID, Contacts.LOOKUP_KEY, Contacts.DISPLAY_NAME_PRIMARY, Contacts.STARRED),
             only?.let { "${Contacts._ID} IN $it" },
-            null, null,
+            null,
+            Contacts.DISPLAY_NAME_PRIMARY,
         )?.use { c ->
             while (c.moveToNext()) {
                 names[c.getLong(0)] = Triple(c.getString(1) ?: continue, c.getString(2) ?: continue, c.getInt(3) != 0)

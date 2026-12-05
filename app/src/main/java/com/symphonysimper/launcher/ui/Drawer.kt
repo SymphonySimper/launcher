@@ -158,7 +158,7 @@ fun rememberContacts(query: String): List<Contact> {
     val prefs = LauncherApp.instance.prefs
     val enabled = prefs.contacts
     val index = LauncherApp.instance.contacts.index
-    val uses = remember(prefs.contactLaunches) { prefs.contactLaunches.groupingBy { it }.eachCount() }
+    val uses = prefs.contactUses.counts
     return remember(index, query, enabled, uses) { if (enabled && index != null) index.search(query, uses) else emptyList() }
 }
 

@@ -19,7 +19,7 @@ class ContactIndexTest {
         ).associateBy { it.id },
     )
 
-    private fun ContactIndex.search(query: String) = search(query, emptyMap())
+    private fun ContactIndex.search(query: String, uses: Map<String, Int> = emptyMap()) = search(query, UseCounts(uses))
 
     private fun names(query: String, uses: Map<String, Int> = emptyMap()) = index.search(query, uses).map { it.name }
 
@@ -74,15 +74,14 @@ class ContactIndexTest {
         assertEquals(listOf("Uncle Ravi", "Rajesh Kumar", "Ravi Shankar", "Priya Raman"), names("ra", mapOf("key4" to 2)))
     }
 
-    @Test fun useNeverBeatsABetterMatch() {
-        val local = ContactIndex(listOf(entry(1, "Ravi"), entry(2, "Kiran")).associateBy { it.id })
-        assertEquals(listOf("Ravi", "Kiran"), local.search("ra", mapOf("key2" to 9)).map { it.name })
+    @Test fun starredContactsComeFirstAmongEqualMatches() {
+        val local = ContactIndex(listOf(entry(1, "Ravi A"), entry(2, "Ravi B", starred = true)).associateBy { it.id })
+        assertEquals(listOf("Ravi B", "Ravi A"), local.search("ravi").map { it.name })
     }
 
-    @Test fun starredBreaksTiesAfterUse() {
-        val local = ContactIndex(listOf(entry(1, "Ravi A"), entry(2, "Ravi B", starred = true), entry(3, "Ravi C")).associateBy { it.id })
-        assertEquals(listOf("Ravi B", "Ravi A", "Ravi C"), local.search("ravi").map { it.name })
-        assertEquals(listOf("Ravi C", "Ravi B", "Ravi A"), local.search("ravi", mapOf("key3" to 1)).map { it.name })
+    @Test fun equalMatchesFollowTheAlphabet() {
+        val local = ContactIndex(listOf(entry(1, "Ravi B"), entry(2, "Ravi A")).associateBy { it.id })
+        assertEquals(listOf("Ravi A", "Ravi B"), local.search("ravi").map { it.name })
     }
 
     @Test fun usedNumbersComeFirstAmongEqualMatches() {

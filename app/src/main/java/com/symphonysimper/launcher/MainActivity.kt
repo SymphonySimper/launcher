@@ -228,7 +228,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
     val searchable = remember(repo.all, prefs.hidden) { repo.all.filter { it.key !in prefs.hidden } }
     val inDrawer = remember(searchable, prefs.searchOnly) { searchable.filter { it.key !in prefs.searchOnly } }
     val dock = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find) }
-    val uses = remember(prefs.launches) { prefs.launches.groupingBy { it }.eachCount() }
+    val uses = prefs.appUses.counts
     val appResults = remember(searchable, query, uses) { rankApps(searchable, query, uses) }
     val contacts = rememberContacts(query)
     val showSettings = rememberShowSettings(query)

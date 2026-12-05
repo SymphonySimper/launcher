@@ -78,7 +78,7 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
     }
     try {
         getSystemService(LauncherApps::class.java).startMainActivity(app.component, app.user, source, options)
-        LauncherApp.instance.prefs.recordLaunch(app.key)
+        LauncherApp.instance.prefs.appUses.record(app.useKey)
     } catch (_: Exception) {
         toast(R.string.cant_open, app.label)
     }
@@ -164,22 +164,22 @@ fun Context.writeStream(uri: Uri): OutputStream = contentResolver.openOutputStre
 
 fun Context.openUrl(url: Uri) = start(Intent(Intent.ACTION_VIEW, url))
 
-private fun Context.startFor(contact: Contact, intent: Intent) {
-    if (start(intent)) LauncherApp.instance.prefs.recordContact(contact.lookupKey)
+private fun Context.startAndRecordUse(contact: Contact, intent: Intent) {
+    if (start(intent)) LauncherApp.instance.prefs.contactUses.record(contact.lookupKey)
 }
 
 fun Context.openContact(contact: Contact) =
-    startFor(contact, Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.getLookupUri(contact.id, contact.lookupKey)))
+    startAndRecordUse(contact, Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.getLookupUri(contact.id, contact.lookupKey)))
 
 fun Context.call(contact: Contact) {
     val number = contact.phone ?: return
     val canCall = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
-    startFor(contact, Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, "tel:${Uri.encode(number)}".toUri()))
+    startAndRecordUse(contact, Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, "tel:${Uri.encode(number)}".toUri()))
 }
 
 fun Context.message(contact: Contact) {
     val number = contact.phone ?: return
-    startFor(contact, Intent(Intent.ACTION_SENDTO, "smsto:${Uri.encode(number)}".toUri()))
+    startAndRecordUse(contact, Intent(Intent.ACTION_SENDTO, "smsto:${Uri.encode(number)}".toUri()))
 }
 
 fun Context.whatsApp(contact: Contact) {
@@ -187,7 +187,7 @@ fun Context.whatsApp(contact: Contact) {
     // WhatsApp's contact profile intent often brings back the last open chat instead.
     // Its whatsapp://send link shows a loading picker first. smsto opens the chat directly.
     // Clear top replaces an open chat, so chats don't pile up behind Back.
-    startFor(
+    startAndRecordUse(
         contact,
         Intent(Intent.ACTION_SENDTO, "smsto:+$number".toUri())
             .setPackage(WHATSAPP)

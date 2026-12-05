@@ -93,18 +93,19 @@ class PrefsTest {
         assertThrows(IllegalArgumentException::class.java) { prefs().fromJson(JSONObject("""{"version": 2}""")) }
     }
 
-    @Test fun launchesKeepTheNewestFirst() {
-        val prefs = prefs()
-        prefs.recordLaunch("a/.A")
-        prefs.recordLaunch("b/.B")
-        assertEquals(listOf("b/.B", "a/.A"), prefs.launches)
+    @Test fun recentUsesKeepTheNewestFirstAndCount() {
+        val uses = prefs().appUses
+        uses.record("a")
+        uses.record("b")
+        uses.record("a")
+        assertEquals(listOf("a", "b", "a"), uses.keys)
+        assertEquals(2, uses.counts[item("a")])
+        assertEquals(0, uses.counts[item("c")])
     }
 
-    @Test fun contactLaunchesKeepTheNewestFirst() {
-        val prefs = prefs()
-        prefs.recordContact("a")
-        prefs.recordContact("b")
-        assertEquals(listOf("b", "a"), prefs.contactLaunches)
+    private fun item(key: String) = object : SearchItem {
+        override val searchName = SearchName(key)
+        override val useKey = key
     }
 }
 

@@ -57,7 +57,7 @@ internal fun AppListPage(
 
 internal fun List<App>.matching(query: String): List<App> {
     val q = searchQuery(query)
-    return if (q.isEmpty()) this else filter { it.name.match(q) != null }
+    return if (q.isEmpty()) this else filter { it.searchName.match(q) != null }
 }
 
 @Composable

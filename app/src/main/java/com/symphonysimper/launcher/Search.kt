@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher
 
+import java.text.Collator
 import java.text.Normalizer
 
 private const val MAX_APPS = 8
@@ -50,16 +51,65 @@ class SearchName(label: String) {
     }
 }
 
-private class Ranked(val app: App, val hit: Hit, val uses: Int)
+interface SearchItem {
+    val searchName: SearchName
+    val useKey: String
+    val starred: Boolean get() = false
+}
 
-fun rankApps(apps: List<App>, query: String, uses: Map<String, Int>): List<App> {
+class UseCounts(private val byKey: Map<String, Int>) {
+    operator fun get(item: SearchItem) = byKey[item.useKey] ?: 0
+}
+
+class RankedMatch<T>(
+    val item: T,
+    val matchKind: Enum<*>,
+    private val at: Int,
+    private val uses: Int,
+    private val starred: Boolean,
+    private val order: Int,
+) : Comparable<RankedMatch<*>> {
+    override fun compareTo(other: RankedMatch<*>) = when {
+        matchKind != other.matchKind -> matchKind.ordinal.compareTo(other.matchKind.ordinal)
+        uses != other.uses -> other.uses.compareTo(uses)
+        starred != other.starred -> other.starred.compareTo(starred)
+        at != other.at -> at.compareTo(other.at)
+        else -> order.compareTo(other.order)
+    }
+}
+
+class BestMatches<T>(private val limit: Int) {
+    private val kept = ArrayList<RankedMatch<T>>(limit + 1)
+
+    fun canTake(matchKind: Enum<*>) = kept.size < limit || limit > 0 && matchKind.ordinal <= kept.last().matchKind.ordinal
+
+    fun offer(candidate: RankedMatch<T>) {
+        if (kept.size == limit && (limit == 0 || candidate >= kept.last())) return
+        var at = kept.size
+        while (at > 0 && candidate < kept[at - 1]) at--
+        kept.add(at, candidate)
+        if (kept.size > limit) kept.removeAt(limit)
+    }
+
+    fun items(): List<T> = kept.map { it.item }
+}
+
+fun <T : SearchItem> bestNameMatches(items: List<T>, query: String, uses: UseCounts, limit: Int): List<T> {
     val q = searchQuery(query)
     if (q.isEmpty()) return emptyList()
-    return apps
-        .mapNotNull { app -> app.name.match(q)?.let { Ranked(app, it, uses[app.key] ?: 0) } }
-        .sortedWith(compareBy<Ranked> { it.hit.match }.thenByDescending { it.uses }.thenBy { it.hit.at })
-        .take(MAX_APPS)
-        .map { it.app }
+    val best = BestMatches<T>(limit)
+    items.forEachIndexed { order, item ->
+        val hit = item.searchName.match(q) ?: return@forEachIndexed
+        if (best.canTake(hit.match)) best.offer(RankedMatch(item, hit.match, hit.at, uses[item], item.starred, order))
+    }
+    return best.items()
+}
+
+fun rankApps(apps: List<App>, query: String, uses: UseCounts) = bestNameMatches(apps, query, uses, MAX_APPS)
+
+fun <T> Iterable<T>.sortedByName(name: (T) -> String): List<T> {
+    val collator = Collator.getInstance()
+    return sortedWith { a, b -> collator.compare(name(a), name(b)) }
 }
 
 fun anyNameMatches(names: List<SearchName>, query: String): Boolean {

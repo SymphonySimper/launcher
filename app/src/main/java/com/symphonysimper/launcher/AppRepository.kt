@@ -52,7 +52,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.Collator
 import java.util.concurrent.ConcurrentHashMap
 
 class App(
@@ -62,9 +61,10 @@ class App(
     val label: String,
     val icon: ImageBitmap,
     val inPrivateSpace: Boolean,
-) {
+) : SearchItem {
     val pkg: String get() = component.packageName
-    val name = SearchName(label)
+    override val searchName = SearchName(label)
+    override val useKey get() = key
 }
 
 class PrivateSpace(val user: UserHandle, val locked: Boolean)
@@ -205,7 +205,6 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
     private fun load(space: PrivateSpace?): List<App> {
         val density = density
         val sizePx = iconPx
-        val collator = Collator.getInstance()
         val lockedUser = space?.takeIf { it.locked }?.user
         return launcherApps.profiles
             .filter { it != lockedUser }
@@ -221,7 +220,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
                     inPrivateSpace = info.user == space?.user,
                 )
             }
-            .sortedWith { a, b -> collator.compare(a.label, b.label) }
+            .sortedByName { it.label }
     }
 
     // Apps in the main profile keep the plain component as their key, so saved docks still match.
