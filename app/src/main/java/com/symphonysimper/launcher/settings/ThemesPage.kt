@@ -79,6 +79,9 @@ import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.symphonysimper.launcher.ui.fadingEdges
+import com.symphonysimper.launcher.ui.theme.pageBackground
 
 @Composable
 internal fun rememberUseTheme(): (Int) -> Unit {
@@ -163,8 +166,10 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
         },
     ) {
         val (archived, current) = themes.partition { it.archived }
+        val scroll = rememberLazyListState()
         LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.weight(1f).fillMaxWidth().fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground),
+            state = scroll,
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(SplitGap),
         ) {

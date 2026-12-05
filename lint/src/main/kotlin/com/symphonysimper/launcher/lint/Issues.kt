@@ -39,6 +39,11 @@ val RawBottomSheet = issue<BannedApiDetector>(
     "Use `PageSheet`, which keeps every sheet's bottom gap the same",
     "DESIGN.md, Components",
 )
+val UnfadedScroll = issue<FadeDetector>(
+    "UnfadedScroll",
+    "Give a scrolling list `fadingEdges`, so content never ends in a hard cut",
+    "DESIGN.md, Components",
+)
 val ListenerInEffect = issue<LifecycleDetector>(
     "ListenerInEffect",
     "Register in `LifecycleStartEffect`, so it stops while another app is open",

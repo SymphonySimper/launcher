@@ -51,6 +51,20 @@ class RulesTest {
         expect(RawBottomSheet, 0, source, "settings/Sheet.kt")
     }
 
+    @Test fun unfadedScroll() {
+        expect(
+            UnfadedScroll, 2,
+            """
+            import androidx.compose.foundation.lazy.LazyColumn
+            import androidx.compose.foundation.verticalScroll
+            import androidx.compose.ui.Modifier
+            fun Modifier.fadingEdges() = this
+            fun bad() = listOf(LazyColumn {}, Modifier.verticalScroll(0))
+            fun good() = LazyColumn(Modifier.fadingEdges()) {}
+            """,
+        )
+    }
+
     @Test fun listenerInEffect() {
         expect(
             ListenerInEffect, 1,
@@ -210,5 +224,13 @@ private val STUBS: Array<TestFile> = arrayOf(
     kotlin("package androidx.compose.material3\nfun ModalBottomSheet(content: () -> Unit) = Unit"),
     kotlin("package androidx.compose.ui.unit\nimport androidx.compose.ui.Dp\nval Int.dp get() = Dp(toFloat())"),
     kotlin("package androidx.compose.ui.draw\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.Dp\nfun Modifier.shadow(elevation: Dp) = this"),
-    kotlin("package androidx.compose.foundation\nimport androidx.compose.ui.Modifier\nfun Modifier.clickable(onClick: () -> Unit) = this"),
+    kotlin(
+        """
+        package androidx.compose.foundation
+        import androidx.compose.ui.Modifier
+        fun Modifier.clickable(onClick: () -> Unit) = this
+        fun Modifier.verticalScroll(state: Int) = this
+        """,
+    ),
+    kotlin("package androidx.compose.foundation.lazy\nimport androidx.compose.ui.Modifier\nfun LazyColumn(modifier: Modifier = Modifier, content: () -> Unit) = Unit"),
 )

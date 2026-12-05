@@ -243,6 +243,11 @@ covers both with no seam.
   WhatsApp's own monochrome layer (`AppGlyph` in `Common.kt`). Message and Call are actions, so they
   use our outlined `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them.
   The Contacts settings rows use the same glyphs, so a button looks the same in both places.
+- **No hard cuts.** Scrolling content fades into the page at an edge it's cut by, never a sharp line
+  (`Modifier.fadingEdges` in `ui/Fade.kt`). The fade is 24dp. Each edge's fade shows only while
+  there's more content past it, and eases in and out with the fast effects spring. It's drawn over
+  the list, so it costs no layer. Every vertical list takes it: settings pages, sheets, the drawer
+  grid and search results. (`UnfadedScroll`)
 - **One bottom gap everywhere.** Every control at the bottom of a screen sits `bottomGap()` above
   the navigation bar (`ui/Common.kt`). That's 40dp above the gesture bar for thumb reach. Above
   3-button navigation or the keyboard it's 12dp, since those already lift it. Never pad the bottom

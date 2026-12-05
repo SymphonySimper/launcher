@@ -37,6 +37,9 @@ import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.theme.Sizes
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.symphonysimper.launcher.ui.fadingEdges
+import com.symphonysimper.launcher.ui.theme.pageBackground
 
 @Composable
 internal fun AppListPage(
@@ -49,8 +52,10 @@ internal fun AppListPage(
     list: LazyListScope.() -> Unit,
 ) {
     PageScaffold(title, onBack, bottom, bottomShown, selection, actions) {
+        val scroll = rememberLazyListState()
         LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.weight(1f).fillMaxWidth().fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground),
+            state = scroll,
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             content = list,

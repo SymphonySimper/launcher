@@ -27,6 +27,8 @@ import com.symphonysimper.launcher.requestAddStayAwakeTile
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.welcomeWaitsForHome
+import com.symphonysimper.launcher.ui.fadingEdges
+import com.symphonysimper.launcher.ui.theme.pageBackground
 
 @Composable
 private fun SetupRow(
@@ -101,7 +103,8 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
             modifier = Modifier.weight(1f).height(Sizes.Control),
         ) { ControlButton.Label { Text(stringResource(R.string.done)) } }
     }) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        val scroll = rememberScrollState()
+        Column(Modifier.fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground).verticalScroll(scroll).padding(bottom = 24.dp)) {
             Text(
                 stringResource(R.string.welcome_intro),
                 style = MaterialTheme.typography.bodyLarge,

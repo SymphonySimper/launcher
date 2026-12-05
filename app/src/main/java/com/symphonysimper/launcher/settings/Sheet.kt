@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ui.bottomGap
 import com.symphonysimper.launcher.ui.theme.pageBackground
+import com.symphonysimper.launcher.ui.fadingEdges
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,8 +31,10 @@ internal fun PageSheet(
     state: SheetState = rememberSheetState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = MaterialTheme.colorScheme.pageBackground) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = bottomGap())) {
+    val background = MaterialTheme.colorScheme.pageBackground
+    val scroll = rememberScrollState()
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = background) {
+        Column(Modifier.fadingEdges(scroll, background).verticalScroll(scroll).padding(start = 12.dp, end = 12.dp, bottom = bottomGap())) {
             Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 16.dp, bottom = 20.dp))
             content()
         }

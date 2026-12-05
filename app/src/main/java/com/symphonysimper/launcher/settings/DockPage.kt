@@ -43,6 +43,8 @@ import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
+import com.symphonysimper.launcher.ui.fadingEdges
+import com.symphonysimper.launcher.ui.theme.pageBackground
 
 private class DockReorder(initial: List<String>, private val list: LazyListState, private val save: (List<String>) -> Unit) {
     val order = initial.toMutableStateList()
@@ -98,7 +100,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
         bottomShown = order.size < MAX_DOCK,
     ) {
         LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.weight(1f).fillMaxWidth().fadingEdges(list, MaterialTheme.colorScheme.pageBackground),
             state = list,
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),

@@ -51,6 +51,9 @@ import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.LauncherMenu
 import com.symphonysimper.launcher.ui.MenuEntry
 import com.symphonysimper.launcher.ui.theme.Sizes
+import androidx.compose.material3.MaterialTheme
+import com.symphonysimper.launcher.ui.fadingEdges
+import com.symphonysimper.launcher.ui.theme.pageBackground
 
 @Composable
 internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFraming: () -> Unit, onDeleted: (ThemeLibrary.Deleted) -> Unit) {
@@ -121,7 +124,8 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
             }
         },
     ) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        val scroll = rememberScrollState()
+        Column(Modifier.fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground).verticalScroll(scroll).padding(bottom = 24.dp)) {
             ThemePreview(theme, session.slot, look, Modifier.align(Alignment.CenterHorizontally)) {
                 if (theme.hasPicture) {
                     session.frame()

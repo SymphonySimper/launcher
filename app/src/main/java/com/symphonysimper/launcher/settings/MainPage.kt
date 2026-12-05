@@ -20,6 +20,9 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.versionName
 import com.symphonysimper.launcher.ui.Ic
+import androidx.compose.material3.MaterialTheme
+import com.symphonysimper.launcher.ui.fadingEdges
+import com.symphonysimper.launcher.ui.theme.pageBackground
 
 @Composable
 internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
@@ -29,7 +32,8 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val version = remember { context.versionName }
 
     PageScaffold(stringResource(R.string.app_name), onBack = null) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        val scroll = rememberScrollState()
+        Column(Modifier.fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground).verticalScroll(scroll).padding(bottom = 24.dp)) {
             if (!access.isDefault) {
                 Group {
                     NavRow(0, 1, Ic.home, stringResource(R.string.set_default), onClick = access.askHome)

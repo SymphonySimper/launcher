@@ -176,7 +176,7 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
     LazyVerticalGrid(
         columns = DrawerColumns,
         state = grid,
-        modifier = Modifier.fillMaxSize().nestedScroll(drawer.pullToClose),
+        modifier = Modifier.fillMaxSize().fadingEdges(grid, MaterialTheme.colorScheme.pageBackground).nestedScroll(drawer.pullToClose),
         overscrollEffect = drawer.overscroll,
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -211,10 +211,12 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
     val context = LocalContext.current
     val enterOpensBottomRow = url != null || answer != null
     val browser = rememberAppIcon(LauncherApp.instance.apps.browser)
+    val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
             Modifier
-                .verticalScroll(rememberScrollState(), reverseScrolling = true)
+                .fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground, ScrollStart.Bottom)
+                .verticalScroll(scroll, reverseScrolling = true)
                 .padding(start = 12.dp, end = 12.dp, bottom = bottom),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

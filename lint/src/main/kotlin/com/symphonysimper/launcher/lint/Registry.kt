@@ -13,6 +13,7 @@ class Registry : IssueRegistry() {
         Toast,
         ActivityEdgeToEdge,
         RawBottomSheet,
+        UnfadedScroll,
         ListenerInEffect,
         Polling,
         LiteralTouchSize,
