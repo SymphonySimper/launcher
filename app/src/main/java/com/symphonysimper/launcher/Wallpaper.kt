@@ -40,16 +40,6 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
     private val worker = Dispatchers.Default.limitedParallelism(1)
     private val scope = CoroutineScope(SupervisorJob() + worker)
 
-    init {
-        forgetPebbles()
-    }
-
-    private fun forgetPebbles() {
-        if (!prefs.home.shown.startsWith("pebbles:")) return
-        prefs.home.id = 0
-        prefs.home.shown = ""
-    }
-
     var tones by mutableStateOf(if (prefs.tonesFor == prefs.home.shown) storedTones() else unknownTones(context.isDarkMode()))
         private set
 

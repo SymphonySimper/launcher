@@ -32,7 +32,7 @@ data class Framing(val x: Float = CENTERED, val y: Float = CENTERED, val zoom: F
 class Prefs(val sp: SharedPreferences) {
 
     var initialized by bool("initialized", false)
-    var welcomed by bool("welcomed", initialized)
+    var welcomed by bool("welcomed", false)
     var dock by stringList("dock")
     var hidden by stringSet("hidden")
     var searchOnly by stringSet("search_only")
@@ -46,7 +46,6 @@ class Prefs(val sp: SharedPreferences) {
     val home = ScreenWallpaper("wallpaper")
     val lock = ScreenWallpaper("lock_wallpaper")
     var theme by theme("theme")
-    var themesMigrated by bool("themes_migrated", false)
     var clockDarkText by bool("clock_dark_text", true)
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
     var navigationBarDarkIcons by bool("navigation_bar_dark_icons", true)
@@ -63,10 +62,6 @@ class Prefs(val sp: SharedPreferences) {
     val appUses = RecentUses("app_uses")
     val contactUses = RecentUses("contact_uses")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
-
-    init {
-        if (!sp.contains("welcomed")) sp.edit { putBoolean("welcomed", welcomed) }
-    }
 
     fun toJson(): JSONObject = JSONObject()
         .put("version", 1)
@@ -152,19 +147,6 @@ class Prefs(val sp: SharedPreferences) {
     inner class ScreenWallpaper(key: String) {
         var id by int("${key}_id", 0)
         var shown by string("${key}_shown", "")
-    }
-
-    fun forgetOldWallpaperKeys() = sp.edit {
-        OldWallpaperKeys.forEach(::remove)
-        for (slot in listOf("light", "dark", "lock_light", "lock_dark")) for (end in listOf("_pan", "_pan_y", "_zoom")) remove(slot + end)
-        putBoolean("themes_migrated", true)
-    }
-
-    private companion object {
-        val OldWallpaperKeys = listOf(
-            "same_image", "lock_same_image", "wallpaper_version", "lock_wallpaper_version",
-            "seed_color", "themed_dock", "themed_drawer",
-        )
     }
 
     private fun JSONArray.strings() = List(length()) { getString(it) }
