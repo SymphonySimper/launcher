@@ -76,7 +76,7 @@ internal fun StayAwakeTileRow(i: Int, n: Int) {
                 StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> notify(R.string.tile_added)
                 StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> notify(R.string.tile_already_added)
                 StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
-                else -> notify(R.string.tile_failed)
+                else -> notify(R.string.tile_failed, failed = true)
             }
         }
     }

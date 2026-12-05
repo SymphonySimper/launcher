@@ -75,7 +75,7 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
     var renaming by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        session.pickFirst(uri, onReady = openFraming, onFailed = { notify(R.string.image_failed) })
+        session.pickFirst(uri, onReady = openFraming, onFailed = { notify(R.string.image_failed, failed = true) })
     }
     fun share() {
         scope.launch {
@@ -87,7 +87,7 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     context.startActivity(Intent.createChooser(send, theme.name))
                 }
-                .onFailure { notify(R.string.save_failed) }
+                .onFailure { notify(R.string.save_failed, failed = true) }
         }
     }
     PageScaffold(

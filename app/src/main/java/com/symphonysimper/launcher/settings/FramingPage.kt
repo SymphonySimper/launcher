@@ -67,7 +67,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         session.storePicture(uri) { pictureId ->
-            pictureId ?: return@storePicture notify(R.string.image_failed)
+            pictureId ?: return@storePicture notify(R.string.image_failed, failed = true)
             local = local.withPicture(slot, pictureId)
             framing.value = Framing()
         }
