@@ -226,6 +226,12 @@ private fun navigationButtons(): Boolean = WindowInsets.tappableElement.getBotto
 fun searchBarBottom(): Dp = if (keyboardOpen() || navigationButtons()) SearchBarGap else 24.dp
 
 @Composable
+fun bottomGap(): Dp = if (keyboardOpen() || navigationButtons()) BottomGapLow else ThumbLift
+
+private val BottomGapLow = 12.dp
+private val ThumbLift = 40.dp
+
+@Composable
 fun searchBarSpace(): Dp = SearchBarGap + Sizes.Control + searchBarBottom()
 
 val SearchBarGap = 10.dp

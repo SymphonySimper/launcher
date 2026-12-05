@@ -50,6 +50,7 @@ import com.symphonysimper.launcher.Theme
 import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.IconLabel
+import com.symphonysimper.launcher.ui.bottomGap
 import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark
@@ -114,7 +115,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
             Column(
                 Modifier
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(start = 12.dp, end = 12.dp, bottom = Sizes.ThumbLift),
+                    .padding(start = 12.dp, end = 12.dp, bottom = bottomGap()),
             ) {
                 val borrowed = !local.owns(slot) && !local.hasOwn(slot) && !moved
                 val hint = when {

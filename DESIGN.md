@@ -118,7 +118,6 @@ Always use the tokens in `ui/theme/Sizes.kt`, never a literal dp for something t
 | `Icon` | 24dp | Icons. |
 | `AppIcon` | 60dp | App icons in the dock and the drawer, the same size in both so nothing jumps when the drawer opens. Icons are rendered at this size. |
 | `RowLead` | 40dp | What leads a list row: app icons in settings rows, a settings row's `Lead` circle, a contact's avatar. |
-| `ThumbLift` | 40dp | Extra space under bottom floating controls, above the gesture bar. |
 
 These sizes are before the user's **Home & drawer size** (75–110%, `Prefs.layoutScale`). `Scaled` in
 `Theme.kt` multiplies the density under home and the drawer only. Settings stays at the system size.
@@ -245,8 +244,13 @@ covers both with no seam.
   WhatsApp's own monochrome layer (`AppGlyph` in `Common.kt`). Message and Call are actions, so they
   use our outlined `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them.
   The Contacts settings rows use the same glyphs, so a button looks the same in both places.
-- **Floating controls** (framing a picture): top row under the status bar, bottom row lifted by
-  `ThumbLift` above the navigation bar.
+- **One bottom gap everywhere.** Every control at the bottom of a screen sits `bottomGap()` above
+  the navigation bar (`ui/Common.kt`). That's 40dp above the gesture bar for thumb reach. Above
+  3-button navigation or the keyboard it's 12dp, since those already lift it. Never pad the bottom
+  of a screen by hand. A settings page passes its controls to `PageScaffold`'s `bottom` slot. A
+  sheet is a `PageSheet` (`RawBottomSheet`). Anything else calls `bottomGap()`.
+- **Floating controls** (framing a picture): top row under the status bar, bottom row at
+  `bottomGap()`.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
   as `SystemBarIcons()` does. On home they follow the wallpaper's top and bottom strips
   (`StatusBarArea`, `NavigationBarArea`), measured the same way as the clock (see [Color](#color)).
@@ -310,6 +314,8 @@ Reuse these before building anything new.
 
 **Settings (`settings/`)**
 - `PageScaffold`: page background, large collapsing top app bar, back button, optional bottom bar.
+- `PageSheet`: every bottom sheet. Page background, a `headlineSmall` title, scrolling content with
+  12dp sides, opening fully expanded.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
@@ -342,7 +348,7 @@ Reuse these before building anything new.
   a snackbar, except the user saying no, on the main page and the welcome page alike.
 - **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
   checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake) and a Themes row
-  with a chevron. Done is the page's one `primary` button, full width and lifted by `ThumbLift`. Done or
+  with a chevron. Done is the page's one `primary` button, full width in the bottom bar. Done or
   back closes it. It takes the place of home's one-time Stay awake tile prompt. Android brings up the
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
@@ -421,11 +427,11 @@ Reuse these before building anything new.
 - `AppListPage`: app list, with a search field at the bottom when given one. Add app searches. Hidden
   apps doesn't, since it holds only a few apps and selection covers acting on many.
 - **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
-  reach however long the list is. `BottomButtons` puts full-width `Control` high buttons in the
-  page's bottom slot, where Add app keeps its search field, lifted by `ThumbLift`. Two buttons share
-  the row equally. Each `BottomButton` has a leading icon. `Main` is `primaryContainer`, `Other` is
-  outlined, `State` is a disabled `secondaryContainer` status. The bar slides away while the page is
-  full or has a selection. The settings have no FABs. A floating button over the list hid its last
+  reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
+  and top, at `bottomGap()`. It holds full-width `Control` high buttons, or Add app's search field.
+  Pages put only the controls in it, never padding. Two buttons share the row equally. Each `BottomButton` has a leading icon. `Main` is `primaryContainer`, `Other` is
+  outlined, `State` is a disabled `secondaryContainer` status. The bar slides away (`bottomShown`) while the page
+  is full or has a selection. The settings have no FABs. A floating button over the list hid its last
   row, and a FAB menu hid Import behind a tap.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
   the apps it can still take. Each held app has a leading remove button.
@@ -465,7 +471,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - The snackbar (`NoticeHost`) is a dark pill in `inverseSurface`, only as wide as its text, with a
   check for something done or an error mark when `failed = true`. It goes away by itself. It may
   carry one `NoticeAction` (Undo after a delete, Use after an import) in `inversePrimary`. A
-  snackbar with an action stays 10 seconds, one without stays 4. It sits `ThumbLift` above the navigation bar, or just above a page's bottom controls when
+  snackbar with an action stays 10 seconds, one without stays 4. It sits at `bottomGap()`, or just above a page's bottom controls when
   they're wrapped in `SnackbarAnchor` (`PageScaffold`'s `bottom` and the framing page do this), so
   it never covers a button.
 
@@ -561,7 +567,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 
 - A destructive action that can't be undone asks in a bottom sheet, not a dialog (`ConfirmSheet`). It
   has a title, rows for what changes and what stays, then Cancel (outlined) and the action (filled
-  `error`) side by side, `Control` high and lifted by `ThumbLift`. Reset settings puts back the dock,
+  `error`) side by side, `Control` high. It's a `PageSheet`, so they sit at `bottomGap()`. Reset settings puts back the dock,
   hidden apps, size, search and switches. Themes, permissions, Stay awake and launch history stay.
   An "Also delete themes" switch under the rows, off each time the sheet opens, deletes every theme
   and its pictures too, leaving one empty theme. The rows above it update to say so.

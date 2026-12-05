@@ -39,6 +39,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.bottomGap
 import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.CoroutineScope
@@ -84,7 +85,7 @@ internal fun SnackbarAnchor(modifier: Modifier = Modifier, content: @Composable 
 @Composable
 internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier) {
     val place = if (lift == 0) {
-        Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)).padding(bottom = Sizes.ThumbLift)
+        Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)).padding(bottom = bottomGap())
     } else {
         Modifier.padding(bottom = with(LocalDensity.current) { lift.toDp() } + NoticeGap)
     }

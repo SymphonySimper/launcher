@@ -12,6 +12,7 @@ class Registry : IssueRegistry() {
         SoftwareBitmap,
         Toast,
         ActivityEdgeToEdge,
+        RawBottomSheet,
         ListenerInEffect,
         Polling,
         LiteralTouchSize,

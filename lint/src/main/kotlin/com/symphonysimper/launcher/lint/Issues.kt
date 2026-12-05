@@ -34,6 +34,11 @@ val ActivityEdgeToEdge = issue<BannedApiDetector>(
     "Use `WindowCompat.enableEdgeToEdge(window)`, which keeps the navigation bar transparent",
     "DESIGN.md, Layout",
 )
+val RawBottomSheet = issue<BannedApiDetector>(
+    "RawBottomSheet",
+    "Use `PageSheet`, which keeps every sheet's bottom gap the same",
+    "DESIGN.md, Components",
+)
 val ListenerInEffect = issue<LifecycleDetector>(
     "ListenerInEffect",
     "Register in `LifecycleStartEffect`, so it stops while another app is open",

@@ -34,12 +34,9 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -76,7 +73,6 @@ import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.splitShape
 import com.symphonysimper.launcher.ui.theme.Sizes
-import com.symphonysimper.launcher.ui.theme.pageBackground
 import java.io.File
 import kotlin.math.ceil
 import kotlin.math.max
@@ -136,11 +132,10 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
         stringResource(R.string.themes),
         onBack,
         bottom = {
-            BottomButtons(!selection.active) {
-                BottomButton(Ic.upload, stringResource(R.string.import_theme), BottomButtonKind.Other) { import.launch(ThemeFileTypes) }
-                BottomButton(Ic.palette, stringResource(R.string.new_theme)) { onEdit(library.create().id, true) }
-            }
+            BottomButton(Ic.upload, stringResource(R.string.import_theme), BottomButtonKind.Other) { import.launch(ThemeFileTypes) }
+            BottomButton(Ic.palette, stringResource(R.string.new_theme)) { onEdit(library.create().id, true) }
         },
+        bottomShown = !selection.active,
         selection = selection,
         actions = {
             if (selection.active) {
@@ -246,35 +241,28 @@ private fun ShufflePill(shuffle: Shuffle, onClick: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShuffleSheet(current: Shuffle, onChoose: (Shuffle) -> Unit, onDismiss: () -> Unit) {
-    val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val state = rememberSheetState()
     val scope = rememberCoroutineScope()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = MaterialTheme.colorScheme.pageBackground) {
-        Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = Sizes.ThumbLift)) {
-            Text(
-                stringResource(R.string.shuffle),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(start = 16.dp, bottom = 20.dp),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                Shuffle.entries.forEachIndexed { i, option ->
-                    SegmentedListItem(
-                        onClick = {
-                            onChoose(option)
-                            scope.launch { state.hide() }.invokeOnCompletion { onDismiss() }
-                        },
-                        shapes = ListItemDefaults.segmentedShapes(i, Shuffle.entries.size),
-                        colors = itemColors,
-                        leadingContent = { RadioButton(selected = option == current, onClick = null) },
-                    ) { Text(stringResource(option.label)) }
-                }
+    PageSheet(stringResource(R.string.shuffle), onDismiss, state) {
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+            Shuffle.entries.forEachIndexed { i, option ->
+                SegmentedListItem(
+                    onClick = {
+                        onChoose(option)
+                        scope.launch { state.hide() }.invokeOnCompletion { onDismiss() }
+                    },
+                    shapes = ListItemDefaults.segmentedShapes(i, Shuffle.entries.size),
+                    colors = itemColors,
+                    leadingContent = { RadioButton(selected = option == current, onClick = null) },
+                ) { Text(stringResource(option.label)) }
             }
-            Text(
-                stringResource(R.string.shuffle_about),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
-            )
         }
+        Text(
+            stringResource(R.string.shuffle_about),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+        )
     }
 }
 

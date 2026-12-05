@@ -48,7 +48,8 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
     AppListPage(
         stringResource(R.string.hidden_apps),
         onBack,
-        bottom = { BottomButtons(!selection.active) { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) } },
+        bottom = { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) },
+        bottomShown = !selection.active,
         selection = selection,
         actions = {
             if (selection.active) {

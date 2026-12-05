@@ -2,6 +2,13 @@ package com.symphonysimper.launcher.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import com.symphonysimper.launcher.ui.bottomGap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -120,7 +127,8 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
 internal fun PageScaffold(
     title: String,
     onBack: (() -> Unit)?,
-    bottom: (@Composable () -> Unit)? = null,
+    bottom: (@Composable RowScope.() -> Unit)? = null,
+    bottomShown: Boolean = true,
     selection: Selection<*>? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
@@ -163,7 +171,26 @@ internal fun PageScaffold(
                 scrollBehavior = scroll,
             )
             Column(Modifier.weight(1f), content = content)
-            if (bottom != null) SnackbarAnchor(content = bottom)
+            if (bottom != null) BottomBar(bottomShown, bottom)
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(shown: Boolean, content: @Composable RowScope.() -> Unit) {
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        shown,
+        enter = expandVertically(motion.fastEffectsSpec()) + fadeIn(motion.fastEffectsSpec()),
+        exit = shrinkVertically(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
+    ) {
+        SnackbarAnchor {
+            Row(
+                Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = bottomGap()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
+            )
         }
     }
 }

@@ -1,18 +1,11 @@
 package com.symphonysimper.launcher.settings
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -49,12 +42,13 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 internal fun AppListPage(
     title: String,
     onBack: () -> Unit,
-    bottom: @Composable () -> Unit,
+    bottom: @Composable RowScope.() -> Unit,
+    bottomShown: Boolean = true,
     selection: Selection<*>? = null,
     actions: @Composable RowScope.() -> Unit = {},
     list: LazyListScope.() -> Unit,
 ) {
-    PageScaffold(title, onBack, bottom, selection, actions) {
+    PageScaffold(title, onBack, bottom, bottomShown, selection, actions) {
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
@@ -77,7 +71,7 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
     AppListPage(
         stringResource(R.string.add_app),
         onBack,
-        bottom = { SearchField(search, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp)) },
+        bottom = { SearchField(search, Modifier.weight(1f)) },
     ) {
         val apps = all.filter(offer).matching(query)
         itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
@@ -86,22 +80,6 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
                 onBack()
             }
         }
-    }
-}
-
-@Composable
-internal fun BottomButtons(visible: Boolean = true, content: @Composable RowScope.() -> Unit) {
-    val motion = MaterialTheme.motionScheme
-    AnimatedVisibility(
-        visible,
-        enter = expandVertically(motion.fastEffectsSpec()) + fadeIn(motion.fastEffectsSpec()),
-        exit = shrinkVertically(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
-    ) {
-        Row(
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = Sizes.ThumbLift),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            content = content,
-        )
     }
 }
 

@@ -73,13 +73,14 @@ private const val COLOR = "androidx.compose.ui.graphics.Color"
 private val NAMED_COLORS =
     setOf("Black", "DarkGray", "Gray", "LightGray", "White", "Red", "Green", "Blue", "Yellow", "Cyan", "Magenta")
 
-private val ALLOWED_IN = mapOf(HardcodedColor to "/ui/theme/", Toast to "/Actions.kt")
+private val ALLOWED_IN = mapOf(HardcodedColor to "/ui/theme/", Toast to "/Actions.kt", RawBottomSheet to "/settings/Sheet.kt")
 
 private val CALLS = listOf(
     Ban(HardcodedColor, "androidx.compose.ui.graphics", listOf("Color")),
     Ban(SharpShape, "androidx.compose.foundation.shape", listOf("CutCornerShape", "AbsoluteCutCornerShape")),
     Ban(Toast, "android.widget", listOf("makeText")),
     Ban(ActivityEdgeToEdge, "androidx.activity", listOf("enableEdgeToEdge")),
+    Ban(RawBottomSheet, "androidx.compose.material3", listOf("ModalBottomSheet")),
 )
 
 private val REFERENCES = listOf(

@@ -14,6 +14,4 @@ object Sizes {
     val AppIcon = 60.dp
 
     val RowLead = 40.dp
-
-    val ThumbLift = 40.dp
 }

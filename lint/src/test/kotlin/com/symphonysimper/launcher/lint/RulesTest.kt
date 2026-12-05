@@ -45,6 +45,12 @@ class RulesTest {
         )
     }
 
+    @Test fun rawBottomSheet() {
+        val source = "import androidx.compose.material3.ModalBottomSheet\nfun sheet() = ModalBottomSheet {}"
+        expect(RawBottomSheet, 1, source)
+        expect(RawBottomSheet, 0, source, "settings/Sheet.kt")
+    }
+
     @Test fun listenerInEffect() {
         expect(
             ListenerInEffect, 1,
@@ -201,6 +207,7 @@ private val STUBS: Array<TestFile> = arrayOf(
         class Dp(val value: Float)
         """,
     ),
+    kotlin("package androidx.compose.material3\nfun ModalBottomSheet(content: () -> Unit) = Unit"),
     kotlin("package androidx.compose.ui.unit\nimport androidx.compose.ui.Dp\nval Int.dp get() = Dp(toFloat())"),
     kotlin("package androidx.compose.ui.draw\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.Dp\nfun Modifier.shadow(elevation: Dp) = this"),
     kotlin("package androidx.compose.foundation\nimport androidx.compose.ui.Modifier\nfun Modifier.clickable(onClick: () -> Unit) = this"),

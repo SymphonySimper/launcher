@@ -94,7 +94,8 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
     PageScaffold(
         stringResource(R.string.dock),
         onBack,
-        bottom = { BottomButtons(order.size < MAX_DOCK) { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) } },
+        bottom = { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) },
+        bottomShown = order.size < MAX_DOCK,
     ) {
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),

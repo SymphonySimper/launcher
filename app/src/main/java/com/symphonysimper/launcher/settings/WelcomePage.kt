@@ -4,7 +4,6 @@ import android.app.StatusBarManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -99,10 +98,7 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
             onClick = leave,
             shapes = ControlButton.shapes,
             contentPadding = ControlButton.contentPadding,
-            modifier = Modifier
-                .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = Sizes.ThumbLift)
-                .fillMaxWidth()
-                .height(Sizes.Control),
+            modifier = Modifier.weight(1f).height(Sizes.Control),
         ) { ControlButton.Label { Text(stringResource(R.string.done)) } }
     }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {

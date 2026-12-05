@@ -77,12 +77,10 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
         onBack,
         bottom = if (theme.hasPicture) {
             {
-                BottomButtons {
-                    when {
-                        !active -> BottomButton(Ic.check, stringResource(R.string.use_theme)) { use(theme.id) }
-                        !wallpaper.ours -> BottomButton(Ic.image, stringResource(R.string.set_wallpaper), onClick = wallpaper::choose)
-                        else -> BottomButton(Ic.checkCircle, stringResource(R.string.active_theme), BottomButtonKind.State)
-                    }
+                when {
+                    !active -> BottomButton(Ic.check, stringResource(R.string.use_theme)) { use(theme.id) }
+                    !wallpaper.ours -> BottomButton(Ic.image, stringResource(R.string.set_wallpaper), onClick = wallpaper::choose)
+                    else -> BottomButton(Ic.checkCircle, stringResource(R.string.active_theme), BottomButtonKind.State)
                 }
             }
         } else {

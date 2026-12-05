@@ -11,17 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +50,6 @@ import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.hueRainbow
 import com.symphonysimper.launcher.ui.theme.hueSeed
-import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.ui.theme.seedHue
 import com.symphonysimper.launcher.ui.theme.seedSwatch
 import kotlin.math.roundToInt
@@ -70,19 +65,12 @@ internal fun ColorSheet(pictureColors: List<Int>, chosen: Int?, onChoose: (Int) 
     val custom = shown != null && shown !in pictureColors && basic.none { it.seed == shown }
     val cards = listOf(fromPicture, basic).filter { it.isNotEmpty() }
     val rows = cards.size + 1
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.pageBackground) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = Sizes.ThumbLift)) {
-            Text(
-                stringResource(R.string.color),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(start = 16.dp, bottom = 20.dp),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                cards.forEachIndexed { i, card ->
-                    Swatches(card, shown, ListItemDefaults.segmentedShapes(i, rows).shape, onChoose)
-                }
-                CustomColor(shown, custom, ListItemDefaults.segmentedShapes(rows - 1, rows).shape, onChoose)
+    PageSheet(stringResource(R.string.color), onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+            cards.forEachIndexed { i, card ->
+                Swatches(card, shown, ListItemDefaults.segmentedShapes(i, rows).shape, onChoose)
             }
+            CustomColor(shown, custom, ListItemDefaults.segmentedShapes(rows - 1, rows).shape, onChoose)
         }
     }
 }
