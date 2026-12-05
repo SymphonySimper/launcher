@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -79,9 +78,6 @@ import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.foundation.lazy.rememberLazyListState
-import com.symphonysimper.launcher.ui.fadingEdges
-import com.symphonysimper.launcher.ui.theme.pageBackground
 
 @Composable
 internal fun rememberUseTheme(): (Int) -> Unit {
@@ -131,7 +127,8 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
     }
     val share = rememberShareThemes()
 
-    PageScaffold(
+    val (archived, current) = themes.partition { it.archived }
+    ListPageScaffold(
         stringResource(R.string.themes),
         onBack,
         bottom = {
@@ -164,37 +161,29 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
                 ShufflePill(prefs.shuffle) { shuffling = true }
             }
         },
+        spacing = SplitGap,
     ) {
-        val (archived, current) = themes.partition { it.archived }
-        val scroll = rememberLazyListState()
-        LazyColumn(
-            Modifier.weight(1f).fillMaxWidth().fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground),
-            state = scroll,
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(SplitGap),
-        ) {
-            listOf(current, archived).forEachIndexed { group, list ->
-                if (group == 1 && list.isNotEmpty()) {
-                    item(key = ArchivedKey) {
-                        Text(
-                            stringResource(R.string.archived),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.animateItem().padding(start = 16.dp, top = 18.dp, bottom = 6.dp),
-                        )
-                    }
-                }
-                itemsIndexed(list, key = { _, theme -> theme.id }) { i, theme ->
-                    ThemeRow(
-                        theme,
-                        active = theme.id == activeId,
-                        selection = selection,
-                        shape = splitShape(top = i == 0, bottom = i == list.lastIndex),
-                        tiles = tiles,
-                        modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-                        onOpen = { onEdit(theme.id, false) },
+        listOf(current, archived).forEachIndexed { group, list ->
+            if (group == 1 && list.isNotEmpty()) {
+                item(key = ArchivedKey) {
+                    Text(
+                        stringResource(R.string.archived),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.animateItem().padding(start = 16.dp, top = 18.dp, bottom = 6.dp),
                     )
                 }
+            }
+            itemsIndexed(list, key = { _, theme -> theme.id }) { i, theme ->
+                ThemeRow(
+                    theme,
+                    active = theme.id == activeId,
+                    selection = selection,
+                    shape = splitShape(top = i == 0, bottom = i == list.lastIndex),
+                    tiles = tiles,
+                    modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+                    onOpen = { onEdit(theme.id, false) },
+                )
             }
         }
     }

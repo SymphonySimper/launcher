@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.ui
 
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -317,6 +318,7 @@ private fun toneColor(tone: Tone) = when (tone) {
     Tone.Light -> LocalTones.current.neutral90
 }
 
+@SuppressLint("RawFade")
 @Composable
 private fun ClockScrim(drawer: DrawerState) {
     val tones = LauncherApp.instance.wallpaper.tones

@@ -45,7 +45,7 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val held by remember(all) { derivedStateOf { all.filter { prefs.visibility(it.key) != Visibility.Drawer } } }
     val selection = rememberSelection(held.mapTo(HashSet()) { it.key })
     val targets = if (selection.active) held.filter { it.key in selection } else held
-    AppListPage(
+    ListPageScaffold(
         stringResource(R.string.hidden_apps),
         onBack,
         bottom = { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) },

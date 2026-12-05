@@ -8,7 +8,12 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import com.symphonysimper.launcher.ui.BarBacking
+import com.symphonysimper.launcher.ui.BarFadeAbove
+import com.symphonysimper.launcher.ui.EdgeFade
+import com.symphonysimper.launcher.ui.VerticalEdge
 import com.symphonysimper.launcher.ui.bottomGap
+import com.symphonysimper.launcher.ui.fadedBackground
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -59,6 +64,27 @@ import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.pageBackground
+import com.symphonysimper.launcher.ui.theme.Sizes
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.runtime.State
+import androidx.compose.runtime.Stable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 
 internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Size(Main), About(Main), Backup(Main), Themes(Main), ThemeEditor(Themes), Framing(ThemeEditor) }
 
@@ -133,7 +159,49 @@ internal fun PageScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    PageFrame(title, onBack, bottom, bottomShown, selection, actions) { space ->
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(space.padding()), content = content)
+    }
+}
+
+@Composable
+internal fun ListPageScaffold(
+    title: String,
+    onBack: () -> Unit,
+    bottom: @Composable RowScope.() -> Unit,
+    bottomShown: Boolean = true,
+    selection: Selection<*>? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    state: LazyListState = rememberLazyListState(),
+    spacing: Dp = ListItemDefaults.SegmentedGap,
+    list: LazyListScope.() -> Unit,
+) {
+    PageFrame(title, onBack, bottom, bottomShown, selection, actions) { space ->
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = state,
+            contentPadding = space.padding(sides = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing),
+            content = list,
+        )
+    }
+}
+
+@Composable
+private fun PageFrame(
+    title: String,
+    onBack: (() -> Unit)?,
+    bottom: (@Composable RowScope.() -> Unit)?,
+    bottomShown: Boolean,
+    selection: Selection<*>?,
+    actions: @Composable RowScope.() -> Unit,
+    body: @Composable (PageSpace) -> Unit,
+) {
     val background = MaterialTheme.colorScheme.pageBackground
+    val end = animateDpAsState(
+        if (bottom != null && bottomShown) BarFadeAbove + Sizes.Control + bottomGap() + ListEndGap else EdgeFade,
+        MaterialTheme.motionScheme.fastEffectsSpec(),
+    )
     val selecting = selection?.active == true
     val heading = if (selecting) pluralStringResource(R.plurals.selected, selection.keys.size, selection.keys.size) else title
     BackHandler(selecting) { selection?.clear() }
@@ -154,6 +222,7 @@ internal fun PageScaffold(
                         Text(heading, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 },
+                modifier = Modifier.zIndex(1f).fadedBackground(background, VerticalEdge.Bottom, TopFade),
                 navigationIcon = {
                     if (selecting) {
                         InlineIconButton(Ic.close, stringResource(R.string.clear_selection), { selection.clear() })
@@ -165,35 +234,65 @@ internal fun PageScaffold(
                     if (selecting) InlineIconButton(Ic.selectAll, stringResource(R.string.select_all), selection::selectAll)
                     actions()
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
                 collapsedHeight = TopAppBarDefaults.LargeAppBarCollapsedHeight,
                 expandedHeight = TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight,
                 scrollBehavior = scroll,
             )
-            Column(Modifier.weight(1f), content = content)
-            if (bottom != null) BottomBar(bottomShown, bottom)
+            Box(Modifier.weight(1f).reachUnder(TopFade)) {
+                body(PageSpace(end))
+                Spacer(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(EdgeFade)
+                        .fadedBackground(background, VerticalEdge.Top, EdgeFade),
+                )
+                if (bottom != null) BottomBar(bottomShown, Modifier.align(Alignment.BottomCenter), bottom)
+            }
         }
     }
 }
 
+private fun Modifier.reachUnder(by: Dp) = layout { measurable, constraints ->
+    val extra = by.roundToPx()
+    val placeable = measurable.measure(constraints.offset(vertical = extra))
+    layout(placeable.width, placeable.height - extra) { placeable.place(0, -extra) }
+}
+
+@Stable
+private class PageSpace(private val end: State<Dp>) {
+    fun padding(sides: Dp = 0.dp): PaddingValues = object : PaddingValues {
+        override fun calculateLeftPadding(layoutDirection: LayoutDirection) = sides
+        override fun calculateTopPadding() = TopFade
+        override fun calculateRightPadding(layoutDirection: LayoutDirection) = sides
+        override fun calculateBottomPadding() = end.value
+    }
+}
+
 @Composable
-private fun BottomBar(shown: Boolean, content: @Composable RowScope.() -> Unit) {
+private fun BottomBar(shown: Boolean, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         shown,
+        modifier,
         enter = expandVertically(motion.fastEffectsSpec()) + fadeIn(motion.fastEffectsSpec()),
         exit = shrinkVertically(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {
         SnackbarAnchor {
-            Row(
-                Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = bottomGap()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
+            BarBacking(MaterialTheme.colorScheme.pageBackground) {
+                Row(
+                    Modifier.padding(start = 12.dp, end = 12.dp, top = BarFadeAbove, bottom = bottomGap()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content,
+                )
+            }
         }
     }
 }
 
 private val ExpandedTitleGap = 22.dp
+private val TopFade = TopAppBarDefaults.LargeAppBarCollapsedHeight / 2
+private val ListEndGap = 4.dp
 private val Hyphenated = TextStyle(hyphens = Hyphens.Auto)

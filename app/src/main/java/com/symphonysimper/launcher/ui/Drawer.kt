@@ -8,8 +8,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Arrangement
@@ -53,14 +51,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -109,13 +105,9 @@ private object DrawerColumns : GridCells {
 
 private val ResultsRise = 24.dp
 
-private val FadeAbove = 16.dp
-
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, showSettings: Boolean, drawer: DrawerState) {
-    val solid = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + bottomGap() + Sizes.Control / 2
-    val fadeLength = FadeAbove + Sizes.Control / 2
-    val bottom = solid + fadeLength
+    val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + bottomGap() + Sizes.Control + BarFadeAbove
     val page = MaterialTheme.colorScheme.pageBackground
     Surface(color = page, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
@@ -134,21 +126,14 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
             }
         }
         val sheetHeight = LocalWindowInfo.current.containerSize.height
-        val fade = remember(page) { Brush.verticalGradient(listOf(page.copy(alpha = 0f), page)) }
-        Column(
+        BarBacking(
+            page,
             Modifier
                 .fillMaxSize()
                 .wrapContentHeight(Alignment.Bottom)
                 .graphicsLayer { translationY = -(1f - drawer.progress) * sheetHeight },
         ) {
-            Spacer(Modifier.fillMaxWidth().height(fadeLength).background(fade))
-            Spacer(
-                Modifier
-                    .fillMaxWidth()
-                    .height(solid)
-                    .background(page)
-                    .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } },
-            )
+            Spacer(Modifier.fillMaxWidth().height(bottom))
         }
     }
 }
@@ -215,7 +200,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
             Modifier
-                .fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground, ScrollStart.Bottom)
+                .fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground, VerticalEdge.Bottom)
                 .verticalScroll(scroll, reverseScrolling = true)
                 .padding(start = 12.dp, end = 12.dp, bottom = bottom),
             verticalArrangement = Arrangement.spacedBy(12.dp),

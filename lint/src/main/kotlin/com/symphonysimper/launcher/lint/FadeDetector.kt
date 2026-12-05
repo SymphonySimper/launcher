@@ -15,8 +15,11 @@ class FadeDetector : Detector(), SourceCodeScanner {
         val pkg = context.evaluator.getPackage(method)?.qualifiedName ?: return
         if (!pkg.startsWith("androidx.compose.foundation")) return
         val function = node.getParentOfType(UMethod::class.java) ?: return
-        if (function.sourcePsi?.text?.contains("fadingEdges") != true) context.report(UnfadedScroll, node)
+        val text = function.sourcePsi?.text ?: return
+        if (FADED_BY.none { it in text }) context.report(UnfadedScroll, node)
     }
 }
+
+private val FADED_BY = listOf("fadingEdges", "PageFrame(")
 
 private val SCROLLERS = listOf("LazyColumn", "LazyVerticalGrid", "verticalScroll")

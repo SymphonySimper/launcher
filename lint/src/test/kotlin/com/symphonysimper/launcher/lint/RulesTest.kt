@@ -51,6 +51,12 @@ class RulesTest {
         expect(RawBottomSheet, 0, source, "settings/Sheet.kt")
     }
 
+    @Test fun rawFade() {
+        val source = "import androidx.compose.ui.graphics.Brush\nval fade = Brush.verticalGradient(emptyList())"
+        expect(RawFade, 1, source)
+        expect(RawFade, 0, source, "ui/Fade.kt")
+    }
+
     @Test fun unfadedScroll() {
         expect(
             UnfadedScroll, 2,
@@ -188,6 +194,7 @@ private val STUBS: Array<TestFile> = arrayOf(
         }
         fun Color(color: Long) = Color(color.toULong())
         fun Color(color: Int) = Color(color.toLong())
+        class Brush { companion object { fun verticalGradient(colors: List<Color>) = Brush() } }
         interface Shape
         val RectangleShape = object : Shape {}
         """,

@@ -13,6 +13,7 @@ import com.intellij.psi.PsiMember
 import com.intellij.psi.PsiMethod
 import org.jetbrains.uast.UCallExpression
 import org.jetbrains.uast.UElement
+import org.jetbrains.uast.UExpression
 import org.jetbrains.uast.UQualifiedReferenceExpression
 import org.jetbrains.uast.UReferenceExpression
 import org.jetbrains.uast.UResolvable
@@ -25,7 +26,7 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
 
     override fun getApplicableReferenceNames() = REFERENCES.flatMap { it.names }
 
-    override fun getApplicableUastTypes() = listOf(UQualifiedReferenceExpression::class.java)
+    override fun getApplicableUastTypes(): List<Class<out UElement>> = listOf(UQualifiedReferenceExpression::class.java, UCallExpression::class.java)
 
     override fun appliesToResourceRefs() = true
 
@@ -39,14 +40,15 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
         REFERENCES.find(context, referenced)?.let { report(context, it.issue, reference) }
     }
 
-    // Compose's named colors return a value class. UAST can't resolve their mangled getters, so this matches the receiver.
+    // Compose's named colors and gradients use value classes. UAST can't resolve their mangled names, so this matches the receiver.
     override fun createUastHandler(context: JavaContext) = object : UElementHandler() {
         override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression) {
-            val receiver = (node.receiver as? UResolvable)?.resolve() as? PsiClass
             val name = (node.selector as? USimpleNameReferenceExpression)?.identifier
-            if (receiver?.qualifiedName?.removeSuffix(".Companion") == COLOR && name in NAMED_COLORS) {
-                report(context, HardcodedColor, node)
-            }
+            if (node.receiver.companionOf() == COLOR && name in NAMED_COLORS) report(context, HardcodedColor, node)
+        }
+
+        override fun visitCallExpression(node: UCallExpression) {
+            if (node.receiver?.companionOf() == BRUSH && node.methodName == "verticalGradient") report(context, RawFade, node)
         }
     }
 
@@ -69,11 +71,19 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
 private class Ban(val issue: Issue, val pkg: String, val names: List<String>)
 
 private const val COLOR = "androidx.compose.ui.graphics.Color"
+private const val BRUSH = "androidx.compose.ui.graphics.Brush"
+
+private fun UExpression.companionOf() = ((this as? UResolvable)?.resolve() as? PsiClass)?.qualifiedName?.removeSuffix(".Companion")
 
 private val NAMED_COLORS =
     setOf("Black", "DarkGray", "Gray", "LightGray", "White", "Red", "Green", "Blue", "Yellow", "Cyan", "Magenta")
 
-private val ALLOWED_IN = mapOf(HardcodedColor to "/ui/theme/", Toast to "/Actions.kt", RawBottomSheet to "/settings/Sheet.kt")
+private val ALLOWED_IN = mapOf(
+    HardcodedColor to "/ui/theme/",
+    Toast to "/Actions.kt",
+    RawBottomSheet to "/settings/Sheet.kt",
+    RawFade to "/ui/Fade.kt",
+)
 
 private val CALLS = listOf(
     Ban(HardcodedColor, "androidx.compose.ui.graphics", listOf("Color")),

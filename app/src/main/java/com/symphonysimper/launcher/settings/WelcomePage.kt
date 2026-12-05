@@ -3,11 +3,8 @@ package com.symphonysimper.launcher.settings
 import android.app.StatusBarManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -27,8 +24,6 @@ import com.symphonysimper.launcher.requestAddStayAwakeTile
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.welcomeWaitsForHome
-import com.symphonysimper.launcher.ui.fadingEdges
-import com.symphonysimper.launcher.ui.theme.pageBackground
 
 @Composable
 private fun SetupRow(
@@ -103,36 +98,33 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
             modifier = Modifier.weight(1f).height(Sizes.Control),
         ) { ControlButton.Label { Text(stringResource(R.string.done)) } }
     }) {
-        val scroll = rememberScrollState()
-        Column(Modifier.fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground).verticalScroll(scroll).padding(bottom = 24.dp)) {
-            Text(
-                stringResource(R.string.welcome_intro),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        Text(
+            stringResource(R.string.welcome_intro),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        )
+        Group {
+            SetupRow(0, 5, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
+                welcomeWaitsForHome = true
+                access.askHome()
+            }
+            SetupRow(
+                1, 5, Ic.person, stringResource(R.string.contacts_in_search),
+                stringResource(R.string.contacts_about),
+                access.contactsOn, onClick = access.askContacts,
             )
-            Group {
-                SetupRow(0, 5, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
-                    welcomeWaitsForHome = true
-                    access.askHome()
-                }
-                SetupRow(
-                    1, 5, Ic.person, stringResource(R.string.contacts_in_search),
-                    stringResource(R.string.contacts_about),
-                    access.contactsOn, onClick = access.askContacts,
-                )
-                SetupRow(
-                    2, 5, Ic.bell, stringResource(R.string.notification_badges),
-                    stringResource(R.string.badges_about),
-                    access.badgesOn,
-                ) {
-                    prefs.badges = true
-                    access.askBadges()
-                }
-                StayAwakeTileRow(3, 5)
-                NavRow(4, 5, Ic.palette, stringResource(R.string.themes)) {
-                    open(Page.Themes)
-                }
+            SetupRow(
+                2, 5, Ic.bell, stringResource(R.string.notification_badges),
+                stringResource(R.string.badges_about),
+                access.badgesOn,
+            ) {
+                prefs.badges = true
+                access.askBadges()
+            }
+            StayAwakeTileRow(3, 5)
+            NavRow(4, 5, Ic.palette, stringResource(R.string.themes)) {
+                open(Page.Themes)
             }
         }
     }

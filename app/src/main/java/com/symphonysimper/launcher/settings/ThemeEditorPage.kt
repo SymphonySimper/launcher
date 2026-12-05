@@ -4,16 +4,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -51,9 +48,6 @@ import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.LauncherMenu
 import com.symphonysimper.launcher.ui.MenuEntry
 import com.symphonysimper.launcher.ui.theme.Sizes
-import androidx.compose.material3.MaterialTheme
-import com.symphonysimper.launcher.ui.fadingEdges
-import com.symphonysimper.launcher.ui.theme.pageBackground
 
 @Composable
 internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFraming: () -> Unit, onDeleted: (ThemeLibrary.Deleted) -> Unit) {
@@ -124,32 +118,29 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
             }
         },
     ) {
-        val scroll = rememberScrollState()
-        Column(Modifier.fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground).verticalScroll(scroll).padding(bottom = 24.dp)) {
-            ThemePreview(theme, session.slot, look, Modifier.align(Alignment.CenterHorizontally)) {
-                if (theme.hasPicture) {
-                    session.frame()
-                    openFraming()
-                } else {
-                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }
+        ThemePreview(theme, session.slot, look, Modifier.align(Alignment.CenterHorizontally)) {
+            if (theme.hasPicture) {
+                session.frame()
+                openFraming()
+            } else {
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
-            SlidingToggle(
-                Screen.entries, session.screen,
-                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 16.dp),
-                onSelect = { session.screen = it },
-            ) { option, _ -> Text(stringResource(if (option == Screen.Home) R.string.target_home else R.string.target_lock)) }
-            Group {
-                SegmentedListItem(
-                    onClick = { picking = true },
-                    shapes = ListItemDefaults.segmentedShapes(0, 3),
-                    colors = itemColors,
-                    leadingContent = { SwatchLead(theme.seed(mode).takeIf { !active || wallpaper.ours } ?: look.seed) },
-                    trailingContent = { Icon(Ic.chevron, null) },
-                ) { Text(stringResource(R.string.color)) }
-                SwitchRow(1, 3, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
-                SwitchRow(2, 3, Ic.apps, stringResource(R.string.themed_drawer), look.themedDrawer, { setLook(look.copy(themedDrawer = it)) })
-            }
+        }
+        SlidingToggle(
+            Screen.entries, session.screen,
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 16.dp),
+            onSelect = { session.screen = it },
+        ) { option, _ -> Text(stringResource(if (option == Screen.Home) R.string.target_home else R.string.target_lock)) }
+        Group {
+            SegmentedListItem(
+                onClick = { picking = true },
+                shapes = ListItemDefaults.segmentedShapes(0, 3),
+                colors = itemColors,
+                leadingContent = { SwatchLead(theme.seed(mode).takeIf { !active || wallpaper.ours } ?: look.seed) },
+                trailingContent = { Icon(Ic.chevron, null) },
+            ) { Text(stringResource(R.string.color)) }
+            SwitchRow(1, 3, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
+            SwitchRow(2, 3, Ic.apps, stringResource(R.string.themed_drawer), look.themedDrawer, { setLook(look.copy(themedDrawer = it)) })
         }
     }
     if (picking) {

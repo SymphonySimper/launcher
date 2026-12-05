@@ -198,12 +198,12 @@ covers both with no seam.
 
 - **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
   to the screen edge and scroll behind floating bars, with bottom padding so the last item can
-  scroll clear of them (see `Drawer` and `searchBarSpace()`). In the drawer apps dissolve into the
-  page color from 16dp above the search bar to its middle. From there down the page
-  color is solid, so apps never show below the bar or between the navigation buttons. It stays at
-  the screen bottom while the sheet moves. The solid part takes taps, so apps scrolled under it
-  can't be opened by accident. The grid and search results end above the fade, so the last row
-  is never dimmed.
+  scroll clear of them (see `Drawer` and `searchBarSpace()`). Every bar at the bottom stands on a
+  `BarBacking` (`ui/Fade.kt`): content dissolves into the page color from 16dp
+  (`BarFadeAbove`) above the control to its middle. From there down the page color is solid, so
+  content never shows below the bar or between the navigation buttons. In the drawer it stays at
+  the screen bottom while the sheet moves. The solid part takes taps, so content scrolled under it
+  can't be opened by accident. Lists end above the fade, so the last row is never dimmed.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). It sits at `bottomGap()`, level with the settings' bottom bars.
 - **Results grow upwards.** Order from the top: Launcher settings, web search, contacts, apps, then a
@@ -243,11 +243,19 @@ covers both with no seam.
   WhatsApp's own monochrome layer (`AppGlyph` in `Common.kt`). Message and Call are actions, so they
   use our outlined `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them.
   The Contacts settings rows use the same glyphs, so a button looks the same in both places.
-- **No hard cuts.** Scrolling content fades into the page at an edge it's cut by, never a sharp line
-  (`Modifier.fadingEdges` in `ui/Fade.kt`). The fade is 24dp. Each edge's fade shows only while
-  there's more content past it, and eases in and out with the fast effects spring. It's drawn over
-  the list, so it costs no layer. Every vertical list takes it: settings pages, sheets, the drawer
-  grid and search results. (`UnfadedScroll`)
+- **No hard cuts.** Scrolling content fades into the page at an edge it's cut by, never a sharp line.
+  Every fade comes from `ui/Fade.kt`, drawn in the page color over the content, so none costs a
+  layer (`RawFade`). Three pieces cover it:
+  - `fadingEdges` on a list: a 24dp (`EdgeFade`) fade at each edge with more content past it. It
+    eases in and out with the fast effects spring. Sheets, the drawer grid and search results use it.
+  - `BarBacking` behind a bottom bar, as above.
+  - `fadedBackground` for anything else: solid, with one edge fading out over a given length.
+
+  Settings pages get theirs from `PageScaffold` or `ListPageScaffold`, never by hand
+  (`UnfadedScroll`). Content scrolls under both bars. The top bar is solid down to the middle of its
+  collapsed height, then fades out over the lower half. The fade ends halfway through the title,
+  like the bottom bar's ends halfway through its control. Without a bottom bar, the page ends in a
+  24dp fade.
 - **One bottom gap everywhere.** Every control at the bottom of a screen sits `bottomGap()` above
   the navigation bar (`ui/Common.kt`). That's 40dp above the gesture bar for thumb reach. Above
   3-button navigation or the keyboard it's 12dp, since those already lift it. Never pad the bottom
@@ -318,6 +326,8 @@ Reuse these before building anything new.
 
 **Settings (`settings/`)**
 - `PageScaffold`: page background, large collapsing top app bar, back button, optional bottom bar.
+  Its content scrolls in a column. `ListPageScaffold` is the same frame around a `LazyColumn` with
+  12dp sides. Pages never add their own scroll or fades.
 - `PageSheet`: every bottom sheet. Page background, a `headlineSmall` title, scrolling content with
   12dp sides, opening fully expanded.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
@@ -428,11 +438,11 @@ Reuse these before building anything new.
   labels, then a stepped slider. A short line on the track marks 100%, the default, in place of a
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
-- `AppListPage`: app list, with a search field at the bottom when given one. Add app searches. Hidden
-  apps doesn't, since it holds only a few apps and selection covers acting on many.
+- Add app searches its list from the bottom bar. Hidden apps doesn't, since it holds only a few
+  apps and selection covers acting on many.
 - **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
   reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
-  and top, at `bottomGap()`. It holds full-width `Control` high buttons, or Add app's search field.
+  and 16dp top on a `BarBacking`, at `bottomGap()`. It floats over the page. It holds full-width `Control` high buttons, or Add app's search field.
   Pages put only the controls in it, never padding. Two buttons share the row equally. Each `BottomButton` has a leading icon. `Main` is `primaryContainer`, `Other` is
   outlined, `State` is a disabled `secondaryContainer` status. The bar slides away (`bottomShown`) while the page
   is full or has a selection. The settings have no FABs. A floating button over the list hid its last

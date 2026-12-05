@@ -1,15 +1,10 @@
 package com.symphonysimper.launcher.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
@@ -28,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
@@ -37,31 +31,6 @@ import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.theme.Sizes
-import androidx.compose.foundation.lazy.rememberLazyListState
-import com.symphonysimper.launcher.ui.fadingEdges
-import com.symphonysimper.launcher.ui.theme.pageBackground
-
-@Composable
-internal fun AppListPage(
-    title: String,
-    onBack: () -> Unit,
-    bottom: @Composable RowScope.() -> Unit,
-    bottomShown: Boolean = true,
-    selection: Selection<*>? = null,
-    actions: @Composable RowScope.() -> Unit = {},
-    list: LazyListScope.() -> Unit,
-) {
-    PageScaffold(title, onBack, bottom, bottomShown, selection, actions) {
-        val scroll = rememberLazyListState()
-        LazyColumn(
-            Modifier.weight(1f).fillMaxWidth().fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground),
-            state = scroll,
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            content = list,
-        )
-    }
-}
 
 internal fun List<App>.matching(query: String): List<App> {
     val q = searchQuery(query)
@@ -73,7 +42,7 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
     val all = LauncherApp.instance.apps.all
     val search = rememberTextFieldState()
     val query by remember { derivedStateOf { search.text.toString() } }
-    AppListPage(
+    ListPageScaffold(
         stringResource(R.string.add_app),
         onBack,
         bottom = { SearchField(search, Modifier.weight(1f)) },
