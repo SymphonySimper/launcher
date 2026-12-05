@@ -49,7 +49,7 @@ The roles have fixed jobs:
 |---|---|
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
 | `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. |
-| `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, a checked toggle, the row being dragged, the circle behind a settings row icon. Also the launcher's search bar (see below). |
+| `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged, the circle behind a settings row icon. Also the launcher's search bar (see below). |
 | `primary` / `onPrimary` | The single main action on a screen (the Done tick when framing a picture, the edit badge on the theme preview, Set wallpaper) or a done mark (the check on a done setup row). Use sparingly. |
 | `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. |
 | `onSurface` | Main text and icons. |
@@ -163,10 +163,12 @@ The user describes UI with these names:
   `defaultSpatialSpec`. Its label turns `onPrimary` once the pill is more than halfway under it.
   There's no ripple: a dark ripple over the moving pill looked like a smudge, and the slide is the
   feedback.
+  With nothing chosen there's no pill. It fades in on the first pick, then slides from there.
   Material's connected buttons left the unchosen options without a fill, so they read as loose text.
-  Used for light | dark and Home | Lock in the theme editor. A whole toggle
-  can be the leading part of a split button. Check which pieces form one block before splitting
-  things apart.
+  Used for light | dark and Home | Lock in the theme editor, and Search only | Hidden on each Hidden
+  apps row. One toggle style everywhere: don't add a tonal one.
+- **A split is only for pieces that each do something.** A row whose label does nothing is one card
+  with its control inside, not a split. Check which pieces act before splitting things apart.
 
 ## Elevation
 
@@ -409,11 +411,10 @@ Reuse these before building anything new.
 - A page that collects apps (Dock, Hidden apps) lists only the apps it holds, ending in an
   `AddAppButton`. That opens `AddAppPage`, a picker of the apps it can still take. Each held app
   has a leading remove button.
-- `HiddenRow`: a split row, the app then one `VisibilityToggle` per state (Search only, Hidden).
-  The chosen piece fills with `secondaryContainer` and rounds to 24dp on every corner.
-  The leading remove button is `onSurfaceVariant`, like the Dock page's. Above the rows, `AllRow`
-  is the same split with a "select all" toggle per column. A toggle fills only when every app shown
-  has that state. Its text says how many are in search ("2 of 5 in search"), so a mixed list reads
+- `HiddenRow`: one segmented list row (`surfaceBright`, 16dp outer corners): the remove button, the
+  app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
+  button is `onSurfaceVariant`, like the Dock page's. Above the rows, `AllRow` is a single card with
+  the same toggle for every app shown. Its pill shows only when every app shown has that state. Its text says how many are in search ("2 of 5 in search"), so a mixed list reads
   at a glance.
 - A photo preview moves under the finger and zooms with a pinch, up to 4x (`FramedImage`). It zooms
   around the fingers and never past the image's edges. There are no zoom or crop handles. Screen
