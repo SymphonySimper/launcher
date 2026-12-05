@@ -77,8 +77,10 @@ launcher's wallpaper is set, and the system's colors otherwise.
 
 ## Type
 
-- Everything is **regular weight**. `RegularType` in `Theme.kt` removes Material's medium weight,
-  because some phones draw it nearly bold. Don't set `FontWeight.Medium` or `Bold` (`TextWeight`).
+- Weights come from Material's type scale: titles and labels are medium (500), body text is
+  regular. Never set a `FontWeight` (`TextWeight`). For regular text where Material uses a label,
+  pick a body style instead. The framing page's chips and pills use `bodyMedium`, so the hints over
+  a photo stay quiet.
 - Row and result text: `bodyLarge`. App labels under icons: `bodyMedium` with no letter spacing,
   so names like "HDFC Bank App" fit. Section headers: `labelLarge` in `onSurfaceVariant`.
 - Settings row titles wrap; never cut them to one line, so they stay readable at large font sizes.

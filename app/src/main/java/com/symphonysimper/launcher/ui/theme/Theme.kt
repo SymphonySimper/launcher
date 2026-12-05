@@ -5,7 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -20,7 +19,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import com.symphonysimper.launcher.LauncherApp
 
@@ -29,19 +27,6 @@ val ColorScheme.isDark: Boolean
 
 val ColorScheme.pageBackground: Color
     get() = if (isDark) surface else surfaceContainer
-
-// Material's title and label styles use weight 500. The system font on some phones (Motorola's,
-// for one) draws that close to bold. Keep everything regular.
-private val RegularType = Typography().run {
-    copy(
-        titleLarge = titleLarge.copy(fontWeight = FontWeight.Normal),
-        titleMedium = titleMedium.copy(fontWeight = FontWeight.Normal),
-        titleSmall = titleSmall.copy(fontWeight = FontWeight.Normal),
-        labelLarge = labelLarge.copy(fontWeight = FontWeight.Normal),
-        labelMedium = labelMedium.copy(fontWeight = FontWeight.Normal),
-        labelSmall = labelSmall.copy(fontWeight = FontWeight.Normal),
-    )
-}
 
 @Immutable
 class Tones(val neutral10: Color, val neutral20: Color, val neutral90: Color, val neutralVariant30: Color, val primary90: Color)
@@ -76,7 +61,6 @@ fun LauncherTheme(content: @Composable () -> Unit) {
         MaterialExpressiveTheme(
             colorScheme = scheme,
             motionScheme = MotionScheme.expressive(),
-            typography = RegularType,
             content = content,
         )
     }

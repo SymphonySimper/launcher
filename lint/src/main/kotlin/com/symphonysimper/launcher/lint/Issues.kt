@@ -23,7 +23,7 @@ val ViewHaptics = issue<BannedApiDetector>(
     "DESIGN.md, Motion",
 )
 val SharpShape = issue<BannedApiDetector>("SharpShape", "Use a rounded shape", "DESIGN.md, Shapes")
-val TextWeight = issue<BannedApiDetector>("TextWeight", "Keep text at regular weight", "DESIGN.md, Type")
+val TextWeight = issue<BannedApiDetector>("TextWeight", "Take the weight from a type style, never set one", "DESIGN.md, Type")
 val SoftwareBitmap = issue<BannedApiDetector>(
     "SoftwareBitmap",
     "Keep bitmaps on the GPU (`Bitmap.Config.HARDWARE`) unless their pixels are read",

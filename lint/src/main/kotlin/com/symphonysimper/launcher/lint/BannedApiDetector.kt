@@ -88,8 +88,8 @@ private val REFERENCES = listOf(
     Ban(
         TextWeight,
         "androidx.compose.ui.text.font",
-        listOf("Thin", "ExtraLight", "Light", "Medium", "SemiBold", "Bold", "ExtraBold", "Black") +
-            listOf(100, 200, 300, 500, 600, 700, 800, 900).map { "W$it" },
+        listOf("Thin", "ExtraLight", "Light", "Normal", "Medium", "SemiBold", "Bold", "ExtraBold", "Black") +
+            listOf(100, 200, 300, 400, 500, 600, 700, 800, 900).map { "W$it" },
     ),
     Ban(
         SoftwareBitmap,

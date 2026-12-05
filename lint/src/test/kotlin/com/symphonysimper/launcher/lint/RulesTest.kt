@@ -25,7 +25,7 @@ class RulesTest {
 
     @Test fun textWeight() {
         expect(
-            TextWeight, 2,
+            TextWeight, 3,
             """
             import androidx.compose.ui.text.font.FontWeight
             val weights = listOf(FontWeight.Bold, FontWeight.W500, FontWeight.Normal)

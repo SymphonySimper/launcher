@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -148,7 +149,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
 private fun Chip(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = modifier
@@ -171,7 +172,7 @@ private fun FloatPill(
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceBright, contentColor = MaterialTheme.colorScheme.onSurface),
         contentPadding = PaddingValues(horizontal = 16.dp),
         modifier = modifier.shadow(Elevation.Level2, CircleShape),
-    ) { IconLabel(icon, text) }
+    ) { ProvideTextStyle(MaterialTheme.typography.bodyMedium) { IconLabel(icon, text) } }
 }
 
 private val ClockBelowBar = 32.dp
