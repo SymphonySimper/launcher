@@ -11,27 +11,18 @@
 
 ## Features
 
-- **Search first.** One search bar at the bottom finds apps and contacts as you type, and Enter opens
-  the best match. Apps you open often come first. Contacts come with WhatsApp and Call buttons, and
-  you can search the web from the same bar.
-- **A quiet home screen.** A clock, the date and a dock of up to four apps. Tap the clock to open
-  your alarms, or the date to open today in your calendar.
-- **App drawer.** Swipe up anywhere and it follows your finger. Swipe down for notifications.
-- **Notification dots** on apps that have notifications, with no counts and no red.
-- **Themed icons** in the dock and the drawer, the way Pixel does them. Install
-  [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) and apps without a themed icon of
-  their own get one from it. The theme editor shows whether it's installed and links to it.
-- **Work and private apps.** Work profile apps sit in the drawer with the system's work badge.
-  Private space has its own section at the end of the drawer, with a button to lock or unlock it.
-- **Hidden apps**, kept out of the drawer. Each one can still show up in search, or stay out of it too.
-- **Stay awake,** a Quick Settings tile that keeps the screen on until you lock the phone. A
-  notification shows while it's on, with a button to turn it off.
-- **Themes.** A theme is a wallpaper with its colors and icon style. Give it one image for light mode
-  and one for dark, and home swaps them when the mode changes. The lock screen can match home or have
-  its own light and dark images. Keep as many themes as you like, share one as a file, and let
-  Shuffle change theme every hour or day.
-- **Back up and restore** everything to one file: settings and all themes.
-- **No internet access.** The launcher doesn't have the permission, so it can't track you or show ads.
+- **Search first.** One search bar finds apps, contacts and the web. Enter opens the best match.
+- **A quiet home screen.** A clock, the date and a dock of up to four apps.
+- **App drawer.** Swipe up anywhere to open it.
+- **Notification dots** on apps with notifications.
+- **Themed icons,** Pixel style. [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) fills in
+  apps that have none.
+- **Work profile and private space** apps in the drawer.
+- **Hidden apps**, kept out of the drawer and, if you like, out of search.
+- **Stay awake,** a Quick Settings tile that keeps the screen on.
+- **Themes.** A wallpaper with matching colors, with separate light and dark images.
+- **Back up and restore** settings and themes to one file.
+- **No internet access,** so no tracking and no ads.
 
 Needs Android 13 or newer.
 
