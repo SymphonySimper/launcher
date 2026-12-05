@@ -8,6 +8,7 @@ import android.util.LruCache
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -37,6 +38,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
@@ -105,8 +107,12 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
     val scope = rememberCoroutineScope()
     val themes = library.all
     val activeId = prefs.activeTheme.id
-    val selection = rememberSelection(themes.mapTo(HashSet()) { it.id })
-    val chosen = themes.filter { it.id in selection }
+    val (archived, current) = themes.partition { it.archived }
+    var shelf by rememberSaveable { mutableStateOf(Shelf.Themes) }
+    LaunchedEffect(archived.isEmpty()) { if (archived.isEmpty()) shelf = Shelf.Themes }
+    val shown = if (shelf == Shelf.Archived) archived else current
+    val selection = rememberSelection(shown.mapTo(HashSet()) { it.id })
+    val chosen = shown.filter { it.id in selection }
     var shuffling by rememberSaveable { mutableStateOf(false) }
     val tiles = remember { LruCache<String, ImageBitmap>(TileCacheSize) }
     val use = rememberUseTheme()
@@ -127,7 +133,6 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
     }
     val share = rememberShareThemes()
 
-    val (archived, current) = themes.partition { it.archived }
     ListPageScaffold(
         stringResource(R.string.themes),
         onBack,
@@ -147,8 +152,11 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
                     if (archive) Ic.archive else Ic.unarchive,
                     stringResource(if (archive) R.string.archive else R.string.unarchive),
                     {
-                        library.setArchived(selection.keys, archive)
+                        val ids = selection.keys
+                        library.setArchived(ids, archive)
                         selection.clear()
+                        val message = if (archive) R.plurals.themes_archived else R.plurals.themes_unarchived
+                        notify(resources.getQuantityString(message, ids.size, ids.size), action = NoticeAction(R.string.undo) { library.setArchived(ids, !archive) })
                     },
                 )
                 if (chosen.all { library.deletable(it.id) }) {
@@ -163,28 +171,25 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
         },
         spacing = SplitGap,
     ) {
-        listOf(current, archived).forEachIndexed { group, list ->
-            if (group == 1 && list.isNotEmpty()) {
-                item(key = ArchivedKey) {
-                    Text(
-                        stringResource(R.string.archived),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.animateItem().padding(start = 16.dp, top = 18.dp, bottom = 6.dp),
-                    )
-                }
+        if (archived.isNotEmpty()) {
+            item(key = ShelfKey) {
+                SlidingToggle(
+                    Shelf.entries, shelf,
+                    Modifier.animateItem().fillMaxWidth().padding(bottom = 16.dp),
+                    onSelect = { shelf = it },
+                ) { option, _ -> Text(stringResource(option.label)) }
             }
-            itemsIndexed(list, key = { _, theme -> theme.id }) { i, theme ->
-                ThemeRow(
-                    theme,
-                    active = theme.id == activeId,
-                    selection = selection,
-                    shape = splitShape(top = i == 0, bottom = i == list.lastIndex),
-                    tiles = tiles,
-                    modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-                    onOpen = { onEdit(theme.id, false) },
-                )
-            }
+        }
+        itemsIndexed(shown, key = { _, theme -> theme.id }) { i, theme ->
+            ThemeRow(
+                theme,
+                active = theme.id == activeId,
+                selection = selection,
+                shape = splitShape(top = i == 0, bottom = i == shown.lastIndex),
+                tiles = tiles,
+                modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+                onOpen = { onEdit(theme.id, false) },
+            )
         }
     }
     if (shuffling) ShuffleSheet(prefs.shuffle, onChoose = { prefs.shuffle = it }) { shuffling = false }
@@ -216,7 +221,9 @@ internal fun rememberShareThemes(): (Set<Int>) -> Unit {
     }
 }
 
-private const val ArchivedKey = "archived"
+private enum class Shelf(@StringRes val label: Int) { Themes(R.string.themes), Archived(R.string.archived) }
+
+private const val ShelfKey = "shelf"
 
 @Composable
 private fun ShufflePill(shuffle: Shuffle, onClick: () -> Unit) {

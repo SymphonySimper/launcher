@@ -80,6 +80,7 @@ class ThemeLibrary(private val app: LauncherApp) {
 
     fun use(id: Int) {
         val theme = find(id) ?: return
+        if (theme.archived) setArchived(setOf(id), false)
         prefs.show(id)
         if (theme.hasPicture) app.wallpaper.choose()
     }

@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,14 +35,19 @@ internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Ma
 internal fun SettingsRoot(resumes: Int, start: Page) {
     val prefs = LauncherApp.instance.prefs
     var trail by rememberSaveable { mutableStateOf(listOf(start)) }
+    val held = rememberSaveableStateHolder()
+    val go = { next: List<Page> ->
+        (trail - next.toSet()).forEach { held.removeState(it.name) }
+        trail = next
+    }
     val page = trail.last()
-    val open = { next: Page -> trail = trail + next }
+    val open = { next: Page -> go(trail + next) }
     val session = rememberThemeSession()
     val arrivals = remember { Arrivals() }
     val scope = rememberCoroutineScope()
     val back = {
         if (page == Page.ThemeEditor) session.leave()
-        trail = if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page)
+        go(if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page))
     }
     LifecycleStartEffect(Unit) {
         onStopOrDispose {
@@ -56,35 +62,37 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     val lift = remember { mutableIntStateOf(0) }
     CompositionLocalProvider(LocalNotify provides notify, LocalSnackbarLift provides lift) {
         Box(Modifier.fillMaxSize()) {
-            AnimatedContent(page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "page") {
-                when (it) {
-                    Page.Main -> MainPage(resumes, open)
-                    Page.Welcome -> WelcomePage(resumes, open)
-                    Page.Dock -> DockPage(back) { open(Page.AddApp) }
-                    Page.AddApp -> AddAppPage(back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
-                        prefs.dock = (prefs.dock + it.key).take(MAX_DOCK)
-                    }
-                    Page.Hidden -> HiddenPage(back, arrivals) { open(Page.HideApp) }
-                    Page.HideApp -> AddAppPage(back, offer = { prefs.visibility(it.key) == Visibility.Drawer }) {
-                        prefs.setVisibility(it.key, Visibility.SearchOnly)
-                        arrivals.land(it.key)
-                    }
-                    Page.Engine -> EnginePage(back)
-                    Page.Contacts -> ContactsPage(resumes, back)
-                    Page.Size -> SizePage(back)
-                    Page.About -> AboutPage(back)
-                    Page.Backup -> BackupPage(back)
-                    Page.Themes -> ThemesPage(back) { id, isNew ->
-                        session.edit(id, isNew)
-                        open(Page.ThemeEditor)
-                    }
-                    Page.ThemeEditor -> ThemeEditorPage(session, back, openFraming = { open(Page.Framing) }) { deleted ->
-                        trail = trail.dropLast(1)
-                        notify(deleted.message(resources), action = NoticeAction(R.string.undo) { LauncherApp.instance.themes.undo(deleted) })
-                    }
-                    Page.Framing -> FramingPage(session, back) { framed ->
-                        session.framed(framed)
-                        trail = trail.dropLast(1)
+            AnimatedContent(page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "page") { shownPage ->
+                held.SaveableStateProvider(shownPage.name) {
+                    when (shownPage) {
+                        Page.Main -> MainPage(resumes, open)
+                        Page.Welcome -> WelcomePage(resumes, open)
+                        Page.Dock -> DockPage(back) { open(Page.AddApp) }
+                        Page.AddApp -> AddAppPage(back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
+                            prefs.dock = (prefs.dock + it.key).take(MAX_DOCK)
+                        }
+                        Page.Hidden -> HiddenPage(back, arrivals) { open(Page.HideApp) }
+                        Page.HideApp -> AddAppPage(back, offer = { prefs.visibility(it.key) == Visibility.Drawer }) {
+                            prefs.setVisibility(it.key, Visibility.SearchOnly)
+                            arrivals.land(it.key)
+                        }
+                        Page.Engine -> EnginePage(back)
+                        Page.Contacts -> ContactsPage(resumes, back)
+                        Page.Size -> SizePage(back)
+                        Page.About -> AboutPage(back)
+                        Page.Backup -> BackupPage(back)
+                        Page.Themes -> ThemesPage(back) { id, isNew ->
+                            session.edit(id, isNew)
+                            open(Page.ThemeEditor)
+                        }
+                        Page.ThemeEditor -> ThemeEditorPage(session, back, openFraming = { open(Page.Framing) }) { deleted ->
+                            go(trail.dropLast(1))
+                            notify(deleted.message(resources), action = NoticeAction(R.string.undo) { LauncherApp.instance.themes.undo(deleted) })
+                        }
+                        Page.Framing -> FramingPage(session, back) { framed ->
+                            session.framed(framed)
+                            go(trail.dropLast(1))
+                        }
                     }
                 }
             }

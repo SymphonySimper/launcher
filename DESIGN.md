@@ -335,6 +335,8 @@ Reuse these before building anything new.
   `ListPageScaffold` is the same frame around a `LazyColumn` with 12dp sides. Every settings page
   uses one of them, so it gets the title, both bars and the fades for free. Pages never add their
   own scroll, fades or title.
+- A page keeps its state while it's in the back trail (`SettingsRoot`'s `SaveableStateHolder`).
+  Back from a sub-page lands on the same scroll and tab. A page that leaves the trail starts fresh.
 - `PageSheet`: every bottom sheet. Page background, a `headlineSmall` title, scrolling content with
   12dp sides, opening fully expanded.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
@@ -383,13 +385,17 @@ Reuse these before building anything new.
   card: a square collage of the theme's pictures (one to four tiles, each a place with its own
   picture), its name and a chevron. The whole card opens the editor, as every row with a chevron
   does. There's no split: a chevron never gets a piece of its own. The theme in use gets the
-  `primary` check badge on its collage. Archived themes follow under an "Archived" header.
+  `primary` check badge on its collage. Once any theme is archived, a full-width `SlidingToggle`
+  (Themes | Archived) sits above the list and shows one shelf at a time. It hides, and the page goes
+  back to Themes, when the last archived theme leaves.
 - **Using a theme** is the editor's Use theme bottom button. It uses
   the theme and goes home. It doesn't stay in settings: on Moto, the system re-theme that follows a
   wallpaper change can leave recents stuck if a gesture lands while settings is up.
-- **Archived** themes stay on the phone and can still be used, but Shuffle skips them. Archive and
-  Unarchive are in the selection bar and the editor's ⋮ menu. They keep the theme's place in the
-  list, so unarchiving puts it back where it was.
+- **Archived** themes stay on the phone and can still be used, but Shuffle skips them. Archive is in
+  the selection bar and the editor's ⋮ menu. Unarchive is in the selection bar and the archived
+  theme's editor bottom bar. Using a theme unarchives it. Both keep the theme's place in the list,
+  so unarchiving puts it back where it was. The selection bar's Archive and Unarchive show a
+  snackbar with Undo, since the themes leave the shelf on screen.
 - The title bar holds the Shuffle pill, shown only with at least two themes that have pictures and
   aren't archived. Off, it's just the shuffle icon. On, it says "Hourly" or "Daily". It opens a
   sheet: Off, Every hour, Every day, and a line on how it picks.
@@ -399,7 +405,7 @@ Reuse these before building anything new.
   name that's taken gets " 2", " 3" and so on.
 - **Theme editor** (`ThemeEditorPage`) is titled with the theme's name. The title bar ends in a
   light | dark sliding toggle and a ⋮ menu: Rename (a dialog), Duplicate (opens the copy), Share
-  (the share sheet with `<name>.zip`), Archive or Unarchive, and Delete. Delete isn't offered for
+  (the share sheet with `<name>.zip`), Archive (not on an archived theme), and Delete. Delete isn't offered for
   the theme in use or the only theme. It goes back to Themes with an Undo snackbar. Below it is a phone-shaped
   preview of the place being edited, half the page wide, with the clock and, for home, the dock and
   search bar. It's a scaled copy of the real layout (`MiniScreen`) in that mode's colors, so dark mode
@@ -407,10 +413,11 @@ Reuse these before building anything new.
   With no picture yet the preview is the mode's plain surface with "Choose a picture" in the middle.
   A `primary` badge at its corner (add, then edit) opens the photo picker or framing. The whole
   preview takes the tap too. A place that borrows another's picture says so in a chip ("Same picture
-  as home"). A theme with a picture has one bottom button. It says Use theme when the theme isn't
+  as home"). A theme with a picture ends its bottom bar with one button. It says Use theme when the theme isn't
   in use. For the theme in use it says Set wallpaper while another app set the wallpaper, and stays
   on the page. Otherwise it's a disabled "Active theme" in `secondaryContainer` with a check circle,
-  so the editor always tells whether this is the theme in use. Under the preview come Home | Lock,
+  so the editor always tells whether this is the theme in use. An archived theme adds Unarchive
+  before it (outlined, or main when the theme has no picture yet), so the bar also says it's archived. Under the preview come Home | Lock,
   then one group: Color (opens the color sheet), Themed dock icons and Themed drawer icons. Color and
   themed icons are per mode. Nothing on the page applies to both modes, so the light | dark toggle
   covers all of it.

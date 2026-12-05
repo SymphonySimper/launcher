@@ -62,6 +62,14 @@
     <string name="archive">Archive</string>
     <string name="unarchive">Unarchive</string>
     <string name="archived">Archived</string>
+    <plurals name="themes_archived">
+        <item quantity="one">%1$d theme archived</item>
+        <item quantity="other">%1$d themes archived</item>
+    </plurals>
+    <plurals name="themes_unarchived">
+        <item quantity="one">%1$d theme unarchived</item>
+        <item quantity="other">%1$d themes unarchived</item>
+    </plurals>
     <string name="theme_added">Theme added</string>
     <plurals name="themes_added">
         <item quantity="one">%1$d theme added</item>
