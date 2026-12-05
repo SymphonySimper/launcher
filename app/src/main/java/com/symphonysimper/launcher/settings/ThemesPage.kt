@@ -108,7 +108,7 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
         if (id != activeId || !app.wallpaper.ours) library.use(id)
         app.wallpaper.follow()
         context.goHome()
-        activity?.finish()
+        activity?.finishAndRemoveTask()
     }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult

@@ -89,7 +89,7 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
     val access = rememberAccess(resumes)
     val leave: () -> Unit = {
         welcomeWaitsForHome = false
-        activity?.finish()
+        activity?.finishAndRemoveTask()
     }
     BackHandler(onBack = leave)
     LaunchedEffect(access.isDefault) { if (access.isDefault) welcomeWaitsForHome = false }
