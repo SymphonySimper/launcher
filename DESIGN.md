@@ -189,7 +189,8 @@ covers both with no seam.
 - **Contacts rank by match, then by use.** Up to four show. Among equal matches, the contact opened,
   called, messaged or WhatsApp'd most in the last 100 from the launcher comes first. Starred
   contacts come next, then the alphabet. Counts are keyed by lookup key and stay off the backup,
-  since keys don't carry over to another phone (`ContactIndex.search` in `Contacts.kt`).
+  since keys don't carry over to another phone. Apps and contacts share one ranking
+  (`bestNameMatches` in `Search.kt`) and one use history (`Prefs.RecentUses`).
 - **Settings are found by name.** From two letters, a query that starts a word or matches the
   initials of any setting's name ("wallpaper", "haptics") shows one Launcher settings row. It opens
   the main settings page, never a single setting. It's the least likely result ("wallpaper" may mean
