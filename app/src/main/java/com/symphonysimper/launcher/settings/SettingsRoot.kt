@@ -53,7 +53,7 @@ import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.pageBackground
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Size(Main), About(Main), Themes(Main), ThemeEditor(Themes), Framing(ThemeEditor) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Size(Main), About(Main), Backup(Main), Themes(Main), ThemeEditor(Themes), Framing(ThemeEditor) }
 
 @Composable
 internal fun SettingsRoot(resumes: Int, start: Page) {
@@ -96,6 +96,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     Page.Contacts -> ContactsPage(resumes, back)
                     Page.Size -> SizePage(back)
                     Page.About -> AboutPage(back)
+                    Page.Backup -> BackupPage(back)
                     Page.Themes -> ThemesPage(back) { id, isNew ->
                         session.edit(id, isNew)
                         open(Page.ThemeEditor)

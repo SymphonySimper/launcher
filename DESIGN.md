@@ -328,9 +328,10 @@ Reuse these before building anything new.
 - The Backup group has two rows: Back up to a file and Restore from a file. There's no Google
   account backup or device transfer (`res/xml/no_backup.xml`). A backup happens only when the user saves one, so it's
   always clear when and what.
-- Reset settings ends the **Backup & reset** group, after Back up and Restore. The main page ends
-  with About on its own, set apart by 24dp, with the version as its description. It opens `AboutPage`: Version (copies it), Google Play, GitHub
-  with the GitHub mark, and Report a bug.
+- The main page ends with one headerless group, set apart by 24dp: Backup & reset, then About with
+  the version as its description. Rarely used and destructive actions live a page deeper.
+  `BackupPage` holds Back up to a file, Restore from a file and Reset settings. `AboutPage` holds
+  Version (copies it), Google Play, GitHub with the GitHub mark, and Report a bug.
 - A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
   awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
   at the end, like Android's own rows that open a dialog, and the whole row adds it. Once it's
@@ -386,8 +387,8 @@ Reuse these before building anything new.
   then one group: Color (opens the color sheet), Themed dock icons and Themed drawer icons. Color and
   themed icons are per mode. Nothing on the page applies to both modes, so the light | dark toggle
   covers all of it.
-- The Lawnicons row sits under Themes on the main page. It's the same for every theme, so it isn't
-  in the editor. Its lead is the Lawnicons logo, filled to match the other leads, with the check
+- The Lawnicons row ends the Home & drawer group, since it changes icons there. It's the same for
+  every theme, so it isn't in the editor. Its lead is the Lawnicons logo, filled to match the other leads, with the check
   badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
   Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
   launcher, so it ends in open-in-new.
@@ -453,11 +454,10 @@ Reuse these before building anything new.
   frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
-- The main page leads with Themes and Lawnicons, then groups by what a setting changes: **Home & drawer**
-  (dock, hidden apps, size, badges, orientation), **Search**, **Quick Settings**
-  (the Stay awake tile), **Backup & reset**. A
-  one-off action that fits no group stands alone without a header: Set as default launcher at the
-  top (only while it isn't), About at the bottom. No catch-all "More" or "General" group, and
+- The main page leads with Themes alone, then groups by what a setting changes: **Home & drawer**
+  (dock, hidden apps, size, badges, orientation, Lawnicons), **Search**, **Quick Settings**
+  (the Stay awake tile). A one-off action that fits no group stands alone without a header: Set as
+  default launcher at the top (only while it isn't). Backup & reset and About close the page. No catch-all "More" or "General" group, and
   no two rows with the same title.
 
 **Feedback.** In settings, messages go through `LocalNotify` (a snackbar), not a toast. Toasts are
