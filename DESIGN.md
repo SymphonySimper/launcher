@@ -7,6 +7,23 @@ than inventing something, and add the new rule here.
 The look is **Material 3 Expressive with Material You colors**: soft, rounded, flat surfaces on a
 tinted page, with controls sized and placed for one-handed use.
 
+Material 3 is the guideline, not the rule. Where a side-by-side on the phone showed ours looking
+better, ours stays. Before a visible change toward M3, compare before and after screenshots. Where
+we differ on purpose:
+
+| What | Material 3 | Ours |
+|---|---|---|
+| Long-press menu | Vertical menu | Split cards with an arrow (`LauncherMenu`) |
+| Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
+| Split rows, search results, menu cards | 16dp outer corners | 24dp (`splitShape`) |
+| Text fields | 4dp corners | 16dp |
+| Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`) |
+| Launcher search bar | `surfaceContainerHigh` | `secondaryContainer`, to suit the wallpaper |
+| Bottom sheets | `surfaceContainerLow` | `pageBackground` |
+| Framing chips | 8dp chip, label weight | Pill, body weight, `Level2` shadow |
+| One-of-two choices | Connected button group | `SlidingToggle` |
+| Notification dot | `error` red | `primary` |
+
 ## Principles
 
 1. **Nothing has a sharp corner.** Every surface, button, highlight, menu arrow and drag shadow is
