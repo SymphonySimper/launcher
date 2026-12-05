@@ -17,7 +17,6 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -31,8 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
-
-internal val FloatShadow = 3.dp
 
 @Composable
 internal fun RoundButton(
@@ -48,7 +45,7 @@ internal fun RoundButton(
         onClick = onClick,
         shape = CircleShape,
         colors = IconButtonDefaults.filledIconButtonColors(containerColor = containerColor, contentColor = contentColor),
-        modifier = modifier.size(size).shadow(FloatShadow, CircleShape),
+        modifier = modifier.size(size),
     ) { Icon(icon, label, Modifier.size(Sizes.Icon)) }
 }
 

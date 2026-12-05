@@ -40,6 +40,7 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
+import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 private class DockReorder(initial: List<String>, private val list: LazyListState, private val save: (List<String>) -> Unit) {
@@ -110,7 +111,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                             translationY = if (isDragged) drag.offset else 0f
                             scaleX = 1f + 0.03f * lift
                             scaleY = scaleX
-                            shadowElevation = 6.dp.toPx() * lift
+                            shadowElevation = Elevation.Level4.toPx() * lift
                             shape = LiftedShape
                         }
                         .pointerInput(key) {

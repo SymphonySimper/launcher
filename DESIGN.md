@@ -144,13 +144,19 @@ The user describes UI with these names:
 ## Elevation
 
 Flat by default: surfaces are told apart by color (`surfaceBright` on `pageBackground`), not
-shadow. Add a shadow only when something floats over content that might match it:
+shadow. Add a shadow only when something floats over content that might match it. Its height is
+the Material 3 level for that component, from `Elevation` (`ui/theme/Elevation.kt`). Never a literal
+dp (`LiteralElevation`). Check the component's token in the Material 3 source before adding one.
 
-| What | Shadow |
+| What | Level |
 |---|---|
-| Long-press menu | 3dp |
-| Controls over a full-screen picture while framing (`FloatShadow`) | 3dp |
-| A row being dragged | 6dp, animated in with the lift |
+| Controls over a full-screen picture while framing (M3 elevated button and chip) | `Level1`, 1dp |
+| Long-press menu (M3 menu) | `Level2`, 3dp |
+| Snackbar (M3 snackbar) | `Level3`, 6dp |
+| A row being dragged (M3 dragged list item) | `Level4`, 8dp, animated in with the lift |
+
+Icon buttons, FAB menu items and the edit badge on the theme preview are flat, as in Material 3.
+Material 3 components keep their own default elevation.
 
 The drawer sheet has no shadow. It's told apart from home by its solid color and the flat black scrim
 it pulls over home (up to 28%).

@@ -39,6 +39,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -94,7 +95,7 @@ internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier)
             shape = CircleShape,
             color = MaterialTheme.colorScheme.inverseSurface,
             contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-            shadowElevation = NoticeShadow,
+            shadowElevation = Elevation.Level3,
             modifier = Modifier.padding(horizontal = 16.dp),
         ) {
             Row(
@@ -117,4 +118,3 @@ internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier)
 }
 
 private val NoticeGap = 12.dp
-private val NoticeShadow = 6.dp

@@ -16,6 +16,7 @@ class Registry : IssueRegistry() {
         ListenerInEffect,
         Polling,
         LiteralTouchSize,
+        LiteralElevation,
         NullableBoolean,
         LongCommentSentence,
         UnusedParameter,

@@ -50,6 +50,11 @@ val LiteralTouchSize = issue<TouchSizeDetector>(
     "Size tappable things with a `Sizes` token, not a literal dp",
     "DESIGN.md, Sizes",
 )
+val LiteralElevation = issue<ElevationDetector>(
+    "LiteralElevation",
+    "Take a shadow's height from `Elevation`, the Material 3 levels, not a literal dp",
+    "DESIGN.md, Elevation",
+)
 val NullableBoolean = issue<NullableBooleanDetector>(
     "NullableBoolean",
     "Use an enum, not a nullable `Boolean`",

@@ -49,6 +49,7 @@ import com.symphonysimper.launcher.Theme
 import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.IconLabel
+import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark
 import org.json.JSONObject
@@ -96,7 +97,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundButton(Ic.back, stringResource(R.string.back), size = Sizes.Control, onClick = onBack)
+            RoundButton(Ic.back, stringResource(R.string.back), size = Sizes.Control, modifier = Modifier.shadow(Elevation.Level1, CircleShape), onClick = onBack)
             Chip(stringResource(R.string.place_tag, stringResource(slot.mode.label), stringResource(slot.screen.label)))
             Spacer(Modifier.weight(1f))
             if (resettable) {
@@ -132,6 +133,7 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
                         size = Sizes.ControlLarge,
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.shadow(Elevation.Level1, CircleShape),
                     ) {
                         val now = framing.value
                         onDone(if (now == local.framing(slot)) local else local.withFraming(slot, now))
@@ -150,7 +152,7 @@ private fun Chip(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = modifier
-            .shadow(FloatShadow, CircleShape)
+            .shadow(Elevation.Level1, CircleShape)
             .background(MaterialTheme.colorScheme.surfaceBright, CircleShape)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     )
@@ -168,7 +170,7 @@ private fun FloatPill(
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceBright, contentColor = MaterialTheme.colorScheme.onSurface),
         contentPadding = PaddingValues(horizontal = 16.dp),
-        modifier = modifier.shadow(FloatShadow, CircleShape),
+        modifier = modifier.shadow(Elevation.Level1, CircleShape),
     ) { IconLabel(icon, text) }
 }
 

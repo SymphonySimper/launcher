@@ -82,6 +82,27 @@ class RulesTest {
         )
     }
 
+    @Test fun literalElevation() {
+        expect(
+            LiteralElevation, 3,
+            """
+            import androidx.compose.ui.Dp
+            import androidx.compose.ui.Modifier
+            import androidx.compose.ui.draw.shadow
+            import androidx.compose.ui.unit.dp
+            class Layer { var shadowElevation = 0f }
+            fun Surface(shadowElevation: Dp, content: () -> Unit) = Unit
+            val Level1 = 1.dp
+            val bad = Modifier.shadow(3.dp)
+            val good = Modifier.shadow(Level1)
+            fun bad(layer: Layer) { layer.shadowElevation = 6.dp.value * 2 }
+            fun good(layer: Layer) { layer.shadowElevation = Level1.value }
+            val badSurface = Surface(shadowElevation = 6.dp) {}
+            val goodSurface = Surface(shadowElevation = Level1) {}
+            """,
+        )
+    }
+
     @Test fun nullableBoolean() {
         expect(NullableBoolean, 2, "fun f(a: Boolean?, b: Boolean): Boolean? = a ?: b", skip = TestMode.TYPE_ALIAS)
     }
@@ -181,5 +202,6 @@ private val STUBS: Array<TestFile> = arrayOf(
         """,
     ),
     kotlin("package androidx.compose.ui.unit\nimport androidx.compose.ui.Dp\nval Int.dp get() = Dp(toFloat())"),
+    kotlin("package androidx.compose.ui.draw\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.Dp\nfun Modifier.shadow(elevation: Dp) = this"),
     kotlin("package androidx.compose.foundation\nimport androidx.compose.ui.Modifier\nfun Modifier.clickable(onClick: () -> Unit) = this"),
 )

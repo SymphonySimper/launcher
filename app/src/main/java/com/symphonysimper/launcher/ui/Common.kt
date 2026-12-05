@@ -97,6 +97,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
+import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark
@@ -393,7 +394,7 @@ private fun MenuCard(
         MenuArrow.Up -> PaddingValues(top = ArrowSize.height)
         MenuArrow.Down -> PaddingValues(bottom = ArrowSize.height)
     }
-    Column(Modifier.fillMaxWidth().shadow(3.dp, outline).background(color, outline).clip(outline).then(modifier).padding(room), content = content)
+    Column(Modifier.fillMaxWidth().shadow(Elevation.Level2, outline).background(color, outline).clip(outline).then(modifier).padding(room), content = content)
 }
 
 private class ArrowShape(private val base: Shape, private val arrowX: Float, private val up: Boolean) : Shape {
