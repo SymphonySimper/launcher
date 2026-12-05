@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -132,6 +133,7 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
         }
     }
     val share = rememberShareThemes()
+    val list = rememberLazyListState()
 
     ListPageScaffold(
         stringResource(R.string.themes),
@@ -171,14 +173,18 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
                 ShufflePill(prefs.shuffle) { shuffling = true }
             }
         },
+        state = list,
         spacing = SplitGap,
     ) {
         if (archived.isNotEmpty()) {
-            item(key = ShelfKey) {
+            stickyHeader(key = ShelfKey) {
                 SlidingToggle(
                     Shelf.entries, shelf,
-                    Modifier.animateItem().fillMaxWidth().padding(bottom = 16.dp),
-                    onSelect = { shelf = it },
+                    Modifier.animateItem().fillMaxWidth().pinBelowBar(list, ShelfKey, gap = 16.dp),
+                    onSelect = {
+                        shelf = it
+                        scope.launch { list.pinTop(0) }
+                    },
                 ) { option, _ -> Text(stringResource(option.label)) }
             }
         }

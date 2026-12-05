@@ -388,7 +388,9 @@ Reuse these before building anything new.
   picture), its name and a chevron. The whole card opens the editor, as every row with a chevron
   does. There's no split: a chevron never gets a piece of its own. The theme in use gets the
   `primary` check badge on its collage. Once any theme is archived, a full-width `SlidingToggle`
-  (Themes | Archived) sits above the list and shows one shelf at a time. It hides, and the page goes
+  (Themes | Archived) sits above the list and shows one shelf at a time. It's a sticky header that
+  pins under the top bar (`pinBelowBar`), on a solid page backing that fades out below it.
+  Switching shelves while it's pinned starts the new shelf at its top. It hides, and the page goes
   back to Themes, when the last archived theme leaves.
 - **Using a theme** is the editor's Use theme bottom button. It uses
   the theme and goes home. It doesn't stay in settings: on Moto, the system re-theme that follows a

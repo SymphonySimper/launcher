@@ -40,6 +40,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -128,6 +131,21 @@ internal fun ListPageScaffold(
             list()
         }
     }
+}
+
+@Composable
+internal fun Modifier.pinBelowBar(state: LazyListState, key: Any, gap: Dp): Modifier {
+    val background = MaterialTheme.colorScheme.pageBackground
+    val pinned = { -(state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }?.offset ?: 0).coerceAtMost(0).toFloat() }
+    return graphicsLayer { translationY = pinned() }
+        .drawBehind { pinned().let { drawRect(background, Offset(0f, -it), Size(size.width, it)) } }
+        .fadedBackground(background, VerticalEdge.Bottom, gap)
+        .padding(bottom = gap)
+}
+
+internal suspend fun LazyListState.pinTop(item: Int) {
+    val index = item + TitleItems
+    if (firstVisibleItemIndex >= index) scrollToItem(index)
 }
 
 internal suspend fun LazyListState.reveal(item: Int) {
