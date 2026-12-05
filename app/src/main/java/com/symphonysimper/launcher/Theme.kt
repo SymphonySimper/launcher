@@ -28,7 +28,8 @@ enum class WallpaperSlot(val screen: Screen, val mode: Mode, val key: String) {
 data class Look(val seed: Int? = null, val themedDock: Boolean = true, val themedDrawer: Boolean = false)
 
 data class Theme(
-    val serial: Int = 0,
+    val id: Int = 0,
+    val name: String = "",
     val pictures: Map<WallpaperSlot, Int> = emptyMap(),
     val framings: Map<WallpaperSlot, Framing> = emptyMap(),
     val looks: Map<Mode, Look> = emptyMap(),
@@ -48,6 +49,8 @@ data class Theme(
 
     val hasPicture get() = pictures.isNotEmpty()
 
+    val pictureIds get() = WallpaperSlot.entries.mapNotNull { pictures[it] }.distinct()
+
     fun framing(slot: WallpaperSlot): Framing = framings[slot] ?: fallback(slot)?.takeUnless { owns(slot) }?.let(::framing) ?: Framing()
 
     fun hasOwn(slot: WallpaperSlot) = owns(slot) || slot in framings
@@ -56,8 +59,8 @@ data class Theme(
 
     fun seed(mode: Mode): Int? = look(mode).seed ?: colors[mode]?.firstOrNull()
 
-    fun withPicture(slot: WallpaperSlot, stamp: Int): Theme {
-        val next = copy(pictures = pictures + (slot to stamp), serial = maxOf(serial, stamp))
+    fun withPicture(slot: WallpaperSlot, pictureId: Int): Theme {
+        val next = copy(pictures = pictures + (slot to pictureId))
         return next.copy(framings = framings - next.borrowers(slot) - slot)
     }
 
@@ -72,16 +75,17 @@ data class Theme(
 
     fun withLook(mode: Mode, look: Look) = copy(looks = looks + (mode to look))
 
-    fun nextStamp() = serial + 1
-
-    fun toJson(): JSONObject = JSONObject()
-        .put("serial", serial)
-        .put("pictures", JSONObject().apply { pictures.forEach { (slot, stamp) -> put(slot.key, stamp) } })
+    fun toSharedJson(): JSONObject = JSONObject()
+        .put("name", name)
         .put("framing", JSONObject().apply { framings.forEach { (slot, f) -> put(slot.key, JSONArray().put(f.x).put(f.y).put(f.zoom)) } })
         .put("looks", looksJson())
         .put("colors", JSONObject().apply { colors.forEach { (mode, list) -> put(mode.key, JSONArray(list.map(::hex))) } })
 
-    fun looksJson(): JSONObject = JSONObject().apply {
+    fun toStoredJson(): JSONObject = toSharedJson()
+        .put("id", id)
+        .put("pictures", JSONObject().apply { pictures.forEach { (slot, pictureId) -> put(slot.key, pictureId) } })
+
+    private fun looksJson(): JSONObject = JSONObject().apply {
         looks.forEach { (mode, look) ->
             put(
                 mode.key,
@@ -99,10 +103,10 @@ data class Theme(
             val framing = json.optJSONObject("framing")
             val colors = json.optJSONObject("colors")
             val owned = WallpaperSlot.entries.mapNotNull { slot -> pictures?.optInt(slot.key, 0)?.takeIf { it > 0 }?.let { slot to it } }.toMap()
-                .takeIf { WallpaperSlot.HomeLight in it }.orEmpty()
             return Theme(
-                serial = maxOf(json.optInt("serial"), owned.values.maxOrNull() ?: 0),
-                pictures = owned,
+                id = json.optInt("id"),
+                name = json.optString("name").take(MaxName),
+                pictures = owned.takeIf { WallpaperSlot.HomeLight in it }.orEmpty(),
                 framings = WallpaperSlot.entries.mapNotNull { slot -> framing?.optJSONArray(slot.key)?.toFraming()?.let { slot to it } }.toMap(),
                 looks = looksFrom(json.optJSONObject("looks")),
                 colors = Mode.entries.mapNotNull { mode ->
@@ -111,7 +115,7 @@ data class Theme(
             )
         }
 
-        fun looksFrom(json: JSONObject?): Map<Mode, Look> =
+        private fun looksFrom(json: JSONObject?): Map<Mode, Look> =
             Mode.entries.mapNotNull { mode -> json?.optJSONObject(mode.key)?.toLook()?.let { mode to it } }.toMap()
 
         private fun JSONArray.toFraming(): Framing? {
@@ -134,5 +138,6 @@ data class Theme(
 
         private const val OPAQUE = 0xFF shl 24
         private const val MaxColors = 3
+        const val MaxName = 60
     }
 }

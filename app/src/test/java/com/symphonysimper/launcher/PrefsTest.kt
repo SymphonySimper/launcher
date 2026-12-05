@@ -24,7 +24,7 @@ class PrefsTest {
             portraitOnly = false
             haptics = true
             layoutScale = 0.85f
-            theme = theme.withLook(Mode.Dark, Look(seed = 0xFF1B6EF3.toInt(), themedDock = false, themedDrawer = true))
+            shuffle = Shuffle.Daily
         }
         val to = prefs()
         to.fromJson(JSONObject(from.toJson().pretty()))
@@ -41,13 +41,13 @@ class PrefsTest {
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.haptics, to.haptics)
         assertEquals(from.layoutScale, to.layoutScale)
-        assertEquals(from.theme.looks, to.theme.looks)
+        assertEquals(from.shuffle, to.shuffle)
         assertEquals(true, to.initialized)
     }
 
     @Test fun hiddenWinsOverSearchOnly() {
         val prefs = prefs()
-        prefs.fromJson(JSONObject("""{"version": 1, "hiddenApps": ["a/.A"], "searchOnlyApps": ["a/.A", "b/.B"]}"""))
+        prefs.fromJson(JSONObject("""{"version": 2, "hiddenApps": ["a/.A"], "searchOnlyApps": ["a/.A", "b/.B"]}"""))
         assertEquals(setOf("b/.B"), prefs.searchOnly)
     }
 
@@ -63,34 +63,53 @@ class PrefsTest {
         assertEquals(setOf("b/.B"), prefs.searchOnly)
     }
 
-    @Test fun systemColorRoundTrips() {
-        val from = prefs()
-        val to = prefs().apply { theme = theme.withLook(Mode.Light, Look(seed = 0xFF1B6EF3.toInt())) }
-        to.fromJson(JSONObject(from.toJson().pretty()))
-        assertEquals(null, to.theme.look(Mode.Light).seed)
+    @Test fun themesRoundTripThroughStorage() {
+        val store = FakePreferences()
+        val beach = Theme(id = 3, name = "Beach").withPicture(WallpaperSlot.HomeLight, 1).withLook(Mode.Dark, Look(themedDock = false))
+        val city = Theme(id = 4, name = "City").withPicture(WallpaperSlot.HomeLight, 2)
+        Prefs(store).apply {
+            themes = listOf(beach, city)
+            activeThemeId = city.id
+        }
+        val read = Prefs(store)
+        assertEquals(listOf(beach, city), read.themes)
+        assertEquals(city, read.activeTheme)
     }
 
-    @Test fun backupWithoutLooksKeepsThem() {
-        val prefs = prefs().apply { theme = theme.withLook(Mode.Light, Look(seed = 0xFF1B6EF3.toInt())) }
-        prefs.fromJson(JSONObject("""{"version": 1}"""))
-        assertEquals(0xFF1B6EF3.toInt(), prefs.theme.look(Mode.Light).seed)
+    @Test fun activeThemeFallsBackToFirst() {
+        val first = Theme(id = 1, name = "First")
+        val prefs = prefs().apply {
+            themes = listOf(first, Theme(id = 2))
+            activeThemeId = 9
+        }
+        assertEquals(first, prefs.activeTheme)
     }
 
-    @Test fun resetKeepsPictures() {
-        val prefs = prefs().apply { theme = Theme().withPicture(WallpaperSlot.HomeLight, 1).withLook(Mode.Light, Look(themedDock = false)) }
-        prefs.resetLooksAndSwitches()
-        assertEquals(mapOf(WallpaperSlot.HomeLight to 1), prefs.theme.pictures)
-        assertEquals(Look(), prefs.theme.look(Mode.Light))
+    @Test fun newIdsCountUp() {
+        val store = FakePreferences()
+        assertEquals(1, Prefs(store).newId())
+        assertEquals(2, Prefs(store).newId())
+    }
+
+    @Test fun resetKeepsThemes() {
+        val beach = Theme(id = 1, name = "Beach").withPicture(WallpaperSlot.HomeLight, 2).withLook(Mode.Light, Look(themedDock = false))
+        val prefs = prefs().apply {
+            themes = listOf(beach)
+            shuffle = Shuffle.Hourly
+        }
+        prefs.resetToDefaults()
+        assertEquals(listOf(beach), prefs.themes)
+        assertEquals(Shuffle.Off, prefs.shuffle)
     }
 
     @Test fun scaleStaysInRange() {
         val prefs = prefs()
-        prefs.fromJson(JSONObject("""{"version": 1, "layoutScale": 3}"""))
+        prefs.fromJson(JSONObject("""{"version": 2, "layoutScale": 3}"""))
         assertEquals(MAX_SCALE, prefs.layoutScale)
     }
 
     @Test fun rejectsUnknownVersion() {
-        assertThrows(IllegalArgumentException::class.java) { prefs().fromJson(JSONObject("""{"version": 2}""")) }
+        assertThrows(IllegalArgumentException::class.java) { prefs().fromJson(JSONObject("""{"version": 1}""")) }
     }
 
     @Test fun recentUsesKeepTheNewestFirstAndCount() {

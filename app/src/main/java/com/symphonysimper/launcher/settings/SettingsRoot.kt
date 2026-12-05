@@ -43,6 +43,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MAX_DOCK
 import com.symphonysimper.launcher.R
@@ -51,7 +52,7 @@ import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.pageBackground
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Size(Main), Style(Main), Framing(Style) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Size(Main), Themes(Main), ThemeEditor(Themes), Framing(ThemeEditor) }
 
 @Composable
 internal fun SettingsRoot(resumes: Int, start: Page) {
@@ -60,14 +61,19 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     val page = trail.last()
     val open = { next: Page -> trail = trail + next }
     val session = rememberThemeSession()
+    val scope = rememberCoroutineScope()
     val back = {
-        if (page == Page.Style) session.leave()
+        if (page == Page.ThemeEditor) session.leave()
         trail = if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page)
     }
-    LifecycleStartEffect(Unit) { onStopOrDispose { if (Page.Style in trail) LauncherApp.instance.wallpaper.follow() } }
+    LifecycleStartEffect(Unit) {
+        onStopOrDispose {
+            if (Page.ThemeEditor in trail) LauncherApp.instance.wallpaper.follow()
+            if (Page.Themes in trail) scope.launch { LauncherApp.instance.themes.prune() }
+        }
+    }
     BackHandler(trail.size > 1 || page.parent != null, back)
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val notify = remember(scope, resources) { Notify(scope, snackbar, resources) }
     val lift = remember { mutableIntStateOf(0) }
@@ -88,7 +94,14 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     Page.Engine -> EnginePage(back)
                     Page.Contacts -> ContactsPage(resumes, back)
                     Page.Size -> SizePage(back)
-                    Page.Style -> StylePage(session, back) { open(Page.Framing) }
+                    Page.Themes -> ThemesPage(back) { id, isNew ->
+                        session.edit(id, isNew)
+                        open(Page.ThemeEditor)
+                    }
+                    Page.ThemeEditor -> ThemeEditorPage(session, back, openFraming = { open(Page.Framing) }) { deleted ->
+                        trail = trail.dropLast(1)
+                        notify(R.string.theme_deleted, action = NoticeAction(R.string.undo) { LauncherApp.instance.themes.undo(deleted) })
+                    }
                     Page.Framing -> FramingPage(session, back) { framed ->
                         session.framed(framed)
                         trail = trail.dropLast(1)

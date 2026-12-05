@@ -34,7 +34,15 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ResetSheet(onReset: () -> Unit, onDismiss: () -> Unit) {
+internal fun ConfirmSheet(
+    title: String,
+    changes: String,
+    changesAbout: String,
+    staysAbout: String,
+    confirm: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
     fun closeThen(then: () -> Unit) {
@@ -47,13 +55,13 @@ internal fun ResetSheet(onReset: () -> Unit, onDismiss: () -> Unit) {
     ) {
         Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = Sizes.ThumbLift)) {
             Text(
-                stringResource(R.string.reset_settings_title),
+                title,
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(start = 16.dp, bottom = 20.dp),
             )
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                InfoRow(0, 2, Ic.restore, stringResource(R.string.reset_goes_back), stringResource(R.string.reset_goes_back_about))
-                InfoRow(1, 2, Ic.check, stringResource(R.string.reset_stays), stringResource(R.string.reset_stays_about))
+                InfoRow(0, 2, Ic.restore, changes, changesAbout)
+                InfoRow(1, 2, Ic.check, stringResource(R.string.stays), staysAbout)
             }
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -63,14 +71,14 @@ internal fun ResetSheet(onReset: () -> Unit, onDismiss: () -> Unit) {
                     modifier = Modifier.weight(1f).height(Sizes.Control),
                 ) { Text(stringResource(R.string.cancel)) }
                 Button(
-                    onClick = { closeThen(onReset) },
+                    onClick = { closeThen(onConfirm) },
                     shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
                     modifier = Modifier.weight(1f).height(Sizes.Control),
-                ) { Text(stringResource(R.string.reset)) }
+                ) { Text(confirm) }
             }
         }
     }

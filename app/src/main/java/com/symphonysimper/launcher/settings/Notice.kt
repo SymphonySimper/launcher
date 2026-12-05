@@ -14,14 +14,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableIntState
@@ -41,19 +44,24 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+internal class NoticeAction(@param:StringRes val label: Int, val run: () -> Unit)
+
 internal class Notify(private val scope: CoroutineScope, private val state: SnackbarHostState, private val resources: Resources) {
-    operator fun invoke(@StringRes message: Int, failed: Boolean = false) {
+    operator fun invoke(@StringRes message: Int, failed: Boolean = false, action: NoticeAction? = null) =
+        invoke(resources.getString(message), failed, action)
+
+    operator fun invoke(message: String, failed: Boolean = false, action: NoticeAction? = null) {
         scope.launch {
             state.currentSnackbarData?.dismiss()
-            state.showSnackbar(Notice(resources.getString(message), failed))
+            val result = state.showSnackbar(Notice(message, failed, action?.label?.let(resources::getString)))
+            if (result == SnackbarResult.ActionPerformed) action?.run?.invoke()
         }
     }
 }
 
-private class Notice(override val message: String, val failed: Boolean) : SnackbarVisuals {
-    override val actionLabel: String? get() = null
+private class Notice(override val message: String, val failed: Boolean, override val actionLabel: String?) : SnackbarVisuals {
     override val withDismissAction get() = false
-    override val duration get() = SnackbarDuration.Short
+    override val duration get() = if (actionLabel == null) SnackbarDuration.Short else SnackbarDuration.Long
 }
 
 internal val LocalNotify = staticCompositionLocalOf<Notify> { error("No Notify") }
@@ -81,6 +89,7 @@ internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier)
     }
     SnackbarHost(state, modifier.then(place)) { data ->
         val failed = (data.visuals as? Notice)?.failed == true
+        val action = data.visuals.actionLabel
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.inverseSurface,
@@ -89,12 +98,19 @@ internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier)
             modifier = Modifier.padding(horizontal = 16.dp),
         ) {
             Row(
-                Modifier.heightIn(min = Sizes.MinTouch).padding(start = 14.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+                Modifier.heightIn(min = Sizes.MinTouch).padding(start = 14.dp, end = if (action == null) 20.dp else 4.dp, top = if (action == null) 12.dp else 0.dp, bottom = if (action == null) 12.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(if (failed) Ic.error else Ic.check, null, Modifier.size(Sizes.Icon))
                 Text(data.visuals.message, style = MaterialTheme.typography.bodyMedium)
+                if (action != null) {
+                    TextButton(
+                        onClick = data::performAction,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.inversePrimary),
+                        modifier = Modifier.heightIn(min = Sizes.MinTouch),
+                    ) { Text(action) }
+                }
             }
         }
     }

@@ -55,18 +55,32 @@ release:
     git push origin origin/main:refs/heads/release
     @echo "The Release workflow is building it: gh run list --workflow release.yml"
 
-# Save the launcher's settings from the phone to a file
-backup file="launcher-settings.json":
-    adb shell am start -n {{home}} >/dev/null
-    @sleep 1
-    adb shell dumpsys activity {{home}} export-settings | sed -n '/^{/,/^}/p' > {{file}}
-    @echo "Saved to {{file}}"
+# Save the launcher's settings and themes from the phone to a zip (add dev as the second argument for the dev build)
+backup file="launcher-backup.zip" app="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    app="{{app}}"
+    pkg="{{package}}${app:+.$app}"
+    folder="/sdcard/Android/data/$pkg/files"
+    adb shell am start -n "$pkg/{{package}}.MainActivity" >/dev/null
+    sleep 1
+    adb shell dumpsys activity "$pkg/{{package}}.MainActivity" backup
+    adb pull "$folder/backup.zip" "{{file}}"
+    adb shell rm "$folder/backup.zip"
 
-# Put the launcher's settings back on the phone from a file
-restore file="launcher-settings.json":
-    adb shell am start -n {{home}} >/dev/null
-    @sleep 1
-    adb shell dumpsys activity {{home}} import-settings "$(base64 -w0 {{file}})"
+# Put the launcher's settings and themes back on the phone from a zip (add dev as the second argument for the dev build)
+restore file="launcher-backup.zip" app="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    app="{{app}}"
+    pkg="{{package}}${app:+.$app}"
+    folder="/sdcard/Android/data/$pkg/files"
+    adb shell am start -n "$pkg/{{package}}.MainActivity" >/dev/null
+    sleep 1
+    adb shell mkdir -p "$folder"
+    adb push "{{file}}" "$folder/backup.zip"
+    adb shell dumpsys activity "$pkg/{{package}}.MainActivity" restore
+    adb shell rm "$folder/backup.zip"
 
 # Show the dev build's memory and frame stats
 stats:
@@ -89,26 +103,19 @@ profile:
     mv app/src/dev/generated/baselineProfiles/*.txt app/src/release/generated/baselineProfiles/
     rm -r app/src/dev/generated
 
-# Run the startup and scrolling benchmarks on the phone's dev build, keeping its settings and permissions
+# Run the startup and scrolling benchmarks on the phone's dev build, keeping its settings, themes and permissions
 bench: dev-home
     #!/usr/bin/env bash
     set -euo pipefail
-    saved="$(mktemp)"
-    adb shell am start -n {{dev_home}} >/dev/null
-    sleep 1
-    adb shell dumpsys activity {{dev_home}} export-settings | sed -n '/^{/,/^}/p' > "$saved"
+    saved="$(mktemp --suffix .zip)"
+    just backup "$saved" dev
     granted="$(adb shell dumpsys package {{dev_package}} | sed -n '/runtime permissions:/,$p' | grep -o '[A-Za-z_.]*: granted=true' | cut -d: -f1 | sort -u)"
     # Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its data.
     restore() {
         just dev-home
-        adb shell am start -n {{dev_home}} >/dev/null
-        sleep 1
-        adb shell dumpsys activity {{dev_home}} import-settings "$(base64 -w0 "$saved")"
+        just restore "$saved" dev
         adb shell cmd notification allow_listener {{dev_package}}/{{package}}.BadgeService
         for permission in $granted; do adb shell pm grant {{dev_package}} "$permission"; done
-        if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 34 ]; then
-            echo "Settings restored. Pick the dev build's wallpaper again, the reinstall dropped it."
-        fi
     }
     trap restore EXIT
     ./gradlew :baselineprofile:connectedBenchmarkDevAndroidTest {{keep_installed}} \

@@ -19,13 +19,13 @@ import kotlinx.coroutines.withContext
 class ThemePictures(private val context: Context) {
     private val root = File(context.filesDir, "theme")
 
-    fun picture(stamp: Int) = File(root, "$stamp")
+    fun picture(id: Int) = File(root, "$id")
 
     fun picture(theme: Theme, slot: WallpaperSlot) = theme.picture(slot)?.let(::picture)
 
-    suspend fun storePicture(stamp: Int, source: ImageDecoder.Source) = withContext(Dispatchers.IO) {
+    suspend fun storePicture(id: Int, source: ImageDecoder.Source) = withContext(Dispatchers.IO) {
         root.mkdirs()
-        encode(source, picture(stamp))
+        encode(source, picture(id))
     }
 
     @SuppressLint("SoftwareBitmap")
@@ -66,8 +66,8 @@ class ThemePictures(private val context: Context) {
         }
     }
 
-    suspend fun prune(theme: Theme) = withContext(Dispatchers.IO) {
-        val keep = theme.pictures.values.map(Int::toString).toSet()
+    suspend fun keepOnly(themes: List<Theme>) = withContext(Dispatchers.IO) {
+        val keep = themes.flatMap { it.pictures.values }.map(Int::toString).toSet()
         root.listFiles { f -> f.name !in keep }?.forEach(File::delete)
     }
 

@@ -14,6 +14,8 @@ class LauncherApp : Application() {
         private set
     lateinit var pictures: ThemePictures
         private set
+    lateinit var themes: ThemeLibrary
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -21,10 +23,13 @@ class LauncherApp : Application() {
         prefs = Prefs(getSharedPreferences("launcher", MODE_PRIVATE))
         pictures = ThemePictures(this)
         wallpaper = Wallpaper(this, prefs, pictures)
+        themes = ThemeLibrary(this)
+        themes.ensureOne()
         apps = AppRepository(this, prefs) { wallpaper.look }
         apps.start()
         wallpaper.follow()
         StayAwake.resume(this)
+        Shuffler(this).start()
         contacts = ContactSearch(this, prefs)
     }
 

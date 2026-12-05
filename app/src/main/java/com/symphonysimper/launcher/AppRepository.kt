@@ -295,7 +295,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
     }
 
     fun resetSettings() {
-        prefs.resetLooksAndSwitches()
+        prefs.resetToDefaults()
         applyDefaults(all)
     }
 

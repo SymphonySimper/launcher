@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import com.symphonysimper.launcher.Backup
 import com.symphonysimper.launcher.GITHUB_URL
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PLAY_STORE
@@ -45,24 +45,18 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val scope = rememberCoroutineScope()
     val access = rememberAccess(resumes)
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    var restoring by rememberSaveable { mutableStateOf<Uri?>(null) }
     val version = remember { context.versionName }
-    val backup = remember { Backup(LauncherApp.instance) }
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BackupType)) { uri ->
+    val themes = LauncherApp.instance.themes
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ThemeFileTypes.first())) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
-            runCatching { withContext(Dispatchers.IO) { context.writeStream(uri) }.use { backup.save(it) } }
+            runCatching { withContext(Dispatchers.IO) { context.writeStream(uri) }.use { themes.backUp(it) } }
                 .onSuccess { notify(R.string.backup_saved) }
                 .onFailure { notify(R.string.save_failed, failed = true) }
         }
     }
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching { withContext(Dispatchers.IO) { context.readStream(uri) }.use { backup.restore(it) } }
-                .onSuccess { notify(R.string.backup_restored) }
-                .onFailure { notify(R.string.not_a_backup, failed = true) }
-        }
-    }
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { restoring = it }
 
     PageScaffold(stringResource(R.string.app_name), onBack = null) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -73,8 +67,8 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
             Group {
-                NavRow(0, 1, Ic.palette, stringResource(R.string.wallpaper_style)) {
-                    open(Page.Style)
+                NavRow(0, 1, Ic.palette, stringResource(R.string.themes)) {
+                    open(Page.Themes)
                 }
             }
             Group(stringResource(R.string.home_drawer)) {
@@ -97,7 +91,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
             Group(stringResource(R.string.backup)) {
                 NavRow(0, 2, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.zip") }
-                NavRow(1, 2, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(BackupTypes) }
+                NavRow(1, 2, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(ThemeFileTypes) }
             }
             Group(stringResource(R.string.about)) {
                 NavRow(0, 4, Ic.info, stringResource(R.string.version), version, trailing = Ic.copy) { context.copy(version) }
@@ -112,8 +106,13 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         }
     }
     if (confirmReset) {
-        ResetSheet(
-            onReset = {
+        ConfirmSheet(
+            stringResource(R.string.reset_settings_title),
+            stringResource(R.string.reset_goes_back),
+            stringResource(R.string.reset_goes_back_about),
+            stringResource(R.string.reset_stays_about),
+            stringResource(R.string.reset),
+            onConfirm = {
                 confirmReset = false
                 LauncherApp.instance.apps.resetSettings()
                 notify(R.string.settings_reset)
@@ -121,7 +120,22 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             onDismiss = { confirmReset = false },
         )
     }
+    restoring?.let { uri ->
+        ConfirmSheet(
+            stringResource(R.string.restore_title),
+            stringResource(R.string.restore_replaces),
+            stringResource(R.string.restore_replaces_about),
+            stringResource(R.string.restore_stays_about),
+            stringResource(R.string.restore),
+            onConfirm = {
+                restoring = null
+                scope.launch {
+                    runCatching { withContext(Dispatchers.IO) { context.readStream(uri) }.use { themes.restore(it) } }
+                        .onSuccess { notify(R.string.backup_restored) }
+                        .onFailure { notify(R.string.not_a_backup, failed = true) }
+                }
+            },
+            onDismiss = { restoring = null },
+        )
+    }
 }
-
-private const val BackupType = "application/zip"
-private val BackupTypes = arrayOf(BackupType, "application/octet-stream")

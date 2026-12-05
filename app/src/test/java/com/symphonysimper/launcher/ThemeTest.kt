@@ -33,7 +33,6 @@ class ThemeTest {
     @Test fun newPictureDropsBorrowedFraming() {
         val theme = base.withFraming(WallpaperSlot.LockLight, Framing(0.1f)).withPicture(WallpaperSlot.HomeLight, 2)
         assertFalse(WallpaperSlot.LockLight in theme.framings)
-        assertEquals(2, theme.serial)
     }
 
     @Test fun withoutOwnReturnsToFallback() {
@@ -56,7 +55,14 @@ class ThemeTest {
             .withFraming(WallpaperSlot.HomeLight, Framing(0.25f, 0.75f, 1.5f))
             .withLook(Mode.Dark, Look(seed = 0xFF1B6EF3.toInt(), themedDock = false, themedDrawer = true))
             .copy(colors = mapOf(Mode.Light to listOf(0xFF102030.toInt(), 0xFF405060.toInt())))
-        assertEquals(theme, Theme.fromJson(JSONObject(theme.toJson().toString())))
+            .copy(id = 7, name = "Beach")
+        assertEquals(theme, Theme.fromJson(JSONObject(theme.toStoredJson().toString())))
+    }
+
+    @Test fun sharedJsonLeavesOutIdsAndPictures() {
+        val theme = base.copy(id = 7, name = "Beach").withLook(Mode.Light, Look(themedDrawer = true))
+        val shared = Theme.fromJson(JSONObject(theme.toSharedJson().toString()))
+        assertEquals(theme.copy(id = 0, pictures = emptyMap()), shared)
     }
 
     @Test fun fromJsonClampsAndTrims() {

@@ -4,7 +4,8 @@ import com.symphonysimper.launcher.R
 
 val SettingNames = listOf(
     R.string.settings_label,
-    R.string.wallpaper_style,
+    R.string.themes,
+    R.string.shuffle,
     R.string.wallpaper,
     R.string.color,
     R.string.themed_dock,

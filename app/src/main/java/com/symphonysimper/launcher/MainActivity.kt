@@ -2,11 +2,10 @@ package com.symphonysimper.launcher
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Base64
 import android.view.MotionEvent
+import java.io.File
 import java.io.FileDescriptor
 import java.io.PrintWriter
-import org.json.JSONObject
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -65,6 +64,7 @@ import com.symphonysimper.launcher.ui.searchBarBottom
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
 import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.isDark
+import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
     private var resetSignal by mutableIntStateOf(0)
@@ -139,18 +139,24 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Backs up and restores settings from a computer, so testing that reinstalls the launcher can put
-     * them back. Only adb and the system may call this (it needs the DUMP permission):
+     * Backs up and restores settings and themes from a computer, so testing that reinstalls the
+     * launcher can put them back. Only adb and the system may call this (it needs the DUMP
+     * permission). The zip lives in the app's external files folder, which adb can read and write:
      *
-     *   adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity export-settings > backup.json
-     *   adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity import-settings $(base64 -w0 backup.json)
+     *   adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity backup
+     *   adb pull /sdcard/Android/data/com.symphonysimper.launcher/files/backup.zip
+     *   adb push backup.zip /sdcard/Android/data/com.symphonysimper.launcher/files/backup.zip
+     *   adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity restore
      */
     override fun dump(prefix: String, fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
-        val prefs = LauncherApp.instance.prefs
+        val themes = LauncherApp.instance.themes
+        val file = File(getExternalFilesDir(null), "backup.zip")
         when (args?.firstOrNull()) {
-            "export-settings" -> writer.println(prefs.toJson().pretty())
-            "import-settings" -> runCatching { prefs.fromJson(JSONObject(String(Base64.decode(args.getOrNull(1), Base64.DEFAULT)))) }
-                .onSuccess { writer.println("Settings restored") }
+            "backup" -> runCatching { runBlocking { file.outputStream().use { themes.backUp(it) } } }
+                .onSuccess { writer.println("Saved ${file.path}") }
+                .onFailure { writer.println("Couldn't save the backup: ${it.message}") }
+            "restore" -> runCatching { runBlocking { file.inputStream().use { themes.restore(it) } } }
+                .onSuccess { writer.println("Backup restored") }
                 .onFailure { writer.println("That isn't a launcher backup: ${it.message}") }
             else -> super.dump(prefix, fd, writer, args)
         }
@@ -253,7 +259,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
             drawer = drawer,
             onSystemSettings = { context.openSystemSettings() },
             onLauncherSettings = { context.openLauncherSettings() },
-            onStyleSettings = { context.openStyleSettings() },
+            onThemes = { context.openThemes() },
         )
         Box(
             Modifier.fillMaxSize().drawBehind {

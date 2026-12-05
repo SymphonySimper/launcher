@@ -27,6 +27,8 @@ fun JSONObject.pretty(): String = toString(2).replace("\\/", "/")
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
+enum class Shuffle(val key: String, val hours: Int) { Off("off", 0), Hourly("hourly", 1), Daily("daily", 24) }
+
 data class Framing(val x: Float = CENTERED, val y: Float = CENTERED, val zoom: Float = MIN_ZOOM) : Serializable
 
 class Prefs(val sp: SharedPreferences) {
@@ -45,7 +47,13 @@ class Prefs(val sp: SharedPreferences) {
     var customUrl by string("custom_url", "")
     val home = ScreenWallpaper("wallpaper")
     val lock = ScreenWallpaper("lock_wallpaper")
-    var theme by theme("theme")
+    var themes by themes("themes")
+    var activeThemeId by int("active_theme", 0)
+    val activeTheme by derivedStateOf { themes.firstOrNull { it.id == activeThemeId } ?: themes.firstOrNull() ?: Theme() }
+    private var lastId by int("last_id", 0)
+    var shuffle by shuffle("shuffle")
+    var shuffledAt by long("shuffled_at")
+    var shuffleBag by intList("shuffle_bag")
     var clockDarkText by bool("clock_dark_text", true)
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
     var navigationBarDarkIcons by bool("navigation_bar_dark_icons", true)
@@ -63,8 +71,10 @@ class Prefs(val sp: SharedPreferences) {
     val contactUses = RecentUses("contact_uses")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
 
+    fun newId(): Int = (lastId + 1).also { lastId = it }
+
     fun toJson(): JSONObject = JSONObject()
-        .put("version", 1)
+        .put("version", 2)
         .put("dock", JSONArray(dock))
         .put("hiddenApps", JSONArray(hidden.sorted()))
         .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
@@ -72,7 +82,7 @@ class Prefs(val sp: SharedPreferences) {
         .put("portraitOnly", portraitOnly)
         .put("haptics", haptics)
         .put("layoutScale", layoutScale.toBigDecimal())
-        .put("looks", theme.looksJson())
+        .put("shuffle", shuffle.key)
         .put(
             "search",
             JSONObject()
@@ -85,7 +95,7 @@ class Prefs(val sp: SharedPreferences) {
         )
 
     fun fromJson(json: JSONObject) {
-        require(json.optInt("version") == 1) { "Unknown backup version" }
+        require(json.optInt("version") == 2) { "Unknown backup version" }
         json.optJSONArray("dock")?.let { dock = it.strings().take(MAX_DOCK) }
         json.optJSONArray("hiddenApps")?.let { hidden = it.strings().toSet() }
         json.optJSONArray("searchOnlyApps")?.let { searchOnly = it.strings().toSet() }
@@ -94,7 +104,7 @@ class Prefs(val sp: SharedPreferences) {
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
         if (json.has("haptics")) haptics = json.getBoolean("haptics")
         json.optDouble("layoutScale").takeIf { it.isFinite() }?.let { layoutScale = it.toFloat().coerceIn(MIN_SCALE, MAX_SCALE) }
-        json.optJSONObject("looks")?.let { theme = theme.copy(looks = Theme.looksFrom(it)) }
+        shuffle = Shuffle.entries.firstOrNull { it.key == json.optString("shuffle") } ?: Shuffle.Off
         json.optJSONObject("search")?.let { s ->
             engine = s.optString("engine", engine)
             customUrl = s.optString("customUrl", customUrl)
@@ -106,7 +116,7 @@ class Prefs(val sp: SharedPreferences) {
         initialized = true
     }
 
-    fun resetLooksAndSwitches() {
+    fun resetToDefaults() {
         searchOnly = emptySet()
         badges = true
         contacts = false
@@ -117,7 +127,7 @@ class Prefs(val sp: SharedPreferences) {
         customUrl = ""
         portraitOnly = true
         haptics = false
-        theme = theme.copy(looks = emptyMap())
+        shuffle = Shuffle.Off
         layoutScale = DEFAULT_SCALE
     }
 
@@ -160,9 +170,20 @@ class Prefs(val sp: SharedPreferences) {
     private fun float(key: String, default: Float) =
         pref(sp.getFloat(key, default)) { putFloat(key, it) }
 
-    private fun theme(key: String) =
-        pref(sp.getString(key, null)?.let { runCatching { Theme.fromJson(JSONObject(it)) }.getOrNull() } ?: Theme()) {
-            putString(key, it.toJson().toString())
+    private fun long(key: String) =
+        pref(sp.getLong(key, 0L)) { putLong(key, it) }
+
+    private fun shuffle(key: String) =
+        pref(Shuffle.entries.firstOrNull { it.key == sp.getString(key, null) } ?: Shuffle.Off) { putString(key, it.key) }
+
+    private fun themes(key: String) =
+        pref(sp.getString(key, null)?.let { stored -> JSONArray(stored).let { list -> List(list.length()) { Theme.fromJson(list.getJSONObject(it)) } } }.orEmpty()) {
+            putString(key, JSONArray(it.map(Theme::toStoredJson)).toString())
+        }
+
+    private fun intList(key: String) =
+        pref(sp.getString(key, null)?.let { stored -> JSONArray(stored).let { list -> List(list.length()) { list.getInt(it) } } }.orEmpty()) {
+            putString(key, JSONArray(it).toString())
         }
 
     private fun string(key: String, default: String) =

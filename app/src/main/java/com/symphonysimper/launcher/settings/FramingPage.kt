@@ -65,10 +65,9 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        val stamp = local.nextStamp()
-        session.storePicture(stamp, uri) { stored ->
-            if (!stored) return@storePicture notify(R.string.image_failed, failed = true)
-            local = local.withPicture(slot, stamp)
+        session.storePicture(uri) { pictureId ->
+            pictureId ?: return@storePicture notify(R.string.image_failed, failed = true)
+            local = local.withPicture(slot, pictureId)
             framing.value = Framing()
         }
     }
@@ -176,7 +175,7 @@ private fun FloatPill(
 private val ClockBelowBar = 32.dp
 
 private val ThemeSaver = Saver<Theme, String>(
-    save = { it.toJson().toString() },
+    save = { it.toStoredJson().toString() },
     restore = { Theme.fromJson(JSONObject(it)) },
 )
 

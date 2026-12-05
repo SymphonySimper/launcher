@@ -50,11 +50,11 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
 
     val look get() = look(dark)
 
-    fun look(dark: Boolean) = prefs.theme.look(Mode.of(dark))
+    fun look(dark: Boolean) = prefs.activeTheme.look(Mode.of(dark))
 
     fun seed(dark: Boolean): Int? {
         val mode = Mode.of(dark)
-        return if (ours) prefs.theme.seed(mode) else prefs.theme.look(mode).seed
+        return if (ours) prefs.activeTheme.seed(mode) else prefs.activeTheme.look(mode).seed
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -126,6 +126,11 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         scope.launch { showChosen() }
     }
 
+    suspend fun chooseNow() {
+        ours = true
+        withContext(worker) { showChosen() }
+    }
+
     fun claim(screen: Screen) {
         scope.launch {
             if (isOurs(screen)) return@launch
@@ -188,7 +193,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
     private class Shown(val picture: String, val key: String, val photo: File, val framing: Framing, val seed: Int?, val dark: Boolean)
 
     private fun current(screen: Screen): Shown? {
-        val theme = prefs.theme
+        val theme = prefs.activeTheme
         val dark = context.isDarkMode()
         val mode = Mode.of(dark)
         val slot = WallpaperSlot.of(screen, mode)
