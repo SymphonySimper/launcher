@@ -37,11 +37,13 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -444,6 +446,15 @@ private fun MenuRow(entry: MenuEntry) {
 }
 
 private val IconGap = 8.dp
+
+object ControlButton {
+    val contentPadding get() = ButtonDefaults.contentPaddingFor(Sizes.Control)
+
+    val shapes @Composable get() = ButtonDefaults.shapesFor(Sizes.Control)
+
+    @Composable
+    fun Label(content: @Composable () -> Unit) = ProvideTextStyle(ButtonDefaults.textStyleFor(Sizes.Control), content)
+}
 
 @Composable
 fun IconLabel(icon: ImageVector, text: String, group: List<String> = listOf(text)) {

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Look
 import com.symphonysimper.launcher.Mode
@@ -129,9 +130,10 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
             if (active && theme.hasPicture && !wallpaper.ours) {
                 Button(
                     onClick = wallpaper::choose,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = ControlButton.shapes,
+                    contentPadding = ControlButton.contentPadding,
                     modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 24.dp).height(Sizes.Control),
-                ) { Text(stringResource(R.string.set_wallpaper)) }
+                ) { ControlButton.Label { Text(stringResource(R.string.set_wallpaper)) } }
             }
             ConnectedToggles(
                 Screen.entries, session.screen,

@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
@@ -24,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
@@ -78,10 +78,11 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
 internal fun LazyItemScope.AddAppButton(onClick: () -> Unit) {
     FilledTonalButton(
         onClick = onClick,
-        shapes = ButtonDefaults.shapes(),
+        shapes = ControlButton.shapes,
+        contentPadding = ControlButton.contentPadding,
         modifier = Modifier.animateItem().fillMaxWidth().padding(vertical = 12.dp).height(Sizes.Control),
     ) {
-        IconLabel(Ic.add, stringResource(R.string.add_app))
+        ControlButton.Label { IconLabel(Ic.add, stringResource(R.string.add_app)) }
     }
 }
 

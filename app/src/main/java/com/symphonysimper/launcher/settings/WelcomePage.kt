@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -22,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.requestAddStayAwakeTile
@@ -97,12 +97,13 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
     PageScaffold(stringResource(R.string.welcome), onBack = null, bottom = {
         Button(
             onClick = leave,
-            shapes = ButtonDefaults.shapes(),
+            shapes = ControlButton.shapes,
+            contentPadding = ControlButton.contentPadding,
             modifier = Modifier
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = Sizes.ThumbLift)
                 .fillMaxWidth()
                 .height(Sizes.Control),
-        ) { Text(stringResource(R.string.done)) }
+        ) { ControlButton.Label { Text(stringResource(R.string.done)) } }
     }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Text(

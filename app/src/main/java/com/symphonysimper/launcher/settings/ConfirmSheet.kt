@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -67,18 +68,20 @@ internal fun ConfirmSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = { closeThen(onDismiss) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = ControlButton.shapes,
+                    contentPadding = ControlButton.contentPadding,
                     modifier = Modifier.weight(1f).height(Sizes.Control),
-                ) { Text(stringResource(R.string.cancel)) }
+                ) { ControlButton.Label { Text(stringResource(R.string.cancel)) } }
                 Button(
                     onClick = { closeThen(onConfirm) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = ControlButton.shapes,
+                    contentPadding = ControlButton.contentPadding,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
                     modifier = Modifier.weight(1f).height(Sizes.Control),
-                ) { Text(confirm) }
+                ) { ControlButton.Label { Text(confirm) } }
             }
         }
     }
