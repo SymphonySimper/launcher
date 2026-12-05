@@ -404,10 +404,9 @@ Reuse these before building anything new.
 
 **Feedback.** In settings, messages go through `LocalNotify` (a snackbar), not a toast. Toasts are
 only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
-- The snackbar (`NoticeHost`) is a dark pill in `inverseSurface`, only as wide as its text, with a
-  check for something done or an error mark when `failed = true`. It goes away by itself. It may
-  carry one `NoticeAction` (Undo after a delete, Use after an import) in `inversePrimary`. A
-  snackbar with an action stays 10 seconds, one without stays 4. It sits `ThumbLift` above the navigation bar, or just above a page's bottom controls when
+- The snackbar (`NoticeHost`) is Material's own `Snackbar` with its defaults: `inverseSurface`, 4dp
+  corners, 6dp shadow, text only. It goes away by itself. It may carry one `NoticeAction` (Undo after
+  a delete, Use after an import) in `inversePrimary`. A snackbar with an action stays 10 seconds, one without stays 4. It sits `ThumbLift` above the navigation bar, or just above a page's bottom controls when
   they're wrapped in `SnackbarAnchor` (`PageScaffold`'s `bottom` and the framing page do this), so
   it never covers a button.
 

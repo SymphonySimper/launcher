@@ -122,7 +122,7 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
                         notify(resources.getQuantityString(R.plurals.themes_added, added.size, added.size))
                     }
                 }
-                .onFailure { notify(R.string.not_a_theme, failed = true) }
+                .onFailure { notify(R.string.not_a_theme) }
         }
     }
     BackHandler(menu) { menu = false }
