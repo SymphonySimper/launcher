@@ -111,7 +111,7 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, look: Look, modifie
                         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Ic.image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
-                            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -134,7 +134,7 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, look: Look, modifie
                 val same = if (theme.fallback(slot)?.screen == slot.screen) R.string.same_as_light else R.string.same_as_home
                 Text(
                     stringResource(same),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
