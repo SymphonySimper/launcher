@@ -101,8 +101,8 @@ launcher's wallpaper is set, and the system's colors otherwise.
 - Row and result text: `bodyLarge`. App labels under icons: `bodyMedium` with no letter spacing,
   so names like "HDFC Bank App" fit. Section headers: `labelLarge` in `onSurfaceVariant`.
 - Settings row titles wrap; never cut them to one line, so they stay readable at large font sizes.
-  The collapsed page title is the one exception: one line with an ellipsis, since the full title
-  sits right below it when the page is scrolled to the top.
+  A page title may wrap at full size. Collapsed into the bar it's one line. A title too wide for the
+  bar then shows the bar's own one-line title with an ellipsis.
 - The home clock is the one custom style (84sp, tight letter spacing). Don't add more.
 
 ## Sizes
@@ -325,9 +325,11 @@ Reuse these before building anything new.
   isn't installed.
 
 **Settings (`settings/`)**
-- `PageScaffold`: page background, large collapsing top app bar, back button, optional bottom bar.
-  Its content scrolls in a column. `ListPageScaffold` is the same frame around a `LazyColumn` with
-  12dp sides. Pages never add their own scroll or fades.
+- `PageScaffold` (`PageScaffold.kt`): page background, a one-row top bar with the back button and
+  actions, a large title, an optional bottom bar. Its content scrolls in a column.
+  `ListPageScaffold` is the same frame around a `LazyColumn` with 12dp sides. Every settings page
+  uses one of them, so it gets the title, both bars and the fades for free. Pages never add their
+  own scroll, fades or title.
 - `PageSheet`: every bottom sheet. Page background, a `headlineSmall` title, scrolling content with
   12dp sides, opening fully expanded.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
@@ -574,6 +576,12 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   splash screen with the launcher's icon that Android shows for app launches. Android draws that
   first window from resources, so it keeps the system tint.
 - Settings pages crossfade over the window, which takes the page's color when an accent is chosen.
+- **The page title travels into the bar.** At rest it's `displaySmall` under the bar. Scrolling
+  shrinks it and slides it next to the back button, tied to the scroll offset, not a timer. It
+  lands when its baseline meets the bar title's and stays there. Scrolling back reverses it. It's
+  one text drawn above the bar, moved in `graphicsLayer` only, so it costs no layout. An invisible
+  copy keeps its space in the list. Never crossfade two titles: the system font's optical sizing
+  makes a scaled title and a smaller one differ, so a swap pops.
 - Rows that join or leave a list (Dock, Hidden apps) fade in or out with `animateItem`, and the
   rows around them glide to make room.
 - Reordering a list: other rows glide to their places with `animateItem`. The dragged row follows
