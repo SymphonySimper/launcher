@@ -77,7 +77,6 @@ private val ALLOWED_IN = mapOf(HardcodedColor to "/ui/theme/", Toast to "/Action
 
 private val CALLS = listOf(
     Ban(HardcodedColor, "androidx.compose.ui.graphics", listOf("Color")),
-    Ban(ViewHaptics, "android.view", listOf("performHapticFeedback")),
     Ban(SharpShape, "androidx.compose.foundation.shape", listOf("CutCornerShape", "AbsoluteCutCornerShape")),
     Ban(Toast, "android.widget", listOf("makeText")),
     Ban(ActivityEdgeToEdge, "androidx.activity", listOf("enableEdgeToEdge")),

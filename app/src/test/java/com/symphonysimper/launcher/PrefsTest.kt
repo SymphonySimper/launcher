@@ -22,7 +22,6 @@ class PrefsTest {
             engine = "custom"
             customUrl = "https://example.com/?q=%s"
             portraitOnly = false
-            haptics = true
             layoutScale = 0.85f
             shuffle = Shuffle.Daily
         }
@@ -39,7 +38,6 @@ class PrefsTest {
         assertEquals(from.engine, to.engine)
         assertEquals(from.customUrl, to.customUrl)
         assertEquals(from.portraitOnly, to.portraitOnly)
-        assertEquals(from.haptics, to.haptics)
         assertEquals(from.layoutScale, to.layoutScale)
         assertEquals(from.shuffle, to.shuffle)
         assertEquals(true, to.initialized)

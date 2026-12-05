@@ -228,7 +228,7 @@ covers both with no seam.
   since keys don't carry over to another phone. Apps and contacts share one ranking
   (`bestNameMatches` in `Search.kt`) and one use history (`Prefs.RecentUses`).
 - **Settings are found by name.** From two letters, a query that starts a word or matches the
-  initials of any setting's name ("wallpaper", "haptics") shows one Launcher settings row. It opens
+  initials of any setting's name ("wallpaper", "portrait") shows one Launcher settings row. It opens
   the main settings page, never a single setting. It's the least likely result ("wallpaper" may mean
   new wallpapers), so it sits at the top and Enter never opens it. The settings are few, so one row is clearer than
   a row per setting. The names are in `SettingNames` (`settings/Searchable.kt`), and a new setting
@@ -535,10 +535,9 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   stays there until the menu closes. Send `MenuInteraction.Open` and `Close` to the icon's
   interaction source. Many people turn touch feedback off, so a hold must show on screen as well as
   vibrate.
-- With Haptics on, every hold that opens a menu gives the system's long-press haptic.
-  `combinedClickable` does it for icons. Home's empty-space hold calls `performHapticFeedback(LongPress)`
-  itself. Haptics is off by default. `LauncherTheme` then provides a `LocalHapticFeedback` that does
-  nothing, so always go through `LocalHapticFeedback`, never the `View` (`ViewHaptics`).
+- Every hold that opens a menu gives the system's long-press haptic. `combinedClickable` does it for
+  icons. Home's empty-space hold calls `performHapticFeedback(LongPress)` itself. There's no Haptics
+  setting. Android skips the haptic when Touch feedback is off, so the system setting decides.
 - Holding an app icon never opens the app when the finger lifts. Use `combinedClickable` with an
   `onLongClick`.
 - **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size

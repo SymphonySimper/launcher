@@ -16,7 +16,6 @@ val SettingNames = listOf(
     R.string.hidden_apps,
     R.string.notification_badges,
     R.string.portrait_only,
-    R.string.haptics,
     R.string.search_engine,
     R.string.contacts_in_search,
     R.string.stay_awake_label,

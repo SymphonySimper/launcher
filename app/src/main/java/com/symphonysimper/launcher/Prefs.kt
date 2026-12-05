@@ -83,7 +83,6 @@ class Prefs(val sp: SharedPreferences) {
     var stayAwakeTileAdded by bool("stay_awake_tile_added", false)
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true)
-    var haptics by bool("haptics", false)
     val appUses = RecentUses("app_uses")
     val contactUses = RecentUses("contact_uses")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
@@ -97,7 +96,6 @@ class Prefs(val sp: SharedPreferences) {
         .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
         .put("notificationBadges", badges)
         .put("portraitOnly", portraitOnly)
-        .put("haptics", haptics)
         .put("layoutScale", layoutScale.toBigDecimal())
         .put("shuffle", shuffle.key)
         .put(
@@ -119,7 +117,6 @@ class Prefs(val sp: SharedPreferences) {
         searchOnly -= hidden
         if (json.has("notificationBadges")) badges = json.getBoolean("notificationBadges")
         if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
-        if (json.has("haptics")) haptics = json.getBoolean("haptics")
         json.optDouble("layoutScale").takeIf { it.isFinite() }?.let { layoutScale = it.toFloat().coerceIn(MIN_SCALE, MAX_SCALE) }
         shuffle = Shuffle.entries.firstOrNull { it.key == json.optString("shuffle") } ?: Shuffle.Off
         json.optJSONObject("search")?.let { s ->
@@ -143,7 +140,6 @@ class Prefs(val sp: SharedPreferences) {
         engine = DEFAULT_ENGINE
         customUrl = ""
         portraitOnly = true
-        haptics = false
         shuffle = Shuffle.Off
         layoutScale = DEFAULT_SCALE
     }

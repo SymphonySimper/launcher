@@ -14,11 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Density
 import com.symphonysimper.launcher.LauncherApp
 
@@ -45,10 +42,6 @@ private fun systemTones(context: Context) = Tones(
 
 fun systemScheme(context: Context, dark: Boolean) = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
-private object NoHaptics : HapticFeedback {
-    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
-}
-
 @Composable
 fun LauncherTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -56,8 +49,7 @@ fun LauncherTheme(content: @Composable () -> Unit) {
     val seed = LauncherApp.instance.wallpaper.seed(dark)
     val scheme = if (seed == null) systemScheme(context, dark) else remember(seed, dark) { seedScheme(seed, dark) }
     val tones = if (seed == null) systemTones(context) else remember(seed) { seedTones(seed) }
-    val haptics = if (LauncherApp.instance.prefs.haptics) LocalHapticFeedback.current else NoHaptics
-    CompositionLocalProvider(LocalTones provides tones, LocalHapticFeedback provides haptics) {
+    CompositionLocalProvider(LocalTones provides tones) {
         MaterialExpressiveTheme(
             colorScheme = scheme,
             motionScheme = MotionScheme.expressive(),

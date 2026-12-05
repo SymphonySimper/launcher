@@ -17,11 +17,6 @@ val HardcodedColor = issue<BannedApiDetector>(
     "Use a `MaterialTheme.colorScheme` role or `LocalTones`, not a hard-coded color",
     "DESIGN.md, Color",
 )
-val ViewHaptics = issue<BannedApiDetector>(
-    "ViewHaptics",
-    "Use `LocalHapticFeedback`, which follows the Haptics setting, not the View's haptics",
-    "DESIGN.md, Motion",
-)
 val SharpShape = issue<BannedApiDetector>("SharpShape", "Use a rounded shape", "DESIGN.md, Shapes")
 val TextWeight = issue<BannedApiDetector>("TextWeight", "Take the weight from a type style, never set one", "DESIGN.md, Type")
 val SoftwareBitmap = issue<BannedApiDetector>(

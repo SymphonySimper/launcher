@@ -7,7 +7,6 @@ import com.android.tools.lint.detector.api.CURRENT_API
 class Registry : IssueRegistry() {
     override val issues = listOf(
         HardcodedColor,
-        ViewHaptics,
         SharpShape,
         TextWeight,
         SoftwareBitmap,
