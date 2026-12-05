@@ -20,15 +20,17 @@
 - **Notification dots** on apps that have notifications, with no counts and no red.
 - **Themed icons** in the dock and the drawer, the way Pixel does them. Install
   [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) and apps without a themed icon of
-  their own get one from it. Wallpaper & style shows whether it's installed and links to it.
+  their own get one from it. The theme editor shows whether it's installed and links to it.
 - **Work and private apps.** Work profile apps sit in the drawer with the system's work badge.
   Private space has its own section at the end of the drawer, with a button to lock or unlock it.
 - **Hidden apps**, kept out of the drawer. Each one can still show up in search, or stay out of it too.
 - **Stay awake,** a Quick Settings tile that keeps the screen on until you lock the phone. A
   notification shows while it's on, with a button to turn it off.
-- **Light and dark wallpapers.** Pick one image for light mode and one for dark, and home swaps them
-  when the mode changes. The lock screen can match home or have its own light and dark images.
-- **Back up and restore** everything to one file: settings, wallpapers and colors.
+- **Themes.** A theme is a wallpaper with its colors and icon style. Give it one image for light mode
+  and one for dark, and home swaps them when the mode changes. The lock screen can match home or have
+  its own light and dark images. Keep as many themes as you like, share one as a file, and let
+  Shuffle change theme every hour or day.
+- **Back up and restore** everything to one file: settings and all themes.
 - **No internet access.** The launcher doesn't have the permission, so it can't track you or show ads.
 
 Needs Android 13 or newer.
@@ -52,8 +54,8 @@ Download the APK from the [latest release](https://github.com/SymphonySimper/lau
 install it, then choose Launcher as your home app. Each release installs over the last one.
 
 Google Play and GitHub builds are signed with different keys, so one can't install over the other.
-To switch, use Back up settings in the launcher's settings, uninstall it, install the other build,
-then use Restore settings.
+To switch, use Back up to a file in the launcher's settings, uninstall it, install the other build,
+then use Restore from a file.
 
 To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
