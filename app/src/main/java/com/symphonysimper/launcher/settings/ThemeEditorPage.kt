@@ -95,7 +95,7 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
         theme.name,
         onBack,
         actions = {
-            ConnectedToggles(
+            SlidingToggle(
                 Mode.entries, mode,
                 Modifier.width(Sizes.MinTouch * 2 + 8.dp),
                 height = Sizes.MinTouch,
@@ -135,7 +135,7 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                     modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 24.dp).height(Sizes.Control),
                 ) { ControlButton.Label { Text(stringResource(R.string.set_wallpaper)) } }
             }
-            ConnectedToggles(
+            SlidingToggle(
                 Screen.entries, session.screen,
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
                 onSelect = { session.screen = it },

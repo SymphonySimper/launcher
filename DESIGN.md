@@ -37,7 +37,7 @@ The roles have fixed jobs:
 | `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
-| `surfaceContainerHighest` | Unselected toggles in a connected group (`ConnectedToggles`), so they show on both the page and a row. Also the placeholder behind a picture that's still loading. |
+| `surfaceContainerHighest` | The track of a sliding toggle (`SlidingToggle`), so it shows on both the page and a row. Also the placeholder behind a picture that's still loading. |
 
 **Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
 tonal: `secondaryContainer` with its icon, text and clear button in `onSecondaryContainer`. It sits
@@ -141,9 +141,13 @@ The user describes UI with these names:
 
 - **Split button** ("split thingy"): pieces joined by a 2dp gap, round on the outside and 4dp where
   they meet. The search result rows (contact | WhatsApp | Call) are the reference.
-- **Connected button group** (`ConnectedToggles`): Material's connected `ToggleButton`s, one chosen.
-  The chosen one fills with `secondaryContainer`, the rest with `surfaceContainerHighest`. Used for
-  light | dark and Home | Lock in the theme editor. A whole group
+- **Sliding toggle** (`SlidingToggle`): a pill track in `surfaceContainerHighest` with one option
+  per segment. A `primary` pill inset 4dp sits behind the chosen one and slides to the next on
+  `defaultSpatialSpec`. Its label turns `onPrimary` once the pill is more than halfway under it.
+  There's no ripple: a dark ripple over the moving pill looked like a smudge, and the slide is the
+  feedback.
+  Material's connected buttons left the unchosen options without a fill, so they read as loose text.
+  Used for light | dark and Home | Lock in the theme editor. A whole toggle
   can be the leading part of a split button. Check which pieces form one block before splitting
   things apart.
 
@@ -340,7 +344,7 @@ Reuse these before building anything new.
   Import theme takes a theme zip (or a full backup, whose themes are added and settings ignored). A
   name that's taken gets " 2", " 3" and so on.
 - **Theme editor** (`ThemeEditorPage`) is titled with the theme's name. The title bar ends in a
-  light | dark connected group and a ⋮ menu: Rename (a dialog), Duplicate (opens the copy), Share
+  light | dark sliding toggle and a ⋮ menu: Rename (a dialog), Duplicate (opens the copy), Share
   (the share sheet with `<name>.zip`) and Delete. Delete isn't offered for the theme in use or the
   only theme. It goes back to Themes with an Undo snackbar. Below it is a phone-shaped
   preview of the place being edited, half the page wide, with the clock and, for home, the dock and
@@ -428,6 +432,8 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 
 - The theme uses `MotionScheme.expressive()`. Take springs from `MaterialTheme.motionScheme` (the
   drawer uses `defaultSpatialSpec`) rather than writing timings by hand.
+- **A sliding toggle's pill slides.** It moves to the chosen option on `defaultSpatialSpec`, drawn
+  in `drawBehind` so only the draw phase runs per frame.
 - **Home ↔ drawer is a sheet, not a crossfade.** The drawer is a solid `pageBackground` sheet that
   rises from under the search bar and moves 1:1 with the finger: a drag across the whole screen opens
   it. On release, a fling or passing halfway decides where it springs. Its top corners go from 28dp
