@@ -436,8 +436,8 @@ Reuse these before building anything new.
   The swatch and track read the slider in the draw phase, so dragging doesn't recompose.
 - **Home & drawer size** (`SizePage`) has its own page, opened from Home & drawer on the main page,
   whose row shows the current percent. It applies to both modes, so it stays off the theme editor
-  and its preview uses the mode the phone is in. One card: a preview of the dock apps with their
-  labels, then a stepped slider. A short line on the track marks 100%, the default, in place of a
+  and its preview uses the mode the phone is in. A card holds a preview of the dock apps with their
+  labels. The stepped slider sits below it on the page, its track lined up with the card's edges. A short line on the track marks 100%, the default, in place of a
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
 - Add app searches its list from the bottom bar. Hidden apps doesn't, since it holds only a few
@@ -455,7 +455,9 @@ Reuse these before building anything new.
   apps. A long press selects a row. Then taps add or drop rows, and back or the close button clears
   the selection. A row that has no tap of its own (Hidden apps) selects on a tap too. While
   selecting, the title says "N selected", the back arrow becomes a close button, and the title
-  bar's actions act on the selection only. Select all comes first among them. A chosen row turns
+  bar's actions act on the selection only, and show only then. A page-wide action without a selection
+  is too easy to tap by mistake. Select all comes first among them. A control repeated from the rows,
+  like Hidden apps' visibility toggle, lines up with the rows' controls below it. A chosen row turns
   `secondaryContainer` and its lead becomes a `primary` check in the lead's own shape
   (`SelectedMark`): a squircle for apps, `ThumbShape` for themes. Rows keep their other controls,
   except a leading remove button, which shrinks away while selecting. Build it with `Selection`, `rememberSelection` and `selectableRow`

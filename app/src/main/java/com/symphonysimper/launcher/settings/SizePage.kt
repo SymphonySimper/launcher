@@ -72,21 +72,21 @@ internal fun SizePage(onBack: () -> Unit) {
                         horizontalArrangement = Arrangement.SpaceAround,
                     ) { apps.forEach { PreviewCell(it, LauncherApp.instance.wallpaper.look.themedDock, Modifier.weight(1f, fill = false)) } }
                 }
-                val percent = (state.value * 100).roundToInt()
-                val described = if (percent == DefaultPercent) stringResource(R.string.size_default, percent) else stringResource(R.string.size_percent, percent)
-                Slider(
-                    state,
-                    onValueChange = { state.value = it },
-                    onValueChangeFinished = { prefs.layoutScale = (state.value * ScaleStepsPerUnit).roundToInt() / ScaleStepsPerUnit },
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .semantics {
-                            contentDescription = name
-                            stateDescription = described
-                        },
-                    track = { DefaultMarkedTrack(it) },
-                )
             }
+            val percent = (state.value * 100).roundToInt()
+            val described = if (percent == DefaultPercent) stringResource(R.string.size_default, percent) else stringResource(R.string.size_percent, percent)
+            Slider(
+                state,
+                onValueChange = { state.value = it },
+                onValueChangeFinished = { prefs.layoutScale = (state.value * ScaleStepsPerUnit).roundToInt() / ScaleStepsPerUnit },
+                modifier = Modifier
+                    .padding(top = 16.dp)
+                    .semantics {
+                        contentDescription = name
+                        stateDescription = described
+                    },
+                track = { DefaultMarkedTrack(it) },
+            )
         }
     }
 }

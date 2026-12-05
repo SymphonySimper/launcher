@@ -47,7 +47,7 @@ internal fun HiddenPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Uni
     val selection = rememberSelection(held.mapTo(HashSet()) { it.key })
     val list = rememberLazyListState()
     val arrival = rememberArrival(arrivals, list) { key -> held.indexOfFirst { it.key == key } }
-    val targets = if (selection.active) held.filter { it.key in selection } else held
+    val chosen = held.filter { it.key in selection }
     ListPageScaffold(
         stringResource(R.string.hidden_apps),
         onBack,
@@ -58,11 +58,9 @@ internal fun HiddenPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Uni
         actions = {
             if (selection.active) {
                 InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { prefs.setVisibility(selection.keys, Visibility.Drawer) })
-            }
-            if (targets.isNotEmpty()) {
-                val states = targets.mapTo(HashSet()) { prefs.visibility(it.key) }
-                VisibilityToggle(states.singleOrNull(), Modifier.padding(end = 8.dp)) { visibility ->
-                    prefs.setVisibility(targets.map { it.key }, visibility)
+                val states = chosen.mapTo(HashSet()) { prefs.visibility(it.key) }
+                VisibilityToggle(states.singleOrNull(), Modifier.padding(end = 16.dp)) { visibility ->
+                    prefs.setVisibility(chosen.map { it.key }, visibility)
                 }
             }
         },
