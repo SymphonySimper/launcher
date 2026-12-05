@@ -205,8 +205,7 @@ covers both with no seam.
   can't be opened by accident. The grid and search results end above the fade, so the last row
   is never dimmed.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
-  the drawer (`MainActivity.kt`). It sits 24dp above the gesture bar for thumb reach. Above 3-button
-  navigation or the keyboard the gap is 10dp, since those already lift it (`searchBarBottom()`).
+  the drawer (`MainActivity.kt`). It sits at `bottomGap()`, level with the settings' bottom bars.
 - **Results grow upwards.** Order from the top: Launcher settings, web search, contacts, apps, then a
   link or an answer nearest the thumb. Contacts run best match last, so the best one sits nearest
   the thumb. The best

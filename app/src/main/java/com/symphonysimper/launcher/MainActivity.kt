@@ -60,7 +60,7 @@ import com.symphonysimper.launcher.ui.rememberContacts
 import com.symphonysimper.launcher.ui.rememberShowSettings
 import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
-import com.symphonysimper.launcher.ui.searchBarBottom
+import com.symphonysimper.launcher.ui.bottomGap
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
 import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.isDark
@@ -293,7 +293,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))
-                .padding(start = 16.dp, end = 16.dp, bottom = searchBarBottom())
+                .padding(start = 16.dp, end = 16.dp, bottom = bottomGap())
                 .fillMaxWidth()
                 .focusProperties { canFocus = drawer.open }
                 .pointerInput(Unit) {

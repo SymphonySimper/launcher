@@ -113,7 +113,7 @@ private val FadeAbove = 16.dp
 
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, showSettings: Boolean, drawer: DrawerState) {
-    val solid = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + searchBarBottom() + Sizes.Control / 2
+    val solid = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + bottomGap() + Sizes.Control / 2
     val fadeLength = FadeAbove + Sizes.Control / 2
     val bottom = solid + fadeLength
     val page = MaterialTheme.colorScheme.pageBackground

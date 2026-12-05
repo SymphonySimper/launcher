@@ -223,16 +223,13 @@ fun keyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) >
 private fun navigationButtons(): Boolean = WindowInsets.tappableElement.getBottom(LocalDensity.current) > 0
 
 @Composable
-fun searchBarBottom(): Dp = if (keyboardOpen() || navigationButtons()) SearchBarGap else 24.dp
-
-@Composable
 fun bottomGap(): Dp = if (keyboardOpen() || navigationButtons()) BottomGapLow else ThumbLift
 
 private val BottomGapLow = 12.dp
 private val ThumbLift = 40.dp
 
 @Composable
-fun searchBarSpace(): Dp = SearchBarGap + Sizes.Control + searchBarBottom()
+fun searchBarSpace(): Dp = SearchBarGap + Sizes.Control + bottomGap()
 
 val SearchBarGap = 10.dp
 
