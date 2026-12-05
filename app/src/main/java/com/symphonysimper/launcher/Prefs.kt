@@ -60,7 +60,7 @@ class Prefs(val sp: SharedPreferences) {
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true)
     var haptics by bool("haptics", false)
-    val appUses = RecentUses("launches")
+    val appUses = RecentUses("app_uses")
     val contactUses = RecentUses("contact_uses")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
 
