@@ -39,7 +39,13 @@ class Prefs(val sp: SharedPreferences) {
     var hidden by stringSet("hidden")
     var searchOnly by stringSet("search_only")
     var badges by bool("badges", true)
-    var contacts by bool("contacts", false)
+    private var contactsPref by bool("contacts", false)
+    var contacts: Boolean
+        get() = contactsPref
+        set(on) {
+            contactsPref = on
+            if (!on) contactUses.clear()
+        }
     var contactWhatsApp by bool("contact_whatsapp", true)
     var contactMessage by bool("contact_message", false)
     var contactCall by bool("contact_call", true)
@@ -151,6 +157,10 @@ class Prefs(val sp: SharedPreferences) {
 
         fun record(useKey: String) {
             keys = (listOf(useKey) + keys).take(MAX_RECENT_USES)
+        }
+
+        fun clear() {
+            keys = emptyList()
         }
     }
 

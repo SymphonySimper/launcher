@@ -45,6 +45,16 @@ class PrefsTest {
         assertEquals(true, to.initialized)
     }
 
+    @Test fun turningContactsOffForgetsContactUses() {
+        val prefs = prefs()
+        prefs.contacts = true
+        prefs.contactUses.record("lookup")
+        prefs.appUses.record("a/.A")
+        prefs.contacts = false
+        assertEquals(emptyList<String>(), prefs.contactUses.keys)
+        assertEquals(listOf("a/.A"), prefs.appUses.keys)
+    }
+
     @Test fun hiddenWinsOverSearchOnly() {
         val prefs = prefs()
         prefs.fromJson(JSONObject("""{"version": 2, "hiddenApps": ["a/.A"], "searchOnlyApps": ["a/.A", "b/.B"]}"""))
