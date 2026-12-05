@@ -45,7 +45,7 @@
     <string name="shuffle_daily">Every day</string>
     <string name="shuffle_hourly_short">Hourly</string>
     <string name="shuffle_daily_short">Daily</string>
-    <string name="shuffle_about">Changes theme when the screen turns off.</string>
+    <string name="shuffle_about">Changes theme when the screen turns off. Themes shown lately wait their turn, and archived themes are skipped.</string>
     <string name="more_options">More options</string>
     <string name="rename">Rename</string>
     <string name="duplicate">Duplicate</string>
@@ -55,7 +55,14 @@
     <string name="save">Save</string>
     <string name="use">Use</string>
     <string name="undo">Undo</string>
-    <string name="theme_deleted">Theme deleted</string>
+    <plurals name="themes_deleted">
+        <item quantity="one">%1$d theme deleted</item>
+        <item quantity="other">%1$d themes deleted</item>
+    </plurals>
+    <string name="use_theme">Use theme</string>
+    <string name="archive">Archive</string>
+    <string name="unarchive">Unarchive</string>
+    <string name="archived">Archived</string>
     <string name="theme_added">Theme added</string>
     <plurals name="themes_added">
         <item quantity="one">%1$d theme added</item>
@@ -141,9 +148,12 @@
     <string name="show_in_drawer">Show in drawer</string>
     <string name="search_only">Search only</string>
     <string name="hidden">Hidden</string>
-    <string name="all_in_search">All in search</string>
-    <string name="none_in_search">None in search</string>
-    <string name="some_in_search">%1$d of %2$d in search</string>
+    <string name="select">Select</string>
+    <string name="clear_selection">Clear selection</string>
+    <plurals name="selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
 
     <!-- Search engine -->
     <string name="custom_engine">Custom</string>

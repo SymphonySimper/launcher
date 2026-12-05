@@ -34,6 +34,7 @@ data class Theme(
     val framings: Map<WallpaperSlot, Framing> = emptyMap(),
     val looks: Map<Mode, Look> = emptyMap(),
     val colors: Map<Mode, List<Int>> = emptyMap(),
+    val archived: Boolean = false,
 ) {
     fun owns(slot: WallpaperSlot) = slot in pictures
 
@@ -48,6 +49,8 @@ data class Theme(
     fun picture(slot: WallpaperSlot): Int? = pictures[source(slot)]
 
     val hasPicture get() = pictures.isNotEmpty()
+
+    val inShuffle get() = hasPicture && !archived
 
     val pictureIds get() = WallpaperSlot.entries.mapNotNull { pictures[it] }.distinct()
 
@@ -80,6 +83,7 @@ data class Theme(
         .put("framing", JSONObject().apply { framings.forEach { (slot, f) -> put(slot.key, JSONArray().put(f.x).put(f.y).put(f.zoom)) } })
         .put("looks", looksJson())
         .put("colors", JSONObject().apply { colors.forEach { (mode, list) -> put(mode.key, JSONArray(list.map(::hex))) } })
+        .put("archived", archived)
 
     fun toStoredJson(): JSONObject = toSharedJson()
         .put("id", id)
@@ -112,6 +116,7 @@ data class Theme(
                 colors = Mode.entries.mapNotNull { mode ->
                     colors?.optJSONArray(mode.key)?.let { list -> mode to List(list.length()) { list.optString(it) }.mapNotNull(::parseHex).take(MaxColors) }
                 }.toMap(),
+                archived = json.optBoolean("archived"),
             )
         }
 

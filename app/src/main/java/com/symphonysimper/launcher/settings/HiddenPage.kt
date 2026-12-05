@@ -11,13 +11,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,53 +41,39 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val all = LauncherApp.instance.apps.all
-    AppListPage(stringResource(R.string.hidden_apps), onBack) { query ->
-        val apps = all.filter { prefs.visibility(it.key) != Visibility.Drawer }.matching(query)
-        if (apps.isNotEmpty()) {
-            item(key = AllKey) {
-                AllRow(apps.map { prefs.visibility(it.key) }, Modifier.animateItem().padding(bottom = 8.dp)) { visibility ->
-                    prefs.setVisibility(apps.map { it.key }, visibility)
+    val held by remember(all) { derivedStateOf { all.filter { prefs.visibility(it.key) != Visibility.Drawer } } }
+    val selection = rememberSelection(held.mapTo(HashSet()) { it.key })
+    val search = rememberTextFieldState()
+    val query by remember { derivedStateOf { search.text.toString() } }
+    val apps = held.matching(query)
+    val targets = if (selection.active) held.filter { it.key in selection } else apps
+    AppListPage(
+        stringResource(R.string.hidden_apps),
+        onBack,
+        search,
+        selection,
+        actions = {
+            if (selection.active) {
+                InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { prefs.setVisibility(selection.keys, Visibility.Drawer) })
+            }
+            if (targets.isNotEmpty()) {
+                val states = targets.mapTo(HashSet()) { prefs.visibility(it.key) }
+                VisibilityToggle(states.singleOrNull(), Modifier.padding(end = 8.dp)) { visibility ->
+                    prefs.setVisibility(targets.map { it.key }, visibility)
                 }
             }
-        }
+        },
+        fab = { AddFab(stringResource(R.string.add_app), !selection.active, bottom = 16.dp, onAdd) },
+    ) {
         itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
             HiddenRow(
                 app,
                 prefs.visibility(app.key),
+                selection,
                 ListItemDefaults.segmentedShapes(i, apps.size).shape,
                 modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
             ) { prefs.setVisibility(app.key, it) }
         }
-        item(key = AddKey) { AddAppButton(onAdd) }
-    }
-}
-
-private const val AllKey = "all"
-
-@Composable
-private fun AllRow(visibilities: List<Visibility>, modifier: Modifier, onChange: (Visibility) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val inSearch = visibilities.count { it == Visibility.SearchOnly }
-    val summary = when (inSearch) {
-        visibilities.size -> stringResource(R.string.all_in_search)
-        0 -> stringResource(R.string.none_in_search)
-        else -> stringResource(R.string.some_in_search, inSearch, visibilities.size)
-    }
-    val all = when (inSearch) {
-        visibilities.size -> Visibility.SearchOnly
-        0 -> Visibility.Hidden
-        else -> null
-    }
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(Sizes.ControlLarge)
-            .background(colors.surfaceBright, ListItemDefaults.segmentedShapes(0, 1).shape)
-            .padding(start = 16.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(summary, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        VisibilityToggle(all, onChange)
     }
 }
 
@@ -89,33 +81,37 @@ private fun AllRow(visibilities: List<Visibility>, modifier: Modifier, onChange:
 private fun HiddenRow(
     app: App,
     visibility: Visibility,
+    selection: Selection<String>,
     shape: Shape,
     modifier: Modifier,
     onChange: (Visibility) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val chosen = app.key in selection
     Row(
         modifier
             .fillMaxWidth()
             .height(Sizes.ControlLarge)
-            .background(colors.surfaceBright, shape)
+            .clip(shape)
+            .background(if (chosen) colors.secondaryContainer else colors.surfaceBright)
+            .selectableRow(selection, app.key, stringResource(R.string.select)) { selection.toggle(app.key) }
             .padding(start = 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { onChange(Visibility.Drawer) }, colors.onSurfaceVariant)
-        AppIcon(app, Sizes.RowLead)
+        if (chosen) SelectedMark(CircleShape, Modifier.size(Sizes.RowLead)) else AppIcon(app, Sizes.RowLead)
         Spacer(Modifier.width(16.dp))
         Text(app.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        VisibilityToggle(visibility, onChange)
+        VisibilityToggle(visibility, Modifier, onChange)
     }
 }
 
 @Composable
-private fun VisibilityToggle(selected: Visibility?, onChange: (Visibility) -> Unit) {
+private fun VisibilityToggle(selected: Visibility?, modifier: Modifier, onChange: (Visibility) -> Unit) {
     SlidingToggle(
         HiddenStates,
         selected,
-        Modifier.width(Sizes.MinTouch * HiddenStates.size + 8.dp),
+        modifier.width(Sizes.MinTouch * HiddenStates.size + 8.dp),
         height = Sizes.MinTouch,
         onSelect = onChange,
     ) { option, chosen ->

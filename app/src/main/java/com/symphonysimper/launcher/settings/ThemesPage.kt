@@ -1,5 +1,7 @@
 package com.symphonysimper.launcher.settings
 
+import android.content.Intent
+import android.content.res.Resources
 import android.graphics.ImageDecoder
 import android.graphics.Rect
 import android.util.LruCache
@@ -11,14 +13,12 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,12 +59,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -73,6 +73,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Shuffle
 import com.symphonysimper.launcher.Theme
+import com.symphonysimper.launcher.ThemeLibrary
 import com.symphonysimper.launcher.goHome
 import com.symphonysimper.launcher.readStream
 import com.symphonysimper.launcher.ui.Ic
@@ -90,26 +91,37 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
+internal fun rememberUseTheme(): (Int) -> Unit {
+    val app = LauncherApp.instance
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    return remember(context, activity) {
+        { id ->
+            if (!app.themes.isActive(id) || !app.wallpaper.ours) app.themes.use(id)
+            app.wallpaper.follow()
+            context.goHome()
+            activity?.finishAndRemoveTask()
+        }
+    }
+}
+
+@Composable
 internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) -> Unit) {
     val app = LauncherApp.instance
     val library = app.themes
     val prefs = app.prefs
     val context = LocalContext.current
     val resources = LocalResources.current
-    val activity = LocalActivity.current
     val notify = LocalNotify.current
     val scope = rememberCoroutineScope()
     val themes = library.all
     val activeId = prefs.activeTheme.id
+    val selection = rememberSelection(themes.mapTo(HashSet()) { it.id })
+    val chosen = themes.filter { it.id in selection }
     var menu by rememberSaveable { mutableStateOf(false) }
     var shuffling by rememberSaveable { mutableStateOf(false) }
     val tiles = remember { LruCache<String, ImageBitmap>(TileCacheSize) }
-    fun use(id: Int) {
-        if (id != activeId || !app.wallpaper.ours) library.use(id)
-        app.wallpaper.follow()
-        context.goHome()
-        activity?.finishAndRemoveTask()
-    }
+    val use = rememberUseTheme()
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
@@ -125,70 +137,135 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
                 .onFailure { notify(R.string.not_a_theme, failed = true) }
         }
     }
+    val share = rememberShareThemes()
     BackHandler(menu) { menu = false }
 
     PageScaffold(
         stringResource(R.string.themes),
         onBack,
+        selection = selection,
         actions = {
-            if (themes.count { it.hasPicture } >= 2) ShufflePill(prefs.shuffle) { shuffling = true }
+            if (selection.active) {
+                if (chosen.any { it.hasPicture }) {
+                    InlineIconButton(Ic.share, stringResource(R.string.share), { share(selection.keys) })
+                }
+                val archive = chosen.any { !it.archived }
+                InlineIconButton(
+                    if (archive) Ic.archive else Ic.unarchive,
+                    stringResource(if (archive) R.string.archive else R.string.unarchive),
+                    {
+                        library.setArchived(selection.keys, archive)
+                        selection.clear()
+                    },
+                )
+                if (chosen.all { library.deletable(it.id) }) {
+                    InlineIconButton(Ic.delete, stringResource(R.string.delete), {
+                        library.delete(selection.keys)?.let { deleted -> notify(deleted.message(resources), action = NoticeAction(R.string.undo) { library.undo(deleted) }) }
+                        selection.clear()
+                    })
+                }
+            } else if (themes.count { it.inShuffle } >= 2) {
+                ShufflePill(prefs.shuffle) { shuffling = true }
+            }
         },
     ) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
+            val (archived, current) = themes.partition { it.archived }
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = ListEndRoom),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = FabRoom),
                 verticalArrangement = Arrangement.spacedBy(SplitGap),
             ) {
-                itemsIndexed(themes, key = { _, theme -> theme.id }) { i, theme ->
-                    ThemeRow(
-                        theme,
-                        active = theme.id == activeId,
-                        top = i == 0,
-                        bottom = i == themes.lastIndex,
-                        tiles = tiles,
-                        modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-                        onUse = { if (theme.hasPicture) use(theme.id) else onEdit(theme.id, false) },
-                        onEdit = { onEdit(theme.id, false) },
-                    )
-                }
-            }
-            SnackbarAnchor(Modifier.align(Alignment.BottomEnd)) {
-                FloatingActionButtonMenu(
-                    expanded = menu,
-                    button = {
-                        ToggleFloatingActionButton(checked = menu, onCheckedChange = { menu = it }) {
-                            Icon(
-                                if (menu) Ic.close else Ic.add,
-                                stringResource(if (menu) R.string.close_menu else R.string.add_theme),
-                                Modifier.animateIcon({ checkedProgress }),
+                listOf(current, archived).forEachIndexed { group, list ->
+                    if (group == 1 && list.isNotEmpty()) {
+                        item(key = ArchivedKey) {
+                            Text(
+                                stringResource(R.string.archived),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.animateItem().padding(start = 16.dp, top = 18.dp, bottom = 6.dp),
                             )
                         }
-                    },
-                    modifier = Modifier.padding(bottom = Sizes.ThumbLift - FabMenuOwnPadding),
-                ) {
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                            menu = false
-                            onEdit(library.create().id, true)
+                    }
+                    itemsIndexed(list, key = { _, theme -> theme.id }) { i, theme ->
+                        ThemeRow(
+                            theme,
+                            active = theme.id == activeId,
+                            selection = selection,
+                            shape = splitShape(top = i == 0, bottom = i == list.lastIndex),
+                            tiles = tiles,
+                            modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+                            onOpen = { onEdit(theme.id, false) },
+                        )
+                    }
+                }
+            }
+            FabVisibility(!selection.active, Modifier) {
+                SnackbarAnchor {
+                    FloatingActionButtonMenu(
+                        expanded = menu,
+                        button = {
+                            ToggleFloatingActionButton(checked = menu, onCheckedChange = { menu = it }) {
+                                Icon(
+                                    if (menu) Ic.close else Ic.add,
+                                    stringResource(if (menu) R.string.close_menu else R.string.add_theme),
+                                    Modifier.animateIcon({ checkedProgress }),
+                                )
+                            }
                         },
-                        text = { Text(stringResource(R.string.new_theme)) },
-                        icon = { Icon(Ic.palette, null) },
-                    )
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                            menu = false
-                            import.launch(ThemeFileTypes)
-                        },
-                        text = { Text(stringResource(R.string.import_theme)) },
-                        icon = { Icon(Ic.upload, null) },
-                    )
+                        modifier = Modifier.padding(bottom = Sizes.ThumbLift - FabMenuOwnPadding),
+                    ) {
+                        FloatingActionButtonMenuItem(
+                            onClick = {
+                                menu = false
+                                onEdit(library.create().id, true)
+                            },
+                            text = { Text(stringResource(R.string.new_theme)) },
+                            icon = { Icon(Ic.palette, null) },
+                        )
+                        FloatingActionButtonMenuItem(
+                            onClick = {
+                                menu = false
+                                import.launch(ThemeFileTypes)
+                            },
+                            text = { Text(stringResource(R.string.import_theme)) },
+                            icon = { Icon(Ic.upload, null) },
+                        )
+                    }
                 }
             }
         }
     }
     if (shuffling) ShuffleSheet(prefs.shuffle, onChoose = { prefs.shuffle = it }) { shuffling = false }
 }
+
+internal fun ThemeLibrary.Deleted.message(resources: Resources): String =
+    resources.getQuantityString(R.plurals.themes_deleted, themes.size, themes.size)
+
+@Composable
+internal fun rememberShareThemes(): (Set<Int>) -> Unit {
+    val library = LauncherApp.instance.themes
+    val context = LocalContext.current
+    val notify = LocalNotify.current
+    val scope = rememberCoroutineScope()
+    return remember(context, notify, scope) {
+        { ids ->
+            scope.launch {
+                runCatching { library.shareFile(ids) }
+                    .onSuccess { uri ->
+                        val send = Intent(Intent.ACTION_SEND)
+                            .setType(ThemeFileTypes.first())
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        context.startActivity(Intent.createChooser(send, null))
+                    }
+                    .onFailure { notify(R.string.save_failed, failed = true) }
+            }
+        }
+    }
+}
+
+private const val ArchivedKey = "archived"
 
 @Composable
 private fun ShufflePill(shuffle: Shuffle, onClick: () -> Unit) {
@@ -255,38 +332,28 @@ private val Shuffle.shortLabel get() = when (this) {
 private fun ThemeRow(
     theme: Theme,
     active: Boolean,
-    top: Boolean,
-    bottom: Boolean,
+    selection: Selection<Int>,
+    shape: Shape,
     tiles: LruCache<String, ImageBitmap>,
     modifier: Modifier,
-    onUse: () -> Unit,
-    onEdit: () -> Unit,
+    onOpen: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().height(RowHeight), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
-        Row(
-            Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .clip(splitShape(top, bottom, end = false))
-                .background(colors.surfaceBright)
-                .clickable(onClickLabel = stringResource(if (theme.hasPicture) R.string.use else R.string.edit_theme, theme.name), role = Role.Button, onClick = onUse)
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Thumb(theme, active, tiles)
-            Spacer(Modifier.width(16.dp))
-            Text(theme.name, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Box(
-            Modifier
-                .width(Sizes.Control)
-                .fillMaxHeight()
-                .clip(splitShape(top, bottom, start = false))
-                .background(colors.surfaceBright)
-                .clickable(role = Role.Button, onClick = onEdit),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Ic.chevron, stringResource(R.string.edit_theme, theme.name), tint = colors.onSurfaceVariant) }
+    val chosen = theme.id in selection
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(RowHeight)
+            .clip(shape)
+            .background(if (chosen) colors.secondaryContainer else colors.surfaceBright)
+            .selectableRow(selection, theme.id, stringResource(R.string.edit_theme, theme.name), onOpen)
+            .padding(start = 12.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (chosen) SelectedMark(ThumbShape, Modifier.size(ThumbSize)) else Thumb(theme, active, tiles)
+        Spacer(Modifier.width(16.dp))
+        Text(theme.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(Ic.chevron, null, tint = colors.onSurfaceVariant)
     }
 }
 
@@ -364,6 +431,5 @@ internal val ThemeFileTypes = arrayOf("application/zip", "application/octet-stre
 private val RowHeight = 72.dp
 private val ThumbSize = 48.dp
 private val ThumbShape = RoundedCornerShape(12.dp)
-private val ListEndRoom = 120.dp
 private val FabMenuOwnPadding = 16.dp
 private const val TileCacheSize = 120

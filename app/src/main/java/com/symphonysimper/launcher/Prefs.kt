@@ -20,6 +20,7 @@ const val DEFAULT_SCALE = 1f
 const val MIN_SCALE = 0.75f
 const val MAX_SCALE = 1.1f
 private const val MAX_RECENT_USES = 100
+private const val MAX_RECENT_THEMES = 100
 private const val DEFAULT_ENGINE = "google"
 
 // org.json escapes "/" which makes component names hard to read.
@@ -59,7 +60,17 @@ class Prefs(val sp: SharedPreferences) {
     private var lastId by int("last_id", 0)
     var shuffle by shuffle("shuffle")
     var shuffledAt by long("shuffled_at")
-    var shuffleBag by intList("shuffle_bag")
+    var recentThemes by intList("recent_themes")
+        private set
+
+    fun show(themeId: Int) {
+        activeThemeId = themeId
+        recentThemes = (recentThemes - themeId + themeId).takeLast(MAX_RECENT_THEMES)
+    }
+
+    fun clearRecentThemes() {
+        recentThemes = emptyList()
+    }
     var clockDarkText by bool("clock_dark_text", true)
     var statusBarDarkIcons by bool("status_bar_dark_icons", true)
     var navigationBarDarkIcons by bool("navigation_bar_dark_icons", true)

@@ -1,6 +1,5 @@
 package com.symphonysimper.launcher.settings
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,14 +28,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -56,16 +53,13 @@ import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.LauncherMenu
 import com.symphonysimper.launcher.ui.MenuEntry
 import com.symphonysimper.launcher.ui.theme.Sizes
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFraming: () -> Unit, onDeleted: (ThemeLibrary.Deleted) -> Unit) {
     val app = LauncherApp.instance
     val library = app.themes
     val wallpaper = app.wallpaper
-    val context = LocalContext.current
     val notify = LocalNotify.current
-    val scope = rememberCoroutineScope()
     val theme = session.theme
     val mode = session.mode
     val look = theme.look(mode)
@@ -78,19 +72,8 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
         uri ?: return@rememberLauncherForActivityResult
         session.pickFirst(uri, onReady = openFraming, onFailed = { notify(R.string.image_failed, failed = true) })
     }
-    fun share() {
-        scope.launch {
-            runCatching { library.shareFile(theme.id) }
-                .onSuccess { uri ->
-                    val send = Intent(Intent.ACTION_SEND)
-                        .setType(ThemeFileTypes.first())
-                        .putExtra(Intent.EXTRA_STREAM, uri)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    context.startActivity(Intent.createChooser(send, theme.name))
-                }
-                .onFailure { notify(R.string.save_failed, failed = true) }
-        }
-    }
+    val share = rememberShareThemes()
+    val use = rememberUseTheme()
     PageScaffold(
         theme.name,
         onBack,
@@ -109,11 +92,18 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                 InlineIconButton(Ic.more, stringResource(R.string.more_options), { menu = true })
                 LauncherMenu(menu, arrow = true, onDismiss = { menu = false }) {
                     buildList {
-                        if (!active && library.all.size > 1) {
-                            add(MenuEntry(Ic.delete, stringResource(R.string.delete)) { library.delete(theme.id)?.let(onDeleted) })
+                        if (library.deletable(theme.id)) {
+                            add(MenuEntry(Ic.delete, stringResource(R.string.delete)) { library.delete(setOf(theme.id))?.let(onDeleted) })
                         }
+                        add(
+                            if (theme.archived) {
+                                MenuEntry(Ic.unarchive, stringResource(R.string.unarchive)) { library.setArchived(setOf(theme.id), false) }
+                            } else {
+                                MenuEntry(Ic.archive, stringResource(R.string.archive)) { library.setArchived(setOf(theme.id), true) }
+                            },
+                        )
                         if (theme.hasPicture) {
-                            add(MenuEntry(Ic.share, stringResource(R.string.share)) { share() })
+                            add(MenuEntry(Ic.share, stringResource(R.string.share)) { share(setOf(theme.id)) })
                             add(MenuEntry(Ic.copy, stringResource(R.string.duplicate)) { library.duplicate(theme.id)?.let { session.edit(it.id) } })
                         }
                         add(MenuEntry(Ic.edit, stringResource(R.string.rename)) { renaming = true })
@@ -131,13 +121,13 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
             }
-            if (active && theme.hasPicture && !wallpaper.ours) {
+            if (theme.hasPicture && (!active || !wallpaper.ours)) {
                 Button(
-                    onClick = wallpaper::choose,
+                    onClick = { if (active) wallpaper.choose() else use(theme.id) },
                     shapes = ControlButton.shapes,
                     contentPadding = ControlButton.contentPadding,
                     modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 24.dp).height(Sizes.Control),
-                ) { ControlButton.Label { Text(stringResource(R.string.set_wallpaper)) } }
+                ) { ControlButton.Label { Text(stringResource(if (active) R.string.set_wallpaper else R.string.use_theme)) } }
             }
             SlidingToggle(
                 Screen.entries, session.screen,

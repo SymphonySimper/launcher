@@ -46,17 +46,24 @@ class ThemeLibrary(private val app: LauncherApp) {
         find(id)?.let { save(it.copy(name = trimmed)) }
     }
 
-    class Deleted(val theme: Theme, val index: Int)
+    class Deleted(val themes: List<IndexedValue<Theme>>)
 
     private var undoable: Deleted? = null
 
-    fun delete(id: Int): Deleted? {
-        val index = prefs.themes.indexOfFirst { it.id == id }
-        if (index < 0 || prefs.themes.size < 2 || isActive(id)) return null
-        return Deleted(prefs.themes[index], index).also {
-            prefs.themes -= it.theme
+    fun deletable(id: Int) = !isActive(id) && prefs.themes.size > 1
+
+    fun delete(ids: Set<Int>): Deleted? {
+        val gone = prefs.themes.withIndex().filter { it.value.id in ids && deletable(it.value.id) }
+        if (gone.isEmpty()) return null
+        val goneIds = gone.mapTo(HashSet()) { it.value.id }
+        return Deleted(gone).also {
+            prefs.themes = prefs.themes.filterNot { theme -> theme.id in goneIds }
             undoable = it
         }
+    }
+
+    fun setArchived(ids: Set<Int>, archived: Boolean) {
+        prefs.themes = prefs.themes.map { if (it.id in ids) it.copy(archived = archived) else it }
     }
 
     fun discardEmpty(id: Int) {
@@ -67,36 +74,38 @@ class ThemeLibrary(private val app: LauncherApp) {
         if (undoable != deleted) return
         undoable = null
         val list = prefs.themes.toMutableList()
-        list.add(deleted.index.coerceAtMost(list.size), deleted.theme)
+        deleted.themes.forEach { (index, theme) -> list.add(index.coerceAtMost(list.size), theme) }
         prefs.themes = list
     }
 
     fun use(id: Int) {
         val theme = find(id) ?: return
-        prefs.activeThemeId = id
+        prefs.show(id)
         if (theme.hasPicture) app.wallpaper.choose()
     }
 
     suspend fun clear() {
         undoable = null
         prefs.themes = emptyList()
-        prefs.shuffleBag = emptyList()
+        prefs.clearRecentThemes()
         ensureOne()
         prune()
     }
 
-    suspend fun prune() = app.pictures.keepOnly(prefs.themes + listOfNotNull(undoable?.theme))
+    suspend fun prune() = app.pictures.keepOnly(prefs.themes + undoable?.themes.orEmpty().map { it.value })
 
-    suspend fun shareFile(id: Int): Uri {
-        val theme = requireNotNull(find(id))
+    suspend fun shareFile(ids: Set<Int>): Uri {
+        val themes = prefs.themes.filter { it.id in ids && it.hasPicture }
+        require(themes.isNotEmpty()) { "Nothing to share" }
+        val name = themes.singleOrNull()?.name ?: app.getString(R.string.themes)
         val folder = File(app.cacheDir, "shared")
-        val file = File(folder, "${theme.name.replace(UnsafeInName, "_")}.zip")
+        val file = File(folder, "${name.replace(UnsafeInName, "_")}.zip")
         val out = withContext(Dispatchers.IO) {
             folder.deleteRecursively()
             folder.mkdirs()
             file.outputStream()
         }
-        out.use { zip.write(it, settings = null, listOf(theme)) }
+        out.use { zip.write(it, settings = null, themes.map { theme -> theme.copy(archived = false) }) }
         return FileProvider.getUriForFile(app, "${app.packageName}.files", file)
     }
 
@@ -105,7 +114,7 @@ class ThemeLibrary(private val app: LauncherApp) {
         require(read.isNotEmpty()) { "No themes" }
         val added = read.fold(emptyList<Theme>()) { done, theme ->
             val taken = (prefs.themes + done).map { it.name }
-            done + theme.copy(name = uniqueName(theme.name.ifBlank { app.getString(R.string.imported_theme_name) }, taken))
+            done + theme.copy(archived = false, name = uniqueName(theme.name.ifBlank { app.getString(R.string.imported_theme_name) }, taken))
         }
         prefs.themes += added
         return added
@@ -119,7 +128,7 @@ class ThemeLibrary(private val app: LauncherApp) {
         val settings = requireNotNull(read.settings) { "No settings" }
         prefs.fromJson(settings)
         prefs.themes = read.themes.values.toList()
-        prefs.shuffleBag = emptyList()
+        prefs.clearRecentThemes()
         prefs.activeThemeId = read.themes[settings.optString(ActiveKey)]?.id ?: 0
         ensureOne()
         if (prefs.activeTheme.hasPicture) app.wallpaper.choose()

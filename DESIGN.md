@@ -350,32 +350,38 @@ Reuse these before building anything new.
   with an `onSecondaryContainer` plus, so it reads as part of the icon. Only done gets the theme color.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
-- **Themes** (`ThemesPage`) is the one place for how the launcher looks. It lists every theme as a
-  split row. The main piece is a square collage of the theme's pictures (one to four tiles, each a
-  place with its own picture) and its name. Tapping it uses the theme and goes home. It doesn't stay on the page: on Moto, the system re-theme
-  that follows a wallpaper change can leave recents stuck if a gesture lands while settings is up.
-  A theme without a picture opens its editor instead. The trailing piece is a chevron that opens the editor. The theme
-  in use gets the `primary` check badge on its collage. Rows carry no edit icon. The chevron says a
-  page opens.
-- The title bar holds the Shuffle pill, shown only with at least two themes that have pictures. Off,
-  it's just the shuffle icon. On, it says "Hourly" or "Daily". It opens a sheet: Off, Every hour,
-  Every day, and "Changes theme when the screen turns off."
+- **Themes** (`ThemesPage`) is the one place for how the launcher looks. It lists every theme as one
+  card: a square collage of the theme's pictures (one to four tiles, each a place with its own
+  picture), its name and a chevron. The whole card opens the editor, as every row with a chevron
+  does. There's no split: a chevron never gets a piece of its own. The theme in use gets the
+  `primary` check badge on its collage. Archived themes follow under an "Archived" header.
+- **Using a theme** is the editor's full-width `primary` Use theme button under the preview. It uses
+  the theme and goes home. It doesn't stay in settings: on Moto, the system re-theme that follows a
+  wallpaper change can leave recents stuck if a gesture lands while settings is up.
+- **Archived** themes stay on the phone and can still be used, but Shuffle skips them. Archive and
+  Unarchive are in the selection bar and the editor's ⋮ menu. They keep the theme's place in the
+  list, so unarchiving puts it back where it was.
+- The title bar holds the Shuffle pill, shown only with at least two themes that have pictures and
+  aren't archived. Off, it's just the shuffle icon. On, it says "Hourly" or "Daily". It opens a
+  sheet: Off, Every hour, Every day, and a line on how it picks.
 - New theme and Import theme sit in a `FloatingActionButtonMenu` at the bottom end, lifted by
-  `ThumbLift`. As in Material 3, only the toggle button has a shadow; the items are flat. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
+  `ThumbLift`. As in Material 3, only the toggle button has a shadow; the items are flat. It hides
+  while themes are selected. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
   Import theme takes a theme zip (or a full backup, whose themes are added and settings ignored). A
   name that's taken gets " 2", " 3" and so on.
 - **Theme editor** (`ThemeEditorPage`) is titled with the theme's name. The title bar ends in a
   light | dark sliding toggle and a ⋮ menu: Rename (a dialog), Duplicate (opens the copy), Share
-  (the share sheet with `<name>.zip`) and Delete. Delete isn't offered for the theme in use or the
-  only theme. It goes back to Themes with an Undo snackbar. Below it is a phone-shaped
+  (the share sheet with `<name>.zip`), Archive or Unarchive, and Delete. Delete isn't offered for
+  the theme in use or the only theme. It goes back to Themes with an Undo snackbar. Below it is a phone-shaped
   preview of the place being edited, half the page wide, with the clock and, for home, the dock and
   search bar. It's a scaled copy of the real layout (`MiniScreen`) in that mode's colors, so dark mode
   can be checked from a light phone. On home the clock takes the tone home would bake (`clockTone`).
   With no picture yet the preview is the mode's plain surface with "Choose a picture" in the middle.
   A `primary` badge at its corner (add, then edit) opens the photo picker or framing. The whole
   preview takes the tap too. A place that borrows another's picture says so in a chip ("Same picture
-  as home"). While the theme in use has a picture but another app set the wallpaper, a full-width
-  `primary` Set wallpaper button sits under the preview. Then Home | Lock, then one group: Color (opens the
+  as home"). A theme with a picture that isn't in use has a full-width `primary` Use theme button
+  under the preview. While the theme in use has a picture but another app set the wallpaper, the same
+  button says Set wallpaper and stays on the page. Then Home | Lock, then one group: Color (opens the
   color sheet), Themed dock icons, Themed drawer icons and, while either is on, Lawnicons. Color and
   themed icons are per mode. Nothing on the page applies to both modes, so the light | dark toggle
   covers all of it.
@@ -410,14 +416,29 @@ Reuse these before building anything new.
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
 - `AppListPage`: searchable app list with the search field at the bottom.
-- A page that collects apps (Dock, Hidden apps) lists only the apps it holds, ending in an
-  `AddAppButton`. That opens `AddAppPage`, a picker of the apps it can still take. Each held app
-  has a leading remove button.
+- **Adding goes in a floating button.** A page that collects things (Dock, Hidden apps, Themes) has
+  its add button as a FAB at the bottom end, never as the last item of the list, so it's in reach
+  however long the list is. Dock and Hidden apps use `AddFab` (a plus, "Add app"), lifted by
+  `ThumbLift`, or 16dp above a bottom search field. It hides while the page is full or has a
+  selection. Lists end with `FabRoom` so the last row scrolls clear of it.
+- A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
+  the apps it can still take. Each held app has a leading remove button.
+- **Selecting.** Lists whose items share actions (Hidden apps, Themes) select like Android's own
+  apps. A long press selects a row. Then taps add or drop rows, and back or the close button clears
+  the selection. A row that has no tap of its own (Hidden apps) selects on a tap too. While
+  selecting, the title says "N selected", the back arrow becomes a close button, and the title
+  bar's actions act on the selection only. A chosen row turns `secondaryContainer` and its lead
+  becomes a `primary` check in the lead's own shape (`SelectedMark`). Rows keep their other
+  controls, so nothing shifts. Build it with `Selection`, `rememberSelection` and `selectableRow`
+  (`Selection.kt`), and pass the selection to `PageScaffold`.
+- Themes' selection actions are Share (one zip of all the chosen themes), Archive or Unarchive
+  (Unarchive when every chosen theme is archived) and Delete. Delete shows only when no chosen
+  theme is in use. It deletes them all at once, with one Undo.
 - `HiddenRow`: one segmented list row (`surfaceBright`, 16dp outer corners): the remove button, the
   app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
-  button is `onSurfaceVariant`, like the Dock page's. Above the rows, `AllRow` is a single card with
-  the same toggle for every app shown. Its pill shows only when every app shown has that state. Its text says how many are in search ("2 of 5 in search"), so a mixed list reads
-  at a glance.
+  button is `onSurfaceVariant`, like the Dock page's. The title bar holds the same toggle for every
+  app shown, or for the selected ones while selecting. Its pill shows only when all of them have
+  that state. While selecting, a remove button before it shows them all in the drawer again.
 - A photo preview moves under the finger and zooms with a pinch, up to 4x (`FramedImage`). It zooms
   around the fingers and never past the image's edges. There are no zoom or crop handles. Screen
   readers get the same as actions. Each image keeps its own `Framing` (position and zoom). A new
@@ -540,8 +561,8 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   An "Also delete themes" switch under the rows, off each time the sheet opens, deletes every theme
   and its pictures too, leaving one empty theme. The rows above it update to say so.
   Restore replaces settings and all themes. Permissions and Stay awake stay.
-- A destructive action that can be undone (deleting a theme) happens at once, with Undo on the
-  snackbar.
+- A destructive action that can be undone (deleting themes) happens at once, with Undo on the
+  snackbar. Deleting several gives one snackbar ("3 themes deleted") whose Undo brings them all back.
 
 ## Orientation
 
@@ -588,9 +609,12 @@ least one. Theme and picture ids come from one counter in `Prefs`. Pictures live
 short side. Edits save at once. Pictures no theme uses are pruned when Themes closes, except those of
 a theme that can still be undone.
 
-Shuffle (`Shuffler.kt`) listens for the screen turning off, only while it's on and two themes have
-pictures. When the interval has passed and home's wallpaper is still ours, it moves to the next
-theme from a shuffled bag, so each theme comes up once per round. It holds a 30 second wake lock
+Shuffle (`Shuffler.kt`) listens for the screen turning off, only while it's on and two themes that
+aren't archived have pictures. When the interval has passed and home's wallpaper is still ours, it
+moves to another theme. `Prefs.recentThemes` keeps the order themes were last shown in, by shuffle
+or by hand. Shuffle picks at random from the least recently shown half of the other themes, and a
+theme never shown counts as oldest (`nextTheme`). So a theme just shown waits at least half the
+themes before it can return, while the order stays unpredictable. It holds a 30 second wake lock
 while the wallpaper is set.
 
 The launcher sets the theme in use as an ordinary still wallpaper (`Wallpaper.kt`). It sets the place

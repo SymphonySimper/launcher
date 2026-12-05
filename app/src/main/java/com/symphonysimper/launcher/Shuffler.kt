@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
 import androidx.compose.runtime.snapshotFlow
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +29,7 @@ class Shuffler(private val app: LauncherApp) {
 
     fun start() {
         scope.launch {
-            snapshotFlow { prefs.shuffle != Shuffle.Off && prefs.themes.count { it.hasPicture } >= 2 }
+            snapshotFlow { prefs.shuffle != Shuffle.Off && prefs.themes.count { it.inShuffle } >= 2 }
                 .collect { on ->
                     if (on == listening) return@collect
                     listening = on
@@ -47,7 +48,7 @@ class Shuffler(private val app: LauncherApp) {
         if (!app.wallpaper.isOurs(Screen.Home)) return
         val next = next() ?: return
         prefs.shuffledAt = now
-        prefs.activeThemeId = next
+        prefs.show(next)
         wakeLock.acquire(WakeTimeout.inWholeMilliseconds)
         scope.launch {
             try {
@@ -60,13 +61,15 @@ class Shuffler(private val app: LauncherApp) {
 
     private fun next(): Int? {
         val active = prefs.activeTheme.id
-        val ids = prefs.themes.filter { it.hasPicture && it.id != active }.map { it.id }
-        val bag = prefs.shuffleBag.filter { it in ids }.ifEmpty { ids.shuffled() }
-        prefs.shuffleBag = bag.drop(1)
-        return bag.firstOrNull()
+        return nextTheme(prefs.themes.filter { it.inShuffle && it.id != active }.map { it.id }, prefs.recentThemes)
     }
 
     private companion object {
         val WakeTimeout = 30.seconds
     }
+}
+
+internal fun nextTheme(candidates: List<Int>, recent: List<Int>, random: Random = Random.Default): Int? {
+    val oldestFirst = candidates.shuffled(random).sortedBy { recent.indexOf(it) }
+    return oldestFirst.take((oldestFirst.size + 1) / 2).randomOrNull(random)
 }

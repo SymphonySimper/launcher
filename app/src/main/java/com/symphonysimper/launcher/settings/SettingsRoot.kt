@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.Hyphens
@@ -100,7 +101,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     }
                     Page.ThemeEditor -> ThemeEditorPage(session, back, openFraming = { open(Page.Framing) }) { deleted ->
                         trail = trail.dropLast(1)
-                        notify(R.string.theme_deleted, action = NoticeAction(R.string.undo) { LauncherApp.instance.themes.undo(deleted) })
+                        notify(deleted.message(resources), action = NoticeAction(R.string.undo) { LauncherApp.instance.themes.undo(deleted) })
                     }
                     Page.Framing -> FramingPage(session, back) { framed ->
                         session.framed(framed)
@@ -118,10 +119,14 @@ internal fun PageScaffold(
     title: String,
     onBack: (() -> Unit)?,
     bottom: (@Composable () -> Unit)? = null,
+    selection: Selection<*>? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.pageBackground
+    val selecting = selection?.active == true
+    val heading = if (selecting) pluralStringResource(R.plurals.selected, selection.keys.size, selection.keys.size) else title
+    BackHandler(selecting) { selection?.clear() }
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     ProvideTextStyle(Hyphenated) {
         Column(
@@ -134,13 +139,15 @@ internal fun PageScaffold(
             TwoRowsTopAppBar(
                 title = { expanded ->
                     if (expanded) {
-                        Text(title, Modifier.paddingFromBaseline(bottom = ExpandedTitleGap), style = MaterialTheme.typography.displaySmall)
+                        Text(heading, Modifier.paddingFromBaseline(bottom = ExpandedTitleGap), style = MaterialTheme.typography.displaySmall)
                     } else {
-                        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(heading, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 },
                 navigationIcon = {
-                    if (onBack != null) {
+                    if (selecting) {
+                        InlineIconButton(Ic.close, stringResource(R.string.clear_selection), { selection.clear() })
+                    } else if (onBack != null) {
                         InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
                     }
                 },

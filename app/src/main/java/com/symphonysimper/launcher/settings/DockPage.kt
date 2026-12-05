@@ -6,8 +6,11 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -91,61 +94,62 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val order = drag.order
 
     PageScaffold(stringResource(R.string.dock), onBack) {
-        LazyColumn(
-            state = list,
-            contentPadding = PaddingValues(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-        ) {
-            itemsIndexed(order, key = { _, key -> key }) { i, key ->
-                val app = repo.find(key) ?: return@itemsIndexed
-                val isDragged = drag.dragging == key
-                val lift by animateFloatAsState(if (isDragged) 1f else 0f, label = "lift")
-                SegmentedListItem(
-                    onClick = {},
-                    shapes = ListItemDefaults.segmentedShapes(i, order.size),
-                    colors = if (isDragged) ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else itemColors,
-                    modifier = Modifier
-                        .animateItem(placementSpec = if (isDragged) null else spring(stiffness = Spring.StiffnessMediumLow))
-                        .zIndex(if (isDragged) 1f else 0f)
-                        .graphicsLayer {
-                            translationY = if (isDragged) drag.offset else 0f
-                            scaleX = 1f + 0.03f * lift
-                            scaleY = scaleX
-                            shadowElevation = Elevation.Level4.toPx() * lift
-                            shape = LiftedShape
-                        }
-                        .pointerInput(key) {
-                            detectDragGesturesAfterLongPress(
-                                onDragStart = { drag.start(key) },
-                                onDrag = { change, amount -> change.consume(); drag.move(amount.y) },
-                                onDragEnd = drag::end,
-                                onDragCancel = drag::end,
-                            )
-                        },
-                    leadingContent = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            InlineIconButton(Ic.remove, stringResource(R.string.remove), { drag.remove(key) })
-                            AppIcon(app, Sizes.RowLead)
-                        }
-                    },
-                    trailingContent = {
-                        Icon(
-                            Ic.drag, stringResource(R.string.drag_to_reorder),
-                            Modifier.size(Sizes.MinTouch).wrapContentSize().pointerInput(key) {
-                                detectVerticalDragGestures(
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                state = list,
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = FabRoom),
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
+                itemsIndexed(order, key = { _, key -> key }) { i, key ->
+                    val app = repo.find(key) ?: return@itemsIndexed
+                    val isDragged = drag.dragging == key
+                    val lift by animateFloatAsState(if (isDragged) 1f else 0f, label = "lift")
+                    SegmentedListItem(
+                        onClick = {},
+                        shapes = ListItemDefaults.segmentedShapes(i, order.size),
+                        colors = if (isDragged) ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else itemColors,
+                        modifier = Modifier
+                            .animateItem(placementSpec = if (isDragged) null else spring(stiffness = Spring.StiffnessMediumLow))
+                            .zIndex(if (isDragged) 1f else 0f)
+                            .graphicsLayer {
+                                translationY = if (isDragged) drag.offset else 0f
+                                scaleX = 1f + 0.03f * lift
+                                scaleY = scaleX
+                                shadowElevation = Elevation.Level4.toPx() * lift
+                                shape = LiftedShape
+                            }
+                            .pointerInput(key) {
+                                detectDragGesturesAfterLongPress(
                                     onDragStart = { drag.start(key) },
-                                    onVerticalDrag = { change, dy -> change.consume(); drag.move(dy) },
+                                    onDrag = { change, amount -> change.consume(); drag.move(amount.y) },
                                     onDragEnd = drag::end,
                                     onDragCancel = drag::end,
                                 )
                             },
-                        )
-                    },
-                ) { Text(app.label) }
+                        leadingContent = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                InlineIconButton(Ic.remove, stringResource(R.string.remove), { drag.remove(key) })
+                                AppIcon(app, Sizes.RowLead)
+                            }
+                        },
+                        trailingContent = {
+                            Icon(
+                                Ic.drag, stringResource(R.string.drag_to_reorder),
+                                Modifier.size(Sizes.MinTouch).wrapContentSize().pointerInput(key) {
+                                    detectVerticalDragGestures(
+                                        onDragStart = { drag.start(key) },
+                                        onVerticalDrag = { change, dy -> change.consume(); drag.move(dy) },
+                                        onDragEnd = drag::end,
+                                        onDragCancel = drag::end,
+                                    )
+                                },
+                            )
+                        },
+                    ) { Text(app.label) }
+                }
             }
-            if (order.size < MAX_DOCK) {
-                item(key = AddKey) { AddAppButton(onAdd) }
-            }
+            AddFab(stringResource(R.string.add_app), order.size < MAX_DOCK, bottom = Sizes.ThumbLift, onAdd)
         }
     }
 }
