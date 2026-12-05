@@ -16,7 +16,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,9 +28,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -70,7 +68,6 @@ import com.symphonysimper.launcher.ThemeLibrary
 import com.symphonysimper.launcher.goHome
 import com.symphonysimper.launcher.readStream
 import com.symphonysimper.launcher.ui.Ic
-import com.symphonysimper.launcher.ui.IconLabel
 import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.splitShape
@@ -136,7 +133,7 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
     val list = rememberLazyListState()
 
     ListPageScaffold(
-        stringResource(R.string.themes),
+        stringResource(shelf.label),
         onBack,
         bottom = {
             BottomButton(Ic.upload, stringResource(R.string.import_theme), BottomButtonKind.Other) { import.launch(ThemeFileTypes) }
@@ -169,23 +166,26 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
                         selection.clear()
                     })
                 }
-            } else if (shelf == Shelf.Themes && themes.count { it.inShuffle } >= 2) {
-                ShufflePill(prefs.shuffle) { shuffling = true }
+            } else if (archived.isNotEmpty()) {
+                SlidingToggle(
+                    Shelf.entries, shelf,
+                    Modifier.padding(end = 8.dp).width(Sizes.MinTouch * 2 + 8.dp),
+                    height = Sizes.MinTouch,
+                    onSelect = {
+                        shelf = it
+                        scope.launch { list.scrollToItem(0) }
+                    },
+                ) { option, chosen -> Icon(if (chosen) option.filled else option.icon, stringResource(option.label)) }
             }
         },
         state = list,
         spacing = SplitGap,
     ) {
-        if (archived.isNotEmpty()) {
-            stickyHeader(key = ShelfKey) {
-                SlidingToggle(
-                    Shelf.entries, shelf,
-                    Modifier.animateItem().fillMaxWidth().pinBelowBar(list, ShelfKey, gap = 16.dp),
-                    onSelect = {
-                        shelf = it
-                        scope.launch { list.pinTop(0) }
-                    },
-                ) { option, _ -> Text(stringResource(option.label)) }
+        if (shelf == Shelf.Themes && themes.count { it.inShuffle } >= 2) {
+            item(key = ShuffleKey) {
+                Box(Modifier.animateItem().padding(bottom = 16.dp)) {
+                    NavRow(0, 1, Ic.shuffle, stringResource(R.string.shuffle), stringResource(prefs.shuffle.label)) { shuffling = true }
+                }
             }
         }
         itemsIndexed(shown, key = { _, theme -> theme.id }) { i, theme ->
@@ -229,23 +229,12 @@ internal fun rememberShareThemes(): (Set<Int>) -> Unit {
     }
 }
 
-private enum class Shelf(@StringRes val label: Int) { Themes(R.string.themes), Archived(R.string.archived) }
-
-private const val ShelfKey = "shelf"
-
-@Composable
-private fun ShufflePill(shuffle: Shuffle, onClick: () -> Unit) {
-    if (shuffle == Shuffle.Off) {
-        InlineIconButton(Ic.shuffle, stringResource(R.string.shuffle), onClick)
-        return
-    }
-    FilledTonalButton(
-        onClick = onClick,
-        shapes = ButtonDefaults.shapes(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        modifier = Modifier.height(Sizes.MinTouch).padding(end = 8.dp),
-    ) { IconLabel(Ic.shuffle, stringResource(shuffle.shortLabel)) }
+private enum class Shelf(@StringRes val label: Int, val icon: ImageVector, val filled: ImageVector) {
+    Themes(R.string.themes, Ic.palette, Ic.paletteFilled),
+    Archived(R.string.archived, Ic.archive, Ic.archiveFilled),
 }
+
+private const val ShuffleKey = "shuffle"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -279,12 +268,6 @@ private val Shuffle.label get() = when (this) {
     Shuffle.Off -> R.string.shuffle_off
     Shuffle.Hourly -> R.string.shuffle_hourly
     Shuffle.Daily -> R.string.shuffle_daily
-}
-
-private val Shuffle.shortLabel get() = when (this) {
-    Shuffle.Off -> R.string.shuffle_off
-    Shuffle.Hourly -> R.string.shuffle_hourly_short
-    Shuffle.Daily -> R.string.shuffle_daily_short
 }
 
 @Composable

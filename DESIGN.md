@@ -387,11 +387,11 @@ Reuse these before building anything new.
   card: a square collage of the theme's pictures (one to four tiles, each a place with its own
   picture), its name and a chevron. The whole card opens the editor, as every row with a chevron
   does. There's no split: a chevron never gets a piece of its own. The theme in use gets the
-  `primary` check badge on its collage. Once any theme is archived, a full-width `SlidingToggle`
-  (Themes | Archived) sits above the list and shows one shelf at a time. It's a sticky header that
-  pins under the top bar (`pinBelowBar`), on a solid page backing that fades out below it.
-  Switching shelves while it's pinned starts the new shelf at its top. It hides, and the page goes
-  back to Themes, when the last archived theme leaves.
+  `primary` check badge on its collage. Once any theme is archived, the title bar holds an icon
+  `SlidingToggle` (palette | archive), sized like the editor's light | dark one. It shows one shelf
+  at a time, and the page title names the shelf ("Themes" or "Archived"). The bar never scrolls,
+  so the switch is in reach anywhere in a long list. Switching starts the new shelf at its top. It
+  hides, and the page goes back to Themes, when the last archived theme leaves.
 - **Using a theme** is the editor's Use theme bottom button. It uses
   the theme and goes home. It doesn't stay in settings: on Moto, the system re-theme that follows a
   wallpaper change can leave recents stuck if a gesture lands while settings is up.
@@ -401,9 +401,10 @@ Reuse these before building anything new.
   it's unarchived. Both keep the theme's place in the list,
   so unarchiving puts it back where it was. The selection bar's Archive and Unarchive show a
   snackbar with Undo, since the themes leave the shelf on screen.
-- The title bar holds the Shuffle pill, shown only with at least two themes that have pictures and
-  aren't archived. It hides on the Archived shelf, since Shuffle skips those. Off, it's just the shuffle icon. On, it says "Hourly" or "Daily". It opens a
-  sheet: Off, Every hour, Every day, and a line on how it picks.
+- Shuffle is a `NavRow` at the top of the Themes shelf, its value under the title ("Every day").
+  It shows only with at least two themes that have pictures and aren't archived, and never on the
+  Archived shelf, since Shuffle skips those. It opens a sheet: Off, Every hour, Every day, and a
+  line on how it picks.
 - Import theme (outlined) and New theme (main) share the bottom bar, side by side. The bar
   hides while themes are selected. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
   Import theme takes a theme zip (or a full backup, whose themes are added and settings ignored). A
