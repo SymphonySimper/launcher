@@ -82,6 +82,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 
 @Composable
 internal fun PageScaffold(
@@ -126,6 +128,16 @@ internal fun ListPageScaffold(
             list()
         }
     }
+}
+
+internal suspend fun LazyListState.reveal(item: Int) {
+    val index = item + TitleItems
+    val info = snapshotFlow { layoutInfo }.first { it.totalItemsCount > index }
+    val shown = info.viewportEndOffset - info.afterContentPadding
+    val row = info.visibleItemsInfo.firstOrNull { it.index == index }
+    if (row != null && row.offset >= 0 && row.offset + row.size <= shown) return
+    val size = row?.size ?: info.visibleItemsInfo.last().size
+    animateScrollToItem(index, -(shown - size) / 2)
 }
 
 @Composable
@@ -322,5 +334,6 @@ private val TitleHeight = TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleEx
 private val TitleInset = 16.dp
 private val ListSides = 12.dp
 private const val TitleKey = "page title"
+private const val TitleItems = 1
 private val ListEndGap = 4.dp
 private val Hyphenated = TextStyle(hyphens = Hyphens.Auto)

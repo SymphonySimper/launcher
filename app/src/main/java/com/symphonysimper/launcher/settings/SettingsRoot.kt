@@ -37,6 +37,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     val page = trail.last()
     val open = { next: Page -> trail = trail + next }
     val session = rememberThemeSession()
+    val arrivals = remember { Arrivals() }
     val scope = rememberCoroutineScope()
     val back = {
         if (page == Page.ThemeEditor) session.leave()
@@ -63,9 +64,10 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     Page.AddApp -> AddAppPage(back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
                         prefs.dock = (prefs.dock + it.key).take(MAX_DOCK)
                     }
-                    Page.Hidden -> HiddenPage(back) { open(Page.HideApp) }
+                    Page.Hidden -> HiddenPage(back, arrivals) { open(Page.HideApp) }
                     Page.HideApp -> AddAppPage(back, offer = { prefs.visibility(it.key) == Visibility.Drawer }) {
                         prefs.setVisibility(it.key, Visibility.SearchOnly)
+                        arrivals.land(it.key)
                     }
                     Page.Engine -> EnginePage(back)
                     Page.Contacts -> ContactsPage(resumes, back)

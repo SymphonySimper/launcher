@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -39,11 +40,13 @@ import com.symphonysimper.launcher.ui.SquircleShape
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 @Composable
-internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
+internal fun HiddenPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val all = LauncherApp.instance.apps.all
     val held by remember(all) { derivedStateOf { all.filter { prefs.visibility(it.key) != Visibility.Drawer } } }
     val selection = rememberSelection(held.mapTo(HashSet()) { it.key })
+    val list = rememberLazyListState()
+    val arrival = rememberArrival(arrivals, list) { key -> held.indexOfFirst { it.key == key } }
     val targets = if (selection.active) held.filter { it.key in selection } else held
     ListPageScaffold(
         stringResource(R.string.hidden_apps),
@@ -51,6 +54,7 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
         bottom = { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) },
         bottomShown = !selection.active,
         selection = selection,
+        state = list,
         actions = {
             if (selection.active) {
                 InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { prefs.setVisibility(selection.keys, Visibility.Drawer) })
@@ -69,6 +73,7 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
                 prefs.visibility(app.key),
                 selection,
                 ListItemDefaults.segmentedShapes(i, held.size).shape,
+                arrival,
                 modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
             ) { prefs.setVisibility(app.key, it) }
         }
@@ -81,6 +86,7 @@ private fun HiddenRow(
     visibility: Visibility,
     selection: Selection<String>,
     shape: Shape,
+    arrival: Arrival,
     modifier: Modifier,
     onChange: (Visibility) -> Unit,
 ) {
@@ -92,6 +98,7 @@ private fun HiddenRow(
             .height(Sizes.ControlLarge)
             .clip(shape)
             .background(if (chosen) colors.secondaryContainer else colors.surfaceBright)
+            .arrivalGlow(arrival, app.key, colors.secondaryContainer)
             .selectableRow(selection, app.key, stringResource(R.string.select)) { selection.toggle(app.key) }
             .padding(start = 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

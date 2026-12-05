@@ -586,6 +586,11 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   makes a scaled title and a smaller one differ, so a swap pops.
 - Rows that join or leave a list (Dock, Hidden apps) fade in or out with `animateItem`, and the
   rows around them glide to make room.
+- **An added row shows where it landed.** After Add app returns, the list waits for the keyboard to
+  close. Then it scrolls the new row to the middle, unless it's already in full view. The row glows
+  `secondaryContainer`, holds for 2 seconds and fades back. The add flow calls `Arrivals.land`. The
+  list page uses `rememberArrival` and `arrivalGlow` (`settings/Arrival.kt`). The glow is drawn in
+  `drawBehind`.
 - Reordering a list: other rows glide to their places with `animateItem`. The dragged row follows
   the finger exactly, grows 3% and gains a shadow.
 
