@@ -45,6 +45,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val scope = rememberCoroutineScope()
     val access = rememberAccess(resumes)
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    var resetThemes by rememberSaveable { mutableStateOf(false) }
     var restoring by rememberSaveable { mutableStateOf<Uri?>(null) }
     val version = remember { context.versionName }
     val themes = LauncherApp.instance.themes
@@ -101,7 +102,10 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
             Spacer(Modifier.height(24.dp))
             Group {
-                NavRow(0, 1, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true }
+                NavRow(0, 1, Ic.restore, stringResource(R.string.reset_settings)) {
+                    resetThemes = false
+                    confirmReset = true
+                }
             }
         }
     }
@@ -109,16 +113,21 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         ConfirmSheet(
             stringResource(R.string.reset_settings_title),
             stringResource(R.string.reset_goes_back),
-            stringResource(R.string.reset_goes_back_about),
-            stringResource(R.string.reset_stays_about),
+            stringResource(if (resetThemes) R.string.reset_goes_back_about_themes else R.string.reset_goes_back_about),
+            stringResource(if (resetThemes) R.string.reset_stays_about_themes else R.string.reset_stays_about),
             stringResource(R.string.reset),
             onConfirm = {
                 confirmReset = false
                 LauncherApp.instance.apps.resetSettings()
-                notify(R.string.settings_reset)
+                if (resetThemes) {
+                    scope.launch { themes.clear() }
+                    notify(R.string.settings_and_themes_reset)
+                } else {
+                    notify(R.string.settings_reset)
+                }
             },
             onDismiss = { confirmReset = false },
-        )
+        ) { SwitchRow(0, 1, Ic.palette, stringResource(R.string.also_delete_themes), resetThemes, { resetThemes = it }) }
     }
     restoring?.let { uri ->
         ConfirmSheet(

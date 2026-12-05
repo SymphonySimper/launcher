@@ -43,6 +43,7 @@ internal fun ConfirmSheet(
     confirm: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    option: (@Composable () -> Unit)? = null,
 ) {
     val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
@@ -63,6 +64,10 @@ internal fun ConfirmSheet(
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 InfoRow(0, 2, Ic.restore, changes, changesAbout)
                 InfoRow(1, 2, Ic.check, stringResource(R.string.stays), staysAbout)
+            }
+            if (option != null) {
+                Spacer(Modifier.height(12.dp))
+                option()
             }
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -110,6 +110,9 @@
     <string name="reset_goes_back_about">Dock, hidden apps, size, search and switches</string>
     <string name="stays">Stays as it is</string>
     <string name="reset_stays_about">Themes and permissions</string>
+    <string name="reset_goes_back_about_themes">Dock, hidden apps, size, search, switches and all themes</string>
+    <string name="reset_stays_about_themes">Permissions</string>
+    <string name="also_delete_themes">Also delete themes</string>
     <string name="restore_title">Restore this backup?</string>
     <string name="restore_replaces">Replaced</string>
     <string name="restore_replaces_about">Settings and all themes</string>
@@ -118,6 +121,7 @@
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="settings_reset">Settings reset</string>
+    <string name="settings_and_themes_reset">Settings and themes reset</string>
     <string name="not_a_backup">That isn\'t a launcher backup</string>
 
     <!-- Welcome -->

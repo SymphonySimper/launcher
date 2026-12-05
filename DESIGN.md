@@ -528,6 +528,8 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   has a title, rows for what changes and what stays, then Cancel (outlined) and the action (filled
   `error`) side by side, `Control` high and lifted by `ThumbLift`. Reset settings puts back the dock,
   hidden apps, size, search and switches. Themes, permissions, Stay awake and launch history stay.
+  An "Also delete themes" switch under the rows, off each time the sheet opens, deletes every theme
+  and its pictures too, leaving one empty theme. The rows above it update to say so.
   Restore replaces settings and all themes. Permissions and Stay awake stay.
 - A destructive action that can be undone (deleting a theme) happens at once, with Undo on the
   snackbar.

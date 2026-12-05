@@ -77,6 +77,14 @@ class ThemeLibrary(private val app: LauncherApp) {
         if (theme.hasPicture) app.wallpaper.choose()
     }
 
+    suspend fun clear() {
+        undoable = null
+        prefs.themes = emptyList()
+        prefs.shuffleBag = emptyList()
+        ensureOne()
+        prune()
+    }
+
     suspend fun prune() = app.pictures.keepOnly(prefs.themes + listOfNotNull(undoable?.theme))
 
     suspend fun shareFile(id: Int): Uri {
