@@ -156,7 +156,10 @@ class MainActivity : ComponentActivity() {
                 .onSuccess { writer.println("Saved ${file.path}") }
                 .onFailure { writer.println("Couldn't save the backup: ${it.message}") }
             "restore" -> runCatching { runBlocking { file.inputStream().use { themes.restore(it) } } }
-                .onSuccess { writer.println("Backup restored") }
+                .onSuccess {
+                    LauncherApp.instance.wallpaper.follow()
+                    writer.println("Backup restored")
+                }
                 .onFailure { writer.println("That isn't a launcher backup: ${it.message}") }
             else -> super.dump(prefix, fd, writer, args)
         }

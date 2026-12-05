@@ -314,15 +314,16 @@ Reuse these before building anything new.
   because the "checked" list item tints the whole row.
 - **Themes** (`ThemesPage`) is the one place for how the launcher looks. It lists every theme as a
   split row. The main piece is a square collage of the theme's pictures (one to four tiles, each a
-  place with its own picture) and its name. Tapping it uses the theme and goes home. A theme without a
-  picture opens its editor instead. The trailing piece is a chevron that opens the editor. The theme
+  place with its own picture) and its name. Tapping it uses the theme and goes home. It doesn't stay on the page: on Moto, the system re-theme
+  that follows a wallpaper change can leave recents stuck if a gesture lands while settings is up.
+  A theme without a picture opens its editor instead. The trailing piece is a chevron that opens the editor. The theme
   in use gets the `primary` check badge on its collage. Rows carry no edit icon. The chevron says a
   page opens.
 - The title bar holds the Shuffle pill, shown only with at least two themes that have pictures. Off,
   it's just the shuffle icon. On, it says "Hourly" or "Daily". It opens a sheet: Off, Every hour,
   Every day, and "Changes theme when the screen turns off."
 - New theme and Import theme sit in a `FloatingActionButtonMenu` at the bottom end, lifted by
-  `ThumbLift`. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
+  `ThumbLift`. As in Material 3, only the toggle button has a shadow; the items are flat. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
   Import theme takes a theme zip (or a full backup, whose themes are added and settings ignored). A
   name that's taken gets " 2", " 3" and so on.
 - **Theme editor** (`ThemeEditorPage`) is titled with the theme's name. The title bar ends in a
@@ -548,8 +549,9 @@ The launcher sets the theme in use as an ordinary still wallpaper (`Wallpaper.kt
 for the current mode on each screen, and swaps them when the mode changes. Each screen swaps only
 while its wallpaper is still the one the launcher set. If another app sets a wallpaper, the launcher
 leaves it alone until the user taps Set wallpaper, uses a theme or finishes framing, which claims both
-screens. Other edits reach the wallpaper when the editor closes or the app leaves the screen, so a
-color change doesn't re-bake the picture on every tap. A lock screen with no wallpaper id of its
+screens. Using a theme sets the wallpaper at once, as home opens. Every other change made in settings
+reaches the wallpaper only when settings stops. So a color change doesn't re-bake the picture on every
+tap, and the system re-theme never runs while settings is on screen. A lock screen with no wallpaper id of its
 own shares home's. When both screens show the same picture they're set in one call. Clock and bar
 tones are measured for home only. Photos switch without a fade. The system then takes Material You
 colors from the image itself, which works the same with every maker's theming.

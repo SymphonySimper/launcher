@@ -68,7 +68,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     }
     LifecycleStartEffect(Unit) {
         onStopOrDispose {
-            if (Page.ThemeEditor in trail) LauncherApp.instance.wallpaper.follow()
+            LauncherApp.instance.wallpaper.follow()
             if (Page.Themes in trail) scope.launch { LauncherApp.instance.themes.prune() }
         }
     }

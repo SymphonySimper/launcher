@@ -95,7 +95,6 @@ internal class ThemeSession(private val scope: CoroutineScope) {
     fun leave() {
         if (fresh) library.discardEmpty(id)
         fresh = false
-        app.wallpaper.follow()
         scope.launch { library.prune() }
     }
 

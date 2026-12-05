@@ -106,6 +106,7 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
     val tiles = remember { LruCache<String, ImageBitmap>(TileCacheSize) }
     fun use(id: Int) {
         if (id != activeId || !app.wallpaper.ours) library.use(id)
+        app.wallpaper.follow()
         context.goHome()
         activity?.finish()
     }

@@ -115,15 +115,23 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
 
     private fun lockSharesHome() = manager.getWallpaperId(FLAG_LOCK) < 0
 
+    private var chosen = false
+
     fun follow() {
+        val force = chosen
+        chosen = false
         scope.launch {
-            val _ = runCatching { show(force = false) }
+            if (force) {
+                showChosen()
+            } else {
+                val _ = runCatching { show(force = false) }
+            }
         }
     }
 
     fun choose() {
         ours = true
-        scope.launch { showChosen() }
+        chosen = true
     }
 
     suspend fun chooseNow() {
@@ -134,8 +142,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
     fun claim(screen: Screen) {
         scope.launch {
             if (isOurs(screen)) return@launch
-            withContext(Dispatchers.Main) { ours = true }
-            showChosen()
+            withContext(Dispatchers.Main) { choose() }
         }
     }
 
