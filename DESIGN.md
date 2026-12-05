@@ -495,6 +495,8 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 
 - All icons live in the `Ic` object (`ui/Icons.kt`) as Material Symbols Rounded path data, weight
   400, 24dp. To add one, paste the symbol's path into `symbol()`. Don't add an icon library.
+- `Ic.dock` is our own drawing, because Material's `dock` shows a charging stand. It is the
+  `mobile_2` frame with three app squircles along the bottom, in the `addSquircle` curve.
 - **Outlined by default, filled only for a chosen or on state.** `SlidingToggle` passes `chosen` to
   its content, so the option under the pill shows its `…Filled` icon. The private space padlock fills
   when locked.
