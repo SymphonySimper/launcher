@@ -184,8 +184,12 @@ covers both with no seam.
   equal matches, the app opened most in the last 100 launches comes first (`rankApps` in
   `Search.kt`).
 - **Contacts match names and numbers.** A query of 3 or more digits also finds a contact whose
-  number holds those digits anywhere: start, end, then middle (`matchNumbers` in `Contacts.kt`). The
+  number holds those digits anywhere: start, end, then middle (`ContactIndex` in `Contacts.kt`). The
   row then shows that number under the name in `bodyMedium` `onSurfaceVariant`, and Call dials it.
+- **Contacts rank by match, then by use.** Up to four show. Among equal matches, the contact opened,
+  called, messaged or WhatsApp'd most in the last 100 from the launcher comes first. Starred
+  contacts come next, then the alphabet. Counts are keyed by lookup key and stay off the backup,
+  since keys don't carry over to another phone (`ContactIndex.search` in `Contacts.kt`).
 - **Settings are found by name.** From two letters, a query that starts a word or matches the
   initials of any setting's name ("wallpaper", "haptics") shows one Launcher settings row. It opens
   the main settings page, never a single setting. It's the least likely result ("wallpaper" may mean
