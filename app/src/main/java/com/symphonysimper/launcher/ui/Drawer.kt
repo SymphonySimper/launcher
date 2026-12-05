@@ -155,9 +155,11 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
 
 @Composable
 fun rememberContacts(query: String): List<Contact> {
-    val enabled = LauncherApp.instance.prefs.contacts
+    val prefs = LauncherApp.instance.prefs
+    val enabled = prefs.contacts
     val index = LauncherApp.instance.contacts.index
-    return remember(index, query, enabled) { if (enabled && index != null) index.search(query) else emptyList() }
+    val uses = remember(prefs.contactLaunches) { prefs.contactLaunches.groupingBy { it }.eachCount() }
+    return remember(index, query, enabled, uses) { if (enabled && index != null) index.search(query, uses) else emptyList() }
 }
 
 @Composable

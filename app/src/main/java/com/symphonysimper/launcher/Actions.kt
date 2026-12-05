@@ -50,14 +50,16 @@ fun Context.toast(@StringRes text: Int, vararg args: Any) = Toast.makeText(this,
 fun Context.start(intent: Intent, options: Bundle? = null) = startInTask(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
 
 // In a new task, a Settings screen joins the Settings task already open. Back then shows that task's old screen.
-fun Context.startInTask(intent: Intent, options: Bundle? = null) {
+fun Context.startInTask(intent: Intent, options: Bundle? = null): Boolean {
     try {
         startActivity(intent, options)
+        return true
     } catch (_: ActivityNotFoundException) {
         toast(R.string.no_app)
     } catch (_: SecurityException) {
         toast(R.string.not_allowed)
     }
+    return false
 }
 
 fun Context.startWithPlainSplash(intent: Intent) =
@@ -162,18 +164,22 @@ fun Context.writeStream(uri: Uri): OutputStream = contentResolver.openOutputStre
 
 fun Context.openUrl(url: Uri) = start(Intent(Intent.ACTION_VIEW, url))
 
+private fun Context.startFor(contact: Contact, intent: Intent) {
+    if (start(intent)) LauncherApp.instance.prefs.recordContact(contact.lookupKey)
+}
+
 fun Context.openContact(contact: Contact) =
-    start(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.getLookupUri(contact.id, contact.lookupKey)))
+    startFor(contact, Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.getLookupUri(contact.id, contact.lookupKey)))
 
 fun Context.call(contact: Contact) {
     val number = contact.phone ?: return
     val canCall = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
-    start(Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, "tel:${Uri.encode(number)}".toUri()))
+    startFor(contact, Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, "tel:${Uri.encode(number)}".toUri()))
 }
 
 fun Context.message(contact: Contact) {
     val number = contact.phone ?: return
-    start(Intent(Intent.ACTION_SENDTO, "smsto:${Uri.encode(number)}".toUri()))
+    startFor(contact, Intent(Intent.ACTION_SENDTO, "smsto:${Uri.encode(number)}".toUri()))
 }
 
 fun Context.whatsApp(contact: Contact) {
@@ -181,7 +187,8 @@ fun Context.whatsApp(contact: Contact) {
     // WhatsApp's contact profile intent often brings back the last open chat instead.
     // Its whatsapp://send link shows a loading picker first. smsto opens the chat directly.
     // Clear top replaces an open chat, so chats don't pile up behind Back.
-    start(
+    startFor(
+        contact,
         Intent(Intent.ACTION_SENDTO, "smsto:+$number".toUri())
             .setPackage(WHATSAPP)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),

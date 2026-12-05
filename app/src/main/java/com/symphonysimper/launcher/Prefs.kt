@@ -59,6 +59,7 @@ class Prefs(val sp: SharedPreferences) {
     var portraitOnly by bool("portrait_only", true)
     var haptics by bool("haptics", false)
     var launches by stringList("launches")
+    var contactLaunches by stringList("contact_launches")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
 
     init {
@@ -138,6 +139,10 @@ class Prefs(val sp: SharedPreferences) {
 
     fun recordLaunch(key: String) {
         launches = (listOf(key) + launches).take(MAX_LAUNCHES)
+    }
+
+    fun recordContact(lookupKey: String) {
+        contactLaunches = (listOf(lookupKey) + contactLaunches).take(MAX_LAUNCHES)
     }
 
     inner class ScreenWallpaper(key: String) {

@@ -49,6 +49,7 @@ data class ContactEntry(
     val name: String,
     val numbers: List<PhoneNumber>,
     val whatsAppNumber: String?,
+    val starred: Boolean,
 ) {
     val searchName = SearchName(name)
     val phone get() = (numbers.firstOrNull { it.primary } ?: numbers.firstOrNull())?.shown
@@ -58,7 +59,24 @@ data class ContactEntry(
 
 private enum class NumberHit { Start, End, Inside }
 
-private val ByRank = compareBy<Pair<ContactEntry, Hit>> { it.second.match }.thenBy { it.second.at }.thenBy { it.first.name }
+private class RankedContact(val entry: ContactEntry, val match: Int, val at: Int, val uses: Int, val number: String? = null)
+
+private val ByRank = Comparator<RankedContact> { a, b ->
+    when {
+        a.match != b.match -> a.match.compareTo(b.match)
+        a.uses != b.uses -> b.uses.compareTo(a.uses)
+        a.entry.starred != b.entry.starred -> b.entry.starred.compareTo(a.entry.starred)
+        a.at != b.at -> a.at.compareTo(b.at)
+        else -> a.entry.name.compareTo(b.entry.name)
+    }
+}
+
+private fun ArrayList<RankedContact>.offer(ranked: RankedContact, limit: Int) {
+    if (size == limit && ByRank.compare(ranked, last()) >= 0) return
+    val at = binarySearch(ranked, ByRank).let { if (it < 0) -it - 1 else it }
+    add(at, ranked)
+    if (size > limit) removeAt(limit)
+}
 
 class ContactIndex(val entries: Map<Long, ContactEntry>) {
     private val list = entries.values.toList()
@@ -88,15 +106,21 @@ class ContactIndex(val entries: Map<Long, ContactEntry>) {
         shown = shownList.toTypedArray()
     }
 
-    fun search(query: String): List<Contact> {
+    fun search(query: String, uses: Map<String, Int>): List<Contact> {
         val found = LinkedHashMap<Long, Contact>()
-        for (entry in byName(searchQuery(query))) found[entry.id] = entry.toContact(null)
+        for (entry in byName(searchQuery(query), uses)) found[entry.id] = entry.toContact(null)
         val trimmed = query.trim()
         val queryDigits = trimmed.filter(Char::isDigit)
         if (trimmed.matches(NUMBER_QUERY) && queryDigits.length >= MIN_NUMBER_DIGITS) {
-            for ((entry, number) in byNumber(queryDigits)) {
-                if (entry.id in found || found.size < MAX_CONTACTS) found[entry.id] = entry.toContact(number)
+            val room = MAX_CONTACTS - found.size
+            val best = ArrayList<RankedContact>(room + 1)
+            for ((owner, hit) in byNumber(queryDigits)) {
+                val entry = list[owner]
+                val number = shown[hit.second]
+                if (entry.id in found) found[entry.id] = entry.toContact(number)
+                else if (room > 0) best.offer(RankedContact(entry, hit.first.ordinal, 0, uses[entry.lookupKey] ?: 0, number), room)
             }
+            for (ranked in best) found[ranked.entry.id] = ranked.entry.toContact(ranked.number)
         }
         return found.values.toList()
     }
@@ -107,21 +131,18 @@ class ContactIndex(val entries: Map<Long, ContactEntry>) {
             edits.forEach { put(it.id, it) }
         })
 
-    private fun byName(query: String): List<ContactEntry> {
+    private fun byName(query: String, uses: Map<String, Int>): List<ContactEntry> {
         if (query.isEmpty()) return emptyList()
-        val best = ArrayList<Pair<ContactEntry, Hit>>(MAX_CONTACTS + 1)
+        val best = ArrayList<RankedContact>(MAX_CONTACTS + 1)
         for (entry in list) {
-            val ranked = entry to (entry.searchName.match(query) ?: continue)
-            val at = best.binarySearch(ranked, ByRank).let { if (it < 0) -it - 1 else it }
-            if (at >= MAX_CONTACTS) continue
-            best.add(at, ranked)
-            if (best.size > MAX_CONTACTS) best.removeAt(MAX_CONTACTS)
+            val hit = entry.searchName.match(query) ?: continue
+            best.offer(RankedContact(entry, hit.match.ordinal, hit.at, uses[entry.lookupKey] ?: 0), MAX_CONTACTS)
         }
-        return best.map { it.first }
+        return best.map { it.entry }
     }
 
-    private fun byNumber(query: String): List<Pair<ContactEntry, String>> {
-        val best = LinkedHashMap<Int, Pair<NumberHit, Int>>()
+    private fun byNumber(query: String): Map<Int, Pair<NumberHit, Int>> {
+        val best = HashMap<Int, Pair<NumberHit, Int>>()
         var at = digits.indexOf(query)
         while (at >= 0) {
             val form = starts.binarySearch(at).let { if (it < 0) -it - 2 else it }
@@ -135,7 +156,7 @@ class ContactIndex(val entries: Map<Long, ContactEntry>) {
             if (old == null || hit < old.first) best[owners[form]] = hit to form
             at = digits.indexOf(query, at + 1)
         }
-        return best.entries.sortedBy { it.value.first }.map { list[it.key] to shown[it.value.second] }
+        return best
     }
 }
 
@@ -193,15 +214,15 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
 
     private fun read(ids: Set<Long>?): List<ContactEntry> {
         val only = ids?.joinToString(",", "(", ")")
-        val names = LinkedHashMap<Long, Pair<String, String>>()
+        val names = LinkedHashMap<Long, Triple<String, String, Boolean>>()
         context.contentResolver.query(
             Contacts.CONTENT_URI,
-            arrayOf(Contacts._ID, Contacts.LOOKUP_KEY, Contacts.DISPLAY_NAME_PRIMARY),
+            arrayOf(Contacts._ID, Contacts.LOOKUP_KEY, Contacts.DISPLAY_NAME_PRIMARY, Contacts.STARRED),
             only?.let { "${Contacts._ID} IN $it" },
             null, null,
         )?.use { c ->
             while (c.moveToNext()) {
-                names[c.getLong(0)] = (c.getString(1) ?: continue) to (c.getString(2) ?: continue)
+                names[c.getLong(0)] = Triple(c.getString(1) ?: continue, c.getString(2) ?: continue, c.getInt(3) != 0)
             }
         }
         val numbers = HashMap<Long, MutableList<PhoneNumber>>()
@@ -223,6 +244,6 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
                 }
             }
         }
-        return names.map { (id, name) -> ContactEntry(id, name.first, name.second, numbers[id].orEmpty(), whatsApp[id]) }
+        return names.map { (id, name) -> ContactEntry(id, name.first, name.second, numbers[id].orEmpty(), whatsApp[id], name.third) }
     }
 }

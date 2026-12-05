@@ -99,6 +99,13 @@ class PrefsTest {
         prefs.recordLaunch("b/.B")
         assertEquals(listOf("b/.B", "a/.A"), prefs.launches)
     }
+
+    @Test fun contactLaunchesKeepTheNewestFirst() {
+        val prefs = prefs()
+        prefs.recordContact("a")
+        prefs.recordContact("b")
+        assertEquals(listOf("b", "a"), prefs.contactLaunches)
+    }
 }
 
 private class FakePreferences : SharedPreferences {
