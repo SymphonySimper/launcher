@@ -204,6 +204,11 @@ covers both with no seam.
   content never shows below the bar or between the navigation buttons. In the drawer it stays at
   the screen bottom while the sheet moves. The solid part takes taps, so content scrolled under it
   can't be opened by accident. Lists end above the fade, so the last row is never dimmed.
+- **Settings keylines.** Cards and bottom bars sit 12dp from the screen edges, and the page title
+  16dp. A row's lead starts 16dp inside its card, on the same line as section headers (28dp). Its
+  trailing control ends 16dp inside the card. A control that fills most of the row's height, like
+  `SlidingToggle`, ends 8dp in, the same as its inset above and below. A title bar action that
+  repeats a row control sits right above it.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). It sits at `bottomGap()`, level with the settings' bottom bars.
 - **Results grow upwards.** Order from the top: Launcher settings, web search, contacts, apps, then a
@@ -467,9 +472,8 @@ Reuse these before building anything new.
   theme is in use. It deletes them all at once, with one Undo.
 - `HiddenRow`: one segmented list row (`surfaceBright`, 16dp outer corners): the remove button, the
   app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
-  button is `onSurfaceVariant`, like the Dock page's. The title bar holds the same toggle for every
-  app, or for the selected ones while selecting. Its pill shows only when all of them have
-  that state. While selecting, a remove button before it shows them all in the drawer again.
+  button is `onSurfaceVariant`, like the Dock page's. While selecting, the title bar holds the same toggle
+  for the selected apps. Its pill shows only when all of them have that state. While selecting, a remove button before it shows them all in the drawer again.
 - A photo preview moves under the finger and zooms with a pinch, up to 4x (`FramedImage`). It zooms
   around the fingers and never past the image's edges. There are no zoom or crop handles. Screen
   readers get the same as actions. Each image keeps its own `Framing` (position and zoom). A new

@@ -291,7 +291,7 @@ private fun ThemeRow(
             .clip(shape)
             .background(if (chosen) colors.secondaryContainer else colors.surfaceBright)
             .selectableRow(selection, theme.id, stringResource(R.string.edit_theme, theme.name), onOpen)
-            .padding(start = 12.dp, end = 16.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (chosen) SelectedMark(ThumbShape, Modifier.size(ThumbSize)) else Thumb(theme, active, tiles)
