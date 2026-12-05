@@ -20,15 +20,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import com.symphonysimper.launcher.GITHUB_URL
 import com.symphonysimper.launcher.LAWNICONS_URL
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.launch
-import com.symphonysimper.launcher.PLAY_URL
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.openUrl
-import com.symphonysimper.launcher.reportBug
 import com.symphonysimper.launcher.versionName
 import com.symphonysimper.launcher.ui.Ic
 import kotlinx.coroutines.launch
@@ -92,22 +88,17 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             Group(stringResource(R.string.quick_settings)) {
                 StayAwakeTileRow(0, 1)
             }
-            Group(stringResource(R.string.backup)) {
-                NavRow(0, 2, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.zip") }
-                NavRow(1, 2, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(ThemeFileTypes) }
-            }
-            Group(stringResource(R.string.about)) {
-                NavRow(0, 4, Ic.info, stringResource(R.string.version), version, trailing = Ic.copy) { context.copy(version) }
-                NavRow(1, 4, Ic.googlePlay, stringResource(R.string.google_play), trailing = Ic.openInNew) { context.openUrl(PLAY_URL.toUri()) }
-                NavRow(2, 4, Ic.github, stringResource(R.string.github), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) }
-                NavRow(3, 4, Ic.bug, stringResource(R.string.report_bug), trailing = Ic.openInNew) { context.reportBug() }
-            }
-            Spacer(Modifier.height(24.dp))
-            Group {
-                NavRow(0, 1, Ic.restore, stringResource(R.string.reset_settings)) {
+            Group(stringResource(R.string.backup_reset)) {
+                NavRow(0, 3, Ic.download, stringResource(R.string.back_up_settings)) { export.launch("launcher-backup.zip") }
+                NavRow(1, 3, Ic.upload, stringResource(R.string.restore_settings)) { import.launch(ThemeFileTypes) }
+                NavRow(2, 3, Ic.restore, stringResource(R.string.reset_settings)) {
                     resetThemes = false
                     confirmReset = true
                 }
+            }
+            Spacer(Modifier.height(24.dp))
+            Group {
+                NavRow(0, 1, Ic.info, stringResource(R.string.about), version) { open(Page.About) }
             }
         }
     }

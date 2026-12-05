@@ -99,7 +99,7 @@
     <string name="search">Search</string>
     <string name="search_engine">Search engine</string>
     <string name="contacts">Contacts</string>
-    <string name="backup">Backup</string>
+    <string name="backup_reset">Backup &amp; reset</string>
     <string name="back_up_settings">Back up to a file</string>
     <string name="restore_settings">Restore from a file</string>
     <string name="about">About</string>

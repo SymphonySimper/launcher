@@ -328,8 +328,9 @@ Reuse these before building anything new.
 - The Backup group has two rows: Back up to a file and Restore from a file. There's no Google
   account backup or device transfer (`res/xml/no_backup.xml`). A backup happens only when the user saves one, so it's
   always clear when and what.
-- The main page ends with an About group (Version, Google Play, GitHub with the GitHub mark, Report a bug), then Reset
-  settings on its own.
+- Reset settings ends the **Backup & reset** group, after Back up and Restore. The main page ends
+  with About on its own, set apart by 24dp, with the version as its description. It opens `AboutPage`: Version (copies it), Google Play, GitHub
+  with the GitHub mark, and Report a bug.
 - A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
   awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
   at the end, like Android's own rows that open a dialog, and the whole row adds it. Once it's
@@ -454,9 +455,9 @@ Reuse these before building anything new.
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page leads with Themes and Lawnicons, then groups by what a setting changes: **Home & drawer**
   (dock, hidden apps, size, badges, orientation), **Search**, **Quick Settings**
-  (the Stay awake tile), **Backup**. A
+  (the Stay awake tile), **Backup & reset**. A
   one-off action that fits no group stands alone without a header: Set as default launcher at the
-  top (only while it isn't), Reset settings and Report a bug at the bottom. No catch-all "More" or "General" group, and
+  top (only while it isn't), About at the bottom. No catch-all "More" or "General" group, and
   no two rows with the same title.
 
 **Feedback.** In settings, messages go through `LocalNotify` (a snackbar), not a toast. Toasts are

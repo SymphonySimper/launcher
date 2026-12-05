@@ -20,7 +20,7 @@ val SettingNames = listOf(
     R.string.search_engine,
     R.string.contacts_in_search,
     R.string.stay_awake_label,
-    R.string.backup,
+    R.string.backup_reset,
     R.string.back_up_settings,
     R.string.restore_settings,
     R.string.reset_settings,
