@@ -442,8 +442,13 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 
 ## Icons
 
-- All icons live in the `Ic` object (`ui/Icons.kt`) as Material Symbols path data, filled style,
-  24dp. To add one, paste the symbol's path there. Don't add an icon library.
+- All icons live in the `Ic` object (`ui/Icons.kt`) as Material Symbols Rounded path data, weight
+  400, 24dp. To add one, paste the symbol's path into `symbol()`. Don't add an icon library.
+- **Outlined by default, filled only for a chosen or on state.** `SlidingToggle` passes `chosen` to
+  its content, so the option under the pill shows its `…Filled` icon. The private space padlock fills
+  when locked. Brand marks (GitHub, Lawnicons) keep their own shapes.
+- If a symbol's outlined style is still solid, pick an outlined sibling: `language` for the globe,
+  `chat_bubble` for the WhatsApp bubble.
 - Icon-only buttons need a content description. Decorative icons next to text get `null`.
 
 ## Motion

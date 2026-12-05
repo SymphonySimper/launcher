@@ -100,7 +100,11 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                 Modifier.width(Sizes.MinTouch * 2 + 8.dp),
                 height = Sizes.MinTouch,
                 onSelect = { session.mode = it },
-            ) { Icon(if (it == Mode.Light) Ic.sun else Ic.moon, stringResource(if (it == Mode.Light) R.string.light else R.string.dark)) }
+            ) { option, chosen ->
+                val light = option == Mode.Light
+                val icon = if (light) { if (chosen) Ic.sunFilled else Ic.sun } else if (chosen) Ic.moonFilled else Ic.moon
+                Icon(icon, stringResource(if (light) R.string.light else R.string.dark))
+            }
             Box {
                 InlineIconButton(Ic.more, stringResource(R.string.more_options), { menu = true })
                 LauncherMenu(menu, arrow = true, onDismiss = { menu = false }) {
@@ -139,7 +143,7 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                 Screen.entries, session.screen,
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
                 onSelect = { session.screen = it },
-            ) { Text(stringResource(if (it == Screen.Home) R.string.target_home else R.string.target_lock)) }
+            ) { option, _ -> Text(stringResource(if (option == Screen.Home) R.string.target_home else R.string.target_lock)) }
             Group {
                 val themed = look.themedDock || look.themedDrawer
                 val rows = if (themed) 4 else 3

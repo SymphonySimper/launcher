@@ -118,9 +118,9 @@ private fun VisibilityToggle(selected: Visibility?, onChange: (Visibility) -> Un
         Modifier.width(Sizes.MinTouch * HiddenStates.size + 8.dp),
         height = Sizes.MinTouch,
         onSelect = onChange,
-    ) {
-        val search = it == Visibility.SearchOnly
-        Icon(if (search) Ic.search else Ic.hide, stringResource(if (search) R.string.search_only else R.string.hidden), Modifier.size(Sizes.Icon))
+    ) { option, chosen ->
+        val search = option == Visibility.SearchOnly
+        Icon(if (search) Ic.search else if (chosen) Ic.hideFilled else Ic.hide, stringResource(if (search) R.string.search_only else R.string.hidden), Modifier.size(Sizes.Icon))
     }
 }
 

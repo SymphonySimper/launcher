@@ -40,7 +40,7 @@ internal fun <T> SlidingToggle(
     modifier: Modifier = Modifier,
     height: Dp = Sizes.Control,
     onSelect: (T) -> Unit,
-    content: @Composable (T) -> Unit,
+    content: @Composable (option: T, chosen: Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
@@ -81,7 +81,7 @@ internal fun <T> SlidingToggle(
             ) {
                 val covered = index >= 0 && near
                 CompositionLocalProvider(LocalContentColor provides if (covered) colors.onPrimary else colors.onSurfaceVariant) {
-                    ProvideTextStyle(MaterialTheme.typography.labelLarge) { content(option) }
+                    ProvideTextStyle(MaterialTheme.typography.labelLarge) { content(option, covered) }
                 }
             }
         }

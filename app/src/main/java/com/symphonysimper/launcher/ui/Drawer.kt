@@ -200,7 +200,7 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
         modifier.padding(top = 12.dp).fillMaxWidth().height(Sizes.ControlLarge),
         highlight = false,
     ) {
-        Icon(if (space.locked) Ic.lock else Ic.lockOpen, null, tint = colors.onSurface)
+        Icon(if (space.locked) Ic.lockFilled else Ic.lockOpen, null, tint = colors.onSurface)
         Text(stringResource(R.string.private_space), Modifier.weight(1f), colors.onSurface, style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(if (space.locked) R.string.unlock else R.string.lock), color = colors.primary, style = MaterialTheme.typography.labelLarge)
     }
