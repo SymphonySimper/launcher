@@ -313,10 +313,10 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
-- A row about a brand leads with that app's own glyph, not a generic one: its monochrome layer in
-  the same round `Lead` as every other row (`Lead(pkg, fallback)` in `Rows.kt`). Google Play and
-  WhatsApp do this. An app without a monochrome layer gets the fallback glyph. A row about an
-  action, like Message or Call, leads with our outlined symbol.
+- A row about a brand leads with an outlined mark of that brand in the round `Lead`. WhatsApp uses
+  its app's monochrome layer (`Lead(pkg, fallback)` in `Rows.kt`), since that's already a line
+  drawing. An app without a monochrome layer gets the fallback glyph. A row about an action, like
+  Message or Call, leads with our outlined symbol.
 - Settings that only matter inside one feature get their own page behind a `NavRow`, with the
   feature's switch first.
 - A row gets a description only when its title alone doesn't say what it does or why, like Stay
@@ -448,7 +448,9 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   400, 24dp. To add one, paste the symbol's path into `symbol()`. Don't add an icon library.
 - **Outlined by default, filled only for a chosen or on state.** `SlidingToggle` passes `chosen` to
   its content, so the option under the pill shows its `…Filled` icon. The private space padlock fills
-  when locked. Brand marks (GitHub, Lawnicons) keep their own shapes.
+  when locked.
+- Brand marks are outlined too. GitHub and Google Play are Tabler Icons outlines, drawn with
+  `line()` at a 2dp stroke. The Lawnicons logo is stroked without a fill.
 - If a symbol's outlined style is still solid, pick an outlined sibling: `language` for the globe,
   `chat_bubble` for the WhatsApp bubble.
 - Icon-only buttons need a content description. Decorative icons next to text get `null`.

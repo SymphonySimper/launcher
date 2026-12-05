@@ -68,6 +68,7 @@ This launcher borrows ideas from these open-source apps:
 - [Coffee](https://github.com/mueller-ma/Coffee): the Stay awake tile and its notification
 - [Doodle](https://github.com/patzly/doodle-android): the light and dark live wallpaper
 - [Lawnicons](https://github.com/LawnchairLauncher/lawnicons): themed icons for apps that have none, and its logo in settings
+- [Tabler Icons](https://github.com/tabler/tabler-icons): the outlined GitHub and Google Play marks
 
 ## License
 
