@@ -16,7 +16,6 @@ import com.symphonysimper.launcher.ui.Ic
 @Composable
 internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
-    val apps = LauncherApp.instance.apps
     val access = rememberAccess(resumes)
     PageScaffold(stringResource(R.string.contacts), onBack) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -28,8 +27,8 @@ internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
             if (access.contactsOn) {
                 Group(stringResource(R.string.contact_buttons)) {
                     SwitchRow(0, 3, { Lead(WHATSAPP, Ic.chat) }, "WhatsApp", prefs.contactWhatsApp, { prefs.contactWhatsApp = it })
-                    SwitchRow(1, 3, { Lead(apps.messaging, Ic.sms) }, stringResource(R.string.message), prefs.contactMessage, { prefs.contactMessage = it })
-                    SwitchRow(2, 3, { Lead(apps.dialer, Ic.phone) }, stringResource(R.string.call), prefs.contactCall, { prefs.contactCall = it })
+                    SwitchRow(1, 3, Ic.sms, stringResource(R.string.message), prefs.contactMessage, { prefs.contactMessage = it })
+                    SwitchRow(2, 3, Ic.phone, stringResource(R.string.call), prefs.contactCall, { prefs.contactCall = it })
                 }
             }
         }

@@ -241,9 +241,10 @@ covers both with no seam.
   Message | Call, in that order, and pieces that are off or missing just drop out. WhatsApp and
   Call are on by default, and Message is off. Message opens the default SMS app. All of it
   lives on the Contacts settings page.
-- **Contact buttons are app glyphs**: each app's monochrome layer in `onSurface`, with no tile
-  (`AppGlyph` in `Common.kt`). An app without one gets our fallback glyph. Settings rows about those
-  apps use the same glyphs, so a button looks the same in both places.
+- **Contact buttons are glyphs in `onSurface`, with no tile.** WhatsApp is a brand, so it shows
+  WhatsApp's own monochrome layer (`AppGlyph` in `Common.kt`). Message and Call are actions, so they
+  use our outlined `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them.
+  The Contacts settings rows use the same glyphs, so a button looks the same in both places.
 - **Floating controls** (framing a picture): top row under the status bar, bottom row lifted by
   `ThumbLift` above the navigation bar.
 - **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
@@ -312,9 +313,10 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
-- A row about another app leads with that app's own glyph, not a generic one: its monochrome
-  layer in the same round `Lead` as every other row (`Lead(pkg, fallback)` in `Rows.kt`). Google
-  Play, WhatsApp and Message do this. An app without a monochrome layer gets the fallback glyph.
+- A row about a brand leads with that app's own glyph, not a generic one: its monochrome layer in
+  the same round `Lead` as every other row (`Lead(pkg, fallback)` in `Rows.kt`). Google Play and
+  WhatsApp do this. An app without a monochrome layer gets the fallback glyph. A row about an
+  action, like Message or Call, leads with our outlined symbol.
 - Settings that only matter inside one feature get their own page behind a `NavRow`, with the
   feature's switch first.
 - A row gets a description only when its title alone doesn't say what it does or why, like Stay

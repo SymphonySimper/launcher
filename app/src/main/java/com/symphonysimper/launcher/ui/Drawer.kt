@@ -221,18 +221,13 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
             if (showSettings) SettingsRow { context.openLauncherSettings() }
             WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
             if (contacts.isNotEmpty()) {
-                val repo = LauncherApp.instance.apps
                 val whatsApp = rememberApp(WHATSAPP)
-                val phone = rememberApp(repo.dialer)
-                val messages = rememberApp(repo.messaging)
                 val prefs = LauncherApp.instance.prefs
                 Column(verticalArrangement = Arrangement.spacedBy(SplitGap)) {
                     contacts.asReversed().forEachIndexed { i, contact ->
                         ContactRow(
                             contact = contact,
                             whatsAppApp = whatsApp,
-                            phoneApp = phone,
-                            messageApp = messages,
                             showWhatsApp = prefs.contactWhatsApp,
                             showMessage = prefs.contactMessage,
                             showCall = prefs.contactCall,
@@ -309,10 +304,8 @@ private fun Segment(
 )
 
 @Composable
-private fun IconSegment(shape: Shape, highlight: Boolean, app: App?, fallback: ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.width(Sizes.ControlLarge).segment(shape, highlight, onClick), contentAlignment = Alignment.Center) {
-        AppGlyph(app, fallback, label, MaterialTheme.colorScheme.onSurface)
-    }
+private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, glyph: @Composable () -> Unit) {
+    Box(Modifier.width(Sizes.ControlLarge).segment(shape, highlight, onClick), contentAlignment = Alignment.Center) { glyph() }
 }
 
 @Composable
@@ -403,8 +396,6 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
 private fun ContactRow(
     contact: Contact,
     whatsAppApp: App?,
-    phoneApp: App?,
-    messageApp: App?,
     showWhatsApp: Boolean,
     showMessage: Boolean,
     showCall: Boolean,
@@ -437,11 +428,19 @@ private fun ContactRow(
             }
         }
         if (hasWhatsApp) {
-            IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), highlight, whatsAppApp, Ic.chat, "WhatsApp", onWhatsApp)
+            IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), onWhatsApp, highlight) {
+                AppGlyph(whatsAppApp, Ic.chat, "WhatsApp", colors.onSurface)
+            }
         }
         if (hasMessage) {
-            IconSegment(splitShape(top, bottom, start = false, end = !hasCall), highlight, messageApp, Ic.sms, stringResource(R.string.message), onMessage)
+            IconSegment(splitShape(top, bottom, start = false, end = !hasCall), onMessage, highlight) {
+                Icon(Ic.sms, stringResource(R.string.message), tint = colors.onSurface)
+            }
         }
-        if (hasCall) IconSegment(splitShape(top, bottom, start = false), highlight, phoneApp, Ic.phone, stringResource(R.string.call), onCall)
+        if (hasCall) {
+            IconSegment(splitShape(top, bottom, start = false), onCall, highlight) {
+                Icon(Ic.phone, stringResource(R.string.call), tint = colors.onSurface)
+            }
+        }
     }
 }
