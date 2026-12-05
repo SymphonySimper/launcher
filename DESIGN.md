@@ -145,14 +145,15 @@ The user describes UI with these names:
 
 Flat by default: surfaces are told apart by color (`surfaceBright` on `pageBackground`), not
 shadow. Add a shadow only when something floats over content that might match it. Its height is
-the Material 3 level for that component, from `Elevation` (`ui/theme/Elevation.kt`). Never a literal
-dp (`LiteralElevation`). Check the component's token in the Material 3 source before adding one.
+a Material 3 level from `Elevation` (`ui/theme/Elevation.kt`), never a literal dp
+(`LiteralElevation`). Start from the component's token in the Material 3 source. Go a level higher
+only where a side-by-side shows it reads better, and note it below.
 
 | What | Level |
 |---|---|
-| Controls over a full-screen picture while framing (M3 elevated button and chip) | `Level1`, 1dp |
+| Controls over a full-screen picture while framing | `Level2`, 3dp. M3's `Level1` got lost on busy photos. |
 | Long-press menu (M3 menu) | `Level2`, 3dp |
-| Snackbar (M3 snackbar) | `Level3`, 6dp |
+| Snackbar pill | `Level3`, 6dp, as M3's snackbar |
 | A row being dragged (M3 dragged list item) | `Level4`, 8dp, animated in with the lift |
 
 Icon buttons, FAB menu items and the edit badge on the theme preview are flat, as in Material 3.
