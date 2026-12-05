@@ -2,7 +2,9 @@ package com.symphonysimper.launcher.settings
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +35,7 @@ import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
+import com.symphonysimper.launcher.ui.SquircleShape
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 @Composable
@@ -43,15 +44,12 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val all = LauncherApp.instance.apps.all
     val held by remember(all) { derivedStateOf { all.filter { prefs.visibility(it.key) != Visibility.Drawer } } }
     val selection = rememberSelection(held.mapTo(HashSet()) { it.key })
-    val search = rememberTextFieldState()
-    val query by remember { derivedStateOf { search.text.toString() } }
-    val apps = held.matching(query)
-    val targets = if (selection.active) held.filter { it.key in selection } else apps
+    val targets = if (selection.active) held.filter { it.key in selection } else held
     AppListPage(
         stringResource(R.string.hidden_apps),
         onBack,
-        search,
-        selection,
+        search = null,
+        selection = selection,
         actions = {
             if (selection.active) {
                 InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { prefs.setVisibility(selection.keys, Visibility.Drawer) })
@@ -63,14 +61,14 @@ internal fun HiddenPage(onBack: () -> Unit, onAdd: () -> Unit) {
                 }
             }
         },
-        fab = { AddFab(stringResource(R.string.add_app), !selection.active, bottom = 16.dp, onAdd) },
+        fab = { AddFab(stringResource(R.string.add_app), !selection.active, onAdd) },
     ) {
-        itemsIndexed(apps, key = { _, app -> app.key }) { i, app ->
+        itemsIndexed(held, key = { _, app -> app.key }) { i, app ->
             HiddenRow(
                 app,
                 prefs.visibility(app.key),
                 selection,
-                ListItemDefaults.segmentedShapes(i, apps.size).shape,
+                ListItemDefaults.segmentedShapes(i, held.size).shape,
                 modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
             ) { prefs.setVisibility(app.key, it) }
         }
@@ -98,8 +96,14 @@ private fun HiddenRow(
             .padding(start = 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { onChange(Visibility.Drawer) }, colors.onSurfaceVariant)
-        if (chosen) SelectedMark(CircleShape, Modifier.size(Sizes.RowLead)) else AppIcon(app, Sizes.RowLead)
+        Box(Modifier.animateContentSize(MaterialTheme.motionScheme.fastEffectsSpec())) {
+            if (selection.active) {
+                Spacer(Modifier.width(12.dp))
+            } else {
+                InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { onChange(Visibility.Drawer) }, colors.onSurfaceVariant)
+            }
+        }
+        if (chosen) SelectedMark(SquircleShape, Modifier.size(Sizes.RowLead)) else AppIcon(app, Sizes.RowLead)
         Spacer(Modifier.width(16.dp))
         Text(app.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         VisibilityToggle(visibility, Modifier, onChange)

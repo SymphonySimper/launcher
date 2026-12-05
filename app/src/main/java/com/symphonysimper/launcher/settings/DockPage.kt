@@ -149,7 +149,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                     ) { Text(app.label) }
                 }
             }
-            AddFab(stringResource(R.string.add_app), order.size < MAX_DOCK, bottom = Sizes.ThumbLift, onAdd)
+            AddFab(stringResource(R.string.add_app), order.size < MAX_DOCK, onAdd)
         }
     }
 }

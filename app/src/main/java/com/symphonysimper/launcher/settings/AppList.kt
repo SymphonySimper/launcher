@@ -13,16 +13,18 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
@@ -47,7 +48,7 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 internal fun AppListPage(
     title: String,
     onBack: () -> Unit,
-    search: TextFieldState,
+    search: TextFieldState?,
     selection: Selection<*>? = null,
     actions: @Composable RowScope.() -> Unit = {},
     fab: (@Composable BoxScope.() -> Unit)? = null,
@@ -55,8 +56,8 @@ internal fun AppListPage(
 ) {
     PageScaffold(
         title, onBack,
-        bottom = {
-            SearchField(search, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp))
+        bottom = search?.let {
+            { SearchField(it, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp)) }
         },
         selection = selection,
         actions = actions,
@@ -95,9 +96,11 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
 }
 
 @Composable
-internal fun BoxScope.AddFab(label: String, visible: Boolean, bottom: Dp, onClick: () -> Unit) {
-    FabVisibility(visible, Modifier.padding(end = 16.dp, bottom = bottom)) {
-        FloatingActionButton(onClick = onClick) { Icon(Ic.add, label) }
+internal fun BoxScope.AddFab(label: String, visible: Boolean, onClick: () -> Unit) {
+    FabVisibility(visible, Modifier.padding(end = 16.dp, bottom = Sizes.ThumbLift)) {
+        MediumFloatingActionButton(onClick = onClick) {
+            Icon(Ic.add, label, Modifier.size(FloatingActionButtonDefaults.MediumIconSize))
+        }
     }
 }
 
@@ -112,7 +115,7 @@ internal fun BoxScope.FabVisibility(visible: Boolean, modifier: Modifier, conten
     ) { content() }
 }
 
-internal val FabRoom = 120.dp
+internal val FabRoom = 136.dp
 
 @Composable
 private fun AppRow(app: App, shapes: ListItemShapes, onClick: () -> Unit) {

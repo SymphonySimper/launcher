@@ -29,6 +29,8 @@ internal class Selection<K : Any>(initial: Set<K>) {
     var keys by mutableStateOf(initial)
         private set
 
+    private var all by mutableStateOf(emptySet<K>())
+
     val active get() = keys.isNotEmpty()
 
     operator fun contains(key: K) = key in keys
@@ -41,7 +43,12 @@ internal class Selection<K : Any>(initial: Set<K>) {
         keys = emptySet()
     }
 
-    fun retain(valid: Set<K>) {
+    fun selectAll() {
+        keys = all
+    }
+
+    fun within(valid: Set<K>) {
+        all = valid
         if (!valid.containsAll(keys)) keys = keys intersect valid
     }
 }
@@ -51,7 +58,7 @@ internal fun <K : Any> rememberSelection(valid: Set<K>): Selection<K> {
     val selection = rememberSaveable(
         saver = listSaver<Selection<K>, K>(save = { it.keys.toList() }, restore = { Selection(it.toSet()) }),
     ) { Selection(emptySet()) }
-    LaunchedEffect(valid) { selection.retain(valid) }
+    LaunchedEffect(valid) { selection.within(valid) }
     return selection
 }
 

@@ -415,11 +415,13 @@ Reuse these before building anything new.
   labels, then a stepped slider. A short line on the track marks 100%, the default, in place of a
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
-- `AppListPage`: searchable app list with the search field at the bottom.
+- `AppListPage`: app list, with a search field at the bottom when given one. Add app searches. Hidden
+  apps doesn't, since it holds only a few apps and selection covers acting on many.
 - **Adding goes in a floating button.** A page that collects things (Dock, Hidden apps, Themes) has
   its add button as a FAB at the bottom end, never as the last item of the list, so it's in reach
-  however long the list is. Dock and Hidden apps use `AddFab` (a plus, "Add app"), lifted by
-  `ThumbLift`, or 16dp above a bottom search field. It hides while the page is full or has a
+  however long the list is. It is the Medium FAB (80dp, 28dp icon), the Expressive size for a page's
+  main action. Dock and Hidden apps use `AddFab` (a plus, "Add app") and Themes a Medium
+  `ToggleFloatingActionButton`, all lifted by `ThumbLift`. It hides while the page is full or has a
   selection. Lists end with `FabRoom` so the last row scrolls clear of it.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
   the apps it can still take. Each held app has a leading remove button.
@@ -427,9 +429,10 @@ Reuse these before building anything new.
   apps. A long press selects a row. Then taps add or drop rows, and back or the close button clears
   the selection. A row that has no tap of its own (Hidden apps) selects on a tap too. While
   selecting, the title says "N selected", the back arrow becomes a close button, and the title
-  bar's actions act on the selection only. A chosen row turns `secondaryContainer` and its lead
-  becomes a `primary` check in the lead's own shape (`SelectedMark`). Rows keep their other
-  controls, so nothing shifts. Build it with `Selection`, `rememberSelection` and `selectableRow`
+  bar's actions act on the selection only. Select all comes first among them. A chosen row turns
+  `secondaryContainer` and its lead becomes a `primary` check in the lead's own shape
+  (`SelectedMark`): a squircle for apps, `ThumbShape` for themes. Rows keep their other controls,
+  except a leading remove button, which shrinks away while selecting. Build it with `Selection`, `rememberSelection` and `selectableRow`
   (`Selection.kt`), and pass the selection to `PageScaffold`.
 - Themes' selection actions are Share (one zip of all the chosen themes), Archive or Unarchive
   (Unarchive when every chosen theme is archived) and Delete. Delete shows only when no chosen
@@ -437,7 +440,7 @@ Reuse these before building anything new.
 - `HiddenRow`: one segmented list row (`surfaceBright`, 16dp outer corners): the remove button, the
   app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
   button is `onSurfaceVariant`, like the Dock page's. The title bar holds the same toggle for every
-  app shown, or for the selected ones while selecting. Its pill shows only when all of them have
+  app, or for the selected ones while selecting. Its pill shows only when all of them have
   that state. While selecting, a remove button before it shows them all in the drawer again.
 - A photo preview moves under the finger and zooms with a pinch, up to 4x (`FramedImage`). It zooms
   around the fingers and never past the image's edges. There are no zoom or crop handles. Screen

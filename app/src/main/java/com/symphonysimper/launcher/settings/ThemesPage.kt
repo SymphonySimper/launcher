@@ -44,6 +44,7 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
+import androidx.compose.material3.ToggleFloatingActionButtonDefaults
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -205,11 +206,16 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
                     FloatingActionButtonMenu(
                         expanded = menu,
                         button = {
-                            ToggleFloatingActionButton(checked = menu, onCheckedChange = { menu = it }) {
+                            ToggleFloatingActionButton(
+                                checked = menu,
+                                onCheckedChange = { menu = it },
+                                containerSize = ToggleFloatingActionButtonDefaults.containerSizeMedium(),
+                                containerCornerRadius = ToggleFloatingActionButtonDefaults.containerCornerRadiusMedium(),
+                            ) {
                                 Icon(
                                     if (menu) Ic.close else Ic.add,
                                     stringResource(if (menu) R.string.close_menu else R.string.add_theme),
-                                    Modifier.animateIcon({ checkedProgress }),
+                                    Modifier.animateIcon({ checkedProgress }, size = ToggleFloatingActionButtonDefaults.iconSizeMedium()),
                                 )
                             }
                         },

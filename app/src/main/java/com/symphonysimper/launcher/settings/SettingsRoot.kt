@@ -151,7 +151,10 @@ internal fun PageScaffold(
                         InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
                     }
                 },
-                actions = actions,
+                actions = {
+                    if (selecting) InlineIconButton(Ic.selectAll, stringResource(R.string.select_all), selection::selectAll)
+                    actions()
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),
                 collapsedHeight = TopAppBarDefaults.LargeAppBarCollapsedHeight,
                 expandedHeight = TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight,
