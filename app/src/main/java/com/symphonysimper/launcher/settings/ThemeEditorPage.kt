@@ -99,10 +99,8 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
                 InlineIconButton(Ic.more, stringResource(R.string.more_options), { menu = true })
                 LauncherMenu(menu, arrow = true, onDismiss = { menu = false }) {
                     buildList {
-                        if (library.deletable(theme.id)) {
-                            add(MenuEntry(Ic.delete, stringResource(R.string.delete)) { library.delete(setOf(theme.id))?.let(onDeleted) })
-                        }
-                        if (!theme.archived && !active) add(MenuEntry(Ic.archive, stringResource(R.string.archive)) { library.setArchived(setOf(theme.id), true) })
+                        add(MenuEntry(Ic.delete, stringResource(R.string.delete), library.deletable(theme.id)) { library.delete(setOf(theme.id))?.let(onDeleted) })
+                        if (!theme.archived) add(MenuEntry(Ic.archive, stringResource(R.string.archive), !active) { library.setArchived(setOf(theme.id), true) })
                         if (theme.hasPicture) {
                             add(MenuEntry(Ic.share, stringResource(R.string.share)) { share(setOf(theme.id)) })
                             add(MenuEntry(Ic.copy, stringResource(R.string.duplicate)) { library.duplicate(theme.id)?.let { session.edit(it.id) } })

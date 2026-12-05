@@ -161,9 +161,9 @@ fun Home(
             Box(Modifier.offset { IntOffset(menuAt.x.roundToInt(), menuAt.y.roundToInt()) }) {
                 LauncherMenu(menuOpen, arrow = false, onDismiss = { menuOpen = false }) {
                     listOf(
-                        MenuEntry(Ic.settings, stringResource(R.string.system_settings), onSystemSettings),
-                        MenuEntry(Ic.tune, stringResource(R.string.settings_label), onLauncherSettings),
-                        MenuEntry(Ic.palette, stringResource(R.string.themes), onThemes),
+                        MenuEntry(Ic.settings, stringResource(R.string.system_settings), onClick = onSystemSettings),
+                        MenuEntry(Ic.tune, stringResource(R.string.settings_label), onClick = onLauncherSettings),
+                        MenuEntry(Ic.palette, stringResource(R.string.themes), onClick = onThemes),
                     )
                 }
             }

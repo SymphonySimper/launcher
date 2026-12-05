@@ -294,7 +294,9 @@ Reuse these before building anything new.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
   the arrow. Entries run from the far end to the item, and the order flips when the menu opens
-  below it, so the last entry always sits next to the finger. Put the most used entry last. Home's
+  below it, so the last entry always sits next to the finger. Put the most used entry last. An
+  entry that can't act right now stays in place, disabled (`onSurface` at 38%), so the menu keeps
+  its shape and shows the action exists. Home's
   menu (long-press empty space) is System settings, Launcher settings, then Themes
   (opens settings on the Themes page). An app icon's last entry is App info. On the dock the menu is Edit dock then
   App info (Edit dock opens settings on the Dock page). In the drawer and in search results it's
@@ -406,8 +408,8 @@ Reuse these before building anything new.
   name that's taken gets " 2", " 3" and so on.
 - **Theme editor** (`ThemeEditorPage`) is titled with the theme's name. The title bar ends in a
   light | dark sliding toggle and a ⋮ menu: Rename (a dialog), Duplicate (opens the copy), Share
-  (the share sheet with `<name>.zip`), Archive (not on an archived theme or the one in use), and Delete. Delete isn't offered for
-  the theme in use or the only theme. It goes back to Themes with an Undo snackbar. Below it is a phone-shaped
+  (the share sheet with `<name>.zip`), Archive (not on an archived theme), and Delete. Archive is
+  disabled for the theme in use. Delete is disabled for the theme in use or the only theme. Delete goes back to Themes with an Undo snackbar. Below it is a phone-shaped
   preview of the place being edited, half the page wide, with the clock and, for home, the dock and
   search bar. It's a scaled copy of the real layout (`MiniScreen`) in that mode's colors, so dark mode
   can be checked from a light phone. On home the clock takes the tone home would bake (`clockTone`).
