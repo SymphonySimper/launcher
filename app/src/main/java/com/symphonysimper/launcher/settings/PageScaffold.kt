@@ -96,7 +96,7 @@ internal fun PageScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
-    PageFrame(title, onBack, bottom, bottomShown, selection, actions, { scroll.value }) { space ->
+    PageFrame(title, onBack, bottom, bottomShown, selection, actions, { scroll.value }, { scroll.maxValue }) { space ->
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(space.padding())) {
             space.Title(0.dp)
             content()
@@ -117,7 +117,7 @@ internal fun ListPageScaffold(
     list: LazyListScope.() -> Unit,
 ) {
     val scrolled = { if (state.firstVisibleItemIndex > 0) Int.MAX_VALUE else state.firstVisibleItemScrollOffset }
-    PageFrame(title, onBack, bottom, bottomShown, selection, actions, scrolled) { space ->
+    PageFrame(title, onBack, bottom, bottomShown, selection, actions, scrolled, state::scrollRange) { space ->
         LazyColumn(
             Modifier.fillMaxSize(),
             state = state,
@@ -140,6 +140,13 @@ internal suspend fun LazyListState.reveal(item: Int) {
     animateScrollToItem(index, -(shown - size) / 2)
 }
 
+private fun LazyListState.scrollRange(): Int {
+    val info = layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull()
+    if (firstVisibleItemIndex > 0 || last == null || last.index < info.totalItemsCount - 1) return Int.MAX_VALUE
+    return firstVisibleItemScrollOffset + last.offset + last.size + info.afterContentPadding - info.viewportEndOffset
+}
+
 @Composable
 private fun PageFrame(
     title: String,
@@ -149,6 +156,7 @@ private fun PageFrame(
     selection: Selection<*>?,
     actions: @Composable RowScope.() -> Unit,
     scrolled: () -> Int,
+    range: () -> Int,
     body: @Composable (PageSpace) -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.pageBackground
@@ -160,7 +168,7 @@ private fun PageFrame(
     val heading = if (selecting) pluralStringResource(R.plurals.selected, selection.keys.size, selection.keys.size) else title
     BackHandler(selecting) { selection?.clear() }
     val headingState = rememberUpdatedState(heading)
-    val morph = remember(scrolled) { TitleMorph(scrolled) }
+    val morph = remember(scrolled, range) { TitleMorph(scrolled, range) }
     val space = remember(morph) { PageSpace(end, headingState) }
     val smallStyle = MaterialTheme.typography.titleLarge
     val bigStyle = MaterialTheme.typography.displaySmall
@@ -231,7 +239,7 @@ private fun PageFrame(
                         scaleY = scale
                         transformOrigin = TransformOrigin(0f, morph.bigBaseline / size.height)
                         translationX = (morph.smallLeft - morph.bigLeft) * progress
-                        translationY = -morph.travel() * progress
+                        translationY = -morph.travel() * progress - morph.ride()
                         alpha = if (morph.handsOff()) 0f else 1f
                     },
                 onTextLayout = {
@@ -264,7 +272,7 @@ private fun BigTitle(
 }
 
 @Stable
-private class TitleMorph(private val scrolled: () -> Int) {
+private class TitleMorph(private val scrolled: () -> Int, private val range: () -> Int) {
     var ratio = 1f
     var bigLeft by mutableFloatStateOf(0f)
     var bigTop by mutableFloatStateOf(0f)
@@ -277,10 +285,14 @@ private class TitleMorph(private val scrolled: () -> Int) {
 
     fun travel(): Float = bigTop + bigBaseline - (smallTop + smallBaseline)
 
+    private fun lands(): Boolean = range() >= travel()
+
     fun progress(): Float {
         val travel = travel()
-        return if (travel <= 0f) 0f else (scrolled() / travel).coerceIn(0f, 1f)
+        return if (travel <= 0f || !lands()) 0f else (scrolled() / travel).coerceIn(0f, 1f)
     }
+
+    fun ride(): Float = if (lands()) 0f else scrolled().toFloat()
 
     fun handsOff(): Boolean = bigWidth * ratio > slotWidth && progress() >= 1f
 }

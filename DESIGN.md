@@ -580,7 +580,9 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - Settings pages crossfade over the window, which takes the page's color when an accent is chosen.
 - **The page title travels into the bar.** At rest it's `displaySmall` under the bar. Scrolling
   shrinks it and slides it next to the back button, tied to the scroll offset, not a timer. It
-  lands when its baseline meets the bar title's and stays there. Scrolling back reverses it. It's
+  lands when its baseline meets the bar title's and stays there. Scrolling back reverses it. A page
+  that can't scroll that far doesn't morph. Its title scrolls with the content, so a few pixels of
+  scroll never flicker its size. It's
   one text drawn above the bar, moved in `graphicsLayer` only, so it costs no layout. An invisible
   copy keeps its space in the list. Never crossfade two titles: the system font's optical sizing
   makes a scaled title and a smaller one differ, so a swap pops.
