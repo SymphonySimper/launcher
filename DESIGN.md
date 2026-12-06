@@ -301,8 +301,8 @@ Reuse these before building anything new.
   below it, so the last entry always sits next to the finger. Put the most used entry last. An
   entry that can't act right now stays in place, disabled (`onSurface` at 38%), so the menu keeps
   its shape and shows the action exists. Home's
-  menu (long-press empty space) is System settings, Launcher settings, then Themes
-  (opens settings on the Themes page). An app icon's last entry is App info. On the dock the menu is Edit dock then
+  menu (long-press empty space) is System settings, Launcher settings, then Wallpaper & style
+  (opens settings on that page, like Pixel's own home menu). An app icon's last entry is App info. On the dock the menu is Edit dock then
   App info (Edit dock opens settings on the Dock page). In the drawer and in search results it's
   Hide, Search only, App info. Hide takes the app out of the drawer and search. Search only keeps it
   in search. For an app that's already search only, that entry is Show in drawer. The strongest

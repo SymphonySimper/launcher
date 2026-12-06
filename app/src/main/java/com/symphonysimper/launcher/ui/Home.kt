@@ -86,7 +86,7 @@ fun Home(
     drawer: DrawerState,
     onSystemSettings: () -> Unit,
     onLauncherSettings: () -> Unit,
-    onThemes: () -> Unit,
+    onStyle: () -> Unit,
 ) {
     var menuAt by remember { mutableStateOf(Offset.Zero) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -163,7 +163,7 @@ fun Home(
                     listOf(
                         MenuEntry(Ic.settings, stringResource(R.string.system_settings), onClick = onSystemSettings),
                         MenuEntry(Ic.tune, stringResource(R.string.settings_label), onClick = onLauncherSettings),
-                        MenuEntry(Ic.palette, stringResource(R.string.themes), onClick = onThemes),
+                        MenuEntry(Ic.palette, stringResource(R.string.wallpaper_style), onClick = onStyle),
                     )
                 }
             }
