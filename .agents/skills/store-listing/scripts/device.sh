@@ -1,0 +1,76 @@
+# Helpers for driving the emulator. Source this file; it reads $SERIAL.
+P=com.symphonysimper.launcher.dev
+MAIN=$P/com.symphonysimper.launcher.MainActivity
+SETTINGS=$P/com.symphonysimper.launcher.SettingsActivity
+
+a() { adb -s "$SERIAL" "$@"; }
+sh() { a shell "$@"; }
+demo() { sh am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
+
+clean_status_bar() {
+    sh settings put global sysui_demo_allowed 1
+    demo enter
+    demo clock -e hhmm 1008
+    demo battery -e level 100 -e plugged false
+    demo network -e wifi show -e level 4 -e fully true
+    demo network -e mobile show -e datatype none -e level 4 -e fully true
+    demo notifications -e visible false
+    demo status -e volume hide -e bluetooth hide -e location hide -e alarm hide -e zen hide -e mute hide -e speakerphone hide -e managed_profile hide
+}
+
+# The launcher's clock reads the real time, so pin it to match the status bar.
+pin_time() {
+    sh settings put global auto_time 0
+    sh cmd alarm set-time "$(date -d "today 10:08" +%s)000"
+}
+
+night() { sh cmd uimode night "$1" >/dev/null; sleep 2; }
+home() { sh input keyevent KEYCODE_HOME; sleep "${1:-2}"; }
+settings_page() { sh am start --activity-clear-task -n "$SETTINGS" --es page "$1" >/dev/null; sleep 2; }
+shot() { a exec-out screencap -p > "$1"; }
+hide_keyboard() { sh input keyevent KEYCODE_ESCAPE; sleep 1; }
+
+# Taps the centre of the first view whose text or description is $1.
+tap_text() {
+    sh uiautomator dump /sdcard/ui.xml >/dev/null
+    local bounds
+    bounds="$(a exec-out cat /sdcard/ui.xml | python3 -c "
+import re, sys
+xml = sys.stdin.read()
+for node in re.finditer(r'<node [^>]*>', xml):
+    n = node.group(0)
+    if re.search(r'(text|content-desc)=\"' + re.escape(sys.argv[1]) + '\"', n):
+        print(*map(int, re.findall(r'\d+', re.search(r'bounds=\"([^\"]+)\"', n).group(1)))); break
+" "$1")"
+    [ -n "$bounds" ] || { echo "No view with text $1" >&2; return 1; }
+    set -- $bounds
+    sh input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+
+restore_zip() {
+    local folder=/sdcard/Android/data/$P/files
+    sh mkdir -p "$folder"
+    a push "$1" "$folder/backup.zip" >/dev/null
+    sh am start -n "$MAIN" >/dev/null
+    sleep 1
+    timeout 40 adb -s "$SERIAL" shell dumpsys activity "$MAIN" restore || true
+    sleep 8
+    sh rm "$folder/backup.zip"
+}
+
+# The emulator's work profile copies every app into the drawer, even while the profile is stopped.
+# So capture disables its packages for the profile, and enables them again afterwards. The list lives in $WORK_HIDDEN.
+work_profile() {
+    local user
+    user="$(sh pm list users | sed -n 's/.*UserInfo{\([0-9]*\):work.*/\1/p')"
+    [ -n "$user" ] || return 0
+    if [ "$1" = off ]; then
+        sh cmd package query-activities --components -a android.intent.action.MAIN -c android.intent.category.LAUNCHER --user "$user" \
+            | cut -d/ -f1 | sort -u > "$WORK_HIDDEN"
+        while read -r pkg; do sh pm disable-user --user "$user" "$pkg" </dev/null >/dev/null; done < "$WORK_HIDDEN"
+    else
+        [ -f "$WORK_HIDDEN" ] || return 0
+        while read -r pkg; do sh pm enable --user "$user" "$pkg" </dev/null >/dev/null; done < "$WORK_HIDDEN"
+        rm "$WORK_HIDDEN"
+    fi
+}

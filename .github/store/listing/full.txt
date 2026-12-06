@@ -1,0 +1,15 @@
+A small, fast home screen built around search.
+
+Type a few letters and press Enter to open the best match. Apps, contacts, sums and web searches all come from one bar at the bottom.
+
+• Home shows the time, the date and up to four apps
+• Swipe up anywhere for every app
+• Themes pair home and lock screen wallpapers with matching colors, for light and dark
+• Shuffle themes every hour or every day
+• Themed icons, notification dots, work profile and private space
+• Hide apps from the drawer, or from search too
+
+No internet access, no ads, no tracking. Needs Android 13 or newer.
+
+Free and open source under the MIT license. More in the README:
+https://github.com/SymphonySimper/launcher

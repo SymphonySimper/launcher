@@ -9,9 +9,18 @@
   Material 3 Expressive, Material You colors, built for one hand.
 </p>
 
+<p align="center">
+  <img src=".github/store/screenshots/1-home.png" width="200" alt="Home screen">
+  <img src=".github/store/screenshots/2-search.png" width="200" alt="Search">
+  <img src=".github/store/screenshots/3-drawer.png" width="200" alt="App drawer">
+</p>
+
 ## Features
 
-- **Search first.** One search bar finds apps, contacts and the web. Enter opens the best match.
+- **Search first.** One search bar finds apps, contacts and the web, and does quick sums. Enter
+  opens the best match.
+- **Contacts** with call and message buttons, the ones you use most first.
+- **Pick a search engine** for web searches, or set your own.
 - **A quiet home screen.** A clock, the date and a dock of up to four apps.
 - **App drawer.** Swipe up anywhere to open it.
 - **Notification dots** on apps with notifications.
@@ -20,7 +29,9 @@
 - **Work profile and private space** apps in the drawer.
 - **Hidden apps**, kept out of the drawer and, if you like, out of search.
 - **Stay awake,** a Quick Settings tile that keeps the screen on.
-- **Themes.** A wallpaper with matching colors, with separate light and dark images.
+- **Themes.** Home and lock screen wallpapers with matching colors, for light and dark. Shuffle them
+  every hour or every day, and share them as a file.
+- **One size slider** for home and the drawer.
 - **Back up and restore** settings and themes to one file.
 - **No internet access,** so no tracking and no ads.
 

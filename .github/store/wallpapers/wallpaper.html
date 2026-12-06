@@ -1,0 +1,160 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #000; }
+  svg { display: block; }
+</style>
+<svg id="art" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const W = 1080, H = 2400;
+const params = new URLSearchParams(location.search);
+const scene = params.get("scene") || "dunes";
+const mode = params.get("mode") || "light";
+
+function rng(seed) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+
+function smooth(points) {
+  let d = `M${points[0][0]},${points[0][1]}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i - 1] || points[i], p1 = points[i], p2 = points[i + 1], p3 = points[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+
+function ridge(y, amp, waves, phase, steps = 14) {
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = -60 + (W + 120) * i / steps;
+    const t = i / steps;
+    let dy = 0;
+    waves.forEach(([f, a], k) => dy += Math.sin(t * Math.PI * f + phase * (k + 1)) * a);
+    pts.push([x, y + dy * amp]);
+  }
+  return smooth(pts) + ` L${W + 60},${H + 60} L-60,${H + 60} Z`;
+}
+
+function blob(cx, cy, r, lobes, depth, turn = 0, steps = 240) {
+  const pts = [];
+  for (let i = 0; i < steps; i++) {
+    const a = turn + i / steps * Math.PI * 2;
+    const rr = r * (1 + depth * Math.cos(lobes * (a - turn)));
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  return "M" + pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L") + " Z";
+}
+
+const grain = (opacity) => `
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="table" tableValues="0 ${opacity}"/></feComponentTransfer>
+  </filter>
+  <rect width="${W}" height="${H}" filter="url(#grain)" style="mix-blend-mode: overlay"/>`;
+
+const defs = (shadow, strength) => `<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="60"/></filter>
+  <filter id="shade" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="-10" stdDeviation="16" flood-color="${shadow}" flood-opacity="${strength}"/></filter>
+  <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="26" flood-color="${shadow}" flood-opacity="${strength}"/></filter>`;
+
+function sky(stops) {
+  return `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+}
+
+function stars(count, seed, maxY) {
+  const r = rng(seed);
+  let s = "";
+  for (let i = 0; i < count; i++) {
+    const x = r() * W, y = r() * maxY, size = 1.2 + r() * 2.4, o = 0.35 + r() * 0.6;
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${size.toFixed(2)}" fill="#fff" opacity="${o.toFixed(2)}"/>`;
+  }
+  return s;
+}
+
+const scenes = {
+  dunes: {
+    light: {
+      sky: [[0, "#f6dcc4"], [0.45, "#f9e8d6"], [1, "#f3cfae"]],
+      shadow: ["#7a3a14", 0.16], sun: ["#fff6e8", 0.9], layers: ["#eab68a", "#de9a6b", "#c97b50", "#a95f3b", "#874630"],
+    },
+    dark: {
+      sky: [[0, "#0d1030"], [0.5, "#1d1a45"], [1, "#3b2550"]],
+      shadow: ["#05030f", 0.45], sun: ["#f4ecff", 0.95], layers: ["#4a2f63", "#3c2656", "#2e1d47", "#211539", "#160e2b"], stars: true,
+    },
+    draw(p) {
+      const r = rng(11);
+      let s = sky(p.sky);
+      if (p.stars) s += stars(140, 3, 1300);
+      s += `<circle cx="760" cy="980" r="260" fill="${p.sun[0]}" opacity="0.55" filter="url(#soft)"/>
+            <circle cx="760" cy="980" r="120" fill="${p.sun[0]}" opacity="${p.sun[1]}"/>`;
+      const tops = [1250, 1450, 1650, 1880, 2120];
+      p.layers.forEach((c, i) => {
+        s += `<path d="${ridge(tops[i], 70 + i * 12, [[1.3, 1], [2.7, 0.45], [4.1, 0.2]], r() * 6)}" fill="${c}" filter="url(#shade)"/>`;
+      });
+      return s;
+    },
+  },
+  bloom: {
+    light: { shadow: ["#8a2a46", 0.18], bg: [[0, "#fdeef0"], [1, "#f7d9e0"]], a: "#f3b3c2", b: "#e8869e", c: "#fff7f5", d: "#d9677f" },
+    dark: { shadow: ["#000000", 0.5], bg: [[0, "#1a0b12"], [1, "#26101c"]], a: "#5a2238", b: "#8e3354", c: "#c25a7c", d: "#6f2843" },
+    draw(p) {
+      let s = sky(p.bg);
+      s += `<path d="${blob(860, 1960, 560, 12, 0.045, 0.2)}" fill="${p.a}" filter="url(#lift)"/>`;
+      s += `<path d="${blob(170, 2260, 380, 8, 0.07, 0.4)}" fill="${p.b}" filter="url(#lift)"/>`;
+      s += `<path d="${blob(820, 1900, 250, 6, 0.09, 0.5)}" fill="${p.c}" filter="url(#lift)"/>`;
+      s += `<circle cx="300" cy="1640" r="70" fill="${p.d}" filter="url(#lift)"/>`;
+      return s;
+    },
+  },
+  tide: {
+    light: { shadow: ["#0b3a4c", 0.16], bg: [[0, "#e4f2f1"], [1, "#cfe6ea"]], bands: ["#b6dcdc", "#8cc5cb", "#5fa8b6", "#3c8aa0", "#226e88", "#13546e"] },
+    dark: { shadow: ["#01080b", 0.5], bg: [[0, "#04141b"], [1, "#071c25"]], bands: ["#2a7f98", "#1f6a82", "#18576c", "#124557", "#0d3543", "#082731"] },
+    draw(p) {
+      const r = rng(5);
+      let s = sky(p.bg);
+      p.bands.forEach((c, i) => {
+        const y = 1080 + i * 210;
+        s += `<path d="${ridge(y, 55, [[2.2, 1], [3.4, 0.35]], 1.2 + i * 0.55 + r() * 0.3, 18)}" fill="${c}" filter="url(#shade)"/>`;
+      });
+      return s;
+    },
+  },
+  moss: {
+    light: {
+      sky: [[0, "#e8efdc"], [0.6, "#f1f3e4"], [1, "#dfe8cc"]],
+      shadow: ["#20401a", 0.16], sun: ["#fffbe6", 0.85], layers: ["#b9cf9c", "#94b67a", "#6f9a5e", "#4f7d47", "#365f35"],
+    },
+    dark: {
+      sky: [[0, "#081410"], [0.6, "#0f2019"], [1, "#16291f"]],
+      shadow: ["#020805", 0.45], sun: ["#e9f5e4", 0.9], layers: ["#24402f", "#1d3627", "#172c20", "#112219", "#0b1811"], stars: true,
+    },
+    draw(p) {
+      const r = rng(29);
+      let s = sky(p.sky);
+      if (p.stars) s += stars(110, 9, 1300);
+      s += `<circle cx="300" cy="1060" r="230" fill="${p.sun[0]}" opacity="0.5" filter="url(#soft)"/>
+            <circle cx="300" cy="1060" r="105" fill="${p.sun[0]}" opacity="${p.sun[1]}"/>`;
+      const tops = [1230, 1430, 1660, 1900, 2150];
+      p.layers.forEach((c, i) => {
+        s += `<path d="${ridge(tops[i], 110 - i * 8, [[1.8, 1], [3.3, 0.35], [6, 0.12]], r() * 6, 16)}" fill="${c}" filter="url(#shade)"/>`;
+      });
+      return s;
+    },
+  },
+};
+
+const s = scenes[scene];
+const svg = document.getElementById("art");
+svg.setAttribute("width", W);
+svg.setAttribute("height", H);
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+const p = s[mode];
+svg.innerHTML = `<defs>${defs(...p.shadow)}</defs>${s.draw(p)}${grain(mode === "dark" ? 0.22 : 0.3)}`;
+</script>
