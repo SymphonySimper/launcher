@@ -38,10 +38,8 @@
     <string name="edit_theme">Edit %1$s</string>
     <string name="in_use">In use</string>
     <string name="shuffle">Shuffle</string>
-    <string name="shuffle_off">Off</string>
-    <string name="shuffle_hourly">Every hour</string>
-    <string name="shuffle_daily">Every day</string>
-    <string name="shuffle_about">Changes theme when the screen turns off. Themes shown lately wait their turn, and archived themes are skipped.</string>
+    <string name="shuffle_about">A new theme each day, when the screen turns off</string>
+    <string name="shuffle_needs_two">Needs two themes with pictures</string>
     <string name="more_options">More options</string>
     <string name="rename">Rename</string>
     <string name="duplicate">Duplicate</string>

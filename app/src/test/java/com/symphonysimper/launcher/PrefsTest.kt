@@ -105,7 +105,7 @@ class PrefsTest {
         val beach = Theme(id = 1, name = "Beach").withPicture(WallpaperSlot.HomeLight, 2).withLook(Mode.Light, Look(themedDock = false))
         val prefs = prefs().apply {
             themes = listOf(beach)
-            shuffle = Shuffle.Hourly
+            shuffle = Shuffle.Daily
         }
         prefs.resetToDefaults()
         assertEquals(listOf(beach), prefs.themes)

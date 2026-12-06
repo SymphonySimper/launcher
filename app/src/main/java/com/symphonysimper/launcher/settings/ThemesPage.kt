@@ -13,9 +13,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,12 +26,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -111,7 +105,6 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
     val shown = if (shelf == Shelf.Archived) archived else current
     val selection = rememberSelection(shown.mapTo(HashSet()) { it.id })
     val chosen = shown.filter { it.id in selection }
-    var shuffling by rememberSaveable { mutableStateOf(false) }
     val tiles = remember { LruCache<String, ImageBitmap>(TileCacheSize) }
     val use = rememberUseTheme()
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -181,10 +174,17 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
         state = list,
         spacing = SplitGap,
     ) {
-        if (shelf == Shelf.Themes && themes.count { it.inShuffle } >= 2) {
+        if (shelf == Shelf.Themes) {
             item(key = ShuffleKey) {
+                val canShuffle = themes.count { it.inShuffle } >= 2
                 Box(Modifier.animateItem().padding(bottom = 16.dp)) {
-                    NavRow(0, 1, Ic.shuffle, stringResource(R.string.shuffle), stringResource(prefs.shuffle.label)) { shuffling = true }
+                    SwitchRow(
+                        0, 1, Ic.shuffle, stringResource(R.string.shuffle),
+                        checked = canShuffle && prefs.shuffle == Shuffle.Daily,
+                        onChange = { prefs.shuffle = if (it) Shuffle.Daily else Shuffle.Off },
+                        description = stringResource(if (canShuffle) R.string.shuffle_about else R.string.shuffle_needs_two),
+                        enabled = canShuffle,
+                    )
                 }
             }
         }
@@ -200,7 +200,6 @@ internal fun ThemesPage(onBack: () -> Unit, onEdit: (id: Int, isNew: Boolean) ->
             )
         }
     }
-    if (shuffling) ShuffleSheet(prefs.shuffle, onChoose = { prefs.shuffle = it }) { shuffling = false }
 }
 
 internal fun ThemeLibrary.Deleted.message(resources: Resources): String =
@@ -235,40 +234,6 @@ private enum class Shelf(@StringRes val label: Int, val icon: ImageVector, val f
 }
 
 private const val ShuffleKey = "shuffle"
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ShuffleSheet(current: Shuffle, onChoose: (Shuffle) -> Unit, onDismiss: () -> Unit) {
-    val state = rememberSheetState()
-    val scope = rememberCoroutineScope()
-    PageSheet(stringResource(R.string.shuffle), onDismiss, state) {
-        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-            Shuffle.entries.forEachIndexed { i, option ->
-                SegmentedListItem(
-                    onClick = {
-                        onChoose(option)
-                        scope.launch { state.hide() }.invokeOnCompletion { onDismiss() }
-                    },
-                    shapes = ListItemDefaults.segmentedShapes(i, Shuffle.entries.size),
-                    colors = itemColors,
-                    leadingContent = { RadioButton(selected = option == current, onClick = null) },
-                ) { Text(stringResource(option.label)) }
-            }
-        }
-        Text(
-            stringResource(R.string.shuffle_about),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
-        )
-    }
-}
-
-private val Shuffle.label get() = when (this) {
-    Shuffle.Off -> R.string.shuffle_off
-    Shuffle.Hourly -> R.string.shuffle_hourly
-    Shuffle.Daily -> R.string.shuffle_daily
-}
 
 @Composable
 private fun ThemeRow(

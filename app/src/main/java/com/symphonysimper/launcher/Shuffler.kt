@@ -44,7 +44,7 @@ class Shuffler(private val app: LauncherApp) {
 
     private fun shuffleIfDue() {
         val now = System.currentTimeMillis()
-        if (now - prefs.shuffledAt < prefs.shuffle.hours.hours.inWholeMilliseconds) return
+        if (now - prefs.shuffledAt < Every.inWholeMilliseconds) return
         if (!app.wallpaper.isOurs(Screen.Home)) return
         val next = next() ?: return
         prefs.shuffledAt = now
@@ -66,6 +66,7 @@ class Shuffler(private val app: LauncherApp) {
 
     private companion object {
         val WakeTimeout = 30.seconds
+        val Every = 24.hours
     }
 }
 

@@ -29,7 +29,7 @@ fun JSONObject.pretty(): String = toString(2).replace("\\/", "/")
 
 enum class Visibility { Drawer, SearchOnly, Hidden }
 
-enum class Shuffle(val key: String, val hours: Int) { Off("off", 0), Hourly("hourly", 1), Daily("daily", 24) }
+enum class Shuffle(val key: String) { Off("off"), Daily("daily") }
 
 data class Framing(val x: Float = CENTERED, val y: Float = CENTERED, val zoom: Float = MIN_ZOOM) : Serializable
 

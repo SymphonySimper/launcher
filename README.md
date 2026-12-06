@@ -30,7 +30,7 @@
 - **Hidden apps**, kept out of the drawer and, if you like, out of search.
 - **Stay awake,** a Quick Settings tile that keeps the screen on.
 - **Themes.** Home and lock screen wallpapers with matching colors, for light and dark. Shuffle them
-  every hour or every day, and share them as a file.
+  daily, and share them as a file.
 - **One size slider** for home and the drawer.
 - **Back up and restore** settings and themes to one file.
 - **No internet access,** so no tracking and no ads.

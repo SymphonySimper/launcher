@@ -405,10 +405,10 @@ Reuse these before building anything new.
   it's unarchived. Both keep the theme's place in the list,
   so unarchiving puts it back where it was. The selection bar's Archive and Unarchive show a
   snackbar with Undo, since the themes leave the shelf on screen.
-- Shuffle is a `NavRow` at the top of the Themes shelf, its value under the title ("Every day").
-  It shows only with at least two themes that have pictures and aren't archived, and never on the
-  Archived shelf, since Shuffle skips those. It opens a sheet: Off, Every hour, Every day, and a
-  line on how it picks.
+- Shuffle is a `SwitchRow` at the top of the Themes shelf: a new theme each day, or off. Nothing
+  more often, since every change makes Android rework its colors. It's disabled, saying why, until
+  two themes have pictures and aren't archived. It's never on the Archived shelf, since Shuffle
+  skips those. Themes shown lately wait their turn.
 - Import theme (outlined) and New theme (main) share the bottom bar, side by side. The bar
   hides while themes are selected. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
   Import theme takes a theme zip (or a full backup, whose themes are added and settings ignored). A
