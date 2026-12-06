@@ -48,10 +48,11 @@ object StayAwake {
         sync(context)
     }
 
-    // Android clears an app's notifications when it's updated or the phone restarts, but the screen
-    // timeout stays at never. So the launcher puts the notification back each time it starts.
+    // Android only tells a running process that the screen went off. A new process can't know
+    // whether the phone was locked or rebooted while it was gone.
     fun resume(context: Context) {
-        if (isOn(context)) watchScreenOff(context, true)
+        if (isOn(context)) putTimeout(context, prefs.savedTimeout)
+        prefs.stayAwake = false
         sync(context)
     }
 
