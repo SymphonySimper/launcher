@@ -1,6 +1,5 @@
 package com.symphonysimper.launcher
 
-import android.graphics.ImageDecoder
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
@@ -57,7 +56,7 @@ class LauncherZip(app: LauncherApp) {
     private suspend fun stored(shared: Theme, dir: File): Theme {
         val files = WallpaperSlot.entries.mapNotNull { slot -> File(dir, slot.key).takeIf { it.exists() }?.let { slot to it } }.toMap()
         val owned = if (WallpaperSlot.HomeLight in files) files else emptyMap()
-        val ids = owned.mapValues { (_, file) -> prefs.newId().also { pictures.storePicture(it, ImageDecoder.createSource(file)) } }
+        val ids = owned.mapValues { (_, file) -> prefs.newId().also { pictures.storeCopy(it, file) } }
         val theme = shared.copy(id = prefs.newId(), pictures = ids)
         if (!theme.hasPicture) return theme
         return theme.copy(colors = Mode.entries.associateWith { pictures.colors(theme, it) })

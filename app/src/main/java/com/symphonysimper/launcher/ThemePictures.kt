@@ -24,23 +24,37 @@ class ThemePictures(private val context: Context) {
 
     suspend fun storePicture(id: Int, source: ImageDecoder.Source) = withContext(Dispatchers.IO) {
         root.mkdirs()
-        encode(source, picture(id))
+        encode(source, picture(id), original = null)
+    }
+
+    suspend fun storeCopy(id: Int, file: File) = withContext(Dispatchers.IO) {
+        root.mkdirs()
+        encode(ImageDecoder.createSource(file), picture(id), original = file.takeIf { it.isJpeg() })
     }
 
     @SuppressLint("SoftwareBitmap")
-    private fun encode(source: ImageDecoder.Source, to: File) {
+    private fun encode(source: ImageDecoder.Source, to: File, original: File?) {
         val screen = context.screenSize()
+        var copy = false
         val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             val scale = max(screen.width / info.size.width.toFloat(), screen.height / info.size.height.toFloat()) * SharpZoom
-            if (scale < 1f) decoder.setTargetSize(ceil(info.size.width * scale).toInt(), ceil(info.size.height * scale).toInt())
+            copy = scale >= 1f && original != null
+            when {
+                copy -> decoder.setTargetSampleSize(CheckSampleSize)
+                scale < 1f -> decoder.setTargetSize(ceil(info.size.width * scale).toInt(), ceil(info.size.height * scale).toInt())
+            }
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
         try {
-            to.writeAtomically { bitmap.compress(Bitmap.CompressFormat.JPEG, PictureQuality, it) }
+            to.writeAtomically { out ->
+                if (copy && original != null) original.inputStream().use { it.copyTo(out) } else bitmap.compress(Bitmap.CompressFormat.JPEG, PictureQuality, out)
+            }
         } finally {
             bitmap.recycle()
         }
     }
+
+    private fun File.isJpeg() = inputStream().use { it.readNBytes(JpegStart.size) }.contentEquals(JpegStart)
 
     suspend fun colors(theme: Theme, mode: Mode): List<Int> = withContext(Dispatchers.IO) {
         val file = picture(theme, WallpaperSlot.of(Screen.Home, mode)) ?: return@withContext emptyList()
@@ -71,6 +85,8 @@ class ThemePictures(private val context: Context) {
         const val SharpZoom = 2
         const val PictureQuality = 92
         const val ColorSample = 112
+        const val CheckSampleSize = 8
+        val JpegStart = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())
     }
 }
 

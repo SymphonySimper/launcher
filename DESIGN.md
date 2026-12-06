@@ -653,8 +653,10 @@ Backups and shared themes are one zip format (`LauncherZip.kt`): `settings.json`
 `lockLight`, `lockDark`). The folder is the theme's own id. Ids never clash, since reading gives every
 theme a new one. The zip streams the JPEGs as they are, with no base64 and no whole file in memory.
 Reading caps the entry count and sizes, since the file can come from anyone. Pictures are stored
-through the same path as a picked photo, under new ids, so they fit this phone's screen. Colors
-aren't in the file. They're worked out again from the pictures.
+under new ids, with the same size rule as a picked photo. A JPEG that already fits is checked by a
+small decode, then copied byte for byte, so restores never lose quality. Only a bigger one is shrunk
+and saved again. A shrunk picture is exactly the size that fits, so the next restore copies it.
+Colors aren't in the file. They're worked out again from the pictures.
 
 `settings.json` is version 3, and any other version is "not a backup". A backup has four groups:
 `home` (dock, hidden and search-only apps, badges, portrait only), `style` (size, themed dock and
@@ -687,7 +689,8 @@ The themes are one JSON pref, plus the id of the one in use (`ThemeLibrary.kt`).
 least one. Theme and picture ids come from one counter in `Prefs`. Pictures live in `filesDir/theme`
 (`ThemePictures.kt`), named by id. They're stored as JPEG, shrunk only past what still covers the
 screen at 2× zoom. Measure that by covering, not by the short side: a landscape photo is
-limited by the screen's height. Edits save at once. Pictures no theme uses are pruned when Themes closes, except those of
+limited by the screen's height. A picked photo is always saved again as JPEG, which drops its
+location and other metadata. Edits save at once. Pictures no theme uses are pruned when Themes closes, except those of
 a theme that can still be undone.
 
 Shuffle (`Shuffler.kt`) listens for the screen turning off, only while it's on and two themes that
