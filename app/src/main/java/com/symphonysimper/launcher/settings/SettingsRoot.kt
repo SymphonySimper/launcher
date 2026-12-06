@@ -81,7 +81,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                         Page.Size -> SizePage(back)
                         Page.Style -> StylePage(back, open)
                         Page.About -> AboutPage(back)
-                        Page.Backup -> BackupPage(back)
+                        Page.Backup -> BackupPage(resumes, back)
                         Page.Themes -> ThemesPage(back) { id, isNew ->
                             session.edit(id, isNew)
                             open(Page.ThemeEditor)

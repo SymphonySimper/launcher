@@ -22,7 +22,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun BackupPage(onBack: () -> Unit) {
+internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
+    val access = rememberAccess(resumes)
     val context = LocalContext.current
     val notify = LocalNotify.current
     val scope = rememberCoroutineScope()
@@ -81,7 +82,10 @@ internal fun BackupPage(onBack: () -> Unit) {
                 restoring = null
                 scope.launch {
                     runCatching { withContext(Dispatchers.IO) { context.readStream(uri) }.use { themes.restore(it) } }
-                        .onSuccess { notify(R.string.backup_restored) }
+                        .onSuccess {
+                            notify(R.string.backup_restored)
+                            access.askRestored()
+                        }
                         .onFailure { notify(if (it is ThemesOnly) R.string.theme_file_not_backup else R.string.not_a_backup, failed = true) }
                 }
             },
