@@ -75,8 +75,12 @@ Do it yourself through the `browse` MCP. Never ask the user to upload, or who sh
 - Open the slot's "Open asset library" button. The panel's upload button feeds a hidden
   `input[type=file]` (multiple). Call `setInputFiles` on it with paths under `/tmp`. The browse
   `files.roots` only reaches `/tmp`, so copy the images there first (the scratchpad already is).
-- Pick the new files for the slot in screenshot order, then check the slot's order and count.
-- "Save as draft", then "Next" and send the change for review if Play asks.
+- Attach the new files to the slot in screenshot order, then check the slot's order and count.
+- "Save as draft", then "Next".
+- Label every asset as created or edited using AI in the declaration. The icon, wallpapers, frames
+  and captions are all made with AI, so this always applies. The user settled it on 2026-12-06.
+  Don't ask again.
+- "Save", then send the changes for review from the Publishing overview.
 - Verify on a fresh load of the edit page, then close the tab you opened.
 
 `scripts/upload.md` notes the console's quirks found so far. Add to it when the console changes.
