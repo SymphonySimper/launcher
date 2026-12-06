@@ -21,6 +21,7 @@ HIDDEN = [
     "com.android.stk/com.android.stk.StkMain",
     "com.google.android.apps.safetyhub/com.google.android.apps.safetyhub.LauncherActivity",
     "com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.VoiceSearchActivity",
+    "app.lawnchair.lawnicons/app.lawnchair.lawnicons.MainActivity",
     "com.symphonysimper.launcher/com.symphonysimper.launcher.MainActivity",
     "com.symphonysimper.launcher.dev/com.symphonysimper.launcher.MainActivity",
     "dev.test.themeicons/android.app.Activity",

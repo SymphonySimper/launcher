@@ -82,7 +82,7 @@ const scenes = {
   dunes: {
     light: {
       sky: [[0, "#f6dcc4"], [0.45, "#f9e8d6"], [1, "#f3cfae"]],
-      shadow: ["#7a3a14", 0.16], sun: ["#fff6e8", 0.9], layers: ["#eab68a", "#de9a6b", "#c97b50", "#a95f3b", "#874630"],
+      shadow: ["#7a3a14", 0.16], sun: ["#f7c39b", 1], layers: ["#eab68a", "#de9a6b", "#c97b50", "#a95f3b", "#874630"],
     },
     dark: {
       sky: [[0, "#0d1030"], [0.5, "#1d1a45"], [1, "#3b2550"]],
@@ -92,7 +92,7 @@ const scenes = {
       const r = rng(11);
       let s = sky(p.sky);
       if (p.stars) s += stars(140, 3, 1300);
-      s += `<circle cx="760" cy="980" r="260" fill="${p.sun[0]}" opacity="0.55" filter="url(#soft)"/>
+      s += `<circle cx="760" cy="980" r="260" fill="${p.sun[0]}" opacity="0.4" filter="url(#soft)"/>
             <circle cx="760" cy="980" r="120" fill="${p.sun[0]}" opacity="${p.sun[1]}"/>`;
       const tops = [1250, 1450, 1650, 1880, 2120];
       p.layers.forEach((c, i) => {

@@ -15,7 +15,7 @@ here do the mechanical parts. Your job is to judge what the listing should say a
   "No ads" over a blank phone. Put those in the description instead.
 - Order shots by what a new user cares about first: home, search, drawer, then extras.
 - Edit `.github/store/shots.json` when a feature earns a shot or a shot no longer matches the app.
-  `screens` names raw captures. `layout` is `duo` (two phones, split background with `bg2`) or `pair`.
+  `screens` names raw captures. `layout` is `duo` (two phones, with a split background in `bg2`) or `trio` (three, the middle one in front).
 - If a shot needs a screen that isn't captured yet, add it to `scripts/capture.sh`. It uses the
   helpers in `scripts/device.sh` (`home`, `settings_page`, `tap_text`, `night`). Themes come from
   `scripts/seed.py`.
@@ -26,13 +26,24 @@ Run `.agents/skills/store-listing/scripts/run.sh <scratchpad dir>` with the sand
 
 - builds the dev APK and boots the `test36` emulator if needed (see memory on emulator on NixOS),
 - draws the wallpapers from `.github/store/wallpapers/wallpaper.html`,
+- installs Lawnicons, so every icon is themed, and a few F-Droid apps, so the drawer looks used,
 - seeds themes and settings, hides work-profile apps, and captures every raw screen,
 - frames them with `.github/store/frame/*.html` and copies the result into `.github/store/`,
 - writes `<dir>/sheet.jpg`, every screenshot side by side.
 
-Read `sheet.jpg` and `feature-graphic.png`. Check that nothing overlaps or runs off, the captions fit
-in two lines, and no screen shows personal data, notifications or a work-profile duplicate. Fix the
-template or `shots.json` and run `frame.py <dir> <dir>/out` again for framing-only changes.
+The sheet is only for the overall order. Open every screenshot and the feature graphic at full size,
+and check each one against its own caption:
+
+- The screen proves the caption. A claim about colors shows the colors. A claim about themes shows
+  the same theme throughout.
+- Every icon is themed. No blue stock icon stands out.
+- The phone fills the frame. No large empty band is left under it.
+- Neighbouring shots use different backgrounds.
+- The status bar is clean, with no stray network type, notification or work-profile duplicate.
+- Nothing is cut, overlapped by accident, or collides at a split.
+
+Fix the template or `shots.json`. For a change to the framing only, rerun `frame.py <dir> <dir>/out`
+and copy the result over.
 
 The emulator holds fake contacts only. Never capture on the user's phone. Stop an emulator you booted
 with `adb -s emulator-5554 emu kill`.

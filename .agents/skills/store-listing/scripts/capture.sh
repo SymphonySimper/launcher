@@ -14,6 +14,20 @@ raw="$work/raw"
 mkdir -p "$raw"
 [ -d "$work/wallpapers" ] || "$here/wallpapers.sh" "$work/wallpapers"
 
+# Lawnicons themes the icons Google's apps leave plain. The F-Droid apps fill the drawer like a phone in use.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/launcher-store"
+mkdir -p "$cache"
+[ -f "$cache/app.lawnchair.lawnicons.apk" ] ||
+    gh release download -R LawnchairLauncher/lawnicons -p '*.apk' -O "$cache/app.lawnchair.lawnicons.apk"
+for pkg in org.fossify.musicplayer com.beemdevelopment.aegis de.danoeh.antennapod; do
+    [ -f "$cache/$pkg.apk" ] && continue
+    code="$(curl -fsS "https://f-droid.org/api/v1/packages/$pkg" | python3 -c 'import json, sys; print(json.load(sys.stdin)["suggestedVersionCode"])')"
+    curl -fsS -o "$cache/$pkg.apk" "https://f-droid.org/repo/${pkg}_$code.apk"
+done
+for apk in "$cache"/*.apk; do
+    sh pm path --user 0 "$(basename "$apk" .apk)" >/dev/null 2>&1 || a install --user 0 "$apk" >/dev/null
+done
+
 a install -r "$repo/app/build/outputs/apk/dev/app-dev.apk" >/dev/null
 sh cmd package set-home-activity "$MAIN" >/dev/null
 sh pm grant "$P" android.permission.READ_CONTACTS
@@ -42,14 +56,17 @@ open_drawer() { home; sh input swipe 540 1700 540 500 250; sleep 3; }
 
 theme Dunes
 home; capture home-dunes-light
-sh input tap 540 2160; sleep 2; sh input text ma; sleep 3; capture search
-hide_keyboard; open_drawer; capture drawer
-settings_page Themes; tap_text Dunes; sleep 3; capture theme-editor
 night yes; home 3; capture home-dunes-dark
 
 theme Tide
-night yes; home 3; capture home-tide-dark
+sh input tap 540 2160; sleep 2; sh input text ma; sleep 3; capture search-tide-light
+hide_keyboard; night yes; home 3; capture home-tide-dark
 
 theme Bloom
+home; capture home-bloom-light
 open_drawer; capture drawer-bloom-light
+
+theme Moss
+home; capture home-moss-light
+settings_page Themes; tap_text Moss; sleep 3; capture editor-moss-light
 home

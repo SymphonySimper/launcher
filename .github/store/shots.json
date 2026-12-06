@@ -1,75 +1,37 @@
 {
-  "feature": {
-    "tagline": "Type a little. Press Enter.",
-    "light": "dunes-light",
-    "dark": "dunes-dark"
-  },
+  "feature": { "tagline": "Type a little. Press Enter.", "light": "dunes-light", "dark": "dunes-dark" },
   "shots": [
     {
-      "name": "1-home",
+      "name": "1-home", "screens": ["home-dunes-light"], "bg": "#f6e4d3", "ink": "#3a2216",
       "title": "A calm home screen",
-      "text": "The time, the date and your four favourite apps. Nothing to tidy.",
-      "screens": [
-        "home-dunes-light"
-      ],
-      "bg": "#f6e4d3",
-      "ink": "#3a2216"
+      "text": "The time, the date and your four favourite apps. Nothing to tidy."
     },
     {
-      "name": "2-search",
+      "name": "2-search", "screens": ["search-tide-light"], "bg": "#e3f0f0", "ink": "#0f3340",
       "title": "Type a little, press Enter",
-      "text": "Apps and contacts show up right above your thumb, best match first.",
-      "screens": [
-        "search"
-      ],
-      "bg": "#f9ece1",
-      "ink": "#3a2216"
+      "text": "Apps and contacts show up right above your thumb, best match first."
     },
     {
-      "name": "3-drawer",
+      "name": "3-drawer", "screens": ["drawer-bloom-light"], "bg": "#fbe9ee", "ink": "#3a1628",
       "title": "Every app, one swipe up",
-      "text": "Swipe anywhere on home and the drawer follows your finger.",
-      "screens": [
-        "drawer"
-      ],
-      "bg": "#f6e4d3",
-      "ink": "#3a2216"
+      "text": "Swipe anywhere on home and the drawer follows your finger."
     },
     {
-      "name": "4-day-night",
+      "name": "4-day-night", "screens": ["home-dunes-light", "home-dunes-dark"], "layout": "duo",
+      "bg": "#f6e4d3", "bg2": "#1a1740", "ink": "#3a2216",
       "title": "A wallpaper for day, one for night",
-      "text": "Home switches with your phone's dark mode.",
-      "screens": [
-        "home-dunes-light",
-        "home-dunes-dark"
-      ],
-      "layout": "duo",
-      "bg": "#f6e4d3",
-      "bg2": "#1a1740",
-      "ink": "#3a2216"
+      "text": "Home switches with your phone's dark mode."
     },
     {
-      "name": "5-themes",
+      "name": "5-themes", "screens": ["editor-moss-light"], "bg": "#e8efdc", "ink": "#1f3317",
       "title": "Home and lock screen in one theme",
-      "text": "Pick the pictures and colors once. Shuffle themes daily if you like.",
-      "screens": [
-        "theme-editor"
-      ],
-      "bg": "#e3f0f0",
-      "ink": "#0f3340"
+      "text": "Pick the pictures and colors once. Shuffle themes daily if you like."
     },
     {
-      "name": "6-colors",
-      "title": "Colors that come from your wallpaper",
-      "text": "Icons, search and settings all follow the theme.",
-      "screens": [
-        "home-tide-dark",
-        "drawer-bloom-light"
-      ],
-      "layout": "pair",
-      "bg": "#f3e6ee",
-      "bg2": "#0b2530",
-      "ink": "#3a1628"
+      "name": "6-colors", "screens": ["home-bloom-light", "home-tide-dark", "home-moss-light"], "layout": "trio",
+      "bg": "#eceee9", "ink": "#1d2a2a",
+      "title": "Colors from your wallpaper",
+      "text": "Each theme tints the icons and the search bar to match."
     }
   ]
 }
