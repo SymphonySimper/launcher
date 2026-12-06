@@ -118,6 +118,12 @@ class PrefsTest {
         assertEquals(MAX_SCALE, prefs.layoutScale)
     }
 
+    @Test fun rejectsOtherVersions() {
+        listOf(1, 3).forEach { version ->
+            assertThrows(IllegalArgumentException::class.java) { prefs().fromJson(prefs().toJson().put("version", version)) }
+        }
+    }
+
     @Test fun rejectsIncompleteBackupWithoutChangingAnything() {
         val prefs = prefs()
         val json = prefs().apply { badges = false }.toJson().apply { remove("search") }

@@ -22,6 +22,7 @@ const val MAX_SCALE = 1.1f
 private const val MAX_RECENT_USES = 100
 private const val MAX_RECENT_THEMES = 100
 private const val DEFAULT_ENGINE = "google"
+private const val BACKUP_VERSION = 2
 
 // org.json escapes "/" which makes component names hard to read.
 fun JSONObject.pretty(): String = toString(2).replace("\\/", "/")
@@ -90,6 +91,7 @@ class Prefs(val sp: SharedPreferences) {
     fun newId(): Int = (lastId + 1).also { lastId = it }
 
     fun toJson(): JSONObject = JSONObject()
+        .put("version", BACKUP_VERSION)
         .put("dock", JSONArray(dock))
         .put("hiddenApps", JSONArray(hidden.sorted()))
         .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
@@ -109,6 +111,7 @@ class Prefs(val sp: SharedPreferences) {
         )
 
     fun fromJson(json: JSONObject) {
+        require(json.getInt("version") == BACKUP_VERSION) { "Unknown backup version" }
         val search = json.getJSONObject("search")
         val readDock = json.getJSONArray("dock").strings().take(MAX_DOCK)
         val readHidden = json.getJSONArray("hiddenApps").strings().toSet()
