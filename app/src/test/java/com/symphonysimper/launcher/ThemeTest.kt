@@ -66,15 +66,13 @@ class ThemeTest {
     }
 
     @Test fun fromJsonClampsAndTrims() {
-        val json = JSONObject(
-            """{"pictures": {"homeLight": 1}, "framing": {"homeLight": [3, -1, 99]}}""",
-        )
+        val json = base.toStoredJson().put("framing", JSONObject("""{"homeLight": [3, -1, 99]}"""))
         val theme = Theme.fromJson(json)
         assertEquals(Framing(1f, 0f, MAX_ZOOM), theme.framing(WallpaperSlot.HomeLight))
     }
 
     @Test fun picturesNeedHomeLight() {
-        val theme = Theme.fromJson(JSONObject("""{"pictures": {"lockDark": 2}}"""))
+        val theme = Theme.fromJson(Theme().toStoredJson().put("pictures", JSONObject("""{"lockDark": 2}""")))
         assertFalse(theme.hasPicture)
         assertEquals(null, theme.picture(WallpaperSlot.LockDark))
     }

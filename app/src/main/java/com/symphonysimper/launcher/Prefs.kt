@@ -90,7 +90,6 @@ class Prefs(val sp: SharedPreferences) {
     fun newId(): Int = (lastId + 1).also { lastId = it }
 
     fun toJson(): JSONObject = JSONObject()
-        .put("version", 2)
         .put("dock", JSONArray(dock))
         .put("hiddenApps", JSONArray(hidden.sorted()))
         .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
@@ -110,23 +109,33 @@ class Prefs(val sp: SharedPreferences) {
         )
 
     fun fromJson(json: JSONObject) {
-        require(json.optInt("version") == 2) { "Unknown backup version" }
-        json.optJSONArray("dock")?.let { dock = it.strings().take(MAX_DOCK) }
-        json.optJSONArray("hiddenApps")?.let { hidden = it.strings().toSet() }
-        json.optJSONArray("searchOnlyApps")?.let { searchOnly = it.strings().toSet() }
-        searchOnly -= hidden
-        if (json.has("notificationBadges")) badges = json.getBoolean("notificationBadges")
-        if (json.has("portraitOnly")) portraitOnly = json.getBoolean("portraitOnly")
-        json.optDouble("layoutScale").takeIf { it.isFinite() }?.let { layoutScale = it.toFloat().coerceIn(MIN_SCALE, MAX_SCALE) }
-        shuffle = Shuffle.entries.firstOrNull { it.key == json.optString("shuffle") } ?: Shuffle.Off
-        json.optJSONObject("search")?.let { s ->
-            engine = s.optString("engine", engine)
-            customUrl = s.optString("customUrl", customUrl)
-            contacts = s.optBoolean("contacts", contacts)
-            contactWhatsApp = s.optBoolean("contactWhatsApp", contactWhatsApp)
-            contactMessage = s.optBoolean("contactMessage", contactMessage)
-            contactCall = s.optBoolean("contactCall", contactCall)
-        }
+        val search = json.getJSONObject("search")
+        val readDock = json.getJSONArray("dock").strings().take(MAX_DOCK)
+        val readHidden = json.getJSONArray("hiddenApps").strings().toSet()
+        val readSearchOnly = json.getJSONArray("searchOnlyApps").strings().toSet() - readHidden
+        val readBadges = json.getBoolean("notificationBadges")
+        val readPortraitOnly = json.getBoolean("portraitOnly")
+        val readScale = json.getDouble("layoutScale").toFloat().also { require(it.isFinite()) }.coerceIn(MIN_SCALE, MAX_SCALE)
+        val readShuffle = Shuffle.entries.first { it.key == json.getString("shuffle") }
+        val readEngine = search.getString("engine")
+        val readCustomUrl = search.getString("customUrl")
+        val readContacts = search.getBoolean("contacts")
+        val readWhatsApp = search.getBoolean("contactWhatsApp")
+        val readMessage = search.getBoolean("contactMessage")
+        val readCall = search.getBoolean("contactCall")
+        dock = readDock
+        hidden = readHidden
+        searchOnly = readSearchOnly
+        badges = readBadges
+        portraitOnly = readPortraitOnly
+        layoutScale = readScale
+        shuffle = readShuffle
+        engine = readEngine
+        customUrl = readCustomUrl
+        contacts = readContacts
+        contactWhatsApp = readWhatsApp
+        contactMessage = readMessage
+        contactCall = readCall
         initialized = true
     }
 

@@ -110,7 +110,7 @@ internal class ThemeSession(private val scope: CoroutineScope) {
         val json = JSONObject(saved)
         id = json.getInt("id")
         fresh = json.getBoolean("fresh")
-        framing = json.optJSONObject("framing")?.let { runCatching { Theme.fromJson(it) }.getOrNull() }
+        framing = json.optJSONObject("framing")?.let(Theme::fromJson)
         mode = Mode.valueOf(json.getString("mode"))
         screen = Screen.valueOf(json.getString("screen"))
     }

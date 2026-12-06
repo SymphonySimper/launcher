@@ -1,6 +1,8 @@
 package com.symphonysimper.launcher
 
 import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -55,7 +57,7 @@ class PrefsTest {
 
     @Test fun hiddenWinsOverSearchOnly() {
         val prefs = prefs()
-        prefs.fromJson(JSONObject("""{"version": 2, "hiddenApps": ["a/.A"], "searchOnlyApps": ["a/.A", "b/.B"]}"""))
+        prefs.fromJson(prefs().toJson().put("hiddenApps", JSONArray(listOf("a/.A"))).put("searchOnlyApps", JSONArray(listOf("a/.A", "b/.B"))))
         assertEquals(setOf("b/.B"), prefs.searchOnly)
     }
 
@@ -112,12 +114,16 @@ class PrefsTest {
 
     @Test fun scaleStaysInRange() {
         val prefs = prefs()
-        prefs.fromJson(JSONObject("""{"version": 2, "layoutScale": 3}"""))
+        prefs.fromJson(prefs().toJson().put("layoutScale", 3))
         assertEquals(MAX_SCALE, prefs.layoutScale)
     }
 
-    @Test fun rejectsUnknownVersion() {
-        assertThrows(IllegalArgumentException::class.java) { prefs().fromJson(JSONObject("""{"version": 1}""")) }
+    @Test fun rejectsIncompleteBackupWithoutChangingAnything() {
+        val prefs = prefs()
+        val json = prefs().apply { badges = false }.toJson().apply { remove("search") }
+        assertThrows(JSONException::class.java) { prefs.fromJson(json) }
+        assertEquals(true, prefs.badges)
+        assertEquals(false, prefs.initialized)
     }
 
     @Test fun recentUsesKeepTheNewestFirstAndCount() {

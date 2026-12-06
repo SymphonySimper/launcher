@@ -104,24 +104,22 @@ data class Theme(
     companion object {
         fun fromJson(json: JSONObject): Theme {
             val pictures = json.optJSONObject("pictures")
-            val framing = json.optJSONObject("framing")
-            val colors = json.optJSONObject("colors")
+            val framing = json.getJSONObject("framing")
+            val colors = json.getJSONObject("colors")
+            val looks = json.getJSONObject("looks")
             val owned = WallpaperSlot.entries.mapNotNull { slot -> pictures?.optInt(slot.key, 0)?.takeIf { it > 0 }?.let { slot to it } }.toMap()
             return Theme(
                 id = json.optInt("id"),
-                name = json.optString("name").take(MaxName),
+                name = json.getString("name").take(MaxName),
                 pictures = owned.takeIf { WallpaperSlot.HomeLight in it }.orEmpty(),
-                framings = WallpaperSlot.entries.mapNotNull { slot -> framing?.optJSONArray(slot.key)?.toFraming()?.let { slot to it } }.toMap(),
-                looks = looksFrom(json.optJSONObject("looks")),
+                framings = WallpaperSlot.entries.mapNotNull { slot -> framing.optJSONArray(slot.key)?.toFraming()?.let { slot to it } }.toMap(),
+                looks = Mode.entries.mapNotNull { mode -> looks.optJSONObject(mode.key)?.toLook()?.let { mode to it } }.toMap(),
                 colors = Mode.entries.mapNotNull { mode ->
-                    colors?.optJSONArray(mode.key)?.let { list -> mode to List(list.length()) { list.optString(it) }.mapNotNull(::parseHex).take(MaxColors) }
+                    colors.optJSONArray(mode.key)?.let { list -> mode to List(list.length()) { list.getString(it) }.mapNotNull(::parseHex).take(MaxColors) }
                 }.toMap(),
-                archived = json.optBoolean("archived"),
+                archived = json.getBoolean("archived"),
             )
         }
-
-        private fun looksFrom(json: JSONObject?): Map<Mode, Look> =
-            Mode.entries.mapNotNull { mode -> json?.optJSONObject(mode.key)?.toLook()?.let { mode to it } }.toMap()
 
         private fun JSONArray.toFraming(): Framing? {
             if (length() != 3) return null
@@ -131,9 +129,9 @@ data class Theme(
         }
 
         private fun JSONObject.toLook() = Look(
-            seed = if (isNull("color")) null else parseHex(optString("color")),
-            themedDock = optBoolean("dock", true),
-            themedDrawer = optBoolean("drawer", false),
+            seed = if (isNull("color")) null else parseHex(getString("color")),
+            themedDock = getBoolean("dock"),
+            themedDrawer = getBoolean("drawer"),
         )
 
         private fun hex(color: Int) = "#%06X".format(color and 0xFFFFFF)
