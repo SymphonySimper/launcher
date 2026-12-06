@@ -199,11 +199,10 @@ covers both with no seam.
 - **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
   to the screen edge and scroll behind floating bars, with bottom padding so the last item can
   scroll clear of them (see `Drawer` and `searchBarSpace()`). Every bar at the bottom stands on a
-  `BarBacking` (`ui/Fade.kt`): content dissolves into the page color from 16dp
-  (`BarFadeAbove`) above the control to its middle. From there down the page color is solid, so
-  content never shows below the bar or between the navigation buttons. In the drawer it stays at
-  the screen bottom while the sheet moves. The solid part takes taps, so content scrolled under it
-  can't be opened by accident. Lists end above the fade, so the last row is never dimmed.
+  `BarBacking` (`ui/Fade.kt`): solid page color from 16dp (`BarPadding`) above the control down to
+  the screen edge. A control never sits in a fade, and content never shows below the bar or
+  between the navigation buttons. In the drawer it stays at the screen bottom while the sheet
+  moves. The backing takes taps, so content scrolled under it can't be opened by accident.
 - **Settings keylines.** Cards and bottom bars sit 12dp from the screen edges, and the page title
   16dp. A row's lead starts 16dp inside its card, on the same line as section headers (28dp). Its
   trailing control ends 16dp inside the card. A control that fills most of the row's height, like
@@ -249,18 +248,20 @@ covers both with no seam.
   use our outlined `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them.
   The Contacts settings rows use the same glyphs, so a button looks the same in both places.
 - **No hard cuts.** Scrolling content fades into the page at an edge it's cut by, never a sharp line.
-  Every fade comes from `ui/Fade.kt`, drawn in the page color over the content, so none costs a
-  layer (`RawFade`). Three pieces cover it:
-  - `fadingEdges` on a list: a 24dp (`EdgeFade`) fade at each edge with more content past it. It
-    eases in and out with the fast effects spring. Sheets, the drawer grid and search results use it.
-  - `BarBacking` behind a bottom bar, as above.
+  The fade is short, 12dp (`EdgeFade`), so it's there when you look but doesn't catch the eye. It
+  shows only while content is past that edge, easing in and out with the fast effects spring. Bars
+  stay solid and the fade lies just outside them, over the content. Every fade comes from
+  `ui/Fade.kt`, drawn in the page color over the content, so none costs a layer (`RawFade`):
+  - `fadingEdges` on a list, at each edge with more content past it. Sheets, the drawer grid and
+    search results use it. The drawer's lists stop at the top of the search bar's backing.
+  - `barFade` on a solid bar, on the side facing the content.
   - `fadedBackground` for anything else: solid, with one edge fading out over a given length.
 
   Settings pages get theirs from `PageScaffold` or `ListPageScaffold`, never by hand
-  (`UnfadedScroll`). Content scrolls under both bars. The top bar is solid down to the middle of its
-  collapsed height, then fades out over the lower half. The fade ends halfway through the title,
-  like the bottom bar's ends halfway through its control. Without a bottom bar, the page ends in a
-  24dp fade.
+  (`UnfadedScroll`). Content scrolls under both bars. The top bar is solid to its bottom edge, and
+  its fade below appears once the page is scrolled. The bottom bar's fade above appears while
+  there's more below, so the last row is never dimmed. Without a bottom bar, the page ends in a
+  12dp fade.
 - **One bottom gap everywhere.** Every control at the bottom of a screen sits `bottomGap()` above
   the navigation bar (`ui/Common.kt`). That's 40dp above the gesture bar for thumb reach. Above
   3-button navigation or the keyboard it's 12dp, since those already lift it. Never pad the bottom

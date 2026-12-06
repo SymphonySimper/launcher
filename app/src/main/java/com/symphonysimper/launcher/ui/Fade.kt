@@ -6,7 +6,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
@@ -24,15 +24,13 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 enum class VerticalEdge { Top, Bottom }
 
-val EdgeFade = 24.dp
-val BarFadeAbove = 16.dp
-private val BarFade = BarFadeAbove + Sizes.Control / 2
+val EdgeFade = 12.dp
+val BarPadding = 16.dp
 
 fun Modifier.fadingEdges(state: ScrollableState, color: Color, start: VerticalEdge = VerticalEdge.Top): Modifier =
     this then FadingEdges(state, color, start)
@@ -46,15 +44,23 @@ fun Modifier.fadedBackground(color: Color, clear: VerticalEdge, length: Dp): Mod
     onDrawBehind { drawRect(brush) }
 }
 
+fun Modifier.barFade(color: Color, side: VerticalEdge, shown: () -> Float): Modifier = drawWithCache {
+    val fade = EdgeFade.toPx()
+    val top = if (side == VerticalEdge.Top) -fade else size.height
+    val brush = when (side) {
+        VerticalEdge.Top -> fadeBrush(color, clearAt = -fade, solidAt = 0f)
+        VerticalEdge.Bottom -> fadeBrush(color, clearAt = size.height + fade, solidAt = size.height)
+    }
+    onDrawBehind {
+        val alpha = shown()
+        if (alpha > 0f) drawRect(brush, Offset(0f, top), Size(size.width, fade), alpha = alpha)
+    }
+}
+
 @Composable
-fun BarBacking(color: Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier.fadedBackground(color, VerticalEdge.Top, BarFade)) {
-        Spacer(
-            Modifier
-                .matchParentSize()
-                .padding(top = BarFade)
-                .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } },
-        )
+fun BarBacking(color: Color, modifier: Modifier, content: @Composable () -> Unit) {
+    Box(modifier.background(color)) {
+        Spacer(Modifier.matchParentSize().pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } })
         content()
     }
 }

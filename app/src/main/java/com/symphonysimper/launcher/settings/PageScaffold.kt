@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import com.symphonysimper.launcher.ui.BarBacking
-import com.symphonysimper.launcher.ui.BarFadeAbove
+import com.symphonysimper.launcher.ui.BarPadding
+import com.symphonysimper.launcher.ui.barFade
 import com.symphonysimper.launcher.ui.EdgeFade
 import com.symphonysimper.launcher.ui.VerticalEdge
 import com.symphonysimper.launcher.ui.bottomGap
@@ -70,8 +71,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.unit.offset
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.foundation.verticalScroll
@@ -83,6 +82,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.animation.core.animateFloatAsState
 import kotlinx.coroutines.flow.first
 
 @Composable
@@ -96,7 +97,7 @@ internal fun PageScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
-    PageFrame(title, onBack, bottom, bottomShown, selection, actions, { scroll.value }, { scroll.maxValue }) { space ->
+    PageFrame(title, onBack, bottom, bottomShown, selection, actions, { scroll.value }, { scroll.maxValue }, { scroll.canScrollForward }) { space ->
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(space.padding())) {
             space.Title(0.dp)
             content()
@@ -117,7 +118,7 @@ internal fun ListPageScaffold(
     list: LazyListScope.() -> Unit,
 ) {
     val scrolled = { if (state.firstVisibleItemIndex > 0) Int.MAX_VALUE else state.firstVisibleItemScrollOffset }
-    PageFrame(title, onBack, bottom, bottomShown, selection, actions, scrolled, state::scrollRange) { space ->
+    PageFrame(title, onBack, bottom, bottomShown, selection, actions, scrolled, state::scrollRange, { state.canScrollForward }) { space ->
         LazyColumn(
             Modifier.fillMaxSize(),
             state = state,
@@ -157,11 +158,16 @@ private fun PageFrame(
     actions: @Composable RowScope.() -> Unit,
     scrolled: () -> Int,
     range: () -> Int,
+    more: () -> Boolean,
     body: @Composable (PageSpace) -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.pageBackground
+    val under by remember(scrolled) { derivedStateOf { scrolled() > 0 } }
+    val over by remember(more) { derivedStateOf(more) }
+    val topFade = animateFloatAsState(if (under) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
+    val bottomFade = animateFloatAsState(if (over) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
     val end = animateDpAsState(
-        if (bottom != null && bottomShown) BarFadeAbove + Sizes.Control + bottomGap() + ListEndGap else EdgeFade,
+        if (bottom != null && bottomShown) BarPadding + Sizes.Control + bottomGap() + ListEndGap else EdgeFade,
         MaterialTheme.motionScheme.fastEffectsSpec(),
     )
     val selecting = selection?.active == true
@@ -199,7 +205,7 @@ private fun PageFrame(
                             onTextLayout = { morph.smallBaseline = it.firstBaseline },
                         )
                     },
-                    modifier = Modifier.zIndex(1f).fadedBackground(background, VerticalEdge.Bottom, TopFade),
+                    modifier = Modifier.zIndex(1f).background(background).barFade(background, VerticalEdge.Bottom, topFade::value),
                     navigationIcon = {
                         if (selecting) {
                             InlineIconButton(Ic.close, stringResource(R.string.clear_selection), { selection.clear() })
@@ -213,7 +219,7 @@ private fun PageFrame(
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
                 )
-                Box(Modifier.weight(1f).reachUnder(TopFade)) {
+                Box(Modifier.weight(1f)) {
                     body(space)
                     Spacer(
                         Modifier
@@ -222,7 +228,7 @@ private fun PageFrame(
                             .height(EdgeFade)
                             .fadedBackground(background, VerticalEdge.Top, EdgeFade),
                     )
-                    if (bottom != null) BottomBar(bottomShown, Modifier.align(Alignment.BottomCenter), bottom)
+                    if (bottom != null) BottomBar(bottomShown, bottomFade::value, Modifier.align(Alignment.BottomCenter), bottom)
                 }
             }
             BigTitle(
@@ -297,17 +303,11 @@ private class TitleMorph(private val scrolled: () -> Int, private val range: () 
     fun handsOff(): Boolean = bigWidth * ratio > slotWidth && progress() >= 1f
 }
 
-private fun Modifier.reachUnder(by: Dp) = layout { measurable, constraints ->
-    val extra = by.roundToPx()
-    val placeable = measurable.measure(constraints.offset(vertical = extra))
-    layout(placeable.width, placeable.height - extra) { placeable.place(0, -extra) }
-}
-
 @Stable
 private class PageSpace(private val end: State<Dp>, private val heading: State<String>) {
     fun padding(sides: Dp = 0.dp): PaddingValues = object : PaddingValues {
         override fun calculateLeftPadding(layoutDirection: LayoutDirection) = sides
-        override fun calculateTopPadding() = TopFade
+        override fun calculateTopPadding() = 0.dp
         override fun calculateRightPadding(layoutDirection: LayoutDirection) = sides
         override fun calculateBottomPadding() = end.value
     }
@@ -319,7 +319,7 @@ private class PageSpace(private val end: State<Dp>, private val heading: State<S
 }
 
 @Composable
-private fun BottomBar(shown: Boolean, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+private fun BottomBar(shown: Boolean, fade: () -> Float, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         shown,
@@ -328,9 +328,10 @@ private fun BottomBar(shown: Boolean, modifier: Modifier, content: @Composable R
         exit = shrinkVertically(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {
         SnackbarAnchor {
-            BarBacking(MaterialTheme.colorScheme.pageBackground) {
+            val background = MaterialTheme.colorScheme.pageBackground
+            BarBacking(background, Modifier.padding(top = EdgeFade).barFade(background, VerticalEdge.Top, fade)) {
                 Row(
-                    Modifier.padding(start = 12.dp, end = 12.dp, top = BarFadeAbove, bottom = bottomGap()),
+                    Modifier.padding(start = 12.dp, end = 12.dp, top = BarPadding, bottom = bottomGap()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     content = content,
@@ -341,7 +342,6 @@ private fun BottomBar(shown: Boolean, modifier: Modifier, content: @Composable R
 }
 
 private val ExpandedTitleGap = 22.dp
-private val TopFade = TopAppBarDefaults.TopAppBarExpandedHeight / 2
 private val TitleHeight = TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight - TopAppBarDefaults.TopAppBarExpandedHeight
 private val TitleInset = 16.dp
 private val ListSides = 12.dp

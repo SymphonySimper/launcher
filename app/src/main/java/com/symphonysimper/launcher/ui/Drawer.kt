@@ -107,7 +107,7 @@ private val ResultsRise = 24.dp
 
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, showSettings: Boolean, drawer: DrawerState) {
-    val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + bottomGap() + Sizes.Control + BarFadeAbove
+    val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + bottomGap() + Sizes.Control + BarPadding
     val page = MaterialTheme.colorScheme.pageBackground
     Surface(color = page, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
@@ -161,9 +161,13 @@ private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
     LazyVerticalGrid(
         columns = DrawerColumns,
         state = grid,
-        modifier = Modifier.fillMaxSize().fadingEdges(grid, MaterialTheme.colorScheme.pageBackground).nestedScroll(drawer.pullToClose),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = bottom)
+            .fadingEdges(grid, MaterialTheme.colorScheme.pageBackground)
+            .nestedScroll(drawer.pullToClose),
         overscrollEffect = drawer.overscroll,
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = bottom),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(mainApps, key = { it.key }) { AppCell(it, Modifier.animateItem(fade, place, fade)) }
@@ -200,9 +204,10 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
             Modifier
+                .padding(bottom = bottom)
                 .fadingEdges(scroll, MaterialTheme.colorScheme.pageBackground, VerticalEdge.Bottom)
                 .verticalScroll(scroll, reverseScrolling = true)
-                .padding(start = 12.dp, end = 12.dp, bottom = bottom),
+                .padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (showSettings) SettingsRow { context.openLauncherSettings() }
