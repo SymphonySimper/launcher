@@ -52,7 +52,12 @@ These are left out on purpose, to keep the launcher fast, light and simple:
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/SymphonySimper/launcher/releases/latest),
+<a href="https://play.google.com/store/apps/details?id=com.symphonysimper.launcher"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80" alt="Get it on Google Play"></a>
+
+Launcher is in closed testing on [Google Play](https://play.google.com/store/apps/details?id=com.symphonysimper.launcher)
+for now, so its page opens only for testers.
+
+Or download the APK from the [latest release](https://github.com/SymphonySimper/launcher/releases/latest),
 install it, then choose Launcher as your home app. Each release installs over the last one.
 
 Google Play and GitHub builds are signed with different keys, so one can't install over the other.
@@ -71,6 +76,8 @@ This launcher borrows ideas from these open-source apps:
 - [Doodle](https://github.com/patzly/doodle-android): the light and dark live wallpaper
 - [Lawnicons](https://github.com/LawnchairLauncher/lawnicons): themed icons for apps that have none, and its logo in settings
 - [Tabler Icons](https://github.com/tabler/tabler-icons): the outlined GitHub and Google Play marks
+
+Google Play and the Google Play logo are trademarks of Google LLC.
 
 ## License
 
