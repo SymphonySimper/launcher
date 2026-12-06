@@ -1,7 +1,7 @@
 """Frames raw screenshots with a caption and draws the feature graphic, as .github/store/shots.json lists.
 
 Usage: frame.py <work dir> <out dir>
-Screens come from <work dir>/raw/<name>.png and wallpapers from <work dir>/wallpapers/<name>.jpg.
+Screens come from <work dir>/raw/<name>.png.
 Writes <out dir>/screenshots/<shot name>.png at 1080x1920 and <out dir>/feature-graphic.png at 1024x500.
 """
 import json
@@ -32,12 +32,10 @@ def page(template: Path, data: dict) -> str:
 def main(work: Path, out: Path) -> None:
     shell = subprocess.run([HERE / "shell.sh"], check=True, capture_output=True, text=True).stdout.strip()
     listing = json.loads((STORE / "shots.json").read_text())
-    raw, wallpapers, screenshots = work / "raw", work / "wallpapers", out / "screenshots"
+    raw, screenshots = work / "raw", out / "screenshots"
     screenshots.mkdir(parents=True, exist_ok=True)
 
-    feature = listing["feature"]
-    art = dict(feature, light=(wallpapers / f"{feature['light']}.jpg").as_uri(),
-               dark=(wallpapers / f"{feature['dark']}.jpg").as_uri(), logo=LOGO.as_uri())
+    art = dict(listing["feature"], logo=LOGO.as_uri())
     render(shell, page(FEATURE, art), out / "feature-graphic.png", "1024,500")
     print(out / "feature-graphic.png")
 

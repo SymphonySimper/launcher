@@ -1,5 +1,5 @@
 {
-  "feature": { "tagline": "Type a little. Press Enter.", "light": "dunes-light", "dark": "dunes-dark" },
+  "feature": { "tagline": "Type a little. Press Enter." },
   "shots": [
     {
       "name": "1-home", "screens": ["home-dunes-light"], "bg": "#f6e4d3", "ink": "#3a2216",
