@@ -82,8 +82,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.animation.core.animateFloatAsState
 import kotlinx.coroutines.flow.first
 
 @Composable
@@ -162,10 +160,7 @@ private fun PageFrame(
     body: @Composable (PageSpace) -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.pageBackground
-    val under by remember(scrolled) { derivedStateOf { scrolled() > 0 } }
-    val over by remember(more) { derivedStateOf(more) }
-    val topFade = animateFloatAsState(if (under) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
-    val bottomFade = animateFloatAsState(if (over) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
+    val scrolledUnder = remember(scrolled) { { scrolled() > 0 } }
     val end = animateDpAsState(
         if (bottom != null && bottomShown) BarPadding + Sizes.Control + bottomGap() + ListEndGap else EdgeFade,
         MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -205,7 +200,7 @@ private fun PageFrame(
                             onTextLayout = { morph.smallBaseline = it.firstBaseline },
                         )
                     },
-                    modifier = Modifier.zIndex(1f).background(background).barFade(background, VerticalEdge.Bottom, topFade::value),
+                    modifier = Modifier.zIndex(1f).background(background).barFade(background, VerticalEdge.Bottom, scrolledUnder),
                     navigationIcon = {
                         if (selecting) {
                             InlineIconButton(Ic.close, stringResource(R.string.clear_selection), { selection.clear() })
@@ -228,7 +223,7 @@ private fun PageFrame(
                             .height(EdgeFade)
                             .fadedBackground(background, VerticalEdge.Top, EdgeFade),
                     )
-                    if (bottom != null) BottomBar(bottomShown, bottomFade::value, Modifier.align(Alignment.BottomCenter), bottom)
+                    if (bottom != null) BottomBar(bottomShown, more, Modifier.align(Alignment.BottomCenter), bottom)
                 }
             }
             BigTitle(
@@ -319,7 +314,7 @@ private class PageSpace(private val end: State<Dp>, private val heading: State<S
 }
 
 @Composable
-private fun BottomBar(shown: Boolean, fade: () -> Float, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+private fun BottomBar(shown: Boolean, more: () -> Boolean, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         shown,
@@ -329,7 +324,7 @@ private fun BottomBar(shown: Boolean, fade: () -> Float, modifier: Modifier, con
     ) {
         SnackbarAnchor {
             val background = MaterialTheme.colorScheme.pageBackground
-            BarBacking(background, Modifier.padding(top = EdgeFade).barFade(background, VerticalEdge.Top, fade)) {
+            BarBacking(background, Modifier.padding(top = EdgeFade).barFade(background, VerticalEdge.Top, more)) {
                 Row(
                     Modifier.padding(start = 12.dp, end = 12.dp, top = BarPadding, bottom = bottomGap()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

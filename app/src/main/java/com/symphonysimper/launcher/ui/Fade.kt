@@ -44,18 +44,7 @@ fun Modifier.fadedBackground(color: Color, clear: VerticalEdge, length: Dp): Mod
     onDrawBehind { drawRect(brush) }
 }
 
-fun Modifier.barFade(color: Color, side: VerticalEdge, shown: () -> Float): Modifier = drawWithCache {
-    val fade = EdgeFade.toPx()
-    val top = if (side == VerticalEdge.Top) -fade else size.height
-    val brush = when (side) {
-        VerticalEdge.Top -> fadeBrush(color, clearAt = -fade, solidAt = 0f)
-        VerticalEdge.Bottom -> fadeBrush(color, clearAt = size.height + fade, solidAt = size.height)
-    }
-    onDrawBehind {
-        val alpha = shown()
-        if (alpha > 0f) drawRect(brush, Offset(0f, top), Size(size.width, fade), alpha = alpha)
-    }
-}
+fun Modifier.barFade(color: Color, side: VerticalEdge, under: () -> Boolean): Modifier = this then BarFade(color, side, under)
 
 @Composable
 fun BarBacking(color: Color, modifier: Modifier, content: @Composable () -> Unit) {
@@ -67,6 +56,53 @@ fun BarBacking(color: Color, modifier: Modifier, content: @Composable () -> Unit
 
 private fun fadeBrush(color: Color, clearAt: Float, solidAt: Float) =
     Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = clearAt, endY = solidAt)
+
+private data class BarFade(val color: Color, val side: VerticalEdge, val under: () -> Boolean) :
+    ModifierNodeElement<BarFadeNode>() {
+    override fun create() = BarFadeNode(color, side, under)
+
+    override fun update(node: BarFadeNode) = node.update(color, side, under)
+}
+
+private class BarFadeNode(var color: Color, var side: VerticalEdge, var under: () -> Boolean) :
+    Modifier.Node(), DrawModifierNode {
+    private val shown = Animatable(0f)
+    private var watching: Job? = null
+
+    override fun onAttach() = watch()
+
+    fun update(color: Color, side: VerticalEdge, under: () -> Boolean) {
+        this.color = color
+        this.side = side
+        if (under !== this.under) {
+            this.under = under
+            watch()
+        }
+        invalidateDraw()
+    }
+
+    private fun watch() {
+        watching?.cancel()
+        watching = coroutineScope.launch { shown.follow(under) }
+    }
+
+    override fun ContentDrawScope.draw() {
+        drawContent()
+        if (shown.value <= 0f) return
+        val fade = EdgeFade.toPx()
+        val (top, brush) = when (side) {
+            VerticalEdge.Top -> -fade to fadeBrush(color, clearAt = -fade, solidAt = 0f)
+            VerticalEdge.Bottom -> size.height to fadeBrush(color, clearAt = size.height + fade, solidAt = size.height)
+        }
+        drawRect(brush, Offset(0f, top), Size(size.width, fade), alpha = shown.value)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private suspend fun Animatable<Float, *>.follow(shown: () -> Boolean) {
+    val spec = MotionScheme.expressive().fastEffectsSpec<Float>()
+    snapshotFlow(shown).collect { animateTo(if (it) 1f else 0f, spec) }
+}
 
 private data class FadingEdges(val state: ScrollableState, val color: Color, val start: VerticalEdge) :
     ModifierNodeElement<FadingEdgesNode>() {
@@ -96,20 +132,12 @@ private class FadingEdgesNode(var state: ScrollableState, var color: Color, var 
         invalidateDraw()
     }
 
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     private fun watch() {
         watching?.cancel()
         watching = coroutineScope.launch {
-            val spec = MotionScheme.expressive().fastEffectsSpec<Float>()
             val reversed = start == VerticalEdge.Bottom
-            launch {
-                snapshotFlow { if (reversed) state.canScrollForward else state.canScrollBackward }
-                    .collect { top.animateTo(if (it) 1f else 0f, spec) }
-            }
-            launch {
-                snapshotFlow { if (reversed) state.canScrollBackward else state.canScrollForward }
-                    .collect { bottom.animateTo(if (it) 1f else 0f, spec) }
-            }
+            launch { top.follow { if (reversed) state.canScrollForward else state.canScrollBackward } }
+            launch { bottom.follow { if (reversed) state.canScrollBackward else state.canScrollForward } }
         }
     }
 

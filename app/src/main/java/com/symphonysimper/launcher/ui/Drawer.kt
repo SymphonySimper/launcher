@@ -112,7 +112,11 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
     val page = MaterialTheme.colorScheme.pageBackground
     val grid = rememberLazyGridState()
     val sheetHeight = LocalWindowInfo.current.containerSize.height
+    val barHeight = with(LocalDensity.current) { bottom.toPx() }
     val browsing = query.isBlank()
+    val appsUnderBar = remember(grid, drawer, browsing, barHeight, sheetHeight) {
+        { browsing && grid.reachesUnder(barHeight + (1f - drawer.progress) * sheetHeight) }
+    }
     Surface(color = page, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
@@ -135,19 +139,17 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
                 .fillMaxSize()
                 .wrapContentHeight(Alignment.Bottom)
                 .graphicsLayer { translationY = -(1f - drawer.progress) * sheetHeight }
-                .barFade(page, VerticalEdge.Top) { if (browsing && grid.passesBar(drawer.progress, sheetHeight)) 1f else 0f },
+                .barFade(page, VerticalEdge.Top, appsUnderBar),
         ) {
             Spacer(Modifier.fillMaxWidth().height(bottom))
         }
     }
 }
 
-private fun LazyGridState.passesBar(progress: Float, sheetHeight: Int): Boolean {
-    if (progress >= 1f) return false
-    if (canScrollForward) return true
+private fun LazyGridState.reachesUnder(barHeight: Float): Boolean {
     val info = layoutInfo
     val last = info.visibleItemsInfo.lastOrNull() ?: return false
-    return last.offset.y + last.size.height > info.viewportEndOffset - (1f - progress) * sheetHeight
+    return last.index < info.totalItemsCount - 1 || last.offset.y + last.size.height > info.viewportEndOffset - barHeight
 }
 
 @Composable
@@ -172,13 +174,9 @@ private fun AppGrid(apps: List<App>, grid: LazyGridState, drawer: DrawerState, b
     LazyVerticalGrid(
         columns = DrawerColumns,
         state = grid,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = bottom)
-            .fadingEdges(grid, MaterialTheme.colorScheme.pageBackground)
-            .nestedScroll(drawer.pullToClose),
+        modifier = Modifier.fillMaxSize().fadingEdges(grid, MaterialTheme.colorScheme.pageBackground).nestedScroll(drawer.pullToClose),
         overscrollEffect = drawer.overscroll,
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(mainApps, key = { it.key }) { AppCell(it, Modifier.animateItem(fade, place, fade)) }

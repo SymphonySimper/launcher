@@ -253,8 +253,11 @@ covers both with no seam.
   stay solid and the fade lies just outside them, over the content. Every fade comes from
   `ui/Fade.kt`, drawn in the page color over the content, so none costs a layer (`RawFade`):
   - `fadingEdges` on a list, at each edge with more content past it. Sheets, the drawer grid and
-    search results use it. The drawer's lists stop at the top of the search bar's backing.
-  - `barFade` on a solid bar, on the side facing the content.
+    search results use it. Search results stop at the top of the search bar's backing.
+  - `barFade` on a solid bar, on the side facing the content. The caller only says when content
+    is under the bar, and `barFade` eases the fade in and out. The drawer grid scrolls under the
+    search bar, which stays put while the sheet slides, so its fade follows the grid's rows on
+    screen.
   - `fadedBackground` for anything else: solid, with one edge fading out over a given length.
 
   Settings pages get theirs from `PageScaffold` or `ListPageScaffold`, never by hand
