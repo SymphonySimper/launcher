@@ -44,7 +44,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-internal fun SizePage(onBack: () -> Unit) {
+internal fun SizeGroup() {
     val prefs = LauncherApp.instance.prefs
     val repo = LauncherApp.instance.apps
     val chosen = prefs.layoutScale
@@ -53,41 +53,39 @@ internal fun SizePage(onBack: () -> Unit) {
     val shown = animateFloatAsState(state.value, MaterialTheme.motionScheme.fastSpatialSpec())
     val apps = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find).ifEmpty { repo.all }.take(PreviewApps) }
     val name = stringResource(R.string.layout_size)
-    PageScaffold(name, onBack) {
-        Group {
-            Column(
-                Modifier
-                    .background(MaterialTheme.colorScheme.surfaceBright, ListItemDefaults.segmentedShapes(0, 1).shape)
-                    .padding(8.dp),
-            ) {
-                Scaled(MAX_SCALE) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp)
-                            .graphicsLayer {
-                                scaleX = shown.value / MAX_SCALE
-                                scaleY = scaleX
-                            },
-                        horizontalArrangement = Arrangement.SpaceAround,
-                    ) { apps.forEach { PreviewCell(it, LauncherApp.instance.prefs.themedDock, Modifier.weight(1f, fill = false)) } }
-                }
+    Group(name) {
+        Column(
+            Modifier
+                .background(MaterialTheme.colorScheme.surfaceBright, ListItemDefaults.segmentedShapes(0, 1).shape)
+                .padding(8.dp),
+        ) {
+            Scaled(MAX_SCALE) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp)
+                        .graphicsLayer {
+                            scaleX = shown.value / MAX_SCALE
+                            scaleY = scaleX
+                        },
+                    horizontalArrangement = Arrangement.SpaceAround,
+                ) { apps.forEach { PreviewCell(it, prefs.themedDock, Modifier.weight(1f, fill = false)) } }
             }
-            val percent = (state.value * 100).roundToInt()
-            val described = if (percent == DefaultPercent) stringResource(R.string.size_default, percent) else stringResource(R.string.size_percent, percent)
-            Slider(
-                state,
-                onValueChange = { state.value = it },
-                onValueChangeFinished = { prefs.layoutScale = (state.value * ScaleStepsPerUnit).roundToInt() / ScaleStepsPerUnit },
-                modifier = Modifier
-                    .padding(top = 16.dp)
-                    .semantics {
-                        contentDescription = name
-                        stateDescription = described
-                    },
-                track = { DefaultMarkedTrack(it) },
-            )
         }
+        val percent = (state.value * 100).roundToInt()
+        val described = if (percent == DefaultPercent) stringResource(R.string.size_default, percent) else stringResource(R.string.size_percent, percent)
+        Slider(
+            state,
+            onValueChange = { state.value = it },
+            onValueChangeFinished = { prefs.layoutScale = (state.value * ScaleStepsPerUnit).roundToInt() / ScaleStepsPerUnit },
+            modifier = Modifier
+                .padding(top = 16.dp)
+                .semantics {
+                    contentDescription = name
+                    stateDescription = described
+                },
+            track = { DefaultMarkedTrack(it) },
+        )
     }
 }
 

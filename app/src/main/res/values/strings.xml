@@ -32,7 +32,6 @@
     <string name="themes">Themes</string>
     <string name="wallpaper_style">Wallpaper &amp; style</string>
     <string name="icons">Icons</string>
-    <string name="layout">Layout</string>
     <string name="first_theme_name">My theme</string>
     <string name="new_theme_name">Theme %1$d</string>
     <string name="imported_theme_name">Theme</string>
@@ -41,7 +40,7 @@
     <string name="edit_theme">Edit %1$s</string>
     <string name="in_use">In use</string>
     <string name="shuffle">Shuffle</string>
-    <string name="shuffle_about">A new theme each day, when the screen turns off</string>
+    <string name="shuffle_about">A new theme each day</string>
     <string name="shuffle_needs_two">Needs two themes with pictures</string>
     <string name="more_options">More options</string>
     <string name="rename">Rename</string>

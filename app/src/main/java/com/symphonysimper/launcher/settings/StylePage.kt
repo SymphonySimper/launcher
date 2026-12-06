@@ -23,9 +23,7 @@ internal fun StylePage(onBack: () -> Unit, open: (Page) -> Unit) {
             SwitchRow(1, 3, Ic.apps, stringResource(R.string.themed_drawer), prefs.themedDrawer, { prefs.themedDrawer = it })
             Lawnicons(2, 3)
         }
-        Group(stringResource(R.string.layout)) {
-            NavRow(0, 1, Ic.resize, stringResource(R.string.layout_size)) { open(Page.Size) }
-        }
+        SizeGroup()
     }
 }
 

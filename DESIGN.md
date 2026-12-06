@@ -432,7 +432,7 @@ Reuse these before building anything new.
   so the light | dark toggle covers all of it.
 - **Wallpaper & style** (`StylePage`) holds what changes how home looks: Themes (the theme in use
   under the title), then **Icons**: Themed dock icons, Themed drawer icons and Lawnicons, then
-  **Layout**: Home & drawer size. Themed icons are one pair for every theme and both modes. They're
+  **Home & drawer size** with its slider right on the page. Themed icons are one pair for every theme and both modes. They're
   a taste, not part of a picture, so a shuffle or a dark switch never changes them.
 - The Lawnicons row ends the Icons group, since it only changes themed icons. Its lead is the Lawnicons logo, filled to match the other leads, with the check
   badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
@@ -458,9 +458,11 @@ Reuse these before building anything new.
   tapping its swatch, chooses that hue. A chosen color that isn't among the picture or basic colors
   shows here, e.g. a picture color after the picture changed.
   The swatch and track read the slider in the draw phase, so dragging doesn't recompose.
-- **Home & drawer size** (`SizePage`) has its own page, opened from Wallpaper & style. It applies to both modes, so it stays off the theme editor
+- **Home & drawer size** (`SizeGroup`) is the last group of Wallpaper & style, not a page of its own,
+  since it's one preview and one slider. Right under the Icons switches, its preview shows a themed
+  dock change at once. It applies to both modes, so it stays off the theme editor
   and its preview uses the mode the phone is in. A card holds a preview of the dock apps with their
-  labels. The stepped slider sits below it on the page, its track lined up with the card's edges. A short line on the track marks 100%, the default, in place of a
+  labels. The stepped slider sits below it, its track lined up with the card's edges. A short line on the track marks 100%, the default, in place of a
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
 - Add app searches its list from the bottom bar. Hidden apps doesn't, since it holds only a few
