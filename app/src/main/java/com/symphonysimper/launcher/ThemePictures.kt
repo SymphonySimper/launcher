@@ -12,7 +12,6 @@ import java.io.OutputStream
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -30,13 +29,10 @@ class ThemePictures(private val context: Context) {
 
     @SuppressLint("SoftwareBitmap")
     private fun encode(source: ImageDecoder.Source, to: File) {
-        val limit = context.screenSize().width * PictureScale
+        val screen = context.screenSize()
         val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-            val shorter = min(info.size.width, info.size.height)
-            if (shorter > limit) {
-                val scale = limit / shorter.toFloat()
-                decoder.setTargetSize((info.size.width * scale).roundToInt(), (info.size.height * scale).roundToInt())
-            }
+            val scale = max(screen.width / info.size.width.toFloat(), screen.height / info.size.height.toFloat()) * SharpZoom
+            if (scale < 1f) decoder.setTargetSize(ceil(info.size.width * scale).toInt(), ceil(info.size.height * scale).toInt())
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
         try {
@@ -72,7 +68,7 @@ class ThemePictures(private val context: Context) {
     }
 
     private companion object {
-        const val PictureScale = 2
+        const val SharpZoom = 2
         const val PictureQuality = 92
         const val ColorSample = 112
     }

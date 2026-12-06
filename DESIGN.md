@@ -670,12 +670,13 @@ only a chosen color applies, since the picture's colors wouldn't match.
 
 The themes are one JSON pref, plus the id of the one in use (`ThemeLibrary.kt`). There's always at
 least one. Theme and picture ids come from one counter in `Prefs`. Pictures live in `filesDir/theme`
-(`ThemePictures.kt`), named by id. They're stored as JPEG, no wider than twice the screen on their
-short side. Edits save at once. Pictures no theme uses are pruned when Themes closes, except those of
+(`ThemePictures.kt`), named by id. They're stored as JPEG, shrunk only past what still covers the
+screen at 2× zoom. Measure that by covering, not by the short side: a landscape photo is
+limited by the screen's height. Edits save at once. Pictures no theme uses are pruned when Themes closes, except those of
 a theme that can still be undone.
 
 Shuffle (`Shuffler.kt`) listens for the screen turning off, only while it's on and two themes that
-aren't archived have pictures. When the interval has passed and home's wallpaper is still ours, it
+aren't archived have pictures. When a day has passed and home's wallpaper is still ours, it
 moves to another theme. `Prefs.recentThemes` keeps the order themes were last shown in, by shuffle
 or by hand. Shuffle picks at random from the least recently shown half of the other themes, and a
 theme never shown counts as oldest (`nextTheme`). So a theme just shown waits at least half the
