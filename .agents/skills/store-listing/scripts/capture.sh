@@ -34,6 +34,7 @@ sh pm grant "$P" android.permission.READ_CONTACTS
 sh cmd notification allow_listener "$P/com.symphonysimper.launcher.BadgeService"
 trap 'work_profile on; demo exit; sh settings put global auto_time 1; night no' EXIT
 work_profile off
+english_keyboard
 
 theme() {
     python3 "$here/seed.py" "$work/wallpapers" "$work/seed.zip" "$1"

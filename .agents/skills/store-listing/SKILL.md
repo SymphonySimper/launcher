@@ -40,6 +40,7 @@ and check each one against its own caption:
 - The phone fills the frame. No large empty band is left under it.
 - Neighbouring shots use different backgrounds.
 - The status bar is clean, with no stray network type, notification or work-profile duplicate.
+- The keyboard's space bar is blank. `english_keyboard` in `scripts/device.sh` removes other Gboard languages.
 - Nothing is cut, overlapped by accident, or collides at a split.
 
 Fix the template or `shots.json`. For a change to the framing only, rerun `frame.py <dir> <dir>/out`

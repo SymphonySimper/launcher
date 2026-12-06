@@ -30,11 +30,12 @@ settings_page() { sh am start --activity-clear-task -n "$SETTINGS" --es page "$1
 shot() { a exec-out screencap -p > "$1"; }
 hide_keyboard() { sh input keyevent KEYCODE_ESCAPE; sleep 1; }
 
+ui_xml() { sh uiautomator dump /sdcard/ui.xml >/dev/null; a exec-out cat /sdcard/ui.xml; }
+
 # Taps the centre of the first view whose text or description is $1.
 tap_text() {
-    sh uiautomator dump /sdcard/ui.xml >/dev/null
     local bounds
-    bounds="$(a exec-out cat /sdcard/ui.xml | python3 -c "
+    bounds="$(ui_xml | python3 -c "
 import re, sys
 xml = sys.stdin.read()
 for node in re.finditer(r'<node [^>]*>', xml):
@@ -45,6 +46,22 @@ for node in re.finditer(r'<node [^>]*>', xml):
     [ -n "$bounds" ] || { echo "No view with text $1" >&2; return 1; }
     set -- $bounds
     sh input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+
+# Gboard keeps its own language list and prints every language on the space bar.
+# Removing all but English (US) leaves the space bar blank in the search shot.
+english_keyboard() {
+    sh am start --activity-clear-task -a android.settings.INPUT_METHOD_SETTINGS >/dev/null; sleep 3
+    tap_text Gboard; sleep 3
+    tap_text Languages; sleep 3
+    local others
+    others="$(ui_xml | grep -o 'content-desc="[^"]*, [^"]*"' | sed 's/content-desc="\(.*\), [^,]*"/\1/' | grep -vx 'English (US)' || true)"
+    if [ -n "$others" ]; then
+        tap_text Edit; sleep 2
+        while read -r lang; do tap_text "$lang"; sleep 1; done <<< "$others"
+        tap_text Remove; sleep 2
+    fi
+    home
 }
 
 restore_zip() {
