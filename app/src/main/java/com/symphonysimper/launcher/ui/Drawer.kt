@@ -37,6 +37,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -109,6 +110,9 @@ private val ResultsRise = 24.dp
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, showSettings: Boolean, drawer: DrawerState) {
     val bottom = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding() + bottomGap() + Sizes.Control + BarPadding
     val page = MaterialTheme.colorScheme.pageBackground
+    val grid = rememberLazyGridState()
+    val sheetHeight = LocalWindowInfo.current.containerSize.height
+    val browsing = query.isBlank()
     Surface(color = page, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
@@ -121,21 +125,29 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
                 },
                 label = "search",
             ) { blank ->
-                if (blank) AppGrid(apps, drawer, bottom)
+                if (blank) AppGrid(apps, grid, drawer, bottom)
                 else Results(query, url, answer, appResults, contacts, showSettings, bottom)
             }
         }
-        val sheetHeight = LocalWindowInfo.current.containerSize.height
         BarBacking(
             page,
             Modifier
                 .fillMaxSize()
                 .wrapContentHeight(Alignment.Bottom)
-                .graphicsLayer { translationY = -(1f - drawer.progress) * sheetHeight },
+                .graphicsLayer { translationY = -(1f - drawer.progress) * sheetHeight }
+                .barFade(page, VerticalEdge.Top) { if (browsing && grid.passesBar(drawer.progress, sheetHeight)) 1f else 0f },
         ) {
             Spacer(Modifier.fillMaxWidth().height(bottom))
         }
     }
+}
+
+private fun LazyGridState.passesBar(progress: Float, sheetHeight: Int): Boolean {
+    if (progress >= 1f) return false
+    if (canScrollForward) return true
+    val info = layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull() ?: return false
+    return last.offset.y + last.size.height > info.viewportEndOffset - (1f - progress) * sheetHeight
 }
 
 @Composable
@@ -148,8 +160,7 @@ fun rememberContacts(query: String): List<Contact> {
 }
 
 @Composable
-private fun AppGrid(apps: List<App>, drawer: DrawerState, bottom: Dp) {
-    val grid = rememberLazyGridState()
+private fun AppGrid(apps: List<App>, grid: LazyGridState, drawer: DrawerState, bottom: Dp) {
     val motion = MaterialTheme.motionScheme
     LaunchedEffect(drawer) {
         snapshotFlow { drawer.progress <= 0f }.filter { it }.collect { grid.scrollToItem(0) }
