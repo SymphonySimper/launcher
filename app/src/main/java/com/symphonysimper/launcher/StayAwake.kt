@@ -87,6 +87,7 @@ object StayAwake {
                 .setContentText(context.getString(R.string.stay_awake_until))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .setDeleteIntent(turnOff)
                 .addAction(Notification.Action.Builder(icon, context.getString(R.string.turn_off), turnOff).build())
                 .build(),
         )
