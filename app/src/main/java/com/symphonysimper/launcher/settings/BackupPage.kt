@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.ThemesOnly
 import com.symphonysimper.launcher.readStream
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.writeStream
@@ -81,7 +82,7 @@ internal fun BackupPage(onBack: () -> Unit) {
                 scope.launch {
                     runCatching { withContext(Dispatchers.IO) { context.readStream(uri) }.use { themes.restore(it) } }
                         .onSuccess { notify(R.string.backup_restored) }
-                        .onFailure { notify(R.string.not_a_backup, failed = true) }
+                        .onFailure { notify(if (it is ThemesOnly) R.string.theme_file_not_backup else R.string.not_a_backup, failed = true) }
                 }
             },
             onDismiss = { restoring = null },

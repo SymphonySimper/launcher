@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.CUSTOM_ENGINE
 import com.symphonysimper.launcher.ENGINES
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
@@ -21,7 +22,7 @@ import com.symphonysimper.launcher.searchUrlProblem
 @Composable
 internal fun EnginePage(onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
-    val options = ENGINES.map { (key, value) -> key to value.first } + ("custom" to stringResource(R.string.custom_engine))
+    val options = ENGINES.map { (key, value) -> key to value.first } + (CUSTOM_ENGINE to stringResource(R.string.custom_engine))
     PageScaffold(stringResource(R.string.search_engine), onBack) {
         Group {
             options.forEachIndexed { i, (key, name) ->
@@ -30,14 +31,14 @@ internal fun EnginePage(onBack: () -> Unit) {
                     shapes = ListItemDefaults.segmentedShapes(i, options.size),
                     colors = itemColors,
                     leadingContent = { RadioButton(selected = prefs.engine == key, onClick = null) },
-                    supportingContent = if (key == "custom") {
+                    supportingContent = if (key == CUSTOM_ENGINE) {
                         {
                             val problem = prefs.customUrl.takeIf { it.isNotBlank() }?.let(::searchUrlProblem)
                             OutlinedTextField(
                                 value = prefs.customUrl,
                                 onValueChange = {
                                     prefs.customUrl = it.trim()
-                                    if (it.isNotBlank()) prefs.engine = "custom"
+                                    if (it.isNotBlank()) prefs.engine = CUSTOM_ENGINE
                                 },
                                 placeholder = { Text("https://…?q=%s") },
                                 isError = problem != null,

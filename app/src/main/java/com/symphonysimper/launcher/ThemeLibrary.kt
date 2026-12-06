@@ -7,6 +7,13 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+class ThemesOnly : IllegalArgumentException("A theme file, not a backup")
+
+fun requireBackup(settings: JSONObject) {
+    if (settings.optJSONObject("home") == null || settings.optJSONObject("search") == null) throw ThemesOnly()
+}
 
 class ThemeLibrary(private val app: LauncherApp) {
     private val prefs = app.prefs
@@ -105,12 +112,12 @@ class ThemeLibrary(private val app: LauncherApp) {
             folder.mkdirs()
             file.outputStream()
         }
-        out.use { zip.write(it, settings = null, themes.map { theme -> theme.copy(archived = false) }) }
+        out.use { zip.write(it, LauncherZip.settings(), themes.map { theme -> theme.copy(archived = false) }) }
         return FileProvider.getUriForFile(app, "${app.packageName}.files", file)
     }
 
     suspend fun import(from: InputStream): List<Theme> {
-        val read = zip.read(from).themes.values.filter { it.hasPicture }
+        val read = zip.read(from) {}.themes.values.filter { it.hasPicture }
         require(read.isNotEmpty()) { "No themes" }
         val added = read.fold(emptyList<Theme>()) { done, theme ->
             val taken = (prefs.themes + done).map { it.name }
@@ -121,15 +128,12 @@ class ThemeLibrary(private val app: LauncherApp) {
     }
 
     suspend fun backUp(to: OutputStream) =
-        zip.write(to, prefs.toJson().put(ActiveKey, prefs.activeTheme.id.toString()), prefs.themes)
+        zip.write(to, prefs.toJson(badgesOn = prefs.badges && app.hasBadgeAccess(), contactsOn = prefs.contacts && app.hasContactsPermission()), prefs.themes)
 
     suspend fun restore(from: InputStream) {
-        val read = zip.read(from)
-        val settings = requireNotNull(read.settings) { "No settings" }
-        prefs.fromJson(settings)
-        prefs.themes = read.themes.values.toList()
-        prefs.clearRecentThemes()
-        prefs.activeThemeId = read.themes[settings.optString(ActiveKey)]?.id ?: 0
+        val read = zip.read(from, ::requireBackup)
+        app.apps.resetSettings()
+        prefs.restoreOverDefaults(read.settings, read.themes)
         ensureOne()
         if (prefs.activeTheme.hasPicture) app.wallpaper.choose()
         prune()
@@ -142,7 +146,6 @@ class ThemeLibrary(private val app: LauncherApp) {
     }
 
     private companion object {
-        const val ActiveKey = "activeTheme"
         val NumberSuffix = Regex(" \\d+$")
         val UnsafeInName = Regex("[\\\\/:*?\"<>|\\x00-\\x1F]")
     }

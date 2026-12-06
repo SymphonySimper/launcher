@@ -14,18 +14,19 @@ import org.json.JSONObject
 
 /**
  * The one file format for backups and shared themes:
- * `settings.json` (backups only), then `themes/<folder>/theme.json` and one `<slot>.jpg` per picture.
+ * `settings.json`, then `themes/<id>/theme.json` and one `<slot>.jpg` per picture.
+ * A shared theme's `settings.json` holds only the version.
  */
 class LauncherZip(app: LauncherApp) {
     private val prefs = app.prefs
     private val pictures = app.pictures
     private val inbox = File(app.cacheDir, "unzip")
 
-    class Contents(val settings: JSONObject?, val themes: Map<String, Theme>)
+    class Contents(val settings: JSONObject, val themes: Map<String, Theme>)
 
-    suspend fun write(to: OutputStream, settings: JSONObject?, themes: List<Theme>) = withContext(Dispatchers.IO) {
+    suspend fun write(to: OutputStream, settings: JSONObject, themes: List<Theme>) = withContext(Dispatchers.IO) {
         ZipOutputStream(to).use { zip ->
-            if (settings != null) zip.entry(SETTINGS) { it.write(settings.pretty().toByteArray()) }
+            zip.entry(SETTINGS) { it.write(settings.pretty().toByteArray()) }
             themes.forEach { theme ->
                 val folder = "$THEMES/${theme.id}"
                 zip.entry("$folder/$THEME") { it.write(theme.toSharedJson().pretty().toByteArray()) }
@@ -36,17 +37,18 @@ class LauncherZip(app: LauncherApp) {
         }
     }
 
-    /** Stores the pictures under new ids, so the themes are ready to add. */
-    suspend fun read(from: InputStream): Contents {
+    /** Checks [accept] before storing the pictures under new ids, so the themes are ready to add. */
+    suspend fun read(from: InputStream, accept: (JSONObject) -> Unit): Contents {
         try {
-            val unzipped = withContext(Dispatchers.IO) { unzip(from) }
-            val themes = LinkedHashMap<String, Theme>()
-            unzipped.folders.forEach { folder ->
-                val dir = File(inbox, folder)
-                val json = File(dir, THEME).takeIf { it.exists() } ?: return@forEach
-                themes[folder] = stored(Theme.fromJson(JSONObject(json.readText())), dir)
+            val (settings, shared) = withContext(Dispatchers.IO) {
+                val unzipped = unzip(from)
+                val settings = parseSettings(unzipped.settings)
+                accept(settings)
+                settings to unzipped.folders.mapNotNull { folder ->
+                    File(inbox, folder).resolve(THEME).takeIf { it.exists() }?.let { folder to Theme.fromSharedJson(JSONObject(it.readText())) }
+                }
             }
-            return Contents(unzipped.settings?.let(::JSONObject), themes)
+            return Contents(settings, shared.associate { (folder, theme) -> folder to stored(theme, File(inbox, folder)) })
         } finally {
             withContext(Dispatchers.IO) { inbox.deleteRecursively() }
         }
@@ -57,7 +59,7 @@ class LauncherZip(app: LauncherApp) {
         val owned = if (WallpaperSlot.HomeLight in files) files else emptyMap()
         val ids = owned.mapValues { (_, file) -> prefs.newId().also { pictures.storePicture(it, ImageDecoder.createSource(file)) } }
         val theme = shared.copy(id = prefs.newId(), pictures = ids)
-        if (theme.colors.isNotEmpty() || !theme.hasPicture) return theme
+        if (!theme.hasPicture) return theme
         return theme.copy(colors = Mode.entries.associateWith { pictures.colors(theme, it) })
     }
 
@@ -115,16 +117,27 @@ class LauncherZip(app: LauncherApp) {
         }
     }
 
-    private companion object {
-        const val SETTINGS = "settings.json"
-        const val THEMES = "themes"
-        const val THEME = "theme.json"
-        const val Folder = "([A-Za-z0-9_-]{1,64})"
-        val ThemeEntry = Regex("$THEMES/$Folder/${Regex.escape(THEME)}")
-        val PictureEntry = Regex("$THEMES/$Folder/(${WallpaperSlot.entries.joinToString("|") { it.key }})\\.(?:jpe?g|png|webp)")
-        const val MaxEntries = 4_000
-        const val MaxJsonBytes = 1L shl 20
-        const val MaxPictureBytes = 64L shl 20
-        const val MaxTotalBytes = 2L shl 30
+    companion object {
+        private const val Version = 3
+        private const val VersionKey = "version"
+
+        fun settings(): JSONObject = JSONObject().put(VersionKey, Version)
+
+        fun parseSettings(text: String?): JSONObject {
+            val settings = JSONObject(requireNotNull(text) { "No settings" })
+            require(settings.optInt(VersionKey) == Version) { "Unknown version" }
+            return settings
+        }
+
+        private const val SETTINGS = "settings.json"
+        private const val THEMES = "themes"
+        private const val THEME = "theme.json"
+        private const val Folder = "([A-Za-z0-9_-]{1,64})"
+        private val ThemeEntry = Regex("$THEMES/$Folder/${Regex.escape(THEME)}")
+        private val PictureEntry = Regex("$THEMES/$Folder/(${WallpaperSlot.entries.joinToString("|") { it.key }})\\.(?:jpe?g|png|webp)")
+        private const val MaxEntries = 4_000
+        private const val MaxJsonBytes = 1L shl 20
+        private const val MaxPictureBytes = 64L shl 20
+        private const val MaxTotalBytes = 2L shl 30
     }
 }

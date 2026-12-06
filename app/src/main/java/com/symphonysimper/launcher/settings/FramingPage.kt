@@ -180,7 +180,7 @@ private val ClockBelowBar = 32.dp
 
 private val ThemeSaver = Saver<Theme, String>(
     save = { it.toStoredJson().toString() },
-    restore = { Theme.fromJson(JSONObject(it)) },
+    restore = { Theme.fromStoredJson(JSONObject(it)) },
 )
 
 private val Mode.label get() = if (this == Mode.Light) R.string.light else R.string.dark

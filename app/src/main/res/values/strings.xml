@@ -135,6 +135,7 @@
     <string name="settings_reset">Settings reset</string>
     <string name="settings_and_themes_reset">Settings and themes reset</string>
     <string name="not_a_backup">That isn\'t a launcher backup</string>
+    <string name="theme_file_not_backup">That\'s a theme file. Add it with Import theme in Themes</string>
 
     <!-- Welcome -->
     <string name="welcome">Welcome</string>

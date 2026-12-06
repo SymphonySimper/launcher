@@ -22,7 +22,7 @@ const val MAX_SCALE = 1.1f
 private const val MAX_RECENT_USES = 100
 private const val MAX_RECENT_THEMES = 100
 private const val DEFAULT_ENGINE = "google"
-private const val BACKUP_VERSION = 2
+const val CUSTOM_ENGINE = "custom"
 
 // org.json escapes "/" which makes component names hard to read.
 fun JSONObject.pretty(): String = toString(2).replace("\\/", "/")
@@ -92,55 +92,63 @@ class Prefs(val sp: SharedPreferences) {
 
     fun newId(): Int = (lastId + 1).also { lastId = it }
 
-    fun toJson(): JSONObject = JSONObject()
-        .put("version", BACKUP_VERSION)
-        .put("dock", JSONArray(dock))
-        .put("hiddenApps", JSONArray(hidden.sorted()))
-        .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
-        .put("notificationBadges", badges)
-        .put("portraitOnly", portraitOnly)
-        .put("layoutScale", layoutScale.toBigDecimal())
-        .put("shuffle", shuffle.key)
+    fun toJson(badgesOn: Boolean, contactsOn: Boolean): JSONObject = LauncherZip.settings()
+        .put(
+            "home",
+            JSONObject()
+                .put("dock", JSONArray(dock))
+                .put("hiddenApps", JSONArray(hidden.sorted()))
+                .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
+                .put("notificationBadges", badgesOn)
+                .put("portraitOnly", portraitOnly),
+        )
+        .put(
+            "style",
+            JSONObject()
+                .put("size", layoutScale.toBigDecimal())
+                .put("themedDock", themedDock)
+                .put("themedDrawer", themedDrawer),
+        )
+        .put("themes", JSONObject().put("active", activeTheme.id.toString()).put("shuffle", shuffle.key))
         .put(
             "search",
             JSONObject()
                 .put("engine", engine)
                 .put("customUrl", customUrl)
-                .put("contacts", contacts)
-                .put("contactWhatsApp", contactWhatsApp)
-                .put("contactMessage", contactMessage)
-                .put("contactCall", contactCall),
+                .put(
+                    "contacts",
+                    JSONObject()
+                        .put("enabled", contactsOn)
+                        .put("whatsApp", contactWhatsApp)
+                        .put("message", contactMessage)
+                        .put("call", contactCall),
+                ),
         )
 
-    fun fromJson(json: JSONObject) {
-        require(json.getInt("version") == BACKUP_VERSION) { "Unknown backup version" }
+    fun restoreOverDefaults(json: JSONObject, themesByFolder: Map<String, Theme>) {
+        val home = json.getJSONObject("home")
+        val style = json.optJSONObject("style") ?: JSONObject()
+        val themeGroup = json.optJSONObject("themes") ?: JSONObject()
         val search = json.getJSONObject("search")
-        val readDock = json.getJSONArray("dock").strings().take(MAX_DOCK)
-        val readHidden = json.getJSONArray("hiddenApps").strings().toSet()
-        val readSearchOnly = json.getJSONArray("searchOnlyApps").strings().toSet() - readHidden
-        val readBadges = json.getBoolean("notificationBadges")
-        val readPortraitOnly = json.getBoolean("portraitOnly")
-        val readScale = json.getDouble("layoutScale").toFloat().also { require(it.isFinite()) }.coerceIn(MIN_SCALE, MAX_SCALE)
-        val readShuffle = Shuffle.entries.first { it.key == json.getString("shuffle") }
-        val readEngine = search.getString("engine")
-        val readCustomUrl = search.getString("customUrl")
-        val readContacts = search.getBoolean("contacts")
-        val readWhatsApp = search.getBoolean("contactWhatsApp")
-        val readMessage = search.getBoolean("contactMessage")
-        val readCall = search.getBoolean("contactCall")
-        dock = readDock
-        hidden = readHidden
-        searchOnly = readSearchOnly
-        badges = readBadges
-        portraitOnly = readPortraitOnly
-        layoutScale = readScale
-        shuffle = readShuffle
-        engine = readEngine
-        customUrl = readCustomUrl
-        contacts = readContacts
-        contactWhatsApp = readWhatsApp
-        contactMessage = readMessage
-        contactCall = readCall
+        val contactGroup = search.optJSONObject("contacts") ?: JSONObject()
+        home.optJSONArray("dock")?.let { dock = it.strings().take(MAX_DOCK) }
+        home.optJSONArray("hiddenApps")?.let { hidden = it.strings().toSet() }
+        searchOnly = home.optJSONArray("searchOnlyApps")?.strings().orEmpty().toSet() - hidden
+        badges = home.optBoolean("notificationBadges", false)
+        portraitOnly = home.optBoolean("portraitOnly", portraitOnly)
+        layoutScale = style.optDouble("size", layoutScale.toDouble()).toFloat().takeIf { it.isFinite() }?.coerceIn(MIN_SCALE, MAX_SCALE) ?: layoutScale
+        themedDock = style.optBoolean("themedDock", themedDock)
+        themedDrawer = style.optBoolean("themedDrawer", themedDrawer)
+        themes = themesByFolder.values.toList()
+        clearRecentThemes()
+        activeThemeId = themesByFolder[themeGroup.optString("active")]?.id ?: 0
+        shuffle = Shuffle.entries.firstOrNull { it.key == themeGroup.optString("shuffle") } ?: Shuffle.Off
+        engine = search.optString("engine").takeIf { it in ENGINES || it == CUSTOM_ENGINE } ?: DEFAULT_ENGINE
+        customUrl = search.optString("customUrl", customUrl)
+        contacts = contactGroup.optBoolean("enabled", contacts)
+        contactWhatsApp = contactGroup.optBoolean("whatsApp", contactWhatsApp)
+        contactMessage = contactGroup.optBoolean("message", contactMessage)
+        contactCall = contactGroup.optBoolean("call", contactCall)
         initialized = true
     }
 
@@ -192,7 +200,7 @@ class Prefs(val sp: SharedPreferences) {
         var shown by string("${key}_shown", "")
     }
 
-    private fun JSONArray.strings() = List(length()) { getString(it) }
+    private fun JSONArray.strings() = List(length()) { optString(it) }.filter { it.isNotEmpty() }
 
     private fun bool(key: String, default: Boolean) =
         pref(sp.getBoolean(key, default)) { putBoolean(key, it) }
@@ -210,7 +218,7 @@ class Prefs(val sp: SharedPreferences) {
         pref(Shuffle.entries.firstOrNull { it.key == sp.getString(key, null) } ?: Shuffle.Off) { putString(key, it.key) }
 
     private fun themes(key: String) =
-        pref(sp.getString(key, null)?.let { stored -> JSONArray(stored).let { list -> List(list.length()) { Theme.fromJson(list.getJSONObject(it)) } } }.orEmpty()) {
+        pref(sp.getString(key, null)?.let { stored -> JSONArray(stored).let { list -> List(list.length()) { Theme.fromStoredJson(list.getJSONObject(it)) } } }.orEmpty()) {
             putString(key, JSONArray(it.map(Theme::toStoredJson)).toString())
         }
 

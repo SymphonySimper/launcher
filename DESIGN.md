@@ -626,7 +626,8 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   hidden apps, size, search and switches. Themes, permissions, Stay awake and launch history stay.
   An "Also delete themes" switch under the rows, off each time the sheet opens, deletes every theme
   and its pictures too, leaving one empty theme. The rows above it update to say so.
-  Restore replaces settings and all themes. Permissions and Stay awake stay.
+  Restore replaces settings and all themes. Stay awake stays. It then asks for the access the backup
+  turned on.
 - A destructive action that can be undone (deleting themes) happens at once, with Undo on the
   snackbar. Deleting several gives one snackbar ("3 themes deleted") whose Undo brings them all back.
 
@@ -647,17 +648,31 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 
 ## Backup
 
-Backups and shared themes are one zip format (`LauncherZip.kt`): `settings.json` (backups only), then
+Backups and shared themes are one zip format (`LauncherZip.kt`): `settings.json`, then
 `themes/<id>/theme.json` and `themes/<id>/<place>.jpg` per theme (`homeLight`, `homeDark`,
-`lockLight`, `lockDark`). `theme.json` holds the name, colors, framing and switches, with no ids. The
-zip streams the JPEGs as they are, with no base64 and no whole file in memory. Reading caps the
-entry count and sizes, since the file can come from anyone. Pictures are stored through the same
-path as a picked photo, under new ids, so they fit this phone's screen. A theme without colors gets
-them from its pictures.
+`lockLight`, `lockDark`). The folder is the theme's own id. Ids never clash, since reading gives every
+theme a new one. The zip streams the JPEGs as they are, with no base64 and no whole file in memory.
+Reading caps the entry count and sizes, since the file can come from anyone. Pictures are stored
+through the same path as a picked photo, under new ids, so they fit this phone's screen. Colors
+aren't in the file. They're worked out again from the pictures.
 
-Restore takes a backup zip only and replaces settings and all themes. Import theme takes either and
-only adds themes. Stay awake, launch history and permissions aren't part of a backup. Over adb,
-`just backup` and `just restore` move the same zip through the app's external files folder.
+`settings.json` is version 3, and any other version is "not a backup". A backup has four groups:
+`home` (dock, hidden and search-only apps, badges, portrait only), `style` (size, themed dock and
+drawer), `themes` (the active folder, shuffle) and `search` (engine, custom URL, `contacts`). A shared
+theme's `settings.json` holds only the version. `theme.json` holds the name, archived, framing
+(`{x, y, zoom}` per place) and each mode's chosen color (`light`, `dark`).
+
+Reading is lenient inside a known version. A missing key keeps its default, and unknown keys and values
+are ignored (an unknown engine is Google, an unknown shuffle is off). So older backups of the same
+version always restore. Badges and contacts are saved as their toggles show them: on only with
+access granted. Work profile apps keep their `#serial` suffix.
+
+Restore needs the `home` and `search` groups. A shared theme gets "That's a theme file", pointing to
+Import theme. The whole file is read first, then settings go back to their defaults and the backup
+applies over them. Afterwards it asks for what the backup turned on: Android's contacts dialog, then
+notification access. Import theme takes either kind and only adds themes. Stay awake, launch history
+and permissions aren't part of a backup. Over adb, `just backup` and `just restore` move the same zip
+through the app's external files folder, and never ask for permissions.
 
 ## Themes and wallpaper
 

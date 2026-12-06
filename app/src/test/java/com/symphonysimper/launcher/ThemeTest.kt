@@ -3,6 +3,7 @@ package com.symphonysimper.launcher
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ThemeTest {
@@ -50,29 +51,52 @@ class ThemeTest {
         assertEquals(0xFF445566.toInt(), theme.withSeed(Mode.Light, 0xFF445566.toInt()).seed(Mode.Light))
     }
 
-    @Test fun jsonRoundTrips() {
+    @Test fun storedJsonRoundTrips() {
         val theme = base.withPicture(WallpaperSlot.LockDark, 4)
-            .withFraming(WallpaperSlot.HomeLight, Framing(0.25f, 0.75f, 1.5f))
+            .withFraming(WallpaperSlot.HomeLight, Framing(0.1f, 0.75f, 1.5f))
             .withSeed(Mode.Dark, 0xFF1B6EF3.toInt())
             .copy(colors = mapOf(Mode.Light to listOf(0xFF102030.toInt(), 0xFF405060.toInt())))
-            .copy(id = 7, name = "Beach")
-        assertEquals(theme, Theme.fromJson(JSONObject(theme.toStoredJson().toString())))
+            .copy(id = 7, name = "Beach", archived = true)
+        assertEquals(theme, Theme.fromStoredJson(JSONObject(theme.toStoredJson().toString())))
     }
 
-    @Test fun sharedJsonLeavesOutIdsAndPictures() {
-        val theme = base.copy(id = 7, name = "Beach").withSeed(Mode.Light, 0xFF1B6EF3.toInt())
-        val shared = Theme.fromJson(JSONObject(theme.toSharedJson().toString()))
-        assertEquals(theme.copy(id = 0, pictures = emptyMap()), shared)
+    @Test fun sharedJsonLeavesOutIdsPicturesAndColors() {
+        val theme = base.copy(id = 7, name = "Beach", colors = mapOf(Mode.Light to listOf(0xFF102030.toInt())))
+            .withSeed(Mode.Light, 0xFF1B6EF3.toInt())
+        val json = theme.toSharedJson()
+        listOf("id", "pictures", "colors").forEach { assertFalse(json.has(it)) }
+        assertEquals(theme.copy(id = 0, pictures = emptyMap(), colors = emptyMap()), Theme.fromSharedJson(JSONObject(json.toString())))
     }
 
-    @Test fun fromJsonClampsAndTrims() {
-        val json = base.toStoredJson().put("framing", JSONObject("""{"homeLight": [3, -1, 99]}"""))
-        val theme = Theme.fromJson(json)
+    @Test fun sampleThemeAlwaysReads() {
+        val sample = """
+            {
+              "name": "Beach",
+              "archived": true,
+              "framing": { "homeLight": { "x": 0.25, "y": 0.5, "zoom": 2 }, "lockDark": { "zoom": 1.5 } },
+              "light": { "color": "#1B6EF3" },
+              "dark": {}
+            }
+        """
+        val theme = Theme.fromSharedJson(JSONObject(sample))
+        assertEquals("Beach", theme.name)
+        assertTrue(theme.archived)
+        assertEquals(Framing(0.25f, 0.5f, 2f), theme.framings[WallpaperSlot.HomeLight])
+        assertEquals(Framing(zoom = 1.5f), theme.framings[WallpaperSlot.LockDark])
+        assertEquals(mapOf(Mode.Light to 0xFF1B6EF3.toInt()), theme.chosenSeeds)
+    }
+
+    @Test fun missingKeysReadAsDefaults() {
+        assertEquals(Theme(), Theme.fromSharedJson(JSONObject("{}")))
+    }
+
+    @Test fun framingIsClamped() {
+        val theme = Theme.fromSharedJson(JSONObject("""{"framing": {"homeLight": {"x": 3, "y": -1, "zoom": 99}}}"""))
         assertEquals(Framing(1f, 0f, MAX_ZOOM), theme.framing(WallpaperSlot.HomeLight))
     }
 
     @Test fun picturesNeedHomeLight() {
-        val theme = Theme.fromJson(Theme().toStoredJson().put("pictures", JSONObject("""{"lockDark": 2}""")))
+        val theme = Theme.fromStoredJson(Theme().toStoredJson().put("pictures", JSONObject("""{"lockDark": 2}""")))
         assertFalse(theme.hasPicture)
         assertEquals(null, theme.picture(WallpaperSlot.LockDark))
     }

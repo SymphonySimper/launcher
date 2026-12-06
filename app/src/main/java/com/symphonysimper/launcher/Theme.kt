@@ -76,42 +76,45 @@ data class Theme(
 
     fun toSharedJson(): JSONObject = JSONObject()
         .put("name", name)
-        .put("framing", JSONObject().apply { framings.forEach { (slot, f) -> put(slot.key, JSONArray().put(f.x).put(f.y).put(f.zoom)) } })
-        .put("looks", looksJson())
-        .put("colors", JSONObject().apply { colors.forEach { (mode, list) -> put(mode.key, JSONArray(list.map(::hex))) } })
         .put("archived", archived)
+        .put("framing", JSONObject().apply { framings.forEach { (slot, framing) -> put(slot.key, framing.toJson()) } })
+        .apply { Mode.entries.forEach { mode -> put(mode.key, JSONObject().apply { chosenSeeds[mode]?.let { put("color", hex(it)) } }) } }
 
     fun toStoredJson(): JSONObject = toSharedJson()
         .put("id", id)
         .put("pictures", JSONObject().apply { pictures.forEach { (slot, pictureId) -> put(slot.key, pictureId) } })
-
-    private fun looksJson(): JSONObject = JSONObject().apply {
-        chosenSeeds.forEach { (mode, seed) -> put(mode.key, JSONObject().put("color", hex(seed))) }
-    }
+        .put("colors", JSONObject().apply { colors.forEach { (mode, list) -> put(mode.key, JSONArray(list.map(::hex))) } })
 
     companion object {
-        fun fromJson(json: JSONObject): Theme {
-            val pictures = json.optJSONObject("pictures")
-            val framing = json.getJSONObject("framing")
-            val colors = json.getJSONObject("colors")
-            val looks = json.getJSONObject("looks")
-            val owned = WallpaperSlot.entries.mapNotNull { slot -> pictures?.optInt(slot.key, 0)?.takeIf { it > 0 }?.let { slot to it } }.toMap()
+        fun fromSharedJson(json: JSONObject): Theme {
+            val framing = json.optJSONObject("framing")
             return Theme(
-                id = json.optInt("id"),
-                name = json.getString("name").take(MaxName),
-                pictures = owned.takeIf { WallpaperSlot.HomeLight in it }.orEmpty(),
-                framings = WallpaperSlot.entries.mapNotNull { slot -> framing.optJSONArray(slot.key)?.toFraming()?.let { slot to it } }.toMap(),
-                chosenSeeds = Mode.entries.mapNotNull { mode -> looks.optJSONObject(mode.key)?.optString("color")?.let(::parseHex)?.let { mode to it } }.toMap(),
-                colors = Mode.entries.mapNotNull { mode ->
-                    colors.optJSONArray(mode.key)?.let { list -> mode to List(list.length()) { list.getString(it) }.mapNotNull(::parseHex).take(MaxColors) }
-                }.toMap(),
-                archived = json.getBoolean("archived"),
+                name = json.optString("name").take(MaxName),
+                framings = WallpaperSlot.entries.mapNotNull { slot -> framing?.optJSONObject(slot.key)?.toFraming()?.let { slot to it } }.toMap(),
+                chosenSeeds = Mode.entries.mapNotNull { mode -> json.optJSONObject(mode.key)?.optString("color")?.let(::parseHex)?.let { mode to it } }.toMap(),
+                archived = json.optBoolean("archived"),
             )
         }
 
-        private fun JSONArray.toFraming(): Framing? {
-            if (length() != 3) return null
-            val (x, y, zoom) = List(3) { optDouble(it).toFloat() }
+        fun fromStoredJson(json: JSONObject): Theme {
+            val pictures = json.optJSONObject("pictures")
+            val colors = json.optJSONObject("colors")
+            val owned = WallpaperSlot.entries.mapNotNull { slot -> pictures?.optInt(slot.key, 0)?.takeIf { it > 0 }?.let { slot to it } }.toMap()
+            return fromSharedJson(json).copy(
+                id = json.optInt("id"),
+                pictures = owned.takeIf { WallpaperSlot.HomeLight in it }.orEmpty(),
+                colors = Mode.entries.mapNotNull { mode ->
+                    colors?.optJSONArray(mode.key)?.let { list -> mode to List(list.length()) { list.optString(it) }.mapNotNull(::parseHex).take(MaxColors) }
+                }.toMap(),
+            )
+        }
+
+        private fun Framing.toJson() = JSONObject().put("x", x.toBigDecimal()).put("y", y.toBigDecimal()).put("zoom", zoom.toBigDecimal())
+
+        private fun JSONObject.toFraming(): Framing? {
+            val x = optDouble("x", CENTERED.toDouble()).toFloat()
+            val y = optDouble("y", CENTERED.toDouble()).toFloat()
+            val zoom = optDouble("zoom", MIN_ZOOM.toDouble()).toFloat()
             if (!x.isFinite() || !y.isFinite() || !zoom.isFinite()) return null
             return Framing(x.coerceIn(0f, 1f), y.coerceIn(0f, 1f), zoom.coerceIn(MIN_ZOOM, MAX_ZOOM))
         }
