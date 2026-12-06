@@ -69,7 +69,7 @@ class App(
 
 class PrivateSpace(val user: UserHandle, val locked: Boolean)
 
-class AppRepository(private val context: Context, private val prefs: Prefs, private val look: () -> Look) {
+class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val users = context.getSystemService(UserManager::class.java)
     private val me = Process.myUserHandle()
@@ -148,8 +148,8 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
 
     private fun themedKeys(apps: List<App>): Set<String> = buildSet {
         when {
-            look().themedDrawer -> apps.mapTo(this) { it.key }
-            look().themedDock -> addAll(prefs.dock)
+            prefs.themedDrawer -> apps.mapTo(this) { it.key }
+            prefs.themedDock -> addAll(prefs.dock)
         }
         listOf(PLAY_STORE, WHATSAPP, messaging, dialer).mapNotNullTo(this) { pkg -> apps.mine(pkg)?.key }
     }

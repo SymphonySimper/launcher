@@ -29,7 +29,7 @@ import com.symphonysimper.launcher.MAX_DOCK
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Visibility
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Size(Main), About(Main), Backup(Main), Themes(Main), ThemeEditor(Themes), Framing(ThemeEditor) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), Size(Style), About(Main), Backup(Main), Themes(Style), ThemeEditor(Themes), Framing(ThemeEditor) }
 
 @Composable
 internal fun SettingsRoot(resumes: Int, start: Page) {
@@ -79,6 +79,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                         Page.Engine -> EnginePage(back)
                         Page.Contacts -> ContactsPage(resumes, back)
                         Page.Size -> SizePage(back)
+                        Page.Style -> StylePage(back, open)
                         Page.About -> AboutPage(back)
                         Page.Backup -> BackupPage(back)
                         Page.Themes -> ThemesPage(back) { id, isNew ->

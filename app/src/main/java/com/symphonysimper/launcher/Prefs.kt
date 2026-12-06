@@ -84,6 +84,8 @@ class Prefs(val sp: SharedPreferences) {
     var stayAwakeTileAdded by bool("stay_awake_tile_added", false)
     var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true)
+    var themedDock by bool("themed_dock", true)
+    var themedDrawer by bool("themed_drawer", false)
     val appUses = RecentUses("app_uses")
     val contactUses = RecentUses("contact_uses")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
@@ -152,6 +154,8 @@ class Prefs(val sp: SharedPreferences) {
         engine = DEFAULT_ENGINE
         customUrl = ""
         portraitOnly = true
+        themedDock = true
+        themedDrawer = false
         shuffle = Shuffle.Off
         layoutScale = DEFAULT_SCALE
     }

@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.symphonysimper.launcher.LauncherApp
-import com.symphonysimper.launcher.Look
 import com.symphonysimper.launcher.Mode
 import com.symphonysimper.launcher.WallpaperSlot
 import com.symphonysimper.launcher.R
@@ -66,7 +65,7 @@ import java.util.Date
 import kotlin.math.ceil
 
 @Composable
-internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, look: Look, modifier: Modifier, onEdit: () -> Unit) {
+internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, modifier: Modifier, onEdit: () -> Unit) {
     val screen = windowSize()
     val screenWidth = screen.width
     val screenHeight = screen.height
@@ -93,7 +92,7 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, look: Look, modifie
                 box == IntSize.Zero -> {}
                 photo == null -> ModeTheme(seed, dark) {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-                        Scaled(scale) { MiniScreen(slot.screen, look, dark, screenWidth, screenHeight) }
+                        Scaled(scale) { MiniScreen(slot.screen, dark, screenWidth, screenHeight) }
                         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Ic.image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
@@ -110,7 +109,7 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, look: Look, modifie
                         ModeTheme(seed, dark) {
                             Scaled(scale) {
                                 val lightText = clock?.let { it == Tone.Light } ?: image.darkUnderStatusBar
-                                MiniScreen(slot.screen, look, lightText, screenWidth, screenHeight)
+                                MiniScreen(slot.screen, lightText, screenWidth, screenHeight)
                             }
                         }
                     }
@@ -142,7 +141,7 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, look: Look, modifie
 }
 
 @Composable
-internal fun MiniScreen(screen: Screen, look: Look, lightText: Boolean, width: Dp, height: Dp) {
+internal fun MiniScreen(screen: Screen, lightText: Boolean, width: Dp, height: Dp) {
     Box(Modifier.requiredSize(width, height)) {
         when (screen) {
             Screen.Home -> {
@@ -152,7 +151,7 @@ internal fun MiniScreen(screen: Screen, look: Look, lightText: Boolean, width: D
                 val apps = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find).take(MiniDock) }
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 48.dp)) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                        apps.forEach { AppIcon(it, Sizes.AppIcon, themed = look.themedDock) }
+                        apps.forEach { AppIcon(it, Sizes.AppIcon, themed = prefs.themedDock) }
                     }
                     Spacer(Modifier.height(18.dp))
                     Box(

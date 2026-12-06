@@ -25,14 +25,12 @@ enum class WallpaperSlot(val screen: Screen, val mode: Mode, val key: String) {
     }
 }
 
-data class Look(val seed: Int? = null, val themedDock: Boolean = true, val themedDrawer: Boolean = false)
-
 data class Theme(
     val id: Int = 0,
     val name: String = "",
     val pictures: Map<WallpaperSlot, Int> = emptyMap(),
     val framings: Map<WallpaperSlot, Framing> = emptyMap(),
-    val looks: Map<Mode, Look> = emptyMap(),
+    val chosenSeeds: Map<Mode, Int> = emptyMap(),
     val colors: Map<Mode, List<Int>> = emptyMap(),
     val archived: Boolean = false,
 ) {
@@ -58,9 +56,7 @@ data class Theme(
 
     fun hasOwn(slot: WallpaperSlot) = owns(slot) || slot in framings
 
-    fun look(mode: Mode) = looks[mode] ?: Look()
-
-    fun seed(mode: Mode): Int? = look(mode).seed ?: colors[mode]?.firstOrNull()
+    fun seed(mode: Mode): Int? = chosenSeeds[mode] ?: colors[mode]?.firstOrNull()
 
     fun withPicture(slot: WallpaperSlot, pictureId: Int): Theme {
         val next = copy(pictures = pictures + (slot to pictureId))
@@ -76,7 +72,7 @@ data class Theme(
 
     private fun borrowers(slot: WallpaperSlot) = WallpaperSlot.entries.filter { !owns(it) && source(it) == slot }
 
-    fun withLook(mode: Mode, look: Look) = copy(looks = looks + (mode to look))
+    fun withSeed(mode: Mode, seed: Int?) = copy(chosenSeeds = if (seed == null) chosenSeeds - mode else chosenSeeds + (mode to seed))
 
     fun toSharedJson(): JSONObject = JSONObject()
         .put("name", name)
@@ -90,15 +86,7 @@ data class Theme(
         .put("pictures", JSONObject().apply { pictures.forEach { (slot, pictureId) -> put(slot.key, pictureId) } })
 
     private fun looksJson(): JSONObject = JSONObject().apply {
-        looks.forEach { (mode, look) ->
-            put(
-                mode.key,
-                JSONObject()
-                    .put("color", look.seed?.let(::hex) ?: JSONObject.NULL)
-                    .put("dock", look.themedDock)
-                    .put("drawer", look.themedDrawer),
-            )
-        }
+        chosenSeeds.forEach { (mode, seed) -> put(mode.key, JSONObject().put("color", hex(seed))) }
     }
 
     companion object {
@@ -113,7 +101,7 @@ data class Theme(
                 name = json.getString("name").take(MaxName),
                 pictures = owned.takeIf { WallpaperSlot.HomeLight in it }.orEmpty(),
                 framings = WallpaperSlot.entries.mapNotNull { slot -> framing.optJSONArray(slot.key)?.toFraming()?.let { slot to it } }.toMap(),
-                looks = Mode.entries.mapNotNull { mode -> looks.optJSONObject(mode.key)?.toLook()?.let { mode to it } }.toMap(),
+                chosenSeeds = Mode.entries.mapNotNull { mode -> looks.optJSONObject(mode.key)?.optString("color")?.let(::parseHex)?.let { mode to it } }.toMap(),
                 colors = Mode.entries.mapNotNull { mode ->
                     colors.optJSONArray(mode.key)?.let { list -> mode to List(list.length()) { list.getString(it) }.mapNotNull(::parseHex).take(MaxColors) }
                 }.toMap(),
@@ -127,12 +115,6 @@ data class Theme(
             if (!x.isFinite() || !y.isFinite() || !zoom.isFinite()) return null
             return Framing(x.coerceIn(0f, 1f), y.coerceIn(0f, 1f), zoom.coerceIn(MIN_ZOOM, MAX_ZOOM))
         }
-
-        private fun JSONObject.toLook() = Look(
-            seed = if (isNull("color")) null else parseHex(getString("color")),
-            themedDock = getBoolean("dock"),
-            themedDrawer = getBoolean("drawer"),
-        )
 
         private fun hex(color: Int) = "#%06X".format(color and 0xFFFFFF)
 

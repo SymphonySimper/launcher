@@ -428,11 +428,13 @@ Reuse these before building anything new.
   on the page. Otherwise it's a disabled "Active theme" in `secondaryContainer` with a check circle,
   so the editor always tells whether this is the theme in use. An archived theme's only button
   is Unarchive. Use theme comes back once it's unarchived. Under the preview come Home | Lock,
-  then one group: Color (opens the color sheet), Themed dock icons and Themed drawer icons. Color and
-  themed icons are per mode. Nothing on the page applies to both modes, so the light | dark toggle
-  covers all of it.
-- The Lawnicons row ends the Home & drawer group, since it changes icons there. It's the same for
-  every theme, so it isn't in the editor. Its lead is the Lawnicons logo, filled to match the other leads, with the check
+  then Color (opens the color sheet). Color is per mode. Nothing on the page applies to both modes,
+  so the light | dark toggle covers all of it.
+- **Wallpaper & style** (`StylePage`) holds what changes how home looks: Themes (the theme in use
+  under the title), then **Icons**: Themed dock icons, Themed drawer icons and Lawnicons, then
+  **Layout**: Home & drawer size. Themed icons are one pair for every theme and both modes. They're
+  a taste, not part of a picture, so a shuffle or a dark switch never changes them.
+- The Lawnicons row ends the Icons group, since it only changes themed icons. Its lead is the Lawnicons logo, filled to match the other leads, with the check
   badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
   Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
   launcher, so it ends in open-in-new.
@@ -456,8 +458,7 @@ Reuse these before building anything new.
   tapping its swatch, chooses that hue. A chosen color that isn't among the picture or basic colors
   shows here, e.g. a picture color after the picture changed.
   The swatch and track read the slider in the draw phase, so dragging doesn't recompose.
-- **Home & drawer size** (`SizePage`) has its own page, opened from Home & drawer on the main page,
-  whose row shows the current percent. It applies to both modes, so it stays off the theme editor
+- **Home & drawer size** (`SizePage`) has its own page, opened from Wallpaper & style. It applies to both modes, so it stays off the theme editor
   and its preview uses the mode the phone is in. A card holds a preview of the dock apps with their
   labels. The stepped slider sits below it on the page, its track lined up with the card's edges. A short line on the track marks 100%, the default, in place of a
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
@@ -499,8 +500,8 @@ Reuse these before building anything new.
   frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
-- The main page leads with Themes alone, then groups by what a setting changes: **Home & drawer**
-  (dock, hidden apps, size, badges, orientation, Lawnicons), **Search**, **Quick Settings**
+- The main page leads with Wallpaper & style alone, then groups by what a setting changes: **Home & drawer**
+  (dock, hidden apps, badges, orientation), **Search**, **Quick Settings**
   (the Stay awake tile). A one-off action that fits no group stands alone without a header: Set as
   default launcher at the top (only while it isn't). Backup & reset and About close the page. No catch-all "More" or "General" group, and
   no two rows with the same title.
@@ -660,12 +661,11 @@ only adds themes. Stay awake, launch history and permissions aren't part of a ba
 
 ## Themes and wallpaper
 
-A theme (`Theme.kt`) has a name, up to four pictures and, per mode, a color and themed icon
-switches. Its pictures fill four places: Home and Lock, each Light and Dark. Home · Light is the
+A theme (`Theme.kt`) has a name, up to four pictures and, per mode, a color. Its pictures fill four places: Home and Lock, each Light and Dark. Home · Light is the
 first picture and the others are optional. Lock · Light and Home · Dark fall back to Home · Light.
 Lock · Dark falls back to Lock · Light when that has its own picture, and to Home · Dark otherwise. A
 place that borrows a picture also borrows its framing. "Use home" or "Use light" drops a place's own
-picture and framing. Color and themed icons apply whoever set the wallpaper. Without our wallpaper
+picture and framing. Color applies whoever set the wallpaper. Without our wallpaper
 only a chosen color applies, since the picture's colors wouldn't match.
 
 The themes are one JSON pref, plus the id of the one in use (`ThemeLibrary.kt`). There's always at

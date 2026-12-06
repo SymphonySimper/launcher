@@ -37,7 +37,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
-import com.symphonysimper.launcher.Look
 import com.symphonysimper.launcher.Mode
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
@@ -57,9 +56,7 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
     val notify = LocalNotify.current
     val theme = session.theme
     val mode = session.mode
-    val look = theme.look(mode)
     val active = session.isActive
-    val setLook = { next: Look -> session.theme = theme.withLook(mode, next) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
@@ -111,7 +108,7 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
             }
         },
     ) {
-        ThemePreview(theme, session.slot, look, Modifier.align(Alignment.CenterHorizontally)) {
+        ThemePreview(theme, session.slot, Modifier.align(Alignment.CenterHorizontally)) {
             if (theme.hasPicture) {
                 session.frame()
                 openFraming()
@@ -127,18 +124,16 @@ internal fun ThemeEditorPage(session: ThemeSession, onBack: () -> Unit, openFram
         Group {
             SegmentedListItem(
                 onClick = { picking = true },
-                shapes = ListItemDefaults.segmentedShapes(0, 3),
+                shapes = ListItemDefaults.segmentedShapes(0, 1),
                 colors = itemColors,
-                leadingContent = { SwatchLead(theme.seed(mode).takeIf { !active || wallpaper.ours } ?: look.seed) },
+                leadingContent = { SwatchLead(theme.seed(mode).takeIf { !active || wallpaper.ours } ?: theme.chosenSeeds[mode]) },
                 trailingContent = { Icon(Ic.chevron, null) },
             ) { Text(stringResource(R.string.color)) }
-            SwitchRow(1, 3, Ic.dock, stringResource(R.string.themed_dock), look.themedDock, { setLook(look.copy(themedDock = it)) })
-            SwitchRow(2, 3, Ic.apps, stringResource(R.string.themed_drawer), look.themedDrawer, { setLook(look.copy(themedDrawer = it)) })
         }
     }
     if (picking) {
         val colors = theme.colors[mode].orEmpty()
-        ColorSheet(colors, look.seed, onChoose = { setLook(look.copy(seed = it.takeUnless { seed -> seed == colors.firstOrNull() })) }) { picking = false }
+        ColorSheet(colors, theme.chosenSeeds[mode], onChoose = { session.theme = theme.withSeed(mode, it.takeUnless { seed -> seed == colors.firstOrNull() }) }) { picking = false }
     }
     if (renaming) RenameDialog(theme, onRename = { library.rename(theme.id, it) }) { renaming = false }
 }

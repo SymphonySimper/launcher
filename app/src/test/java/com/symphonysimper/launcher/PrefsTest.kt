@@ -75,7 +75,7 @@ class PrefsTest {
 
     @Test fun themesRoundTripThroughStorage() {
         val store = FakePreferences()
-        val beach = Theme(id = 3, name = "Beach").withPicture(WallpaperSlot.HomeLight, 1).withLook(Mode.Dark, Look(themedDock = false))
+        val beach = Theme(id = 3, name = "Beach").withPicture(WallpaperSlot.HomeLight, 1).withSeed(Mode.Dark, 0xFF1B6EF3.toInt())
         val city = Theme(id = 4, name = "City").withPicture(WallpaperSlot.HomeLight, 2)
         Prefs(store).apply {
             themes = listOf(beach, city)
@@ -102,14 +102,16 @@ class PrefsTest {
     }
 
     @Test fun resetKeepsThemes() {
-        val beach = Theme(id = 1, name = "Beach").withPicture(WallpaperSlot.HomeLight, 2).withLook(Mode.Light, Look(themedDock = false))
+        val beach = Theme(id = 1, name = "Beach").withPicture(WallpaperSlot.HomeLight, 2).withSeed(Mode.Light, 0xFF1B6EF3.toInt())
         val prefs = prefs().apply {
             themes = listOf(beach)
             shuffle = Shuffle.Daily
+            themedDrawer = true
         }
         prefs.resetToDefaults()
         assertEquals(listOf(beach), prefs.themes)
         assertEquals(Shuffle.Off, prefs.shuffle)
+        assertEquals(false, prefs.themedDrawer)
     }
 
     @Test fun scaleStaysInRange() {

@@ -70,7 +70,7 @@ internal fun SizePage(onBack: () -> Unit) {
                                 scaleY = scaleX
                             },
                         horizontalArrangement = Arrangement.SpaceAround,
-                    ) { apps.forEach { PreviewCell(it, LauncherApp.instance.wallpaper.look.themedDock, Modifier.weight(1f, fill = false)) } }
+                    ) { apps.forEach { PreviewCell(it, LauncherApp.instance.prefs.themedDock, Modifier.weight(1f, fill = false)) } }
                 }
             }
             val percent = (state.value * 100).roundToInt()

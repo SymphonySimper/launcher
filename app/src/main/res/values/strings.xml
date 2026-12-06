@@ -30,6 +30,9 @@
     <string name="back">Back</string>
     <string name="set_default">Set as default launcher</string>
     <string name="themes">Themes</string>
+    <string name="wallpaper_style">Wallpaper &amp; style</string>
+    <string name="icons">Icons</string>
+    <string name="layout">Layout</string>
     <string name="first_theme_name">My theme</string>
     <string name="new_theme_name">Theme %1$d</string>
     <string name="imported_theme_name">Theme</string>

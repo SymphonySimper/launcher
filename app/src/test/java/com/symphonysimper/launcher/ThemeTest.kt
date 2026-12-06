@@ -47,20 +47,20 @@ class ThemeTest {
         val theme = base.copy(colors = mapOf(Mode.Light to listOf(0xFF112233.toInt())))
         assertEquals(0xFF112233.toInt(), theme.seed(Mode.Light))
         assertEquals(null, theme.seed(Mode.Dark))
-        assertEquals(0xFF445566.toInt(), theme.withLook(Mode.Light, Look(seed = 0xFF445566.toInt())).seed(Mode.Light))
+        assertEquals(0xFF445566.toInt(), theme.withSeed(Mode.Light, 0xFF445566.toInt()).seed(Mode.Light))
     }
 
     @Test fun jsonRoundTrips() {
         val theme = base.withPicture(WallpaperSlot.LockDark, 4)
             .withFraming(WallpaperSlot.HomeLight, Framing(0.25f, 0.75f, 1.5f))
-            .withLook(Mode.Dark, Look(seed = 0xFF1B6EF3.toInt(), themedDock = false, themedDrawer = true))
+            .withSeed(Mode.Dark, 0xFF1B6EF3.toInt())
             .copy(colors = mapOf(Mode.Light to listOf(0xFF102030.toInt(), 0xFF405060.toInt())))
             .copy(id = 7, name = "Beach")
         assertEquals(theme, Theme.fromJson(JSONObject(theme.toStoredJson().toString())))
     }
 
     @Test fun sharedJsonLeavesOutIdsAndPictures() {
-        val theme = base.copy(id = 7, name = "Beach").withLook(Mode.Light, Look(themedDrawer = true))
+        val theme = base.copy(id = 7, name = "Beach").withSeed(Mode.Light, 0xFF1B6EF3.toInt())
         val shared = Theme.fromJson(JSONObject(theme.toSharedJson().toString()))
         assertEquals(theme.copy(id = 0, pictures = emptyMap()), shared)
     }

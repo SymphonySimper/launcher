@@ -48,13 +48,9 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
 
     private var dark by mutableStateOf(context.isDarkMode())
 
-    val look get() = look(dark)
-
-    fun look(dark: Boolean) = prefs.activeTheme.look(Mode.of(dark))
-
     fun seed(dark: Boolean): Int? {
         val mode = Mode.of(dark)
-        return if (ours) prefs.activeTheme.seed(mode) else prefs.activeTheme.look(mode).seed
+        return if (ours) prefs.activeTheme.seed(mode) else prefs.activeTheme.chosenSeeds[mode]
     }
 
     private val main = Handler(Looper.getMainLooper())

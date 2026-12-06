@@ -25,7 +25,7 @@ class LauncherApp : Application() {
         wallpaper = Wallpaper(this, prefs, pictures)
         themes = ThemeLibrary(this)
         themes.ensureOne()
-        apps = AppRepository(this, prefs) { wallpaper.look }
+        apps = AppRepository(this, prefs)
         apps.start()
         wallpaper.follow()
         StayAwake.resume(this)
