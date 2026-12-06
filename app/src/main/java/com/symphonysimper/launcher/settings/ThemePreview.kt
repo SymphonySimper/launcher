@@ -103,13 +103,12 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, modifier: Modifier,
                 else -> {
                     val zoom = ceil(framing.zoom).toInt()
                     val image = rememberPicture(photo, IntSize(box.width * zoom, box.height * zoom))
-                    val clock = rememberClockTone(photo, rememberUpdatedState(framing), seed, slot.screen)
+                    val clock = if (slot.screen == Screen.Home) rememberPreviewTones(photo, rememberUpdatedState(framing), seed, slot.screen)?.clock else null
                     if (image != null) {
                         Canvas(Modifier.fillMaxSize()) { drawFramed(image.bitmap, framing) }
                         ModeTheme(seed, dark) {
                             Scaled(scale) {
-                                val lightText = clock?.let { it == Tone.Light } ?: image.darkUnderStatusBar
-                                MiniScreen(slot.screen, lightText, screenWidth, screenHeight)
+                                MiniScreen(slot.screen, (clock ?: image.statusBar.tone) == Tone.Light, screenWidth, screenHeight)
                             }
                         }
                     }

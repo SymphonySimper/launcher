@@ -259,6 +259,8 @@ covers both with no seam.
     search bar, which stays put while the sheet slides, so its fade follows the grid's rows on
     screen.
   - `fadedBackground` for anything else: solid, with one edge fading out over a given length.
+  - `softScrim` for a scrim over the wallpaper: a color that fades out along a list of stops. The
+    clock's and the bars' scrims use it.
 
   Settings pages get theirs from `PageScaffold` or `ListPageScaffold`, never by hand
   (`UnfadedScroll`). Content scrolls under both bars. The top bar is solid to its bottom edge, and
@@ -272,11 +274,14 @@ covers both with no seam.
   sheet is a `PageSheet` (`RawBottomSheet`). Anything else calls `bottomGap()`.
 - **Floating controls** (framing a picture): top row under the status bar, bottom row at
   `bottomGap()`.
-- **Status and navigation bar icons** follow what's behind them. Set them light over a dark preview,
-  as `SystemBarIcons()` does. On home they follow the wallpaper's top and bottom strips
-  (`StatusBarArea`, `NavigationBarArea`), measured the same way as the clock (see [Color](#color)).
-  Under the clock's scrim the status bar icons take the clock's tone. Once the drawer sheet reaches a
-  bar, its icons follow dark mode again (`SystemBarIcons` in `MainActivity.kt`).
+- **Status and navigation bar icons** follow what's behind them, through `SystemBarIcons()`
+  (`ui/SystemBars.kt`). On home and on the framing page they follow the picture's top and bottom
+  strips (`SystemBar` in `BarLook.kt`), measured with the clock (see [Color](#color)). SystemUI draws
+  light bar icons white and dark ones 60% black over what's behind, so they're judged that way. When
+  neither reaches 3:1 across a strip, as on a photo half dark and half bright, the icons go light
+  over a soft black scrim behind that bar (`BarScrims`): 45%, enough for white icons over white,
+  flat over the bar and gone at 2.5 times its height. Under the clock's scrim the status bar icons take the clock's tone. Once the
+  drawer sheet reaches a bar, its icons follow dark mode again (`HomeBarIcons` in `MainActivity.kt`).
 - **The navigation bar is always transparent**, 3-button navigation included. Call
   `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
   asks Android for a scrim behind the buttons, and asks again on every configuration change.
@@ -419,7 +424,7 @@ Reuse these before building anything new.
   disabled for the theme in use. Delete is disabled for the theme in use or the only theme. Delete goes back to Themes with an Undo snackbar. Below it is a phone-shaped
   preview of the place being edited, half the page wide, with the clock and, for home, the dock and
   search bar. It's a scaled copy of the real layout (`MiniScreen`) in that mode's colors, so dark mode
-  can be checked from a light phone. On home the clock takes the tone home would bake (`clockTone`).
+  can be checked from a light phone. On home the clock takes the tone home would bake (`previewTones`).
   With no picture yet the preview is the mode's plain surface with "Choose a picture" in the middle.
   A `primary` badge at its corner (add, then edit) opens the photo picker or framing. The whole
   preview takes the tap too. A place that borrows another's picture says so in a chip ("Same picture
@@ -439,9 +444,9 @@ Reuse these before building anything new.
   Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
   launcher, so it ends in open-in-new.
 - **Framing** (`FramingPage`) is the picture full screen, with only the clock over it, where home or
-  the lock screen draws it. Top row: Back, a chip naming the place ("Dark · Lock") and, while the
-  place has its own picture or framing, Use home (or Use light). Bottom: a hint chip, then a wide
-  Change pill and a round `primary` Done tick. Change picks a new picture. Done keeps the framing.
+  the lock screen draws it. Its bar icons and scrims are the ones that screen would get. Top row:
+  Back, a chip naming the place ("Dark · Lock") and, while the place has its own picture or
+  framing, Use home (or Use light). Bottom: a hint chip, then a wide Change pill and a round `primary` Done tick. Change picks a new picture. Done keeps the framing.
 - **Color sheet** (`ColorSheet`), a bottom sheet: a card of the picture's colors, a card of basic colors
   and a custom color card. Swatches sit four to a row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
   50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a

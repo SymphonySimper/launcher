@@ -8,7 +8,6 @@ import android.app.WallpaperManager.FLAG_SYSTEM
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.Rect
 import android.graphics.RectF
@@ -18,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.luminance
-import com.symphonysimper.launcher.ui.theme.Tones
 import com.symphonysimper.launcher.ui.theme.tones
 import java.io.File
 import java.util.Locale
@@ -80,29 +78,35 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         if (prefs.tonesFor == prefs.home.shown) return storedTones()
         val now = current(Screen.Home) ?: return unknownTones(context.isDarkMode())
         if (now.key != prefs.home.shown) return unknownTones(now.dark)
-        val measured = runCatching { measure(now.photo, now.framing, now.seed) }.getOrDefault(unknownTones(now.dark))
+        val measured = runCatching { measure(now.photo, now.framing, now.seed, Screen.Home) }.getOrDefault(unknownTones(now.dark))
         return measured.also { store(it, now.key) }
     }
 
-    private fun storedTones() =
-        WallpaperTones(tone(prefs.clockDarkText), tone(prefs.statusBarDarkIcons), tone(prefs.navigationBarDarkIcons), prefs.clockScrim)
+    private fun storedTones() = WallpaperTones(
+        tone(prefs.clockDarkText),
+        BarLook(tone(prefs.statusBarDarkIcons), prefs.statusBarScrim),
+        BarLook(tone(prefs.navigationBarDarkIcons), prefs.navigationBarScrim),
+        prefs.clockScrim,
+    )
 
     private fun tone(dark: Boolean) = if (dark) Tone.Dark else Tone.Light
 
     private fun store(tones: WallpaperTones, key: String) {
         prefs.clockDarkText = tones.clock == Tone.Dark
-        prefs.statusBarDarkIcons = tones.statusBar == Tone.Dark
-        prefs.navigationBarDarkIcons = tones.navigationBar == Tone.Dark
+        prefs.statusBarDarkIcons = tones.statusBar.tone == Tone.Dark
+        prefs.statusBarScrim = tones.statusBar.scrim
+        prefs.navigationBarDarkIcons = tones.navigationBar.tone == Tone.Dark
+        prefs.navigationBarScrim = tones.navigationBar.scrim
         prefs.clockScrim = tones.clockScrim
         prefs.tonesFor = key
     }
 
-    private fun unknownTones(dark: Boolean) = tone(!dark).let { WallpaperTones(it, it, it, clockScrim = true) }
+    private fun unknownTones(dark: Boolean) = tone(!dark).let { BarLook(it).let { bar -> WallpaperTones(it, bar, bar, clockScrim = true) } }
 
     private fun WallpaperColors?.tones() = when {
         this == null -> unknownTones(context.isDarkMode())
-        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> WallpaperTones(Tone.Dark, Tone.Dark, Tone.Dark, clockScrim = false)
-        else -> WallpaperTones(Tone.Light, Tone.Light, Tone.Light, clockScrim = true)
+        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> WallpaperTones(Tone.Dark, BarLook(Tone.Dark), BarLook(Tone.Dark), clockScrim = false)
+        else -> WallpaperTones(Tone.Light, BarLook(Tone.Light), BarLook(Tone.Light), clockScrim = true)
     }
 
     private val Screen.prefs get() = if (this == Screen.Home) this@Wallpaper.prefs.home else this@Wallpaper.prefs.lock
@@ -217,7 +221,7 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
     private fun showHome(now: Shown) = rendered(now.photo, now.framing) { bake(it, now) }
 
     private fun bake(framed: Bitmap, now: Shown) {
-        val tones = framed.makeLegible(now.seed, bake = true)
+        val tones = framed.makeLegible(now.seed, Screen.Home, bake = true)
         val id = framed.setAs(FLAG_SYSTEM)
         store(tones, now.key)
         prefs.home.id = id
@@ -272,18 +276,18 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         }
     }
 
-    private fun measure(photo: File, framing: Framing, seed: Int?) =
-        rendered(photo, framing) { it.makeLegible(seed, bake = false) }
+    private fun measure(photo: File, framing: Framing, seed: Int?, screen: Screen) =
+        rendered(photo, framing) { it.makeLegible(seed, screen, bake = false) }
 
-    suspend fun clockTone(photo: File, framing: Framing, seed: Int?): Tone? =
-        withContext(Dispatchers.IO) { runCatching { measure(photo, framing, seed).clock }.getOrNull() }
+    suspend fun previewTones(photo: File, framing: Framing, seed: Int?, screen: Screen): WallpaperTones? =
+        withContext(Dispatchers.IO) { runCatching { measure(photo, framing, seed, screen) }.getOrNull() }
 
-    private fun Bitmap.makeLegible(seed: Int?, bake: Boolean): WallpaperTones {
+    private fun Bitmap.makeLegible(seed: Int?, screen: Screen, bake: Boolean): WallpaperTones {
         val text = tones(context, seed)
         val dark = text.neutral10.luminance()
         val light = text.neutral90.luminance()
-        val pxPerDp = context.resources.displayMetrics.run { density * width / min(widthPixels, heightPixels) } / SystemZoom
-        val (time, date) = clockPlace().map { onBitmap(it) }
+        val pxPerDp = context.resources.displayMetrics.run { density * width / min(widthPixels, heightPixels) } / screen.zoom
+        val (time, date) = clockPlace().map { onBitmap(it, screen.zoom) }
         val reach = (Legibility.ReachDp * pxPerDp).roundToInt()
         val area = Rect(min(time.left, date.left) - reach, min(time.top, date.top) - reach, max(time.right, date.right) + reach, max(time.bottom, date.bottom) + reach)
         check(area.intersect(0, 0, width, height))
@@ -305,57 +309,15 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
         }
         return WallpaperTones(
             clock = clock,
-            statusBar = luminanceBehind(StatusBarArea).bestTone(text),
-            navigationBar = luminanceBehind(NavigationBarArea).bestTone(text),
+            statusBar = barLook(SystemBar.Status, screen.zoom),
+            navigationBar = barLook(SystemBar.Navigation, screen.zoom),
             clockScrim = false,
         )
     }
 
-    private fun Bitmap.onBitmap(onScreen: RectF): Rect {
-        fun zoomed(f: Float) = 0.5f + (f - 0.5f) / SystemZoom
-        return Rect(
-            (width * zoomed(onScreen.left)).toInt(),
-            (height * zoomed(onScreen.top)).toInt(),
-            ceil(width * zoomed(onScreen.right)).toInt(),
-            ceil(height * zoomed(onScreen.bottom)).toInt(),
-        )
-    }
-
-    private fun Bitmap.luminanceBehind(onScreen: RectF): FloatArray {
-        val area = onBitmap(onScreen)
-        val left = area.left
-        val top = area.top
-        val areaWidth = area.width()
-        val areaHeight = area.height()
-        val pixels = IntArray(areaWidth * areaHeight)
-        getPixels(pixels, 0, areaWidth, left, top, areaWidth, areaHeight)
-        val step = max(1, areaWidth / AreaSamples)
-        val samples = ArrayList<Float>()
-        for (y in 0 until areaHeight step step) for (x in 0 until areaWidth step step) samples += Color.luminance(pixels[y * areaWidth + x])
-        return samples.toFloatArray().apply { sort() }
-    }
-
-    private fun FloatArray.bestTone(text: Tones) =
-        if (contrastWith(Tone.Dark, text) > contrastWith(Tone.Light, text)) Tone.Dark else Tone.Light
-
-    private fun FloatArray.contrastWith(tone: Tone, text: Tones): Float {
-        val skipped = (size * ToneOutliers).toInt()
-        return if (tone == Tone.Dark) {
-            contrast(this[skipped], text.neutral10.luminance())
-        } else {
-            contrast(text.neutral90.luminance(), this[size - 1 - skipped])
-        }
-    }
-
-    private fun contrast(lighter: Float, darker: Float) = (lighter + 0.05f) / (darker + 0.05f)
-
     private companion object {
         val DefaultTimeArea = RectF(0.05f, 0.095f, 0.5f, 0.15f)
         val DefaultDateArea = RectF(0.055f, 0.17f, 0.6f, 0.195f)
-        val StatusBarArea = RectF(0f, 0f, 1f, 0.045f)
-        val NavigationBarArea = RectF(0.1f, 0.945f, 0.9f, 1f)
-        const val AreaSamples = 96
-        const val ToneOutliers = 0.1f
         const val TimeContrast = 3f
         const val DateContrast = 4.5f
         const val PhotoQuality = 95
@@ -367,11 +329,21 @@ class Wallpaper(private val context: Context, private val prefs: Prefs, private 
 // It zooms out only while the shade is open.
 const val SystemZoom = 1.1f
 
-enum class Screen(val flag: Int) { Home(FLAG_SYSTEM), Lock(FLAG_LOCK) }
+enum class Screen(val flag: Int, val zoom: Float) { Home(FLAG_SYSTEM, SystemZoom), Lock(FLAG_LOCK, 1f) }
+
+fun Bitmap.onBitmap(onScreen: RectF, zoom: Float): Rect {
+    fun zoomed(f: Float) = 0.5f + (f - 0.5f) / zoom
+    return Rect(
+        (width * zoomed(onScreen.left)).toInt(),
+        (height * zoomed(onScreen.top)).toInt(),
+        ceil(width * zoomed(onScreen.right)).toInt(),
+        ceil(height * zoomed(onScreen.bottom)).toInt(),
+    )
+}
 
 enum class Tone { Dark, Light }
 
-data class WallpaperTones(val clock: Tone, val statusBar: Tone, val navigationBar: Tone, val clockScrim: Boolean)
+data class WallpaperTones(val clock: Tone, val statusBar: BarLook, val navigationBar: BarLook, val clockScrim: Boolean)
 
 fun Context.isDarkMode() = resources.configuration.isNightModeActive
 

@@ -8,7 +8,6 @@ import java.io.FileDescriptor
 import java.io.PrintWriter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,7 +25,6 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -60,6 +58,7 @@ import com.symphonysimper.launcher.ui.rememberContacts
 import com.symphonysimper.launcher.ui.rememberShowSettings
 import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
+import com.symphonysimper.launcher.ui.SystemBarIcons
 import com.symphonysimper.launcher.ui.bottomGap
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
 import com.symphonysimper.launcher.ui.theme.Scaled
@@ -171,8 +170,7 @@ private const val ScrimAlpha = 0.28f
 private enum class EdgeTouch { None, Down, TakenOver }
 
 @Composable
-private fun SystemBarIcons(drawer: DrawerState) {
-    val activity = LocalActivity.current ?: return
+private fun HomeBarIcons(drawer: DrawerState) {
     val density = LocalDensity.current
     val statusBarTop = WindowInsets.statusBars.getTop(density)
     val navigationBarBottom = WindowInsets.navigationBars.getBottom(density)
@@ -184,15 +182,10 @@ private fun SystemBarIcons(drawer: DrawerState) {
     }
     val onPage = if (MaterialTheme.colorScheme.isDark) Tone.Light else Tone.Dark
     val tones = LauncherApp.instance.wallpaper.tones
-    val statusBar = if (sheetUnderStatusBar) onPage else tones.statusBar
-    val navigationBar = if (sheetUnderNavigationBar) onPage else tones.navigationBar
-    DisposableEffect(statusBar, navigationBar) {
-        WindowCompat.getInsetsController(activity.window, activity.window.decorView).run {
-            isAppearanceLightStatusBars = statusBar == Tone.Dark
-            isAppearanceLightNavigationBars = navigationBar == Tone.Dark
-        }
-        onDispose {}
-    }
+    SystemBarIcons(
+        status = if (sheetUnderStatusBar) onPage else tones.statusBar.tone,
+        navigation = if (sheetUnderNavigationBar) onPage else tones.navigationBar.tone,
+    )
 }
 
 private val SheetCorner = 28.dp
@@ -222,7 +215,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
         val stopWatching = contactSearch.watch()
         onStopOrDispose { stopWatching() }
     }
-    SystemBarIcons(drawer)
+    HomeBarIcons(drawer)
     BackHandler(drawer.open) { drawer.animateTo(false) }
     LaunchedEffect(drawer.open) {
         if (drawer.open) {

@@ -155,13 +155,14 @@ class Legibility(
 
         private val Linear = FloatArray(256) { srgbToLinear(it / 255f) }
 
-        private fun srgbToLinear(c: Float) = if (c <= 0.04045f) c / 12.92f else ((c + 0.055f) / 1.055f).pow(2.4f)
+        fun srgbToLinear(c: Float) = if (c <= 0.04045f) c / 12.92f else ((c + 0.055f) / 1.055f).pow(2.4f)
 
-        private fun linearToSrgb(l: Float): Int {
+        fun linearToSrgbChannel(l: Float): Float {
             val c = l.coerceIn(0f, 1f)
-            val s = if (c <= 0.0031308f) c * 12.92f else 1.055f * c.pow(1 / 2.4f) - 0.055f
-            return (s * 255f).roundToInt().coerceIn(0, 255)
+            return if (c <= 0.0031308f) c * 12.92f else 1.055f * c.pow(1 / 2.4f) - 0.055f
         }
+
+        private fun linearToSrgb(l: Float) = (linearToSrgbChannel(l) * 255f).roundToInt().coerceIn(0, 255)
 
         fun luminanceOf(argb: Int) =
             0.2126f * Linear[(argb shr 16) and 0xFF] + 0.7152f * Linear[(argb shr 8) and 0xFF] + 0.0722f * Linear[argb and 0xFF]

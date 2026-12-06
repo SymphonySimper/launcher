@@ -1,6 +1,5 @@
 package com.symphonysimper.launcher.settings
 
-import android.graphics.Bitmap
 import java.io.File
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -18,10 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
@@ -31,7 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
-import androidx.core.graphics.get
+import com.symphonysimper.launcher.BarLook
 import com.symphonysimper.launcher.CENTERED
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
@@ -39,7 +36,9 @@ import com.symphonysimper.launcher.MAX_ZOOM
 import com.symphonysimper.launcher.MIN_ZOOM
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
-import com.symphonysimper.launcher.Tone
+import com.symphonysimper.launcher.SystemBar
+import com.symphonysimper.launcher.WallpaperTones
+import com.symphonysimper.launcher.barLook
 import com.symphonysimper.launcher.decodeCovering
 import com.symphonysimper.launcher.toGpu
 import kotlin.math.ceil
@@ -50,7 +49,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
-internal class PreviewImage(val bitmap: ImageBitmap, val darkUnderStatusBar: Boolean)
+internal class PreviewImage(val bitmap: ImageBitmap, val statusBar: BarLook)
 
 @Composable
 internal fun rememberPicture(file: File, size: IntSize): PreviewImage? {
@@ -58,8 +57,8 @@ internal fun rememberPicture(file: File, size: IntSize): PreviewImage? {
     LaunchedEffect(file, size) {
         image = withContext(Dispatchers.IO) {
             decodeCovering(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.let { decoded ->
-                val darkUnderStatusBar = decoded.isDarkUnderStatusBar()
-                PreviewImage(decoded.toGpu(), darkUnderStatusBar)
+                val statusBar = decoded.barLook(SystemBar.Status, zoom = 1f)
+                PreviewImage(decoded.toGpu(), statusBar)
             }
         }
     }
@@ -67,33 +66,18 @@ internal fun rememberPicture(file: File, size: IntSize): PreviewImage? {
 }
 
 @Composable
-internal fun rememberClockTone(photo: File, framing: State<Framing>, seed: Int?, screen: Screen): Tone? {
-    var tone by remember { mutableStateOf<Tone?>(null) }
+internal fun rememberPreviewTones(photo: File, framing: State<Framing>, seed: Int?, screen: Screen): WallpaperTones? {
+    var tones by remember { mutableStateOf<WallpaperTones?>(null) }
     LaunchedEffect(photo, seed, screen) {
-        if (screen != Screen.Home) {
-            tone = null
-            return@LaunchedEffect
-        }
         snapshotFlow { framing.value }.collectLatest {
-            delay(ClockSettle)
-            tone = LauncherApp.instance.wallpaper.clockTone(photo, it, seed)
+            delay(MeasureSettle)
+            tones = LauncherApp.instance.wallpaper.previewTones(photo, it, seed, screen)
         }
     }
-    return tone
+    return tones
 }
 
-private const val ClockSettle = 150L
-
-private fun Bitmap.isDarkUnderStatusBar(): Boolean {
-    var sum = 0f
-    var n = 0
-    for (x in 0 until 8) for (y in 0 until 3) {
-        val c = this[width * (2 * x + 1) / 16, height * (2 * y + 1) / 60]
-        sum += Color(c).luminance()
-        n++
-    }
-    return sum / n < 0.5f
-}
+private const val MeasureSettle = 150L
 
 private const val PanStep = 0.1f
 private const val ZoomStep = 1.25f

@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.BarLook
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Mode
@@ -49,7 +50,9 @@ import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.Theme
 import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.BarScrims
 import com.symphonysimper.launcher.ui.IconLabel
+import com.symphonysimper.launcher.ui.SystemBarIcons
 import com.symphonysimper.launcher.ui.bottomGap
 import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -79,16 +82,20 @@ internal fun FramingPage(session: ThemeSession, onBack: () -> Unit, onDone: (The
     val photo = LauncherApp.instance.pictures.picture(local, slot) ?: return
     val seed = local.seed(slot.mode)
     val image = rememberPicture(photo, window)
-    val clock = rememberClockTone(photo, framing, seed, slot.screen)
-    SystemBarIcons(lightIcons = image?.darkUnderStatusBar ?: MaterialTheme.colorScheme.isDark)
+    val tones = rememberPreviewTones(photo, framing, seed, slot.screen)
+    val statusBar = tones?.statusBar ?: image?.statusBar ?: BarLook(if (MaterialTheme.colorScheme.isDark) Tone.Light else Tone.Dark)
+    val navigationBar = tones?.navigationBar ?: BarLook(statusBar.tone)
+    val clock = tones?.clock?.takeIf { slot.screen == Screen.Home } ?: statusBar.tone
+    SystemBarIcons(statusBar.tone, navigationBar.tone)
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
         if (image != null) {
             FramedImage(image.bitmap, framing)
             ModeTheme(seed, slot.mode == Mode.Dark) {
+                BarScrims(statusBar, navigationBar)
                 MiniClock(
                     slot.screen,
-                    clock?.let { it == Tone.Light } ?: image.darkUnderStatusBar,
+                    clock == Tone.Light,
                     Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = Sizes.Control + ClockBelowBar),
                 )
             }

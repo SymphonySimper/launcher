@@ -44,6 +44,15 @@ fun Modifier.fadedBackground(color: Color, clear: VerticalEdge, length: Dp): Mod
     onDrawBehind { drawRect(brush) }
 }
 
+fun Modifier.softScrim(color: Color, from: VerticalEdge, fade: List<Pair<Float, Float>>): Modifier = drawWithCache {
+    val stops = when (from) {
+        VerticalEdge.Top -> fade
+        VerticalEdge.Bottom -> fade.map { (at, alpha) -> 1f - at to alpha }.reversed()
+    }
+    val brush = Brush.verticalGradient(*stops.map { (at, alpha) -> at to color.copy(alpha = color.alpha * alpha) }.toTypedArray())
+    onDrawBehind { drawRect(brush) }
+}
+
 fun Modifier.barFade(color: Color, side: VerticalEdge, under: () -> Boolean): Modifier = this then BarFade(color, side, under)
 
 @Composable

@@ -1,6 +1,5 @@
 package com.symphonysimper.launcher.ui
 
-import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -8,7 +7,6 @@ import android.content.IntentFilter
 import android.text.format.DateFormat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -41,7 +39,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -132,7 +129,10 @@ fun Home(
                 onDragStopped = { drawer.release(it) },
             ),
     ) {
-        ClockScrim(drawer)
+        val underSheet = Modifier.graphicsLayer { alpha = if (drawer.progress < 1f) 1f else 0f }
+        ClockScrim(underSheet)
+        val tones = LauncherApp.instance.wallpaper.tones
+        BarScrims(tones.statusBar, tones.navigationBar, underSheet)
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 val p = drawer.progress
@@ -318,22 +318,11 @@ private fun toneColor(tone: Tone) = when (tone) {
     Tone.Light -> LocalTones.current.neutral90
 }
 
-@SuppressLint("RawFade")
 @Composable
-private fun ClockScrim(drawer: DrawerState) {
+private fun ClockScrim(modifier: Modifier) {
     val tones = LauncherApp.instance.wallpaper.tones
     if (!tones.clockScrim) return
-    val color = if (tones.clock == Tone.Dark) toneColor(Tone.Light) else MaterialTheme.colorScheme.scrim
-    val fade = remember(color) {
-        Brush.verticalGradient(*ScrimFade.map { (at, alpha) -> at to color.copy(alpha = alpha) }.toTypedArray())
-    }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(ClockScrimHeight)
-            .graphicsLayer { alpha = if (drawer.progress < 1f) 1f else 0f }
-            .background(fade),
-    )
+    Box(modifier.fillMaxWidth().height(ClockScrimHeight).softScrim(if (tones.clock == Tone.Dark) toneColor(Tone.Light) else MaterialTheme.colorScheme.scrim, VerticalEdge.Top, ScrimFade))
 }
 
 private val ClockScrimHeight = 300.dp
