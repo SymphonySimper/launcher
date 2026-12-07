@@ -428,7 +428,6 @@ private fun ContactRow(
 
 @Composable
 private fun ContactAvatar(contact: Contact, highlight: Boolean) {
-    val colors = MaterialTheme.colorScheme
     val contacts = LauncherApp.instance.contacts
     val size = with(LocalDensity.current) { Sizes.RowLead.roundToPx() }
     val photo by produceState(contacts.cachedPhoto(contact), contact.photoId, size) { value = contacts.photo(contact, size) }
@@ -436,7 +435,7 @@ private fun ContactAvatar(contact: Contact, highlight: Boolean) {
         Image(it, null, Modifier.size(Sizes.RowLead).clip(IconShape), contentScale = ContentScale.Crop)
         return
     }
-    IconPlate(if (highlight) colors.surfaceBright else colors.primaryContainer) {
-        Text(contact.name.take(1).uppercase(), color = colors.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
+    IconPlate(highlight) {
+        Text(contact.name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
     }
 }

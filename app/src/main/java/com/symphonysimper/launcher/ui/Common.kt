@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Rect
 import android.view.View
 import android.view.WindowManager
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -101,7 +102,6 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
 import com.symphonysimper.launcher.ui.theme.Elevation
-import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark
 
@@ -158,7 +158,7 @@ fun AppIcon(
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
         if (mono != null) {
-            val (background, foreground) = themedIconColors(highlight)
+            val (background, foreground) = plateColors(highlight)
             Image(
                 mono,
                 contentDescription = null,
@@ -171,33 +171,27 @@ fun AppIcon(
     }
 }
 
-@Composable
-fun themedIconColors(highlight: Boolean = false): Pair<Color, Color> {
-    val tones = LocalTones.current
-    val colors = MaterialTheme.colorScheme
-    val (background, foreground) =
-        if (colors.isDark) colors.secondaryContainer to colors.onSecondaryContainer else tones.secondary90 to tones.neutralVariant30
-    return leadColor(highlight, background) to foreground
-}
-
-@Composable
-fun IconPlate(color: Color, content: @Composable BoxScope.() -> Unit) =
-    Box(Modifier.size(Sizes.RowLead).background(color, IconShape), contentAlignment = Alignment.Center, content = content)
-
-@Composable
-fun Lead(icon: ImageVector, highlight: Boolean = false) = IconPlate(leadColor(highlight)) {
-    Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-}
-
-@Composable
-fun Lead(pkg: String?, fallback: ImageVector) = IconPlate(leadColor(highlight = false)) {
-    AppGlyph(LauncherApp.instance.apps.ofPackage(pkg), fallback, null, MaterialTheme.colorScheme.onSecondaryContainer)
-}
-
 // A highlighted row is secondaryContainer too, so the plate steps to surfaceBright to stay visible.
 @Composable
-private fun leadColor(highlight: Boolean, plate: Color = MaterialTheme.colorScheme.secondaryContainer) =
-    if (highlight) MaterialTheme.colorScheme.surfaceBright else plate
+fun plateColors(highlight: Boolean = false): Pair<Color, Color> = MaterialTheme.colorScheme.run {
+    (if (highlight) surfaceBright else secondaryContainer) to onSecondaryContainer
+}
+
+@Composable
+fun IconPlate(highlight: Boolean = false, content: @Composable BoxScope.() -> Unit) {
+    val (background, foreground) = plateColors(highlight)
+    CompositionLocalProvider(LocalContentColor provides foreground) {
+        Box(Modifier.size(Sizes.RowLead).background(background, IconShape), contentAlignment = Alignment.Center, content = content)
+    }
+}
+
+@Composable
+fun Lead(icon: ImageVector, highlight: Boolean = false) = IconPlate(highlight) { Icon(icon, null) }
+
+@Composable
+fun Lead(pkg: String?, fallback: ImageVector) = IconPlate {
+    AppGlyph(LauncherApp.instance.apps.ofPackage(pkg), fallback, null, LocalContentColor.current)
+}
 
 // A monochrome layer draws its glyph in about 62% of the icon, so this matches a 24dp Material icon.
 private val AppGlyphSize = 32.dp

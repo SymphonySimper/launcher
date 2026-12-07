@@ -18,7 +18,7 @@ we differ on purpose:
 | Split rows, search results, menu cards | 16dp outer corners | 24dp (`splitShape`) |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`, one step calmer, see below) |
-| Launcher search bar | `surfaceContainerHigh` | The themed icon colors (`themedIconColors`), to suit the wallpaper |
+| Launcher search bar | `surfaceContainerHigh` | The plate colors (`plateColors`), to suit the wallpaper |
 | Bottom sheets | `surfaceContainerLow` | `pageBackground` |
 | One-of-two choices | Connected button group | `SlidingToggle` |
 | Notification dot | `error` red | `primary` |
@@ -48,15 +48,15 @@ The roles have fixed jobs:
 |---|---|
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
 | `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode `LauncherTheme` sets it to `surfaceContainerHigh`: the stock tone glared at night, and the icon plates on rows read better on the calmer one. |
-| `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged, the `Lead` plate behind a row icon. |
+| `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged. Also every plate (`plateColors`): `Lead`s, contact initials, themed app icons and the launcher search bar. |
 | `primary` / `onPrimary` | The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
-| `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. A page's main bottom button (`BottomButton`): Add app. Calmer than `primary`, so it doesn't outshine the list's selected toggles. |
+| `primaryContainer` / `onPrimaryContainer` | A page's main bottom button (`BottomButton`): Add app. Calmer than `primary`, so it doesn't outshine the list's selected toggles. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
 | `surfaceContainerHighest` | The track of a sliding toggle (`SlidingToggle`), so it shows on both the page and a row. |
 
 **Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
-the themed icon colors (`themedIconColors`), so it matches the dock's themed icons in both modes.
+the plate colors (`plateColors`), so it matches the dock's themed icons in both modes.
 It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. The colors
 follow Material You, so they suit any photo. Search bars on settings pages stay
 on the default colors.
@@ -125,6 +125,8 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
+
+**Plate rule.** Every plate behind an icon or initial takes its colors from `plateColors()` in `Common.kt`, so a color change happens in one place. Draw new plates with `IconPlate`, never a color of their own.
 
 **Icon shape rule.** Squircles are things, pills are controls. Anything that stands for an app, a
 contact or a setting sits in `IconShape`: app icons (the mask in `IconRenderer` uses the same
@@ -213,7 +215,7 @@ covers both with no seam.
 - **Contacts match names only, not numbers.** Someone who knows a number rarely needs the name for
   it, and caller ID already names saved numbers (`ContactIndex` in `Contacts.kt`).
 - **Contact rows lead with the contact's photo** in `IconShape`, like app icons. Contacts
-  without a photo keep the first letter on a `primaryContainer` `IconPlate`. Photos load only for
+  without a photo keep the first letter on an `IconPlate`. Photos load only for
   shown results, and the last 16 stay cached so frequent ones appear at once (`ContactAvatar`).
 - **Contacts rank by match, then by use.** Up to four show. Among equal matches, the contact opened,
   called, messaged or WhatsApp'd most in the last 100 from the launcher comes first. Starred
@@ -295,9 +297,7 @@ Reuse these before building anything new.
   It's the only way to draw an app icon (`RawAppIcon` flags `App.icon` anywhere else), so every
   icon we draw (home, drawer, search, the dock, hidden apps and app picker pages, the size preview)
   follows the Themed icons switch by itself. Callers never pass it. When it's on, it shows the app's
-  monochrome layer in `themedIconColors()`: `secondary90` behind `neutralVariant30` in light,
-  `secondaryContainer` behind `onSecondaryContainer` in dark, the same calm accent 2 family as the
-  `Lead` plates on settings rows. Pixel's accent 1 turned loud on vivid wallpapers once the search
+  monochrome layer in `plateColors()`, the same as every `Lead`. Pixel's accent 1 turned loud on vivid wallpapers once the search
   bar shared it, and its near-black dark plate glared on settings pages. On a highlighted cell the
   plate steps to `surfaceBright`, like a `Lead`, so it never melts into the highlight (`highlight`).
   Apps without one use their Lawnicons glyph when Lawnicons is installed, and keep their normal
