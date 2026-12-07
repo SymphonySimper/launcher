@@ -41,9 +41,6 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             NavRow(0, 2, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
             NavRow(1, 2, Ic.person, stringResource(R.string.contacts)) { open(Page.Contacts) }
         }
-        Group(stringResource(R.string.quick_settings)) {
-            StayAwakeTileRow(0, 1)
-        }
         Spacer(Modifier.height(24.dp))
         Group {
             NavRow(0, 2, Ic.restore, stringResource(R.string.backup_reset)) { open(Page.Backup) }

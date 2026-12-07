@@ -258,8 +258,6 @@ covers both with no seam.
   `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
   asks Android for a scrim behind the buttons, and asks again on every configuration change.
   (`ActivityEdgeToEdge`)
-- An activity that only asks Android for something uses `Theme.Launcher.Invisible`. The platform's
-  translucent theme paints black bars that slide with the window.
 
 ## Components
 
@@ -339,23 +337,19 @@ Reuse these before building anything new.
   the version as its description. Rarely used and destructive actions live a page deeper.
   `BackupPage` holds Back up to a file, Restore from a file and Reset settings. `AboutPage` holds
   Version (copies it), Google Play, GitHub with the GitHub mark, and Report a bug.
-- A row that adds something outside the app or asks Android for something (`SetupRow`: the Stay
-  awake tile, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
+- A row that asks Android for something (`SetupRow`, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
   at the end, like Android's own rows that open a dialog, and the whole row adds it. Once it's
-  added, the row stops being tappable and its lead gets a check badge (`BadgeLead`). Until then,
-  Stay awake's lead has a plus badge, since the tap adds a tile. The lead keeps
+  added, the row stops being tappable and its lead gets a check badge (`BadgeLead`). The lead keeps
   its icon, so a done row still says what it is. Rows never end in a bare check, add or download
-  icon: the end is only for a switch, a chevron, open-in-new or copy. Stay awake gives every result
-  a snackbar, except the user saying no, on the main page and the welcome page alike.
+  icon: the end is only for a switch, a chevron, open-in-new or copy.
 - **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
-  checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake). Done is the page's one `primary` button, full width in the bottom bar. Done or
-  back closes it. It takes the place of home's one-time Stay awake tile prompt. Android brings up the
+  checklist of `SetupRow`s (default launcher, contacts, badges). Done is the page's one `primary` button, full width in the bottom bar. Done or
+  back closes it. Android brings up the
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
 - `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
   badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
-  installed, a plus for something a tap adds, in the lead's own `secondaryContainer` tint
-  with an `onSecondaryContainer` plus, so it reads as part of the icon. Only done gets `primary`.
+  installed.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Style** (`StylePage`) holds what changes how home and the drawer look: **Icons** (Themed icons
@@ -400,8 +394,7 @@ Reuse these before building anything new.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page groups by what a setting changes: **Home & drawer**
-  (dock, hidden apps, style, badges, orientation), **Search**, **Quick Settings**
-  (the Stay awake tile). A one-off action that fits no group stands alone without a header: Set as
+  (dock, hidden apps, style, badges, orientation), **Search**. A one-off action that fits no group stands alone without a header: Set as
   default launcher at the top (only while it isn't). Backup & reset and About close the page. No catch-all "More" or "General" group, and
   no two rows with the same title.
 
@@ -520,8 +513,8 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - A destructive action that can't be undone asks in a bottom sheet, not a dialog (`ConfirmSheet`). It
   has a title, rows for what changes and what stays, then Cancel (outlined) and the action (filled
   `error`) side by side, `Control` high. It's a `PageSheet`, so they sit at `bottomGap()`. Reset settings puts back the dock,
-  hidden apps, size, search and switches. Permissions, Stay awake and launch history stay.
-  Restore replaces all settings. Stay awake stays. It then asks for the access the backup
+  hidden apps, size, search and switches. Permissions and launch history stay.
+  Restore replaces all settings. Permissions and launch history stay. It then asks for the access the backup
   turned on.
 
 ## Orientation
@@ -552,7 +545,7 @@ profile apps keep their `#serial` suffix.
 Restore needs the version and the `home` and `search` groups, and reads at most 1 MB, since the file can come from
 anyone. The whole file is read first, then settings go back to their defaults and the backup applies
 over them. Afterwards it asks for what the backup turned on: Android's contacts dialog, then
-notification access. Stay awake, launch history and permissions aren't part of a backup. Over adb,
+notification access. Launch history and permissions aren't part of a backup. Over adb,
 `just backup` and `just restore` move the same file through the app's external files folder, and
 never ask for permissions.
 

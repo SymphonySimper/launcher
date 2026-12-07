@@ -51,7 +51,7 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
             stringResource(R.string.reset_settings_title),
             stringResource(R.string.reset_goes_back),
             stringResource(R.string.reset_goes_back_about),
-            stringResource(R.string.reset_stays_about),
+            stringResource(R.string.stays_about),
             stringResource(R.string.reset),
             onConfirm = {
                 confirmReset = false
@@ -66,7 +66,7 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
             stringResource(R.string.restore_title),
             stringResource(R.string.restore_replaces),
             stringResource(R.string.restore_replaces_about),
-            stringResource(R.string.restore_stays_about),
+            stringResource(R.string.stays_about),
             stringResource(R.string.restore),
             onConfirm = {
                 restoring = null

@@ -11,7 +11,6 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 const val MAX_DOCK = 4
-const val DEFAULT_TIMEOUT = 60_000
 const val DEFAULT_SCALE = 1f
 const val MIN_SCALE = 0.75f
 const val MAX_SCALE = 1.1f
@@ -44,11 +43,6 @@ class Prefs(val sp: SharedPreferences) {
     var contactCall by bool("contact_call", true)
     var engine by string("engine", DEFAULT_ENGINE)
     var customUrl by string("custom_url", "")
-    var stayAwake by bool("stay_awake", false)
-    var savedTimeout by int("saved_timeout", DEFAULT_TIMEOUT)
-    var stayAwakeTileOffered by bool("stay_awake_tile_offered", false)
-    var stayAwakeTileAdded by bool("stay_awake_tile_added", false)
-    var stayAwakeNotificationsAsked by bool("stay_awake_notifications_asked", false)
     var portraitOnly by bool("portrait_only", true)
     var themedIcons by bool("themed_icons", false)
     val appUses = RecentUses("app_uses")
@@ -153,9 +147,6 @@ class Prefs(val sp: SharedPreferences) {
 
     private fun bool(key: String, default: Boolean) =
         pref(sp.getBoolean(key, default)) { putBoolean(key, it) }
-
-    private fun int(key: String, default: Int) =
-        pref(sp.getInt(key, default)) { putInt(key, it) }
 
     private fun float(key: String, default: Float) =
         pref(sp.getFloat(key, default)) { putFloat(key, it) }

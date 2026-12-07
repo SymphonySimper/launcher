@@ -19,8 +19,6 @@ your phone, as described below.
   dots on their icons. It doesn't read what the notifications say.
 - **Notification shade** (`EXPAND_STATUS_BAR`): to pull it down when you swipe down on the home
   screen.
-- **Stay awake** (optional, `WRITE_SETTINGS`, `POST_NOTIFICATIONS`): the Quick Settings tile changes
-  the screen timeout and puts it back when you turn it off. It shows a notification while it's on.
 
 You can turn contacts and notification dots off in the launcher's settings, and take back any of
 these in Android's settings, at any time.

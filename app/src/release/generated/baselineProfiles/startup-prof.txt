@@ -19149,9 +19149,6 @@ SPLcom/symphonysimper/launcher/Prefs;->getPortraitOnly()Z
 SPLcom/symphonysimper/launcher/Prefs;->getSearchOnly()Ljava/util/Set;
 SPLcom/symphonysimper/launcher/Prefs;->getSp()Landroid/content/SharedPreferences;
 SPLcom/symphonysimper/launcher/Prefs;->getStatusBarDarkIcons()Z
-SPLcom/symphonysimper/launcher/Prefs;->getStayAwake()Z
-SPLcom/symphonysimper/launcher/Prefs;->getStayAwakeTileAdded()Z
-SPLcom/symphonysimper/launcher/Prefs;->getStayAwakeTileOffered()Z
 SPLcom/symphonysimper/launcher/Prefs;->getTheme()Lcom/symphonysimper/launcher/Theme;
 SPLcom/symphonysimper/launcher/Prefs;->getThemesMigrated()Z
 SPLcom/symphonysimper/launcher/Prefs;->getTonesFor()Ljava/lang/String;
@@ -19162,7 +19159,6 @@ SPLcom/symphonysimper/launcher/Prefs;->setClockPlace(Ljava/lang/String;)V
 SPLcom/symphonysimper/launcher/Prefs;->setDock(Ljava/util/List;)V
 SPLcom/symphonysimper/launcher/Prefs;->setHidden(Ljava/util/Set;)V
 SPLcom/symphonysimper/launcher/Prefs;->setInitialized(Z)V
-SPLcom/symphonysimper/launcher/Prefs;->setStayAwakeTileOffered(Z)V
 SPLcom/symphonysimper/launcher/Prefs;->setWelcomed(Z)V
 SPLcom/symphonysimper/launcher/Prefs;->string$lambda$0(Ljava/lang/String;Landroid/content/SharedPreferences$Editor;Ljava/lang/String;)Lkotlin/Unit;
 SPLcom/symphonysimper/launcher/Prefs;->string(Ljava/lang/String;Ljava/lang/String;)Lcom/symphonysimper/launcher/Prefs$pref$1;
@@ -19258,15 +19254,6 @@ Lcom/symphonysimper/launcher/SettingsActivityKt$WindowBackground$1$1;
 SPLcom/symphonysimper/launcher/SettingsActivityKt$WindowBackground$1$1;-><init>(Landroid/view/Window;JLkotlin/coroutines/Continuation;)V
 SPLcom/symphonysimper/launcher/SettingsActivityKt$WindowBackground$1$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 SPLcom/symphonysimper/launcher/SettingsActivityKt$WindowBackground$1$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/symphonysimper/launcher/StayAwake;
-SPLcom/symphonysimper/launcher/StayAwake;-><clinit>()V
-SPLcom/symphonysimper/launcher/StayAwake;-><init>()V
-SPLcom/symphonysimper/launcher/StayAwake;->getPrefs()Lcom/symphonysimper/launcher/Prefs;
-SPLcom/symphonysimper/launcher/StayAwake;->isOn(Landroid/content/Context;)Z
-SPLcom/symphonysimper/launcher/StayAwake;->resume(Landroid/content/Context;)V
-SPLcom/symphonysimper/launcher/StayAwake;->sync(Landroid/content/Context;)V
-SPLcom/symphonysimper/launcher/StayAwake;->updateNotification(Landroid/content/Context;)V
-Lcom/symphonysimper/launcher/StayAwakeTile;
 Lcom/symphonysimper/launcher/Theme;
 SPLcom/symphonysimper/launcher/Theme;-><clinit>()V
 SPLcom/symphonysimper/launcher/Theme;-><init>(ILjava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
@@ -19552,7 +19539,6 @@ SPLcom/symphonysimper/launcher/settings/WelcomePageKt;->SetupRow$lambda$1(Ljava/
 SPLcom/symphonysimper/launcher/settings/WelcomePageKt;->SetupRow$lambda$2(Ljava/lang/String;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 SPLcom/symphonysimper/launcher/settings/WelcomePageKt;->SetupRow$lambda$3(Ljava/lang/String;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 SPLcom/symphonysimper/launcher/settings/WelcomePageKt;->SetupRow(IILandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
-SPLcom/symphonysimper/launcher/settings/WelcomePageKt;->StayAwakeTileRow(IILandroidx/compose/runtime/Composer;I)V
 SPLcom/symphonysimper/launcher/settings/WelcomePageKt;->WelcomePage$lambda$2(Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 SPLcom/symphonysimper/launcher/settings/WelcomePageKt;->WelcomePage$lambda$3$0$0(Lcom/symphonysimper/launcher/settings/Access;Lcom/symphonysimper/launcher/Prefs;Lkotlin/jvm/functions/Function1;Landroidx/compose/foundation/layout/ColumnScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 SPLcom/symphonysimper/launcher/settings/WelcomePageKt;->WelcomePage$lambda$3(Lcom/symphonysimper/launcher/settings/Access;Lcom/symphonysimper/launcher/Prefs;Lkotlin/jvm/functions/Function1;Landroidx/compose/foundation/layout/ColumnScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
@@ -20036,7 +20022,6 @@ SPLcom/symphonysimper/launcher/ui/Ic;-><init>()V
 SPLcom/symphonysimper/launcher/ui/Ic;->getBell()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/symphonysimper/launcher/ui/Ic;->getCheck()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/symphonysimper/launcher/ui/Ic;->getChevron()Landroidx/compose/ui/graphics/vector/ImageVector;
-SPLcom/symphonysimper/launcher/ui/Ic;->getCoffee()Landroidx/compose/ui/graphics/vector/ImageVector;
 PLcom/symphonysimper/launcher/ui/Ic;->getGlobe()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/symphonysimper/launcher/ui/Ic;->getHome()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/symphonysimper/launcher/ui/Ic;->getPalette()Landroidx/compose/ui/graphics/vector/ImageVector;

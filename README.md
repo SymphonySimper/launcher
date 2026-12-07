@@ -28,7 +28,6 @@
   apps that have none.
 - **Work profile and private space** apps in the drawer.
 - **Hidden apps**, kept out of the drawer and, if you like, out of search.
-- **Stay awake,** a Quick Settings tile that keeps the screen on.
 - **One size slider** for home and the drawer.
 - **Back up and restore** settings to one file.
 - **No internet access,** so no tracking and no ads.
@@ -67,7 +66,6 @@ This launcher borrows ideas from these open-source apps:
 
 - [Lawnchair](https://github.com/LawnchairLauncher/lawnchair): the home screen and long-press menus
 - [KISS](https://github.com/Neamar/KISS): search as the main way to open apps and contacts
-- [Coffee](https://github.com/mueller-ma/Coffee): the Stay awake tile and its notification
 - [Lawnicons](https://github.com/LawnchairLauncher/lawnicons): themed icons for apps that have none, and its logo in settings
 - [Tabler Icons](https://github.com/tabler/tabler-icons): the outlined GitHub and Google Play marks
 

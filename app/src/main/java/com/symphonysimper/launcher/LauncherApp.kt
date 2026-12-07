@@ -20,7 +20,6 @@ class LauncherApp : Application() {
         wallpaper = Wallpaper(this)
         apps = AppRepository(this, prefs)
         apps.start()
-        StayAwake.resume(this)
         contacts = ContactSearch(this, prefs)
     }
 
