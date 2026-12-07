@@ -2,6 +2,7 @@ package com.symphonysimper.launcher.settings
 
 import com.symphonysimper.launcher.ui.theme.accent
 import com.symphonysimper.launcher.ui.theme.onAccent
+import com.symphonysimper.launcher.ui.theme.plateColors
 import com.symphonysimper.launcher.ui.theme.raised
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -129,6 +130,7 @@ private fun MonoSwitch(checked: Boolean, enabled: Boolean) = Switch(
     checked = checked,
     onCheckedChange = null,
     enabled = enabled,
+    colors = plateColors().let { (plate, glyph) -> SwitchDefaults.colors(checkedTrackColor = plate, checkedThumbColor = glyph, checkedIconColor = plate) },
     thumbContent = if (checked) {
         { Icon(Ic.check, null, Modifier.size(SwitchDefaults.IconSize)) }
     } else null,

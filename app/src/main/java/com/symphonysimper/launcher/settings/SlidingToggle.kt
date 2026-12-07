@@ -1,10 +1,8 @@
 package com.symphonysimper.launcher.settings
 
-import com.symphonysimper.launcher.ui.theme.accent
-import com.symphonysimper.launcher.ui.theme.onAccent
+import com.symphonysimper.launcher.ui.theme.plateColors
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -45,6 +42,7 @@ internal fun <T> SlidingToggle(
     content: @Composable (option: T, chosen: Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val (plate, glyph) = plateColors()
     val motion = MaterialTheme.motionScheme
     val index = options.indexOf(selected)
     val position = remember { Animatable(index.coerceAtLeast(0).toFloat()) }
@@ -60,14 +58,13 @@ internal fun <T> SlidingToggle(
     Row(
         modifier
             .height(height)
-            .background(colors.surfaceContainerHighest, CircleShape)
             .drawBehind {
                 val inset = SlideInset.toPx()
                 val segment = size.width / options.size
                 val start = segment * position.value + inset
                 val pill = Size(segment - inset * 2, size.height - inset * 2)
                 val x = if (layoutDirection == LayoutDirection.Rtl) size.width - start - pill.width else start
-                drawRoundRect(colors.accent, Offset(x, inset), pill, CornerRadius(pill.width.coerceAtMost(pill.height) / 2), alpha = shown.value)
+                drawRoundRect(plate, Offset(x, inset), pill, CornerRadius(pill.width.coerceAtMost(pill.height) / 2), alpha = shown.value)
             }
             .selectableGroup(),
     ) {
@@ -82,7 +79,7 @@ internal fun <T> SlidingToggle(
                 contentAlignment = Alignment.Center,
             ) {
                 val covered = index >= 0 && near
-                CompositionLocalProvider(LocalContentColor provides if (covered) colors.onAccent else colors.onSurfaceVariant) {
+                CompositionLocalProvider(LocalContentColor provides if (covered) glyph else colors.onSurfaceVariant) {
                     ProvideTextStyle(MaterialTheme.typography.labelLarge) { content(option, covered) }
                 }
             }
