@@ -334,7 +334,11 @@ Reuse these before building anything new.
   12dp sides, opening fully expanded.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
-  `SegmentedListItem` with `itemColors` (`surfaceBright`).
+  `SegmentedListItem` with `itemColors` (`raised`).
+- `EditRow` (`Rows.kt`): the one row for editable app lists (Dock, Hidden apps): `ControlLarge` high,
+  4dp side padding so a 48dp leading remove button or trailing control puts its glyph 16dp in, like a
+  list row's lead, a 12dp gap before the title, and `onSurfaceVariant` controls. Don't build these rows
+  from `SegmentedListItem`: its padding around a 48dp button made them taller and inset further.
 - A row about a brand leads with an outlined mark of that brand in its `Lead`. WhatsApp uses
   its app's monochrome layer (`Lead(pkg, fallback)` in `Common.kt`), since that's already a line
   drawing. An app without a monochrome layer gets the fallback glyph. A row about an action, like
@@ -405,7 +409,7 @@ Reuse these before building anything new.
   (`SelectedMark`, in `IconShape`). Rows keep their other controls,
   except a leading remove button, which shrinks away while selecting. Build it with `Selection`, `rememberSelection` and `selectableRow`
   (`Selection.kt`), and pass the selection to `PageScaffold`.
-- `HiddenRow`: one segmented list row (`surfaceBright`, 16dp outer corners): the remove button, the
+- `HiddenRow`: an `EditRow`: the remove button, the
   app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
   button is `onSurfaceVariant`, like the Dock page's. While selecting, the title bar holds the same toggle
   for the selected apps. Its pill shows only when all of them have that state. While selecting, a remove button before it shows them all in the drawer again.
