@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,12 +50,14 @@ import com.symphonysimper.launcher.WallpaperSlot
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
 import com.symphonysimper.launcher.Theme
+import com.symphonysimper.launcher.Look
 import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.ClockStart
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.TimeSize
 import com.symphonysimper.launcher.ui.TimeSpacing
+import com.symphonysimper.launcher.ui.WallpaperText
 import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -92,7 +95,7 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, modifier: Modifier,
                 box == IntSize.Zero -> {}
                 photo == null -> ModeTheme(seed, dark) {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-                        Scaled(scale) { MiniScreen(slot.screen, dark, screenWidth, screenHeight) }
+                        Scaled(scale) { MiniScreen(slot.screen, Look(if (dark) Tone.Light else Tone.Dark), screenWidth, screenHeight) }
                         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Ic.image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
@@ -103,12 +106,12 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, modifier: Modifier,
                 else -> {
                     val zoom = ceil(framing.zoom).toInt()
                     val image = rememberPicture(photo, IntSize(box.width * zoom, box.height * zoom))
-                    val clock = if (slot.screen == Screen.Home) rememberPreviewTones(photo, rememberUpdatedState(framing), seed, slot.screen)?.clock else null
+                    val clock = rememberPreviewTones(photo, rememberUpdatedState(framing), slot.screen)?.clock ?: Look(if (dark) Tone.Light else Tone.Dark)
                     if (image != null) {
-                        Canvas(Modifier.fillMaxSize()) { drawFramed(image.bitmap, framing) }
+                        Canvas(Modifier.fillMaxSize()) { drawFramed(image, framing) }
                         ModeTheme(seed, dark) {
                             Scaled(scale) {
-                                MiniScreen(slot.screen, (clock ?: image.statusBar.tone) == Tone.Light, screenWidth, screenHeight)
+                                MiniScreen(slot.screen, clock, screenWidth, screenHeight)
                             }
                         }
                     }
@@ -140,11 +143,11 @@ internal fun ThemePreview(theme: Theme, slot: WallpaperSlot, modifier: Modifier,
 }
 
 @Composable
-internal fun MiniScreen(screen: Screen, lightText: Boolean, width: Dp, height: Dp) {
+internal fun MiniScreen(screen: Screen, clock: Look, width: Dp, height: Dp) {
     Box(Modifier.requiredSize(width, height)) {
         when (screen) {
             Screen.Home -> {
-                MiniClock(screen, lightText, Modifier.padding(top = 72.dp))
+                MiniClock(screen, clock, Modifier.padding(top = 72.dp))
                 val prefs = LauncherApp.instance.prefs
                 val repo = LauncherApp.instance.apps
                 val apps = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find).take(MiniDock) }
@@ -159,20 +162,19 @@ internal fun MiniScreen(screen: Screen, lightText: Boolean, width: Dp, height: D
                     )
                 }
             }
-            Screen.Lock -> MiniClock(screen, lightText, Modifier.padding(top = 120.dp))
+            Screen.Lock -> MiniClock(screen, clock, Modifier.padding(top = 120.dp))
         }
     }
 }
 
 @Composable
-internal fun MiniClock(screen: Screen, lightText: Boolean, modifier: Modifier) {
+internal fun MiniClock(screen: Screen, look: Look, modifier: Modifier) {
     val context = LocalContext.current
-    val tones = LocalTones.current
-    val ink = if (lightText) tones.neutral90 else tones.neutral10
     val time = remember { DateFormat.getTimeFormat(context).format(Date()).substringBefore(' ') }
+    val style = LocalTextStyle.current
     when (screen) {
-        Screen.Home -> Text(time, color = ink, fontSize = TimeSize, letterSpacing = TimeSpacing, modifier = modifier.padding(start = ClockStart))
-        Screen.Lock -> Text(time, color = ink, fontSize = 96.sp, textAlign = TextAlign.Center, modifier = modifier.fillMaxWidth())
+        Screen.Home -> WallpaperText(time, look, style.copy(fontSize = TimeSize, letterSpacing = TimeSpacing), modifier.padding(start = ClockStart))
+        Screen.Lock -> WallpaperText(time, look, style.copy(fontSize = 96.sp, textAlign = TextAlign.Center), modifier.fillMaxWidth())
     }
 }
 

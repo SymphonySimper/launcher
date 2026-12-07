@@ -67,22 +67,19 @@ wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. 
 `neutral10` (dark) or `neutral90` (light) from `LocalTones`. The clock sits in an offscreen layer.
 Drawn straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
-- A photo the launcher set: `Wallpaper` bakes the contrast into the home copy of the image
-  (`Legibility.kt`), so no scrim covers the photo. It picks the text color that needs the least
-  change, then lifts (dark text) or lowers (light text) only the CIELAB lightness of the pixels
-  behind the time (3:1) and the date (4.5:1), keeping their hue and chroma. The change is a smooth
-  field, grown and blurred around whichever pixels fall short, so it reads as soft light or shade
-  rather than a box, and a photo that's readable already isn't touched. The lock screen gets the
-  clean image as its own copy.
-  Home reports where the clock and date ink can reach (`ClockPlace.kt`, the widest digit, month and
-  weekday in the locale) as screen fractions in `clockPlace`, mapped through the 110% home zoom. A
-  new place re-bakes once layout settles. Don't use a text shadow or a scrim here: a shadow reads as
-  a smudge around the letters, and a scrim fogs a bright photo or darkens a dark one.
-- Any other wallpaper: Android doesn't let the launcher read its pixels, so the system's
-  `HINT_SUPPORTS_DARK_TEXT` picks the color. It judges the whole image, so it's only a fallback.
-  Without the hint a soft scrim, 55% at the top edge and gone 300dp down, lies behind the clock
-  (`ClockScrim`). Dark text gets a `neutral90` scrim and light text a black one
-  (`colorScheme.scrim`). It's one gradient that stays put while home moves, with no blur.
+One rule picks the clock's look and both bars' icons (`look` in `Legibility.kt`). It counts how much
+of the backdrop each tone clears (3:1 for the time and icons, 4.5:1 for the date). A tone that clears
+90% is used plainly. Otherwise the bars take the better tone, and the clock weighs dark text against
+light text with a soft shadow (`WallpaperText`), counted as 25% darker at the letters' edge.
+
+Never change or cover the wallpaper for this: no baked contrast, no scrims. Both were tried and
+looked worse. Some pictures will read poorly, and that's accepted.
+
+- A photo the launcher set: tones are measured behind where home reports the clock and date ink can
+  reach (`ClockPlace.kt`, `clockPlace`), through the 110% home zoom, and kept with the picture
+  (`tonesFor`). A new place only re-measures.
+- Any other wallpaper: Android hides its pixels, so `HINT_SUPPORTS_DARK_TEXT` picks the tone.
+  Without the hint the clock gets light text with its shadow.
 
 `ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
 seeds of the basic colors (`ColorSheet.kt`).
@@ -259,8 +256,6 @@ covers both with no seam.
     search bar, which stays put while the sheet slides, so its fade follows the grid's rows on
     screen.
   - `fadedBackground` for anything else: solid, with one edge fading out over a given length.
-  - `softScrim` for a scrim over the wallpaper: a color that fades out along a list of stops. The
-    clock's and the bars' scrims use it.
 
   Settings pages get theirs from `PageScaffold` or `ListPageScaffold`, never by hand
   (`UnfadedScroll`). Content scrolls under both bars. The top bar is solid to its bottom edge, and
@@ -276,11 +271,9 @@ covers both with no seam.
   `bottomGap()`.
 - **Status and navigation bar icons** follow what's behind them, through `SystemBarIcons()`
   (`ui/SystemBars.kt`). On home and on the framing page they follow the picture's top and bottom
-  strips (`SystemBar` in `BarLook.kt`), measured with the clock (see [Color](#color)). SystemUI draws
-  light bar icons white and dark ones 60% black over what's behind, so they're judged that way. When
-  neither reaches 3:1 across a strip, as on a photo half dark and half bright, the icons go light
-  over a soft black scrim behind that bar (`BarScrims`): 45%, enough for white icons over white,
-  flat over the bar and gone at 2.5 times its height. Under the clock's scrim the status bar icons take the clock's tone. Once the
+  strips (`SystemBar` in `Legibility.kt`), by the clock's rule (see [Color](#color)). SystemUI
+  draws light bar icons white and dark ones 60% black over what's behind, so they're judged that
+  way (`Ink.BarIcon`). There's no scrim behind them. Once the
   drawer sheet reaches a bar, its icons follow dark mode again (`HomeBarIcons` in `MainActivity.kt`).
 - **The navigation bar is always transparent**, 3-button navigation included. Call
   `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
@@ -424,7 +417,7 @@ Reuse these before building anything new.
   disabled for the theme in use. Delete is disabled for the theme in use or the only theme. Delete goes back to Themes with an Undo snackbar. Below it is a phone-shaped
   preview of the place being edited, half the page wide, with the clock and, for home, the dock and
   search bar. It's a scaled copy of the real layout (`MiniScreen`) in that mode's colors, so dark mode
-  can be checked from a light phone. On home the clock takes the tone home would bake (`previewTones`).
+  can be checked from a light phone. On home the clock takes the look home would measure (`previewTones`).
   With no picture yet the preview is the mode's plain surface with "Choose a picture" in the middle.
   A `primary` badge at its corner (add, then edit) opens the photo picker or framing. The whole
   preview takes the tap too. A place that borrows another's picture says so in a chip ("Same picture
@@ -444,7 +437,7 @@ Reuse these before building anything new.
   Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
   launcher, so it ends in open-in-new.
 - **Framing** (`FramingPage`) is the picture full screen, with only the clock over it, where home or
-  the lock screen draws it. Its bar icons and scrims are the ones that screen would get. Top row:
+  the lock screen draws it. Its bar icons are the ones that screen would get. Top row:
   Back, a chip naming the place ("Dark · Lock") and, while the place has its own picture or
   framing, Use home (or Use light). Bottom: a hint chip, then a wide Change pill and a round `primary` Done tick. Change picks a new picture. Done keeps the framing.
 - **Color sheet** (`ColorSheet`), a bottom sheet: a card of the picture's colors, a card of basic colors
@@ -713,7 +706,7 @@ for the current mode on each screen, and swaps them when the mode changes. Each 
 while its wallpaper is still the one the launcher set. If another app sets a wallpaper, the launcher
 leaves it alone until the user taps Set wallpaper, uses a theme or finishes framing, which claims both
 screens. Using a theme sets the wallpaper at once, as home opens. Every other change made in settings
-reaches the wallpaper only when settings stops. So a color change doesn't re-bake the picture on every
+reaches the wallpaper only when settings stops. So a color change doesn't re-set the picture on every
 tap, and the system re-theme never runs while settings is on screen. A lock screen with no wallpaper id of its
 own shares home's. When both screens show the same picture they're set in one call. Clock and bar
 tones are measured for home only. Photos switch without a fade. The system then takes Material You

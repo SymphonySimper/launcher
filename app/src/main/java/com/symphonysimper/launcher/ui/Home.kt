@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,13 +61,11 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.calendarIntents
 import com.symphonysimper.launcher.clockIntents
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.openDockSettings
-import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Sizes
 import java.text.SimpleDateFormat
 import kotlin.math.roundToInt
@@ -129,10 +126,6 @@ fun Home(
                 onDragStopped = { drawer.release(it) },
             ),
     ) {
-        val underSheet = Modifier.graphicsLayer { alpha = if (drawer.progress < 1f) 1f else 0f }
-        ClockScrim(underSheet)
-        val tones = LauncherApp.instance.wallpaper.tones
-        BarScrims(tones.statusBar, tones.navigationBar, underSheet)
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 val p = drawer.progress
@@ -244,7 +237,7 @@ private fun Clock(modifier: Modifier, place: ClockPlace) {
     val is24 = DateFormat.is24HourFormat(context)
     val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    val color = toneColor(LauncherApp.instance.wallpaper.tones.clock)
+    val look = LauncherApp.instance.wallpaper.tones.clock
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val timeInk = remember(time, density) {
@@ -261,13 +254,10 @@ private fun Clock(modifier: Modifier, place: ClockPlace) {
     val calendarSource = rememberLaunchSource()
     // Skia keeps the text's glyphs once per scale. In an offscreen layer they're drawn once while home scales.
     Column(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        Text(
+        WallpaperText(
             time.format(now),
-            color = color,
-            style = MaterialTheme.typography.displayLarge,
-            fontSize = TimeSize,
-            lineHeight = 88.sp,
-            letterSpacing = TimeSpacing,
+            look,
+            MaterialTheme.typography.displayLarge.copy(fontSize = TimeSize, lineHeight = 88.sp, letterSpacing = TimeSpacing),
             onTextLayout = {
                 place.time.baseline = it.firstBaseline
                 place.report()
@@ -282,11 +272,10 @@ private fun Clock(modifier: Modifier, place: ClockPlace) {
                     place.report()
                 },
         )
-        Text(
+        WallpaperText(
             date.format(now),
-            color = color,
-            style = TextStyle.Default,
-            fontSize = DateSize,
+            look,
+            TextStyle(fontSize = DateSize),
             onTextLayout = {
                 place.date.baseline = it.firstBaseline
                 place.report()
@@ -312,19 +301,3 @@ internal val TimeSize = 84.sp
 internal val TimeSpacing = (-3).sp
 private val DateSize = 19.sp
 
-@Composable
-private fun toneColor(tone: Tone) = when (tone) {
-    Tone.Dark -> LocalTones.current.neutral10
-    Tone.Light -> LocalTones.current.neutral90
-}
-
-@Composable
-private fun ClockScrim(modifier: Modifier) {
-    val tones = LauncherApp.instance.wallpaper.tones
-    if (!tones.clockScrim) return
-    Box(modifier.fillMaxWidth().height(ClockScrimHeight).softScrim(if (tones.clock == Tone.Dark) toneColor(Tone.Light) else MaterialTheme.colorScheme.scrim, VerticalEdge.Top, ScrimFade))
-}
-
-private val ClockScrimHeight = 300.dp
-
-private val ScrimFade = listOf(0f to 0.55f, 0.65f to 0.45f, 0.8f to 0.2f, 0.92f to 0.05f, 1f to 0f)

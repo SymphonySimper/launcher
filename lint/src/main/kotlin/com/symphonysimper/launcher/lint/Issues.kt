@@ -41,7 +41,7 @@ val RawBottomSheet = issue<BannedApiDetector>(
 )
 val RawFade = issue<BannedApiDetector>(
     "RawFade",
-    "Use `fadedBackground`, `softScrim`, `BarBacking` or `fadingEdges`, so every fade shares one look",
+    "Use `fadedBackground`, `BarBacking` or `fadingEdges`, so every fade shares one look",
     "DESIGN.md, Components",
 )
 val UnfadedScroll = issue<FadeDetector>(

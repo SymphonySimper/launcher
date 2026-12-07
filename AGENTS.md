@@ -5,6 +5,9 @@
 Before changing anything visible, read [DESIGN.md](DESIGN.md): colors, sizes, shapes, components and
 motion the launcher already uses. Follow it, and add to it when you settle a new pattern.
 
+Never edit or cover the wallpaper to make the clock or bar icons readable. Accept the pictures that
+don't read well (DESIGN.md, Color).
+
 ## Checks
 
 `just check` runs lint and the tests. A pre-push hook runs it, and a commit-msg hook checks the

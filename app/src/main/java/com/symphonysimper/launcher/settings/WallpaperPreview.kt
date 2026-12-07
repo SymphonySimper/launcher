@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import android.graphics.ImageDecoder
 import java.io.File
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -18,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -28,7 +30,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
-import com.symphonysimper.launcher.BarLook
 import com.symphonysimper.launcher.CENTERED
 import com.symphonysimper.launcher.Framing
 import com.symphonysimper.launcher.LauncherApp
@@ -36,11 +37,7 @@ import com.symphonysimper.launcher.MAX_ZOOM
 import com.symphonysimper.launcher.MIN_ZOOM
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Screen
-import com.symphonysimper.launcher.SystemBar
 import com.symphonysimper.launcher.WallpaperTones
-import com.symphonysimper.launcher.barLook
-import com.symphonysimper.launcher.decodeCovering
-import com.symphonysimper.launcher.toGpu
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -49,29 +46,32 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
-internal class PreviewImage(val bitmap: ImageBitmap, val statusBar: BarLook)
-
 @Composable
-internal fun rememberPicture(file: File, size: IntSize): PreviewImage? {
-    var image by remember { mutableStateOf<PreviewImage?>(null) }
+internal fun rememberPicture(file: File, size: IntSize): ImageBitmap? {
+    var image by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(file, size) {
-        image = withContext(Dispatchers.IO) {
-            decodeCovering(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1))?.let { decoded ->
-                val statusBar = decoded.barLook(SystemBar.Status, zoom = 1f)
-                PreviewImage(decoded.toGpu(), statusBar)
-            }
-        }
+        image = withContext(Dispatchers.IO) { decodeCovering(file, size.width.coerceAtLeast(1), size.height.coerceAtLeast(1)) }
     }
     return image
 }
 
+private fun decodeCovering(file: File, w: Int, h: Int): ImageBitmap? {
+    if (!file.exists()) return null
+    return runCatching {
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            val scale = max(w / info.size.width.toFloat(), h / info.size.height.toFloat())
+            if (scale < 1f) decoder.setTargetSize(ceil(info.size.width * scale).toInt(), ceil(info.size.height * scale).toInt())
+        }.asImageBitmap()
+    }.getOrNull()
+}
+
 @Composable
-internal fun rememberPreviewTones(photo: File, framing: State<Framing>, seed: Int?, screen: Screen): WallpaperTones? {
+internal fun rememberPreviewTones(photo: File, framing: State<Framing>, screen: Screen): WallpaperTones? {
     var tones by remember { mutableStateOf<WallpaperTones?>(null) }
-    LaunchedEffect(photo, seed, screen) {
+    LaunchedEffect(photo, screen) {
         snapshotFlow { framing.value }.collectLatest {
             delay(MeasureSettle)
-            tones = LauncherApp.instance.wallpaper.previewTones(photo, it, seed, screen)
+            tones = LauncherApp.instance.wallpaper.previewTones(photo, it, screen)
         }
     }
     return tones

@@ -1,87 +1,62 @@
 package com.symphonysimper.launcher
 
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
 class LegibilityTest {
-    private val darkText = 0.012f
-    private val lightText = 0.78f
-    private val side = 320
-    private val time = TextBox(60, 60, 220, 120, 3f)
-    private val date = TextBox(64, 130, 240, 150, 4.5f)
-    private val boxes = listOf(time, date)
+    private fun strip(vararg parts: Pair<Float, Int>) = parts.flatMap { (luminance, count) -> List(count) { luminance } }.toFloatArray()
 
-    private fun busy(seed: Int, from: Int = 0, until: Int = 256): IntArray {
-        val random = Random(seed)
-        val blocks = IntArray(side / 4 * side / 4) {
-            val c = { random.nextInt(from, until) }
-            (0xFF shl 24) or (c() shl 16) or (c() shl 8) or c()
-        }
-        return IntArray(side * side) { blocks[(it / side / 4) * (side / 4) + (it % side) / 4] }
+    private fun bar(vararg parts: Pair<Float, Int>) = look(Ink.BarIcon, Backdrop(strip(*parts), 3f)).also { assertEquals(false, it.shielded) }.tone
+
+    private fun clock(vararg parts: Pair<Float, Int>) = look(Ink.Text, Backdrop(strip(*parts), 3f), Backdrop(strip(*parts), 4.5f))
+
+    @Test fun blackGetsLight() {
+        assertEquals(Tone.Light, bar(0f to 100))
+        assertEquals(Look(Tone.Light), clock(0f to 100))
     }
 
-    private fun worst(pixels: IntArray, box: TextBox, text: Float, quantile: Float): Float {
-        val contrasts = buildList {
-            for (y in box.top until box.bottom) for (x in box.left until box.right) {
-                add(Legibility.contrast(text, Legibility.luminanceOf(pixels[y * side + x])))
+    @Test fun whiteGetsDark() {
+        assertEquals(Tone.Dark, bar(1f to 100))
+        assertEquals(Look(Tone.Dark), clock(1f to 100))
+    }
+
+    @Test fun midGreyBarGetsLightIcons() = assertEquals(Tone.Light, bar(0.18f to 100))
+
+    @Test fun mixedBarsTakeTheToneThatClearsMore() {
+        assertEquals(Tone.Light, bar(0.04f to 60, 0.7f to 40))
+        assertEquals(Tone.Dark, bar(0.04f to 40, 0.7f to 60))
+    }
+
+    @Test fun specksDontCallForShield() {
+        assertEquals(Tone.Light, bar(0f to 95, 1f to 5))
+        assertEquals(Tone.Dark, bar(1f to 95, 0f to 5))
+        assertEquals(Look(Tone.Light), clock(0f to 95, 1f to 5))
+        assertEquals(Look(Tone.Dark), clock(1f to 95, 0f to 5))
+    }
+
+    @Test fun brightLinesOnDarkGetShadowedLightText() =
+        assertEquals(Look(Tone.Light, shielded = true), clock(0.03f to 55, 0.55f to 45))
+
+    @Test fun busyBrightPictureKeepsPlainDarkText() =
+        assertEquals(Look(Tone.Dark), clock(0.2f to 30, 0.9f to 70))
+
+    @Test fun plainLookClearsNineTenthsElseBestCoverageWins() {
+        val random = Random(7)
+        repeat(2000) {
+            val samples = FloatArray(200) { random.nextFloat() * if (random.nextBoolean()) 1f else 0.1f }
+            fun cleared(contrastOver: (Float) -> Float) = samples.count { contrastOver(it) >= 3f } / 200f
+            val dark = cleared { Ink.Text.contrastOver(Tone.Dark, it) }
+            val light = cleared { Ink.Text.contrastOver(Tone.Light, it) }
+            val shielded = cleared(Ink.Text::shieldedContrastOver)
+            val look = look(Ink.Text, Backdrop(samples, 3f))
+            val picked = when {
+                look.shielded -> shielded
+                look.tone == Tone.Dark -> dark
+                else -> light
             }
-        }.sorted()
-        return contrasts[(quantile * contrasts.size).toInt()]
-    }
-
-    private fun clear(pixels: IntArray, tone: Tone) =
-        Legibility(pixels, side, side, boxes, 1f).clear(tone, if (tone == Tone.Dark) darkText else lightText)
-
-    @Test fun darkTextReachesTargets() = reachesTargets(Tone.Dark, darkText)
-
-    @Test fun lightTextReachesTargets() = reachesTargets(Tone.Light, lightText)
-
-    private fun reachesTargets(tone: Tone, text: Float) {
-        repeat(4) { seed ->
-            val pixels = busy(seed)
-            clear(pixels, tone)
-            boxes.forEach { box ->
-                assertTrue(worst(pixels, box, text, 0.01f) >= box.contrast)
-                assertTrue(worst(pixels, box, text, 0f) >= box.contrast * 0.98f)
-            }
+            assertTrue("$look $dark $light $shielded", picked >= 0.9f || picked >= maxOf(dark, shielded))
         }
-    }
-
-    @Test fun leavesFarPixelsAlone() {
-        val before = busy(7)
-        val after = before.copyOf()
-        clear(after, Tone.Dark)
-        val reach = Legibility.ReachDp.toInt() + 1
-        for (y in 0 until side) for (x in 0 until side) {
-            val near = boxes.any { x >= it.left - reach && x < it.right + reach && y >= it.top - reach && y < it.bottom + reach }
-            if (!near) assertEquals(before[y * side + x], after[y * side + x])
-        }
-    }
-
-    @Test fun leavesReadableBackgroundAlone() {
-        val light = busy(3, from = 225)
-        val pixels = light.copyOf()
-        clear(pixels, Tone.Dark)
-        assertArrayEquals(light, pixels)
-    }
-
-    @Test fun keepsHueWhileLifting() {
-        val red = IntArray(side * side) { 0xFFB00000.toInt() }
-        clear(red, Tone.Dark)
-        val lifted = red[90 * side + 140]
-        val r = (lifted shr 16) and 0xFF
-        val g = (lifted shr 8) and 0xFF
-        val b = lifted and 0xFF
-        assertTrue(r > 3 * g && r > 3 * b)
-    }
-
-    @Test fun picksToneThatNeedsLess() {
-        val white = IntArray(side * side) { -1 }
-        val black = IntArray(side * side) { 0xFF000000.toInt() }
-        assertEquals(Tone.Dark, Legibility(white, side, side, boxes, 1f).bestTone(darkText, lightText))
-        assertEquals(Tone.Light, Legibility(black, side, side, boxes, 1f).bestTone(darkText, lightText))
     }
 }
