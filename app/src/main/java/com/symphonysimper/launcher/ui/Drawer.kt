@@ -209,7 +209,6 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
 private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, contacts: List<Contact>, showSettings: Boolean, bottom: Dp) {
     val context = LocalContext.current
     val enterOpensBottomRow = url != null || answer != null
-    val browser = rememberApp(LauncherApp.instance.apps.browser)
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
@@ -221,7 +220,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (showSettings) SettingsRow { context.openLauncherSettings() }
-            WebRow(query, browser, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
+            WebRow(query, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
             if (contacts.isNotEmpty()) {
                 val whatsApp = rememberApp(WHATSAPP)
                 val prefs = LauncherApp.instance.prefs
@@ -250,7 +249,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
                     repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            if (url != null) UrlRow(query.trim(), browser) { context.openUrl(url) }
+            if (url != null) UrlRow(query.trim()) { context.openUrl(url) }
             else if (answer != null) AnswerRow(answer) { context.copy(answer) }
         }
     }
@@ -308,15 +307,9 @@ private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, g
 }
 
 @Composable
-private fun BrowserIcon(browser: App?) {
-    if (browser != null) AppIcon(browser, 32.dp, themed = LauncherApp.instance.prefs.themedIcons)
-    else Icon(Ic.globe, null, tint = MaterialTheme.colorScheme.onSurface)
-}
-
-@Composable
-private fun UrlRow(text: String, browser: App?, onClick: () -> Unit) {
+private fun UrlRow(text: String, onClick: () -> Unit) {
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
-        BrowserIcon(browser)
+        Lead(Ic.openInNew)
         Text(
             stringResource(R.string.open_url, text),
             style = MaterialTheme.typography.bodyLarge,
@@ -341,11 +334,11 @@ private fun AnswerRow(answer: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun WebRow(query: String, browser: App?, highlight: Boolean) {
+private fun WebRow(query: String, highlight: Boolean) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
-        BrowserIcon(browser)
+        Lead(Ic.travelExplore)
         Text(
             ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
             style = MaterialTheme.typography.bodyLarge,

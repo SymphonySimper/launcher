@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
-import androidx.core.net.toUri
 import com.symphonysimper.launcher.ui.NotchGap
 import com.symphonysimper.launcher.ui.addSquircle
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -91,9 +90,6 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         private set
 
     var privateSpace by mutableStateOf<PrivateSpace?>(null)
-        private set
-
-    var browser by mutableStateOf<String?>(null)
         private set
 
     var dialer by mutableStateOf<String?>(null)
@@ -162,7 +158,6 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         loadJob = scope.launch {
             val space = findPrivateSpace()
             val list = load(space)
-            val browserPkg = defaultBrowser()
             val dialerPkg = defaultDialer()
             val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
             val pack = ThemedIconPack.find(context)
@@ -172,7 +167,6 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
                     packStale = false
                     packChanged()
                 }
-                browser = browserPkg
                 dialer = dialerPkg
                 messaging = messagingPkg
                 syncMonochromes(themedKeys(list), list)
@@ -303,10 +297,6 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             .distinct().take(MAX_DOCK)
         prefs.initialized = true
     }
-
-    private fun defaultBrowser(): String? = context.packageManager
-        .resolveActivity(Intent(Intent.ACTION_VIEW, "https://example.com".toUri()), PackageManager.MATCH_DEFAULT_ONLY)
-        ?.activityInfo?.packageName
 
     private fun defaultDialer(): String? = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
 

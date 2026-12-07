@@ -303,9 +303,10 @@ Reuse these before building anything new.
   Private space apps never mix in. The drawer ends with a `PrivateSpaceRow` (lock icon, "Private
   space", then "Unlock" or "Lock" in `primary`), and its apps follow it while it's unlocked. While
   it's locked its apps aren't loaded, so they're in neither the drawer nor search.
-- Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Where a piece opens another app
-  (WhatsApp, Messages, Phone, browser), show that app's own icon, with an `Ic` fallback if it
-  isn't installed.
+- Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Actions lead with an `Ic`
+  symbol, not the app that handles them: `Lead(Ic.travelExplore)` for web search,
+  `Lead(Ic.openInNew)` for a link, phone and message glyphs on contacts. Only WhatsApp, a brand
+  action, shows its app glyph, with an `Ic` fallback if it isn't installed.
 
 **Settings (`settings/`)**
 - `PageScaffold` (`PageScaffold.kt`): page background, a one-row top bar with the back button and
