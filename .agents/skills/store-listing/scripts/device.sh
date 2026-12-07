@@ -64,15 +64,30 @@ english_keyboard() {
     home
 }
 
-restore_zip() {
+# The launcher doesn't set wallpapers, so Android's own cropper sets the picture on home and lock.
+set_wallpaper() {
+    local name id
+    name="store-$(basename "$1")"
+    a push "$1" "/sdcard/Pictures/$name" >/dev/null
+    sh am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/$name" >/dev/null
+    sleep 2
+    id="$(sh "content query --uri content://media/external/images/media --projection _id --where \"_display_name='$name'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)"
+    sh am start -a android.service.wallpaper.CROP_AND_SET_WALLPAPER -t image/jpeg --grant-read-uri-permission \
+        -d "content://media/external/images/media/$id" -n com.android.wallpapercropper/.WallpaperCropActivity >/dev/null
+    sleep 3
+    tap_text "SET WALLPAPER"
+    sleep 3
+}
+
+restore_backup() {
     local folder=/sdcard/Android/data/$P/files
     sh mkdir -p "$folder"
-    a push "$1" "$folder/backup.zip" >/dev/null
+    a push "$1" "$folder/backup.json" >/dev/null
     sh am start -n "$MAIN" >/dev/null
     sleep 1
     timeout 40 adb -s "$SERIAL" shell dumpsys activity "$MAIN" restore || true
     sleep 8
-    sh rm "$folder/backup.zip"
+    sh rm "$folder/backup.json"
 }
 
 # The emulator's work profile copies every app into the drawer, even while the profile is stopped.

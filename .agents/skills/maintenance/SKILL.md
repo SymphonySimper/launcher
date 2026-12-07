@@ -31,7 +31,7 @@ full. Note each finding as `file:line`, the problem and the proper fix.
   screen (`LifecycleStartEffect`).
 - Per-frame values (`Animatable`, `animate*AsState`, drag and scroll offsets) read in composition
   instead of in `graphicsLayer`, draw or layout lambdas. Allocation inside draw lambdas, and a
-  fresh `Paint` per bitmap in icon or wallpaper rendering where one fixed paint does.
+  fresh `Paint` per bitmap in icon rendering where one fixed paint does.
 - IO, decoding or package queries on the main thread. Activity result callbacks and click handlers
   are easy to miss.
 - Content built while hidden, like menu or sheet items composed while closed. Pass them as a lambda.
@@ -43,11 +43,10 @@ full. Note each finding as `file:line`, the problem and the proper fix.
   the shared code (`ui/Common.kt`, `settings/Rows.kt`, `Actions.kt`, `Prefs.kt`). Name new shared
   components in `DESIGN.md`.
 - Literal dp or colors that a `Sizes` token or a color role covers.
-- Previews (`ThemePreview`) copying a screen's sizes, and one shape drawn twice, once as a Compose
+- Previews (`SizeGroup`) copying a screen's sizes, and one shape drawn twice, once as a Compose
   `Shape` and once as an `android.graphics.Path`.
 - The same acquire, use and release block, like render a bitmap then `recycle()` in `finally`.
-- Merge only copies that mean the same thing. `Wallpaper.contrast` is directional and
-  `Legibility.contrast` is symmetric on purpose.
+- Merge only copies that mean the same thing.
 
 **Workarounds**
 - A hand-rolled version of something Compose, AndroidX or the platform provides.

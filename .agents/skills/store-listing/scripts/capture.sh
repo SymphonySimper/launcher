@@ -36,11 +36,16 @@ trap 'work_profile on; demo exit; sh settings put global auto_time 1; night no' 
 work_profile off
 english_keyboard
 
-theme() {
-    python3 "$here/seed.py" "$work/wallpapers" "$work/seed.zip" "$1"
+python3 "$here/seed.py" "$work/seed.json"
+home
+restore_backup "$work/seed.json"
+
+# Sets <scene>-<mode>.jpg as the wallpaper, in that mode.
+scene() {
     night no
-    home
-    restore_zip "$work/seed.zip"
+    set_wallpaper "$work/wallpapers/$1-$2.jpg"
+    [ "$2" = dark ] && night yes
+    home 3
 }
 
 # Settles the screen, then pins the clocks right before the screenshot.
@@ -55,19 +60,16 @@ capture() {
 
 open_drawer() { home; sh input swipe 540 1700 540 500 250; sleep 3; }
 
-theme Dunes
-home; capture home-dunes-light
-night yes; home 3; capture home-dunes-dark
+scene dunes light; capture home-dunes-light
 
-theme Tide
+scene tide light
 sh input tap 540 2160; sleep 2; sh input text ma; sleep 3; capture search-tide-light
-hide_keyboard; night yes; home 3; capture home-tide-dark
+hide_keyboard
+scene tide dark; capture home-tide-dark
 
-theme Bloom
-home; capture home-bloom-light
+scene bloom light; capture home-bloom-light
 open_drawer; capture drawer-bloom-light
 
-theme Moss
-home; capture home-moss-light
-settings_page Themes; tap_text Moss; sleep 3; capture editor-moss-light
+scene moss light; capture home-moss-light
+settings_page Style; sleep 2; capture style-moss-light
 home

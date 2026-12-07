@@ -17,21 +17,15 @@
       "text": "Swipe anywhere on home and the drawer follows your finger."
     },
     {
-      "name": "4-day-night", "screens": ["home-dunes-light", "home-dunes-dark"], "layout": "duo",
-      "bg": "#f6e4d3", "bg2": "#1a1740", "ink": "#3a2216",
-      "title": "A wallpaper for day, one for night",
-      "text": "Home switches with your phone's dark mode."
+      "name": "4-style", "screens": ["style-moss-light"], "bg": "#e8efdc", "ink": "#1f3317",
+      "title": "Themed icons, one size slider",
+      "text": "Pixel-style icons, and home and the drawer at the size you like."
     },
     {
-      "name": "5-themes", "screens": ["editor-moss-light"], "bg": "#e8efdc", "ink": "#1f3317",
-      "title": "Home and lock screen in one theme",
-      "text": "Pick the pictures and colors once. Shuffle themes daily if you like."
-    },
-    {
-      "name": "6-colors", "screens": ["home-bloom-light", "home-tide-dark", "home-moss-light"], "layout": "trio",
+      "name": "5-colors", "screens": ["home-bloom-light", "home-tide-dark", "home-moss-light"], "layout": "trio",
       "bg": "#eceee9", "ink": "#1d2a2a",
       "title": "Colors from your wallpaper",
-      "text": "Each theme tints the icons and the search bar to match."
+      "text": "The search bar and icons take your wallpaper's colors, in light and dark."
     }
   ]
 }

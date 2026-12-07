@@ -17,8 +17,8 @@ here do the mechanical parts. Your job is to judge what the listing should say a
 - Edit `.github/store/shots.json` when a feature earns a shot or a shot no longer matches the app.
   `screens` names raw captures. `layout` is `duo` (two phones, with a split background in `bg2`) or `trio` (three, the middle one in front).
 - If a shot needs a screen that isn't captured yet, add it to `scripts/capture.sh`. It uses the
-  helpers in `scripts/device.sh` (`home`, `settings_page`, `tap_text`, `night`). Themes come from
-  `scripts/seed.py`.
+  helpers in `scripts/device.sh` (`home`, `settings_page`, `tap_text`, `night`, `set_wallpaper`). Settings
+  come from `scripts/seed.py`.
 
 ## 2. Make the images
 
@@ -27,15 +27,16 @@ Run `.agents/skills/store-listing/scripts/run.sh <scratchpad dir>` with the sand
 - builds the dev APK and boots the `test36` emulator if needed (see memory on emulator on NixOS),
 - draws the wallpapers from `.github/store/wallpapers/wallpaper.html`,
 - installs Lawnicons, so every icon is themed, and a few F-Droid apps, so the drawer looks used,
-- seeds themes and settings, hides work-profile apps, and captures every raw screen,
+- seeds settings, sets each shot's wallpaper with Android's cropper, hides work-profile apps, and
+  captures every raw screen,
 - frames them with `.github/store/frame/*.html` and copies the result into `.github/store/`,
 - writes `<dir>/sheet.jpg`, every screenshot side by side.
 
 The sheet is only for the overall order. Open every screenshot and the feature graphic at full size,
 and check each one against its own caption:
 
-- The screen proves the caption. A claim about colors shows the colors. A claim about themes shows
-  the same theme throughout.
+- The screen proves the caption. A claim about colors shows the colors. A claim about one wallpaper
+  shows the same wallpaper throughout.
 - Every icon is themed. No blue stock icon stands out.
 - The phone fills the frame. No large empty band is left under it.
 - Neighbouring shots use different backgrounds.

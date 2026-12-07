@@ -4,8 +4,7 @@ Type a few letters and press Enter to open the best match. Apps, contacts, sums 
 
 • Home shows the time, the date and up to four apps
 • Swipe up anywhere for every app
-• Themes pair home and lock screen wallpapers with matching colors, for light and dark
-• Shuffle themes every hour or every day
+• Colors from your wallpaper, in light and dark
 • Themed icons, notification dots, work profile and private space
 • Hide apps from the drawer, or from search too
 

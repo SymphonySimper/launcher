@@ -1,14 +1,9 @@
-"""Writes the launcher backup zip that sets up the emulator for store screenshots.
+"""Writes the launcher backup that sets up the emulator for store screenshots.
 
-Usage: seed.py <wallpaper dir> <out.zip> [active theme]
-The wallpaper dir holds <scene>-light.jpg and <scene>-dark.jpg for every theme below.
+Usage: seed.py <out.json>
 """
 import json
 import sys
-import zipfile
-from pathlib import Path
-
-THEMES = ["Dunes", "Tide", "Bloom", "Moss"]
 
 DOCK = [
     "com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity",
@@ -29,45 +24,21 @@ HIDDEN = [
 ]
 
 SETTINGS = {
-    "version": 2,
-    "dock": DOCK,
-    "hiddenApps": sorted(HIDDEN),
-    "searchOnlyApps": [],
-    "notificationBadges": True,
-    "portraitOnly": True,
-    "layoutScale": 1,
-    "shuffle": "daily",
+    "home": {
+        "dock": DOCK,
+        "hiddenApps": sorted(HIDDEN),
+        "searchOnlyApps": [],
+        "notificationBadges": True,
+        "portraitOnly": True,
+    },
+    "style": {"size": 1, "themedIcons": True},
     "search": {
         "engine": "google",
         "customUrl": "",
-        "contacts": True,
-        "contactWhatsApp": True,
-        "contactMessage": True,
-        "contactCall": True,
+        "contacts": {"enabled": True, "whatsApp": True, "message": True, "call": True},
     },
 }
 
-
-def theme_json(name: str) -> dict:
-    return {
-        "name": name,
-        "framing": {},
-        "looks": {mode: {"color": None, "dock": True, "drawer": True} for mode in ("light", "dark")},
-        "colors": {},
-        "archived": False,
-    }
-
-
-def main(wallpapers: Path, out: Path, active: str) -> None:
-    settings = dict(SETTINGS, activeTheme=active.lower())
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zip:
-        zip.writestr("settings.json", json.dumps(settings, indent=2))
-        for name in THEMES:
-            folder = f"themes/{name.lower()}"
-            zip.writestr(f"{folder}/theme.json", json.dumps(theme_json(name), indent=2))
-            zip.write(wallpapers / f"{name.lower()}-light.jpg", f"{folder}/homeLight.jpg")
-            zip.write(wallpapers / f"{name.lower()}-dark.jpg", f"{folder}/homeDark.jpg")
-
-
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else THEMES[0])
+    with open(sys.argv[1], "w") as out:
+        json.dump(SETTINGS, out, indent=2)
