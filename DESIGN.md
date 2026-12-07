@@ -69,8 +69,9 @@ wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. 
 Drawn straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
 One rule picks the clock's look and both bars' icons (`Wallpaper.kt`). Android hides the
-wallpaper's pixels, so the system's `HINT_SUPPORTS_DARK_TEXT` picks the tone: dark text when it's
-set, light text otherwise (`WallpaperText`). Before the colors arrive, the tone
+wallpaper's pixels, so the system's `HINT_SUPPORTS_DARK_THEME` picks the tone: light text when it's
+set, dark text otherwise (`WallpaperText`). `HINT_SUPPORTS_DARK_TEXT` was tried first, but it rarely
+fires, which left white clocks on pale photos; mid and dark photos all carry the dark-theme hint. Before the colors arrive, the tone
 follows dark mode.
 
 Never change or cover the wallpaper for this: no baked contrast, no scrims. Both were tried and

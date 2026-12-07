@@ -52,8 +52,8 @@ class Wallpaper(private val context: Context) {
 
     private fun WallpaperColors?.tones() = when {
         this == null -> unknownTones()
-        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> tonesFor(Tone.Dark)
-        else -> tonesFor(Tone.Light, dark = colorHints and WallpaperColors.HINT_SUPPORTS_DARK_THEME != 0)
+        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_THEME != 0 -> tonesFor(Tone.Light, dark = true)
+        else -> tonesFor(Tone.Dark)
     }
 }
 
