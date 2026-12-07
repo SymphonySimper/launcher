@@ -202,9 +202,8 @@ covers both with no seam.
   a word start ("whtsp", only for three letters or more). Accents and case don't matter. Among
   equal matches, the app opened most in the last 100 launches comes first (`rankApps` in
   `Search.kt`).
-- **Contacts match names and numbers.** A query of 3 or more digits also finds a contact whose
-  number holds those digits anywhere: start, end, then middle (`ContactIndex` in `Contacts.kt`). The
-  row then shows that number under the name in `bodyMedium` `onSurfaceVariant`, and Call dials it.
+- **Contacts match names only, not numbers.** Someone who knows a number rarely needs the name for
+  it, and caller ID already names saved numbers (`ContactIndex` in `Contacts.kt`).
 - **Contacts rank by match, then by use.** Up to four show. Among equal matches, the contact opened,
   called, messaged or WhatsApp'd most in the last 100 from the launcher comes first. Starred
   contacts come next, then the alphabet. Counts are keyed by lookup key and stay off the backup,

@@ -421,12 +421,7 @@ private fun ContactRow(
             ) {
                 Text(contact.name.take(1).uppercase(), color = colors.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
             }
-            Column {
-                Text(contact.name, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (contact.matchedNumber != null) {
-                    Text(contact.matchedNumber, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1)
-                }
-            }
+            Text(contact.name, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (hasWhatsApp) {
             IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), onWhatsApp, highlight) {
