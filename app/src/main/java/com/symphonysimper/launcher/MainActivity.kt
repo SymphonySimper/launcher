@@ -1,5 +1,7 @@
 package com.symphonysimper.launcher
 
+import com.symphonysimper.launcher.ui.theme.raised
+import androidx.compose.ui.graphics.lerp
 import com.symphonysimper.launcher.ui.theme.plateColors
 import android.content.Intent
 import android.os.Bundle
@@ -268,11 +270,12 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
             Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, showSettings = showSettings, drawer = drawer)
         }
         val (searchColor, searchContent) = plateColors()
+        val searchOpenColor = MaterialTheme.colorScheme.raised
         SearchField(
             state = search,
             onSearch = ::onEnter,
             focusRequester = searchFocus,
-            color = searchColor,
+            color = { lerp(searchColor, searchOpenColor, drawer.progress) },
             contentColor = searchContent,
             iconColor = searchContent,
             modifier = Modifier

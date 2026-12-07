@@ -57,7 +57,9 @@ The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` l
 **Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
 the plate colors (`plateColors`), so it matches the dock's themed icons in both modes.
 It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. The colors
-follow Material You, so they suit any photo. Search bars on settings pages stay
+follow Material You, so they suit any photo. As the drawer opens it fades to `raised`, with the
+sheet's progress, so on the search page the highlighted result is the only tinted thing and it's
+clear what Enter opens. Search bars on settings pages stay
 on the default colors.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the

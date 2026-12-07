@@ -1,5 +1,7 @@
 package com.symphonysimper.launcher.ui
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ColorProducer
 import com.symphonysimper.launcher.ui.theme.accent
 import com.symphonysimper.launcher.ui.theme.plateColors
 import com.symphonysimper.launcher.ui.theme.raised
@@ -250,11 +252,12 @@ fun SearchField(
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester = FocusRequester(),
     onSearch: () -> Unit = {},
-    color: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    color: ColorProducer? = null,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val colors = MaterialTheme.colorScheme
+    val fill = colors.surfaceContainerHighest
     BasicTextField(
         state = state,
         lineLimits = TextFieldLineLimits.SingleLine,
@@ -268,7 +271,7 @@ fun SearchField(
                 Modifier
                     .height(Sizes.Control)
                     .clip(CircleShape)
-                    .background(color)
+                    .drawBehind { drawRect(color?.invoke() ?: fill) }
                     .padding(start = 18.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
