@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher
 
+import com.symphonysimper.launcher.ui.theme.plateColors
 import android.content.Intent
 import android.os.Bundle
 import android.view.MotionEvent
@@ -51,7 +52,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.core.view.WindowInsetsCompat
-import com.symphonysimper.launcher.ui.plateColors
 import com.symphonysimper.launcher.ui.Drawer
 import com.symphonysimper.launcher.ui.Home
 import com.symphonysimper.launcher.ui.SearchField

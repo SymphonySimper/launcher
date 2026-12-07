@@ -42,14 +42,14 @@ we differ on purpose:
 Use `MaterialTheme.colorScheme` roles only. `ui/theme/Theme.kt` sets them up from the system's
 dynamic colors. Where a role doesn't fit, use `LocalTones`, never `android.R.color.system_*` in a
 component.
-The roles have fixed jobs:
+The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` live in `ui/theme/Roles.kt`, and lint (`RawColorRole`) rejects the raw Material colors behind them anywhere else, so one job can't drift to two colors:
 
 | Role | Used for |
 |---|---|
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
-| `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode `LauncherTheme` sets it to `surfaceContainerHigh`: the stock tone glared at night, and the icon plates on rows read better on the calmer one. |
-| `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged. Also every plate (`plateColors`): `Lead`s, contact initials, themed app icons and the launcher search bar. |
-| `primary` / `onPrimary` | The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
+| `raised` (`surfaceBright`) | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. Used as `raised`, which in dark mode is `surfaceContainerHigh`: the stock tone glared at night, and the icon plates on rows read better on the calmer one. |
+| `highlight` / `onHighlight` (`secondaryContainer`) | Selected or highlighted: the result Enter will open, the row being dragged. Also every plate (`plateColors`): `Lead`s, contact initials, themed app icons and the launcher search bar. |
+| `accent` / `onAccent` (`primary`) | Toggles that are on, selection ticks, badges and `BottomButton`s. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
 | `surfaceContainerHighest` | The track of a sliding toggle (`SlidingToggle`), so it shows on both the page and a row. |
@@ -125,7 +125,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
 
-**Plate rule.** Every plate behind an icon or initial takes its colors from `plateColors()` in `Common.kt`, so a color change happens in one place. Draw new plates with `IconPlate`, never a color of their own.
+**Plate rule.** Every plate behind an icon or initial takes its colors from `plateColors()` in `Roles.kt`, so a color change happens in one place. Draw new plates with `IconPlate`, never a color of their own.
 
 **Icon shape rule.** Squircles are things, pills are controls. Anything that stands for an app, a
 contact or a setting sits in `IconShape`: app icons (the mask in `IconRenderer` uses the same

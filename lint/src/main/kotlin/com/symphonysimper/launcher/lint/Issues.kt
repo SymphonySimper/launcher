@@ -49,6 +49,11 @@ val RawAppIcon = issue<BannedApiDetector>(
     "Draw app icons with `AppIcon`, which applies themed icons and the icon shape everywhere",
     "DESIGN.md, Shapes",
 )
+val RawColorRole = issue<BannedApiDetector>(
+    "RawColorRole",
+    "Use a role from `ui/theme/Roles.kt` (`accent`, `highlight`, `raised`, `plateColors`), so the same job always gets the same color",
+    "DESIGN.md, Colors",
+)
 val UnfadedScroll = issue<FadeDetector>(
     "UnfadedScroll",
     "Scroll inside `PageScaffold` or `ListPageScaffold`, or give the list `fadingEdges`, so content never ends in a hard cut",

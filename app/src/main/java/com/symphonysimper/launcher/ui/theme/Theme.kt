@@ -38,7 +38,7 @@ private fun systemTones(context: Context) = Tones(
 fun LauncherTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val dark = isSystemInDarkTheme()
-    val scheme = if (dark) dynamicDarkColorScheme(context).run { copy(surfaceBright = surfaceContainerHigh) } else dynamicLightColorScheme(context)
+    val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     val tones = systemTones(context)
     CompositionLocalProvider(LocalTones provides tones) {
         MaterialExpressiveTheme(

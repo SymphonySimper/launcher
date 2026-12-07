@@ -64,6 +64,13 @@ class RulesTest {
         expect(RawAppIcon, 0, source, "ui/Common.kt", STUBS + app)
     }
 
+    @Test fun rawColorRole() {
+        val scheme = kotlin("package androidx.compose.material3\nclass ColorScheme(val primary: Int, val surface: Int)")
+        val source = "import androidx.compose.material3.ColorScheme\nfun accent(c: ColorScheme) = c.primary\nfun page(c: ColorScheme) = c.surface"
+        expect(RawColorRole, 1, source, stubs = STUBS + scheme)
+        expect(RawColorRole, 0, source, "ui/theme/Roles.kt", STUBS + scheme)
+    }
+
     @Test fun unfadedScroll() {
         expect(
             UnfadedScroll, 2,

@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.theme.raised
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -83,7 +84,7 @@ private fun InfoRow(i: Int, n: Int, icon: ImageVector, title: String, about: Str
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceBright, ListItemDefaults.segmentedShapes(i, n).shape)
+            .background(MaterialTheme.colorScheme.raised, ListItemDefaults.segmentedShapes(i, n).shape)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

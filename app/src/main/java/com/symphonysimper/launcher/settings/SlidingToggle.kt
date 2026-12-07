@@ -1,5 +1,7 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.theme.accent
+import com.symphonysimper.launcher.ui.theme.onAccent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -65,7 +67,7 @@ internal fun <T> SlidingToggle(
                 val start = segment * position.value + inset
                 val pill = Size(segment - inset * 2, size.height - inset * 2)
                 val x = if (layoutDirection == LayoutDirection.Rtl) size.width - start - pill.width else start
-                drawRoundRect(colors.primary, Offset(x, inset), pill, CornerRadius(pill.width.coerceAtMost(pill.height) / 2), alpha = shown.value)
+                drawRoundRect(colors.accent, Offset(x, inset), pill, CornerRadius(pill.width.coerceAtMost(pill.height) / 2), alpha = shown.value)
             }
             .selectableGroup(),
     ) {
@@ -80,7 +82,7 @@ internal fun <T> SlidingToggle(
                 contentAlignment = Alignment.Center,
             ) {
                 val covered = index >= 0 && near
-                CompositionLocalProvider(LocalContentColor provides if (covered) colors.onPrimary else colors.onSurfaceVariant) {
+                CompositionLocalProvider(LocalContentColor provides if (covered) colors.onAccent else colors.onSurfaceVariant) {
                     ProvideTextStyle(MaterialTheme.typography.labelLarge) { content(option, covered) }
                 }
             }

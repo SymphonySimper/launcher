@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.theme.raised
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +57,7 @@ internal fun SizeGroup() {
     Group(name) {
         Column(
             Modifier
-                .background(MaterialTheme.colorScheme.surfaceBright, ListItemDefaults.segmentedShapes(0, 1).shape)
+                .background(MaterialTheme.colorScheme.raised, ListItemDefaults.segmentedShapes(0, 1).shape)
                 .padding(8.dp),
         ) {
             Scaled(MAX_SCALE) {

@@ -1,5 +1,8 @@
 package com.symphonysimper.launcher.ui
 
+import com.symphonysimper.launcher.ui.theme.accent
+import com.symphonysimper.launcher.ui.theme.plateColors
+import com.symphonysimper.launcher.ui.theme.raised
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Rect
@@ -136,7 +139,7 @@ fun AppIcon(
     val dot = badge && prefs.badges && app.pkg in Badges.packages
     val motion = MaterialTheme.motionScheme
     val dotScale = animateFloatAsState(if (dot) 1f else 0f, if (dot) motion.fastSpatialSpec() else motion.fastEffectsSpec())
-    val color = MaterialTheme.colorScheme.primary
+    val color = MaterialTheme.colorScheme.accent
     val mono = if (prefs.themedIcons) LauncherApp.instance.apps.monochrome(app.key) else null
     Box(
         modifier.drawWithContent {
@@ -169,12 +172,6 @@ fun AppIcon(
             Image(app.icon, contentDescription = null, modifier = notched)
         }
     }
-}
-
-// A highlighted row is secondaryContainer too, so the plate steps to surfaceBright to stay visible.
-@Composable
-fun plateColors(highlight: Boolean = false): Pair<Color, Color> = MaterialTheme.colorScheme.run {
-    (if (highlight) surfaceBright else secondaryContainer) to onSecondaryContainer
 }
 
 @Composable
@@ -262,7 +259,7 @@ fun SearchField(
         state = state,
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
-        cursorBrush = SolidColor(colors.primary),
+        cursorBrush = SolidColor(colors.accent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
         onKeyboardAction = { onSearch() },
         modifier = modifier.focusRequester(focusRequester),
@@ -362,7 +359,7 @@ fun LauncherMenu(
         if (it) 1f else MenuFrom
     }
     val fade = transition.animateFloat({ motion.fastEffectsSpec() }, label = "fade") { if (it) 1f else 0f }
-    val color = MaterialTheme.colorScheme.surfaceBright
+    val color = MaterialTheme.colorScheme.raised
     Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = if (open) OpenMenu else ClosingMenu) {
         Column(
             Modifier

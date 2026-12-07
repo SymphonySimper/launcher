@@ -1,5 +1,8 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.theme.accent
+import com.symphonysimper.launcher.ui.theme.onAccent
+import com.symphonysimper.launcher.ui.theme.raised
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.Lead
 
-internal val itemColors @Composable get() = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
+internal val itemColors @Composable get() = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.raised)
 
 @Composable
 private fun SectionHeader(text: String, modifier: Modifier) =
@@ -48,10 +51,10 @@ internal fun BadgeLead(icon: ImageVector, badge: ImageVector?, label: String?) =
         val colors = MaterialTheme.colorScheme
         Box(
             Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).clip(CircleShape)
-                .background(colors.surfaceBright).padding(2.dp).clip(CircleShape)
-                .background(colors.primary),
+                .background(colors.raised).padding(2.dp).clip(CircleShape)
+                .background(colors.accent),
             contentAlignment = Alignment.Center,
-        ) { Icon(badge, label, Modifier.size(12.dp), tint = colors.onPrimary) }
+        ) { Icon(badge, label, Modifier.size(12.dp), tint = colors.onAccent) }
     }
 }
 

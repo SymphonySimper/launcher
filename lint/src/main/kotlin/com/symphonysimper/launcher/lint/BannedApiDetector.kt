@@ -47,6 +47,7 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
             val name = (node.selector as? USimpleNameReferenceExpression)?.identifier
             if (node.receiver.companionOf() == COLOR && name in NAMED_COLORS) report(context, HardcodedColor, node)
             if (name == "icon" && node.receiver.getExpressionType()?.canonicalText == APP) report(context, RawAppIcon, node)
+            if (name in ROLE_COLORS && node.receiver.getExpressionType()?.canonicalText == COLOR_SCHEME) report(context, RawColorRole, node)
         }
 
         override fun visitCallExpression(node: UCallExpression) {
@@ -75,6 +76,11 @@ private class Ban(val issue: Issue, val pkg: String, val names: List<String>)
 private const val COLOR = "androidx.compose.ui.graphics.Color"
 private const val BRUSH = "androidx.compose.ui.graphics.Brush"
 private const val APP = "com.symphonysimper.launcher.App"
+private const val COLOR_SCHEME = "androidx.compose.material3.ColorScheme"
+private val ROLE_COLORS = setOf(
+    "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
+    "secondaryContainer", "onSecondaryContainer", "surfaceBright",
+)
 
 private fun UExpression.companionOf() = ((this as? UResolvable)?.resolve() as? PsiClass)?.qualifiedName?.removeSuffix(".Companion")
 
@@ -87,6 +93,7 @@ private val ALLOWED_IN = mapOf(
     RawBottomSheet to "/settings/Sheet.kt",
     RawFade to "/ui/Fade.kt",
     RawAppIcon to "/ui/Common.kt",
+    RawColorRole to "/ui/theme/Roles.kt",
 )
 
 private val CALLS = listOf(

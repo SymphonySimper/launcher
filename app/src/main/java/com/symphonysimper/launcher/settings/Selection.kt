@@ -1,5 +1,7 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.theme.accent
+import com.symphonysimper.launcher.ui.theme.onAccent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -77,7 +79,7 @@ internal fun <K : Any> Modifier.selectableRow(selection: Selection<K>, key: K, o
 @Composable
 internal fun SelectedMark(modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Box(modifier.background(colors.primary, IconShape), contentAlignment = Alignment.Center) {
-        Icon(Ic.check, null, tint = colors.onPrimary)
+    Box(modifier.background(colors.accent, IconShape), contentAlignment = Alignment.Center) {
+        Icon(Ic.check, null, tint = colors.onAccent)
     }
 }

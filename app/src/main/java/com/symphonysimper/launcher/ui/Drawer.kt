@@ -1,5 +1,8 @@
 package com.symphonysimper.launcher.ui
 
+import com.symphonysimper.launcher.ui.theme.accent
+import com.symphonysimper.launcher.ui.theme.highlight
+import com.symphonysimper.launcher.ui.theme.raised
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -200,7 +203,7 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
     ) {
         Icon(if (space.locked) Ic.lockFilled else Ic.lockOpen, null, tint = colors.onSurface)
         Text(stringResource(R.string.private_space), Modifier.weight(1f), colors.onSurface, style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(if (space.locked) R.string.unlock else R.string.lock), color = colors.primary, style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(if (space.locked) R.string.unlock else R.string.lock), color = colors.accent, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -282,7 +285,7 @@ private fun Modifier.segment(shape: Shape, highlight: Boolean, onClick: () -> Un
     val colors = MaterialTheme.colorScheme
     return fillMaxSize()
         .clip(shape)
-        .background(if (highlight) colors.secondaryContainer else colors.surfaceBright)
+        .background(if (highlight) colors.highlight else colors.raised)
         .clickable(onClick = onClick)
 }
 
@@ -360,7 +363,7 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(if (highlight) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, CellShape)
+                .background(if (highlight) MaterialTheme.colorScheme.highlight else Color.Transparent, CellShape)
                 .launchOrShowMenu(menu) { source.launch(app) }
                 .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

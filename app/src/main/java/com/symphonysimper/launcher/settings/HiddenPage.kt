@@ -1,5 +1,7 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.theme.highlight
+import com.symphonysimper.launcher.ui.theme.raised
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -94,8 +96,8 @@ private fun HiddenRow(
             .fillMaxWidth()
             .height(Sizes.ControlLarge)
             .clip(shape)
-            .background(if (chosen) colors.secondaryContainer else colors.surfaceBright)
-            .arrivalGlow(arrival, app.key, colors.secondaryContainer)
+            .background(if (chosen) colors.highlight else colors.raised)
+            .arrivalGlow(arrival, app.key, colors.highlight)
             .selectableRow(selection, app.key, stringResource(R.string.select)) { selection.toggle(app.key) }
             .padding(start = 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

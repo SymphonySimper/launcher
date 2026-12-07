@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.theme.highlight
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -101,7 +102,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(i, order.size),
-                colors = if (isDragged) ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else itemColors,
+                colors = if (isDragged) ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.highlight) else itemColors,
                 modifier = Modifier
                     .animateItem(placementSpec = if (isDragged) null else spring(stiffness = Spring.StiffnessMediumLow))
                     .zIndex(if (isDragged) 1f else 0f)
