@@ -55,10 +55,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -211,7 +209,7 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
 private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, contacts: List<Contact>, showSettings: Boolean, bottom: Dp) {
     val context = LocalContext.current
     val enterOpensBottomRow = url != null || answer != null
-    val browser = rememberAppIcon(LauncherApp.instance.apps.browser)
+    val browser = rememberApp(LauncherApp.instance.apps.browser)
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
@@ -276,9 +274,6 @@ private fun SettingsRow(onClick: () -> Unit) {
 }
 
 @Composable
-private fun rememberAppIcon(pkg: String?): ImageBitmap? = rememberApp(pkg)?.icon
-
-@Composable
 private fun rememberApp(pkg: String?): App? {
     val apps = LauncherApp.instance.apps
     return remember(apps.all, pkg) { apps.ofPackage(pkg) }
@@ -313,15 +308,15 @@ private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, g
 }
 
 @Composable
-private fun ResultIcon(image: ImageBitmap?, fallback: ImageVector, label: String?) {
-    if (image != null) Image(image, label, Modifier.size(32.dp))
-    else Icon(fallback, label, tint = MaterialTheme.colorScheme.onSurface)
+private fun BrowserIcon(browser: App?) {
+    if (browser != null) AppIcon(browser, 32.dp, themed = LauncherApp.instance.prefs.themedIcons)
+    else Icon(Ic.globe, null, tint = MaterialTheme.colorScheme.onSurface)
 }
 
 @Composable
-private fun UrlRow(text: String, browser: ImageBitmap?, onClick: () -> Unit) {
+private fun UrlRow(text: String, browser: App?, onClick: () -> Unit) {
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
-        ResultIcon(browser, Ic.globe, null)
+        BrowserIcon(browser)
         Text(
             stringResource(R.string.open_url, text),
             style = MaterialTheme.typography.bodyLarge,
@@ -346,11 +341,11 @@ private fun AnswerRow(answer: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun WebRow(query: String, browser: ImageBitmap?, highlight: Boolean) {
+private fun WebRow(query: String, browser: App?, highlight: Boolean) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
-        ResultIcon(browser, Ic.globe, null)
+        BrowserIcon(browser)
         Text(
             ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
             style = MaterialTheme.typography.bodyLarge,
