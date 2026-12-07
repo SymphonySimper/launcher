@@ -267,7 +267,7 @@ fun rememberShowSettings(query: String): Boolean {
 private fun SettingsRow(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = false) {
-        Lead(Ic.tune)
+        Lead(Ic.tune, SquircleShape)
         Text(stringResource(R.string.settings_label), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -309,7 +309,7 @@ private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, g
 @Composable
 private fun UrlRow(text: String, onClick: () -> Unit) {
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
-        Lead(Ic.openInNew)
+        Lead(Ic.openInNew, SquircleShape)
         Text(
             stringResource(R.string.open_url, text),
             style = MaterialTheme.typography.bodyLarge,
@@ -338,7 +338,7 @@ private fun WebRow(query: String, highlight: Boolean) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
-        Lead(Ic.travelExplore)
+        Lead(Ic.travelExplore, SquircleShape)
         Text(
             ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
             style = MaterialTheme.typography.bodyLarge,

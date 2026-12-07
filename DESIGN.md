@@ -216,7 +216,7 @@ covers both with no seam.
   initials of any setting's name ("badges", "portrait") shows one Launcher settings row. It opens
   the main settings page, never a single setting. It's the least likely result, so it sits at the top and Enter never opens it. The settings are few, so one row is clearer than
   a row per setting. The names are in `SettingNames` (`settings/Searchable.kt`), and a new setting
-  adds its name there. The row has the tune icon in the round settings lead.
+  adds its name there. The row has the tune icon in a squircle `Lead`.
 - **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
   (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
   drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
@@ -304,8 +304,8 @@ Reuse these before building anything new.
   space", then "Unlock" or "Lock" in `primary`), and its apps follow it while it's unlocked. While
   it's locked its apps aren't loaded, so they're in neither the drawer nor search.
 - Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Actions lead with an `Ic`
-  symbol, not the app that handles them: `Lead(Ic.travelExplore)` for web search,
-  `Lead(Ic.openInNew)` for a link, phone and message glyphs on contacts. Only WhatsApp, a brand
+  symbol, not the app that handles them, in a `SquircleShape` `Lead` to match the app icons and
+  avatars around them: `Ic.travelExplore` for web search, `Ic.openInNew` for a link, phone and message glyphs on contacts. Only WhatsApp, a brand
   action, shows its app glyph, with an `Ic` fallback if it isn't installed.
 
 **Settings (`settings/`)**

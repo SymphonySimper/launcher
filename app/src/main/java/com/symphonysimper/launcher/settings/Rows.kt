@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
@@ -44,10 +45,10 @@ internal fun Group(header: String? = null, content: @Composable ColumnScope.() -
 }
 
 @Composable
-internal fun Lead(icon: ImageVector) = LeadCircle { Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
+internal fun Lead(icon: ImageVector, shape: Shape = CircleShape) = LeadPlate(shape) { Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
 
 @Composable
-internal fun Lead(pkg: String?, fallback: ImageVector) = LeadCircle {
+internal fun Lead(pkg: String?, fallback: ImageVector) = LeadPlate(CircleShape) {
     AppGlyph(LauncherApp.instance.apps.ofPackage(pkg), fallback, null, MaterialTheme.colorScheme.onSecondaryContainer)
 }
 
@@ -66,9 +67,9 @@ internal fun BadgeLead(icon: ImageVector, badge: ImageVector?, label: String?) =
 }
 
 @Composable
-private fun LeadCircle(content: @Composable () -> Unit) {
+private fun LeadPlate(shape: Shape, content: @Composable () -> Unit) {
     Box(
-        Modifier.size(Sizes.RowLead).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+        Modifier.size(Sizes.RowLead).background(MaterialTheme.colorScheme.secondaryContainer, shape),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
