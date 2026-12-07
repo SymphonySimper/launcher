@@ -51,6 +51,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.core.view.WindowInsetsCompat
+import com.symphonysimper.launcher.ui.themedIconColors
 import com.symphonysimper.launcher.ui.Drawer
 import com.symphonysimper.launcher.ui.Home
 import com.symphonysimper.launcher.ui.SearchField
@@ -266,13 +267,14 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
         ) {
             Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, showSettings = showSettings, drawer = drawer)
         }
+        val (searchColor, searchContent) = themedIconColors()
         SearchField(
             state = search,
             onSearch = ::onEnter,
             focusRequester = searchFocus,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            color = searchColor,
+            contentColor = searchContent,
+            iconColor = searchContent,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))

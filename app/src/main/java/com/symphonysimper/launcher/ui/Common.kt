@@ -157,10 +157,7 @@ fun AppIcon(
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
         if (mono != null) {
-            val dark = MaterialTheme.colorScheme.isDark
-            val tones = LocalTones.current
-            val background = if (dark) tones.neutral20 else tones.primary90
-            val foreground = if (dark) tones.primary90 else tones.neutralVariant30
+            val (background, foreground) = themedIconColors()
             Image(
                 mono,
                 contentDescription = null,
@@ -171,6 +168,12 @@ fun AppIcon(
             Image(app.icon, contentDescription = null, modifier = notched)
         }
     }
+}
+
+@Composable
+fun themedIconColors(): Pair<Color, Color> {
+    val tones = LocalTones.current
+    return if (MaterialTheme.colorScheme.isDark) tones.neutral20 to tones.primary90 else tones.secondary90 to tones.neutralVariant30
 }
 
 @Composable
