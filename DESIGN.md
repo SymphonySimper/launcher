@@ -50,7 +50,6 @@ The roles have fixed jobs:
 | `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode `LauncherTheme` sets it to `surfaceContainerHigh`: the stock tone glared at night, and the icon plates on rows read better on the calmer one. |
 | `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged. Also every plate (`plateColors`): `Lead`s, contact initials, themed app icons and the launcher search bar. |
 | `primary` / `onPrimary` | The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
-| `primaryContainer` / `onPrimaryContainer` | A page's main bottom button (`BottomButton`): Add app. Calmer than `primary`, so it doesn't outshine the list's selected toggles. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
 | `surfaceContainerHighest` | The track of a sliding toggle (`SlidingToggle`), so it shows on both the page and a row. |
@@ -387,8 +386,8 @@ Reuse these before building anything new.
 - **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
   reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
   and 16dp top on a `BarBacking`, at `bottomGap()`. It floats over the page. It holds full-width `Control` high buttons, or Add app's search field.
-  Pages put only the controls in it, never padding. A `BottomButton` is `primaryContainer` with a
-  leading icon. The bar slides away (`bottomShown`) while the page
+  Pages put only the controls in it, never padding. A `BottomButton` is a filled `primary` button with a
+  leading icon, the same color as the toggles that are on, so a page's filled controls match in both modes. The bar slides away (`bottomShown`) while the page
   is full or has a selection. The settings have no FABs. A floating button over the list hid its last
   row.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of

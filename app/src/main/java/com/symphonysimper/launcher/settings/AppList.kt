@@ -12,7 +12,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,12 +57,10 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
 
 @Composable
 internal fun RowScope.BottomButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
     Button(
         onClick = onClick,
         modifier = Modifier.weight(1f).height(Sizes.Control),
         shapes = ControlButton.shapes,
-        colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
         contentPadding = ControlButton.contentPadding,
     ) {
         Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(Sizes.Control)))
