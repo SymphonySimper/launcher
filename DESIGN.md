@@ -48,7 +48,7 @@ The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` l
 |---|---|
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light (`surfaceContainer`), `surfaceContainerLowest` in dark: the deepest black that rows and plates still stand out from. |
 | `raised` (`surfaceBright`) | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. Used as `raised`, which in dark mode is `surfaceContainerHigh`: the stock tone glared at night, and the icon plates on rows read better on the calmer one. |
-| `highlight` / `onHighlight` (`secondaryContainer` in dark, `secondaryFixedDim` / `onSecondaryFixed` in light) | Selected or highlighted: the result Enter will open, the row being dragged. Also every plate (`plateColors`): `Lead`s, contact initials, themed app icons and the launcher search bar. Light mode takes the deeper fixed tone because `secondaryContainer` was barely 1.1:1 against the page. |
+| `highlight` / `onHighlight` (`secondaryContainer` in dark, `secondaryFixedDim` / `onSecondaryFixed` in light) | Selected or highlighted: the result Enter will open, the row being dragged. Light mode takes the deeper fixed tone because `secondaryContainer` was barely 1.1:1 against the page. |
 | `mainAction` / `onMainAction` | A page's wide main button (`BottomButton`): `primary` in light, `primaryContainer` in dark, where a wide `primary` bar glared. |
 | `accent` / `onAccent` (`primary`) | Toggles that are on, selection ticks and badges. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
 | `onSurface` | Main text and icons. |
@@ -57,7 +57,7 @@ The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` l
 
 **Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
 the plate colors (`plateColors`), so it matches the dock's themed icons in both modes.
-It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. Home provides `LocalOnWallpaper`, and in light mode on a wallpaper with `HINT_SUPPORTS_DARK_THEME` the dock and closed search bar take `darkPlate` / `onDarkPlate` (`accent2_700` / `accent2_100` from `LocalTones`), so pale plates don't glare on a dark photo. The colors
+It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. The colors
 follow Material You, so they suit any photo. As the drawer opens it fades to `raised`, with the
 sheet's progress, so on the search page the highlighted result is the only tinted thing and it's
 clear what Enter opens. Search bars on settings pages stay
@@ -131,7 +131,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
 
-**Plate rule.** Every plate behind an icon or initial takes its colors from `plateColors()` in `Roles.kt`, so a color change happens in one place. Draw new plates with `IconPlate`, never a color of their own.
+**Plate rule.** Every plate behind an icon or initial (`Lead`s, contact initials, themed app icons, the dock and the launcher search bar) takes its colors from `plateColors()` in `Roles.kt`: Pixel's themed-icon pair, `primary90` behind `neutralVariant30` in light and `neutral20` behind `primary90` in dark (`LocalTones`). The pair follows dark mode only, never the wallpaper, as on Pixel. On a highlighted row or cell the plate steps to `raised` so it never melts into the highlight. One source, so a color change happens in one place. Draw new plates with `IconPlate`, never a color of their own.
 
 **Icon shape rule.** Squircles are things, pills are controls. Anything that stands for an app, a
 contact or a setting sits in `IconShape`: app icons (the mask in `IconRenderer` uses the same
@@ -302,9 +302,7 @@ Reuse these before building anything new.
   It's the only way to draw an app icon (`RawAppIcon` flags `App.icon` anywhere else), so every
   icon we draw (home, drawer, search, the dock, hidden apps and app picker pages, the size preview)
   follows the Themed icons switch by itself. Callers never pass it. When it's on, it shows the app's
-  monochrome layer in `plateColors()`, the same as every `Lead`. Pixel's accent 1 turned loud on vivid wallpapers once the search
-  bar shared it, and its near-black dark plate glared on settings pages. On a highlighted cell the
-  plate steps to `surfaceBright`, like a `Lead`, so it never melts into the highlight (`highlight`).
+  monochrome layer in `plateColors()`, the same as every `Lead`.
   Apps without one use their Lawnicons glyph when Lawnicons is installed, and keep their normal
   icon otherwise. Installing or removing Lawnicons is the switch. One switch, Themed icons, covers every app icon we draw, and it's off by default. Only the icons that are shown themed are loaded themed. When
   Lawnicons changes, the new glyphs replace the old ones in place, so nothing flashes.
@@ -367,9 +365,8 @@ Reuse these before building anything new.
   back closes it. Android brings up the
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
-- `Lead` (`Common.kt`): an `IconPlate` in `secondaryContainer` behind a row's icon. With
-  `highlight = true` the plate is `surfaceBright` instead, so it still shows on a highlighted
-  `secondaryContainer` row. `BadgeLead` adds a small
+- `Lead` (`Common.kt`): an `IconPlate` in the plate colors behind a row's icon. With
+  `highlight = true` the plate is `raised` instead, so it still shows on a highlighted row. `BadgeLead` adds a small
   badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
   installed.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,

@@ -25,15 +25,16 @@ val ColorScheme.pageBackground: Color
     get() = if (isDark) surfaceContainerLowest else surfaceContainer
 
 @Immutable
-class Tones(val neutral10: Color, val neutral99: Color, val darkPlate: Color, val onDarkPlate: Color)
+class Tones(val neutral10: Color, val neutral20: Color, val neutral99: Color, val primary90: Color, val neutralVariant30: Color)
 
 val LocalTones = staticCompositionLocalOf<Tones> { error("Tones are set by LauncherTheme") }
 
 private fun systemTones(context: Context) = Tones(
     neutral10 = Color(context.getColor(android.R.color.system_neutral1_900)),
     neutral99 = Color(context.getColor(android.R.color.system_neutral1_10)),
-    darkPlate = Color(context.getColor(android.R.color.system_accent2_700)),
-    onDarkPlate = Color(context.getColor(android.R.color.system_accent2_100)),
+    neutral20 = Color(context.getColor(android.R.color.system_neutral1_800)),
+    primary90 = Color(context.getColor(android.R.color.system_accent1_100)),
+    neutralVariant30 = Color(context.getColor(android.R.color.system_neutral2_700)),
 )
 
 @Composable

@@ -1,7 +1,5 @@
 package com.symphonysimper.launcher
 
-import com.symphonysimper.launcher.ui.theme.LocalOnWallpaper
-import androidx.compose.runtime.CompositionLocalProvider
 import com.symphonysimper.launcher.ui.theme.raised
 import androidx.compose.ui.graphics.lerp
 import com.symphonysimper.launcher.ui.theme.plateColors
@@ -246,14 +244,12 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
 
     val scrim = MaterialTheme.colorScheme.scrim
     Box(Modifier.fillMaxSize().onSizeChanged { drawer.range = it.height.toFloat() }) {
-        CompositionLocalProvider(LocalOnWallpaper provides true) {
-            Home(
-                dock = dock,
-                drawer = drawer,
-                onSystemSettings = { context.openSystemSettings() },
-                onLauncherSettings = { context.openLauncherSettings() },
-            )
-        }
+        Home(
+            dock = dock,
+            drawer = drawer,
+            onSystemSettings = { context.openSystemSettings() },
+            onLauncherSettings = { context.openLauncherSettings() },
+        )
         Box(
             Modifier.fillMaxSize().drawBehind {
                 val p = drawer.progress
@@ -273,17 +269,15 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
         ) {
             Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, showSettings = showSettings, drawer = drawer)
         }
-        val (searchColor, searchContent) = plateColors(onWallpaper = true)
+        val (searchColor, searchContent) = plateColors()
         val searchOpenColor = MaterialTheme.colorScheme.raised
-        val openContent = plateColors().second
-        val open by remember { derivedStateOf { drawer.progress > 0.5f } }
         SearchField(
             state = search,
             onSearch = ::onEnter,
             focusRequester = searchFocus,
             color = { lerp(searchColor, searchOpenColor, drawer.progress) },
-            contentColor = if (open) openContent else searchContent,
-            iconColor = if (open) openContent else searchContent,
+            contentColor = searchContent,
+            iconColor = searchContent,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))

@@ -19,7 +19,7 @@ enum class Tone { Dark, Light }
 
 data class Look(val tone: Tone)
 
-data class WallpaperTones(val clock: Look, val statusBar: Tone, val navigationBar: Tone, val dark: Boolean = false)
+data class WallpaperTones(val clock: Look, val statusBar: Tone, val navigationBar: Tone)
 
 class Wallpaper(private val context: Context) {
     private val manager = context.getSystemService(WallpaperManager::class.java)
@@ -48,11 +48,11 @@ class Wallpaper(private val context: Context) {
 
     private fun unknownTones() = tonesFor(if (context.isDarkMode()) Tone.Light else Tone.Dark)
 
-    private fun tonesFor(tone: Tone, dark: Boolean = false) = WallpaperTones(Look(tone), tone, tone, dark)
+    private fun tonesFor(tone: Tone) = WallpaperTones(Look(tone), tone, tone)
 
     private fun WallpaperColors?.tones() = when {
         this == null -> unknownTones()
-        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_THEME != 0 -> tonesFor(Tone.Light, dark = true)
+        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_THEME != 0 -> tonesFor(Tone.Light)
         else -> tonesFor(Tone.Dark)
     }
 }
