@@ -164,7 +164,7 @@ private fun DockIcon(app: App, squish: Squish) {
             app, Sizes.AppIcon, source.modifier.indication(menu.press, squish),
             iconModifier = Modifier.semantics { contentDescription = app.label }.launchOrShowMenu(menu) { source.launch(app) },
             badge = true,
-            themed = LauncherApp.instance.prefs.themedIcons,
+            themed = LauncherApp.instance.prefs.themedDock,
         )
         LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
             listOf(

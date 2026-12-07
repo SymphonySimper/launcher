@@ -147,7 +147,10 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     fun monochrome(key: String): ImageBitmap? = monochromes[key]
 
     private fun themedKeys(apps: List<App>): Set<String> = buildSet {
-        if (prefs.themedIcons) apps.mapTo(this) { it.key }
+        when {
+            prefs.themedDrawer -> apps.mapTo(this) { it.key }
+            prefs.themedDock -> addAll(prefs.dock)
+        }
         listOf(PLAY_STORE, WHATSAPP, messaging, dialer).mapNotNullTo(this) { pkg -> apps.mine(pkg)?.key }
     }
 

@@ -24,7 +24,7 @@ HIDDEN = [
 ]
 
 SETTINGS = {
-    "version": 4,
+    "version": 5,
     "home": {
         "dock": DOCK,
         "hiddenApps": sorted(HIDDEN),
@@ -32,7 +32,7 @@ SETTINGS = {
         "notificationBadges": True,
         "portraitOnly": True,
     },
-    "style": {"size": 1, "themedIcons": True},
+    "style": {"size": 1, "themedDock": True, "themedDrawer": True},
     "search": {
         "engine": "google",
         "customUrl": "",

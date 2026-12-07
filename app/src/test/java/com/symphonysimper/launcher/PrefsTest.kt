@@ -23,7 +23,8 @@ class PrefsTest {
             customUrl = "https://example.com/?q=%s"
             portraitOnly = false
             layoutScale = 0.85f
-            themedIcons = true
+            themedDock = false
+            themedDrawer = true
         }
         val json = Backup.parse(from.toJson(badgesOn = true, contactsOn = true).pretty())
         val to = prefs().apply { restoreOverDefaults(json) }
@@ -39,14 +40,15 @@ class PrefsTest {
         assertEquals(from.customUrl, to.customUrl)
         assertEquals(from.portraitOnly, to.portraitOnly)
         assertEquals(from.layoutScale, to.layoutScale)
-        assertEquals(from.themedIcons, to.themedIcons)
+        assertEquals(from.themedDock, to.themedDock)
+        assertEquals(from.themedDrawer, to.themedDrawer)
         assertEquals(true, to.initialized)
     }
 
     @Test fun sampleBackupAlwaysRestores() {
         val sample = """
             {
-              "version": 4,
+              "version": 5,
               "home": {
                 "dock": ["com.android.dialer/.Main", "com.android.camera/.Camera#10"],
                 "hiddenApps": ["com.android.stk/.Stk"],
@@ -54,7 +56,7 @@ class PrefsTest {
                 "notificationBadges": true,
                 "portraitOnly": false
               },
-              "style": { "size": 0.9, "themedIcons": true },
+              "style": { "size": 0.9, "themedDock": false, "themedDrawer": true },
               "search": {
                 "engine": "duckduckgo",
                 "customUrl": "",
@@ -69,7 +71,8 @@ class PrefsTest {
         assertEquals(true, prefs.badges)
         assertEquals(false, prefs.portraitOnly)
         assertEquals(0.9f, prefs.layoutScale)
-        assertEquals(true, prefs.themedIcons)
+        assertEquals(false, prefs.themedDock)
+        assertEquals(true, prefs.themedDrawer)
         assertEquals("duckduckgo", prefs.engine)
         assertEquals(true, prefs.contacts)
         assertEquals(false, prefs.contactWhatsApp)
@@ -90,7 +93,8 @@ class PrefsTest {
         assertEquals(false, prefs.badges)
         assertEquals(true, prefs.portraitOnly)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
-        assertEquals(false, prefs.themedIcons)
+        assertEquals(true, prefs.themedDock)
+        assertEquals(false, prefs.themedDrawer)
         assertEquals("google", prefs.engine)
         assertEquals(false, prefs.contacts)
         assertEquals(true, prefs.contactWhatsApp)
@@ -113,12 +117,12 @@ class PrefsTest {
 
     @Test fun rejectsWhatIsNotABackup() {
         listOf(
-            """{"version": 4, "home": {}}""",
-            """{"version": 4, "search": {}}""",
+            """{"version": 5, "home": {}}""",
+            """{"version": 5, "search": {}}""",
             """{"home": {}, "search": {}}""",
-            """{"version": 3, "home": {}, "search": {}}""",
-            """{"version": 5, "home": {}, "search": {}}""",
-            """{"version": "4", "home": {}, "search": {}}""",
+            """{"version": 4, "home": {}, "search": {}}""",
+            """{"version": 6, "home": {}, "search": {}}""",
+            """{"version": "5", "home": {}, "search": {}}""",
             "{}",
         ).forEach { text ->
             assertThrows(IllegalArgumentException::class.java) { Backup.parse(text) }
@@ -161,11 +165,13 @@ class PrefsTest {
 
     @Test fun resetGoesBackToDefaults() {
         val prefs = prefs().apply {
-            themedIcons = true
+            themedDock = false
+            themedDrawer = true
             layoutScale = MIN_SCALE
         }
         prefs.resetToDefaults()
-        assertEquals(false, prefs.themedIcons)
+        assertEquals(true, prefs.themedDock)
+        assertEquals(false, prefs.themedDrawer)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
     }
 

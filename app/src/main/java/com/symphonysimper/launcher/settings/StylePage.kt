@@ -16,8 +16,9 @@ internal fun StylePage(onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     PageScaffold(stringResource(R.string.style), onBack) {
         Group(stringResource(R.string.icons)) {
-            SwitchRow(0, 2, Ic.apps, stringResource(R.string.themed_icons), prefs.themedIcons, { prefs.themedIcons = it })
-            Lawnicons(1, 2)
+            SwitchRow(0, 3, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
+            SwitchRow(1, 3, Ic.apps, stringResource(R.string.themed_drawer), prefs.themedDrawer, { prefs.themedDrawer = it })
+            Lawnicons(2, 3)
         }
         SizeGroup()
     }

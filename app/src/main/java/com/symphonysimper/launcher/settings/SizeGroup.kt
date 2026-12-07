@@ -69,7 +69,7 @@ internal fun SizeGroup() {
                             scaleY = scaleX
                         },
                     horizontalArrangement = Arrangement.SpaceAround,
-                ) { apps.forEach { PreviewCell(it, prefs.themedIcons, Modifier.weight(1f, fill = false)) } }
+                ) { apps.forEach { PreviewCell(it, prefs.themedDock, Modifier.weight(1f, fill = false)) } }
             }
         }
         val percent = (state.value * 100).roundToInt()
