@@ -17,7 +17,7 @@ we differ on purpose:
 | Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
 | Split rows, search results, menu cards | 16dp outer corners | 24dp (`splitShape`) |
 | Text fields | 4dp corners | 16dp |
-| Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`) |
+| Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`, one step calmer, see below) |
 | Launcher search bar | `surfaceContainerHigh` | The themed icon colors (`themedIconColors`), to suit the wallpaper |
 | Bottom sheets | `surfaceContainerLow` | `pageBackground` |
 | One-of-two choices | Connected button group | `SlidingToggle` |
@@ -47,7 +47,7 @@ The roles have fixed jobs:
 | Role | Used for |
 |---|---|
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
-| `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. |
+| `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode `LauncherTheme` sets it to `surfaceContainerHigh`: the stock tone glared at night, and the icon plates on rows read better on the calmer one. |
 | `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged, the `Lead` plate behind a row icon. |
 | `primary` / `onPrimary` | The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
 | `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. A page's main bottom button (`BottomButton`): Add app. Calmer than `primary`, so it doesn't outshine the list's selected toggles. |
