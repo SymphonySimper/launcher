@@ -540,16 +540,16 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 
 ## Backup
 
-A backup is one plain JSON file of settings (`Backup.kt`, `Prefs.toJson`). It has three groups:
-`home` (dock, hidden and search-only apps, badges, portrait only), `style` (size, themed icons) and
-`search` (engine, custom URL, `contacts`). There's no version: the format just changes, and old
-files aren't kept working.
+A backup is one plain JSON file of settings (`Backup.kt`, `Prefs.toJson`). It's `version` 4, and
+any other version, or none, is "not a backup". Old files are rejected, never converted: when the
+format changes, the version goes up. It has three groups: `home` (dock, hidden and search-only apps,
+badges, portrait only), `style` (size, themed icons) and `search` (engine, custom URL, `contacts`).
 
-A missing key keeps its default, and unknown keys and values are ignored (an unknown engine is
+Inside the version, a missing key keeps its default, and unknown keys and values are ignored (an unknown engine is
 Google). Badges and contacts are saved as their toggles show them: on only with access granted. Work
 profile apps keep their `#serial` suffix.
 
-Restore needs the `home` and `search` groups, and reads at most 1 MB, since the file can come from
+Restore needs the version and the `home` and `search` groups, and reads at most 1 MB, since the file can come from
 anyone. The whole file is read first, then settings go back to their defaults and the backup applies
 over them. Afterwards it asks for what the backup turned on: Android's contacts dialog, then
 notification access. Stay awake, launch history and permissions aren't part of a backup. Over adb,

@@ -56,6 +56,7 @@ class Prefs(val sp: SharedPreferences) {
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
 
     fun toJson(badgesOn: Boolean, contactsOn: Boolean): JSONObject = JSONObject()
+        .put("version", Backup.Version)
         .put(
             "home",
             JSONObject()

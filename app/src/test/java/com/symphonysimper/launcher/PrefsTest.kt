@@ -46,6 +46,7 @@ class PrefsTest {
     @Test fun sampleBackupAlwaysRestores() {
         val sample = """
             {
+              "version": 4,
               "home": {
                 "dock": ["com.android.dialer/.Main", "com.android.camera/.Camera#10"],
                 "hiddenApps": ["com.android.stk/.Stk"],
@@ -111,7 +112,15 @@ class PrefsTest {
     }
 
     @Test fun rejectsWhatIsNotABackup() {
-        listOf("""{"home": {}}""", """{"search": {}}""", "{}").forEach { text ->
+        listOf(
+            """{"version": 4, "home": {}}""",
+            """{"version": 4, "search": {}}""",
+            """{"home": {}, "search": {}}""",
+            """{"version": 3, "home": {}, "search": {}}""",
+            """{"version": 5, "home": {}, "search": {}}""",
+            """{"version": "4", "home": {}, "search": {}}""",
+            "{}",
+        ).forEach { text ->
             assertThrows(IllegalArgumentException::class.java) { Backup.parse(text) }
         }
         assertThrows(JSONException::class.java) { Backup.parse("PK") }

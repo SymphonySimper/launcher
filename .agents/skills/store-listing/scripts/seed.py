@@ -24,6 +24,7 @@ HIDDEN = [
 ]
 
 SETTINGS = {
+    "version": 4,
     "home": {
         "dock": DOCK,
         "hiddenApps": sorted(HIDDEN),

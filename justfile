@@ -103,11 +103,11 @@ profile:
     mv app/src/dev/generated/baselineProfiles/*.txt app/src/release/generated/baselineProfiles/
     rm -r app/src/dev/generated
 
-# Run the startup and scrolling benchmarks on the phone's dev build, keeping its settings, themes and permissions
+# Run the startup and scrolling benchmarks on the phone's dev build, keeping its settings and permissions
 bench: dev-home
     #!/usr/bin/env bash
     set -euo pipefail
-    saved="$(mktemp --suffix .zip)"
+    saved="$(mktemp --suffix .json)"
     just backup "$saved" dev
     granted="$(adb shell dumpsys package {{dev_package}} | sed -n '/runtime permissions:/,$p' | grep -o '[A-Za-z_.]*: granted=true' | cut -d: -f1 | sort -u)"
     # Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its data.
