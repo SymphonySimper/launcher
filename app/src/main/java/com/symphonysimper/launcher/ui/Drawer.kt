@@ -365,7 +365,7 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
                 .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AppIcon(app, Sizes.AppIcon, source.modifier.indication(menu.press, rememberSquish()), badge = true)
+            AppIcon(app, Sizes.AppIcon, source.modifier.indication(menu.press, rememberSquish()), badge = true, highlight = highlight)
             Spacer(Modifier.height(AppLabelGap))
             AppLabel(app.label, Modifier.padding(horizontal = 2.dp))
         }

@@ -296,8 +296,10 @@ Reuse these before building anything new.
   icon we draw (home, drawer, search, the dock, hidden apps and app picker pages, the size preview)
   follows the Themed icons switch by itself. Callers never pass it. When it's on, it shows the app's
   monochrome layer in `themedIconColors()`: `secondary90` behind `neutralVariant30` in light,
-  `neutral20` behind `primary90` in dark (`LocalTones`). Light uses accent 2, not Pixel's accent 1,
-  because accent 1 turns loud on vivid wallpapers once the search bar shares it.
+  `secondaryContainer` behind `onSecondaryContainer` in dark, the same calm accent 2 family as the
+  `Lead` plates on settings rows. Pixel's accent 1 turned loud on vivid wallpapers once the search
+  bar shared it, and its near-black dark plate glared on settings pages. On a highlighted cell the
+  plate steps to `surfaceBright`, like a `Lead`, so it never melts into the highlight (`highlight`).
   Apps without one use their Lawnicons glyph when Lawnicons is installed, and keep their normal
   icon otherwise. Installing or removing Lawnicons is the switch. One switch, Themed icons, covers every app icon we draw, and it's off by default. Only the icons that are shown themed are loaded themed. When
   Lawnicons changes, the new glyphs replace the old ones in place, so nothing flashes.

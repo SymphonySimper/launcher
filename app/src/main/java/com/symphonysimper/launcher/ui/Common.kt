@@ -130,6 +130,7 @@ fun AppIcon(
     modifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
     badge: Boolean = false,
+    highlight: Boolean = false,
 ) {
     val prefs = LauncherApp.instance.prefs
     val dot = badge && prefs.badges && app.pkg in Badges.packages
@@ -157,7 +158,7 @@ fun AppIcon(
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
         if (mono != null) {
-            val (background, foreground) = themedIconColors()
+            val (background, foreground) = themedIconColors(highlight)
             Image(
                 mono,
                 contentDescription = null,
@@ -171,9 +172,12 @@ fun AppIcon(
 }
 
 @Composable
-fun themedIconColors(): Pair<Color, Color> {
+fun themedIconColors(highlight: Boolean = false): Pair<Color, Color> {
     val tones = LocalTones.current
-    return if (MaterialTheme.colorScheme.isDark) tones.neutral20 to tones.primary90 else tones.secondary90 to tones.neutralVariant30
+    val colors = MaterialTheme.colorScheme
+    val (background, foreground) =
+        if (colors.isDark) colors.secondaryContainer to colors.onSecondaryContainer else tones.secondary90 to tones.neutralVariant30
+    return leadColor(highlight, background) to foreground
 }
 
 @Composable
@@ -192,7 +196,8 @@ fun Lead(pkg: String?, fallback: ImageVector) = IconPlate(leadColor(highlight = 
 
 // A highlighted row is secondaryContainer too, so the plate steps to surfaceBright to stay visible.
 @Composable
-private fun leadColor(highlight: Boolean) = MaterialTheme.colorScheme.run { if (highlight) surfaceBright else secondaryContainer }
+private fun leadColor(highlight: Boolean, plate: Color = MaterialTheme.colorScheme.secondaryContainer) =
+    if (highlight) MaterialTheme.colorScheme.surfaceBright else plate
 
 // A monochrome layer draws its glyph in about 62% of the icon, so this matches a 24dp Material icon.
 private val AppGlyphSize = 32.dp
