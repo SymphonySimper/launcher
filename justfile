@@ -55,8 +55,8 @@ release:
     git push origin origin/main:refs/heads/release
     @echo "The Release workflow is building it: gh run list --workflow release.yml"
 
-# Save the launcher's settings and themes from the phone to a zip (add dev as the second argument for the dev build)
-backup file="launcher-backup.zip" app="":
+# Save the launcher's settings from the phone to a JSON file (add dev as the second argument for the dev build)
+backup file="launcher-backup.json" app="":
     #!/usr/bin/env bash
     set -euo pipefail
     app="{{app}}"
@@ -65,11 +65,11 @@ backup file="launcher-backup.zip" app="":
     adb shell am start -n "$pkg/{{package}}.MainActivity" >/dev/null
     sleep 1
     adb shell dumpsys activity "$pkg/{{package}}.MainActivity" backup
-    adb pull "$folder/backup.zip" "{{file}}"
-    adb shell rm "$folder/backup.zip"
+    adb pull "$folder/backup.json" "{{file}}"
+    adb shell rm "$folder/backup.json"
 
-# Put the launcher's settings and themes back on the phone from a zip (add dev as the second argument for the dev build)
-restore file="launcher-backup.zip" app="":
+# Put the launcher's settings back on the phone from a JSON file (add dev as the second argument for the dev build)
+restore file="launcher-backup.json" app="":
     #!/usr/bin/env bash
     set -euo pipefail
     app="{{app}}"
@@ -78,9 +78,9 @@ restore file="launcher-backup.zip" app="":
     adb shell am start -n "$pkg/{{package}}.MainActivity" >/dev/null
     sleep 1
     adb shell mkdir -p "$folder"
-    adb push "{{file}}" "$folder/backup.zip"
+    adb push "{{file}}" "$folder/backup.json"
     adb shell dumpsys activity "$pkg/{{package}}.MainActivity" restore
-    adb shell rm "$folder/backup.zip"
+    adb shell rm "$folder/backup.json"
 
 # Show the dev build's memory and frame stats
 stats:

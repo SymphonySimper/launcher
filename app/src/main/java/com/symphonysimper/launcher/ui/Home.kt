@@ -42,11 +42,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -54,7 +51,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -80,7 +76,6 @@ fun Home(
     drawer: DrawerState,
     onSystemSettings: () -> Unit,
     onLauncherSettings: () -> Unit,
-    onStyle: () -> Unit,
 ) {
     var menuAt by remember { mutableStateOf(Offset.Zero) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -91,7 +86,6 @@ fun Home(
     val haptics = LocalHapticFeedback.current
     val squish = rememberSquish()
     val settle = rememberHomeSettle()
-    val place = remember { ClockPlace() }
     LaunchedEffect(shadePulled) {
         if (!shadePulled) return@LaunchedEffect
         // SystemUI opens the shade asynchronously, so swipes still land on home for a moment after the
@@ -134,13 +128,10 @@ fun Home(
                 scaleY = scaleX
                 // The open drawer covers home, and a layer at zero alpha isn't drawn at all.
                 alpha = if (p < 1f) 1f else 0f
-            }.onPlaced {
-                place.home = it
-                place.report()
             },
         ) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
-                Clock(Modifier.padding(start = ClockStart - ClockTapPadding, top = 36.dp), place)
+                Clock(Modifier.padding(start = ClockStart - ClockTapPadding, top = 36.dp))
                 Spacer(Modifier.weight(1f))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp),
@@ -156,7 +147,6 @@ fun Home(
                     listOf(
                         MenuEntry(Ic.settings, stringResource(R.string.system_settings), onClick = onSystemSettings),
                         MenuEntry(Ic.tune, stringResource(R.string.settings_label), onClick = onLauncherSettings),
-                        MenuEntry(Ic.palette, stringResource(R.string.wallpaper_style), onClick = onStyle),
                     )
                 }
             }
@@ -174,7 +164,7 @@ private fun DockIcon(app: App, squish: Squish) {
             app, Sizes.AppIcon, source.modifier.indication(menu.press, squish),
             iconModifier = Modifier.semantics { contentDescription = app.label }.launchOrShowMenu(menu) { source.launch(app) },
             badge = true,
-            themed = LauncherApp.instance.prefs.themedDock,
+            themed = LauncherApp.instance.prefs.themedIcons,
         )
         LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
             listOf(
@@ -215,7 +205,7 @@ private val DateIndent = 3.dp
 private val ClockTapPadding = 8.dp
 
 @Composable
-private fun Clock(modifier: Modifier, place: ClockPlace) {
+private fun Clock(modifier: Modifier) {
     val context = LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LifecycleStartEffect(Unit) {
@@ -238,18 +228,6 @@ private fun Clock(modifier: Modifier, place: ClockPlace) {
     val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
     val look = LauncherApp.instance.wallpaper.tones.clock
-    val density = LocalDensity.current
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val timeInk = remember(time, density) {
-        with(density) { widestTimeInk(time, locale, textPaint(TimeSize.toPx(), TimeSpacing.toPx())) }
-    }
-    val dateInk = remember(date, density) { with(density) { widestDateInk(date, locale, textPaint(DateSize.toPx())) } }
-    LaunchedEffect(timeInk, dateInk, rtl) {
-        place.time.ink = timeInk
-        place.date.ink = dateInk
-        place.rtl = rtl
-        place.report()
-    }
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
     // Skia keeps the text's glyphs once per scale. In an offscreen layer they're drawn once while home scales.
@@ -258,39 +236,23 @@ private fun Clock(modifier: Modifier, place: ClockPlace) {
             time.format(now),
             look,
             MaterialTheme.typography.displayLarge.copy(fontSize = TimeSize, lineHeight = 88.sp, letterSpacing = TimeSpacing),
-            onTextLayout = {
-                place.time.baseline = it.firstBaseline
-                place.report()
-            },
             modifier = Modifier
                 .then(clockSource.modifier)
                 .clip(ClockTapShape)
                 .clickable { clockSource.open(context.clockIntents()) }
-                .padding(horizontal = ClockTapPadding)
-                .onPlaced {
-                    place.time.coordinates = it
-                    place.report()
-                },
+                .padding(horizontal = ClockTapPadding),
         )
         WallpaperText(
             date.format(now),
             look,
             TextStyle(fontSize = DateSize),
-            onTextLayout = {
-                place.date.baseline = it.firstBaseline
-                place.report()
-            },
             modifier = Modifier
                 .padding(start = DateIndent)
                 .then(calendarSource.modifier)
                 .clip(ClockTapShape)
                 .clickable { calendarSource.open(context.calendarIntents(System.currentTimeMillis())) }
                 // Compose widens the touch area of small targets to 48dp, so this only sizes the highlight.
-                .padding(horizontal = ClockTapPadding, vertical = 4.dp)
-                .onPlaced {
-                    place.date.coordinates = it
-                    place.report()
-                },
+                .padding(horizontal = ClockTapPadding, vertical = 4.dp),
         )
     }
 }

@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import com.symphonysimper.launcher.LauncherApp
 
 val ColorScheme.isDark: Boolean
     get() = surface.luminance() < 0.5f
@@ -30,8 +29,6 @@ class Tones(val neutral10: Color, val neutral20: Color, val neutral90: Color, va
 
 val LocalTones = staticCompositionLocalOf<Tones> { error("Tones are set by LauncherTheme") }
 
-fun tones(context: Context, seed: Int?): Tones = seed?.let(::seedTones) ?: systemTones(context)
-
 private fun systemTones(context: Context) = Tones(
     neutral10 = Color(context.getColor(android.R.color.system_neutral1_900)),
     neutral20 = Color(context.getColor(android.R.color.system_neutral1_800)),
@@ -40,15 +37,12 @@ private fun systemTones(context: Context) = Tones(
     primary90 = Color(context.getColor(android.R.color.system_accent1_100)),
 )
 
-fun systemScheme(context: Context, dark: Boolean) = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-
 @Composable
 fun LauncherTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val dark = isSystemInDarkTheme()
-    val seed = LauncherApp.instance.wallpaper.seed(dark)
-    val scheme = if (seed == null) systemScheme(context, dark) else remember(seed, dark) { seedScheme(seed, dark) }
-    val tones = if (seed == null) systemTones(context) else remember(seed) { seedTones(seed) }
+    val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val tones = systemTones(context)
     CompositionLocalProvider(LocalTones provides tones) {
         MaterialExpressiveTheme(
             colorScheme = scheme,

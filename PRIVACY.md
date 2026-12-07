@@ -19,8 +19,6 @@ your phone, as described below.
   dots on their icons. It doesn't read what the notifications say.
 - **Notification shade** (`EXPAND_STATUS_BAR`): to pull it down when you swipe down on the home
   screen.
-- **Wallpaper** (`SET_WALLPAPER`): to set the pictures from your themes as the wallpaper. Theme
-  shuffle briefly keeps the phone awake while it changes the wallpaper (`WAKE_LOCK`).
 - **Stay awake** (optional, `WRITE_SETTINGS`, `POST_NOTIFICATIONS`): the Quick Settings tile changes
   the screen timeout and puts it back when you turn it off. It shows a notification while it's on.
 
@@ -29,16 +27,15 @@ these in Android's settings, at any time.
 
 ## What it keeps on your phone
 
-- **Settings and themes**: the dock, hidden apps, search options, icon and size options, and the
-  pictures you choose for themes.
+- **Settings**: the dock, hidden apps, search options, and icon and size options.
 - **Recent use**: which apps and contacts you opened from the launcher, the last 100 of each, so the
   ones you use most rank first in search. For contacts it keeps only Android's contact reference, not
   names or numbers. Turning contacts off in the launcher's settings clears the contact history.
 
 Launcher opts out of Android's Google account backup. If you use **Back up to a file**, your
-settings and themes are saved to a file you choose, theme pictures included. The recent use history
-isn't included. The file notes whether notification badges and contacts in search were on. Restoring it
-asks for those permissions again, and you can say no. **Share** on a theme sends it, with its pictures, to the app you pick.
+settings are saved to a file you choose. The recent use history isn't included. The file notes
+whether notification badges and contacts in search were on. Restoring it asks for those permissions
+again, and you can say no.
 
 ## Other apps
 

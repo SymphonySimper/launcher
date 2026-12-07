@@ -20,7 +20,7 @@ class RulesTest {
     }
 
     @Test fun themeMayHardcodeColor() {
-        expect(HardcodedColor, 0, "import androidx.compose.ui.graphics.Color\nval black = Color.Black", "ui/theme/Seed.kt")
+        expect(HardcodedColor, 0, "import androidx.compose.ui.graphics.Color\nval black = Color.Black", "ui/theme/Theme.kt")
     }
 
     @Test fun textWeight() {

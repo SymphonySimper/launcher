@@ -12,16 +12,12 @@ import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.ui.Ic
 
 @Composable
-internal fun StylePage(onBack: () -> Unit, open: (Page) -> Unit) {
+internal fun StylePage(onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
-    PageScaffold(stringResource(R.string.wallpaper_style), onBack) {
-        Group {
-            NavRow(0, 1, Ic.image, stringResource(R.string.themes), prefs.activeTheme.name) { open(Page.Themes) }
-        }
+    PageScaffold(stringResource(R.string.style), onBack) {
         Group(stringResource(R.string.icons)) {
-            SwitchRow(0, 3, Ic.dock, stringResource(R.string.themed_dock), prefs.themedDock, { prefs.themedDock = it })
-            SwitchRow(1, 3, Ic.apps, stringResource(R.string.themed_drawer), prefs.themedDrawer, { prefs.themedDrawer = it })
-            Lawnicons(2, 3)
+            SwitchRow(0, 2, Ic.apps, stringResource(R.string.themed_icons), prefs.themedIcons, { prefs.themedIcons = it })
+            Lawnicons(1, 2)
         }
         SizeGroup()
     }

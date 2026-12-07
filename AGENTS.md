@@ -36,7 +36,7 @@ launcher fast, lean and idle when nothing is happening:
   `just profile`. It records the dev build on an API 36 emulator that Gradle starts, and saves the
   result for release. Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its
   data. So never record on the phone. `just bench` (`LauncherBenchmarks`) measures the gain on the
-  phone and restores the dev build's settings, themes and permissions afterwards.
+  phone and restores the dev build's settings and permissions afterwards.
 - **Test on the dev build, not the phone's real launcher.** The dev build
   (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
   with Google's key, so a local release build can't install over a Play install.
@@ -45,8 +45,8 @@ launcher fast, lean and idle when nothing is happening:
   `just install` runs it too. Leave dev as home when you're done.
 - **Back up the phone's settings before** anything that reinstalls or resets the real launcher
   (`com.symphonysimper.launcher`), and restore them afterwards: `just backup` saves the settings
-  and all themes to `launcher-backup.zip`, and `just restore` puts them back. For the dev build, name
-  the file and add `dev` (`just backup dev.zip dev`). Both open the launcher and pass the zip through its external files folder
+  to `launcher-backup.json`, and `just restore` puts them back. For the dev build, name
+  the file and add `dev` (`just backup dev.json dev`). Both open the launcher and pass the file through its external files folder
   (`dumpsys activity <package>/<package>.MainActivity backup` or `restore`).
   An uninstall also drops notification access for badges; give it back with
   `adb shell cmd notification allow_listener com.symphonysimper.launcher/com.symphonysimper.launcher.BadgeService`.

@@ -103,12 +103,6 @@ import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.LocalTones
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.isDark
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import kotlin.math.max
 
 class LaunchSource(private val view: View) {
     private var icon: LayoutCoordinates? = null
@@ -448,8 +442,6 @@ private fun MenuRow(entry: MenuEntry) {
     }
 }
 
-private val IconGap = 8.dp
-
 private const val DisabledAlpha = 0.38f
 
 object ControlButton {
@@ -459,27 +451,4 @@ object ControlButton {
 
     @Composable
     fun Label(content: @Composable () -> Unit) = ProvideTextStyle(ButtonDefaults.textStyleFor(Sizes.Control), content)
-}
-
-@Composable
-fun IconLabel(icon: ImageVector, text: String, group: List<String> = listOf(text)) {
-    val measurer = rememberTextMeasurer()
-    val style = LocalTextStyle.current
-    Layout({
-        Icon(icon, text, Modifier.size(Sizes.Icon))
-        Text(text, Modifier.clearAndSetSemantics {}, maxLines = 1)
-    }) { (iconPart, textPart), constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val shownIcon = iconPart.measure(loose)
-        val gap = IconGap.roundToPx()
-        val widest = group.maxOf { measurer.measure(it, style, maxLines = 1, layoutDirection = layoutDirection, density = this).size.width }
-        val label = textPart.measure(loose.copy(maxWidth = Constraints.Infinity))
-        val fits = shownIcon.width + gap + widest <= constraints.maxWidth
-        val width = if (fits) shownIcon.width + gap + label.width else shownIcon.width
-        val height = if (fits) max(shownIcon.height, label.height) else shownIcon.height
-        layout(width, height) {
-            shownIcon.placeRelative(0, (height - shownIcon.height) / 2)
-            if (fits) label.placeRelative(shownIcon.width + gap, (height - label.height) / 2)
-        }
-    }
 }

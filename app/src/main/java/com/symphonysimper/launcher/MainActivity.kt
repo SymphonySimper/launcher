@@ -138,27 +138,24 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Backs up and restores settings and themes from a computer, so testing that reinstalls the
+     * Backs up and restores settings from a computer, so testing that reinstalls the
      * launcher can put them back. Only adb and the system may call this (it needs the DUMP
-     * permission). The zip lives in the app's external files folder, which adb can read and write:
+     * permission). The file lives in the app's external files folder, which adb can read and write:
      *
      *   adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity backup
-     *   adb pull /sdcard/Android/data/com.symphonysimper.launcher/files/backup.zip
-     *   adb push backup.zip /sdcard/Android/data/com.symphonysimper.launcher/files/backup.zip
+     *   adb pull /sdcard/Android/data/com.symphonysimper.launcher/files/backup.json
+     *   adb push backup.json /sdcard/Android/data/com.symphonysimper.launcher/files/backup.json
      *   adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity restore
      */
     override fun dump(prefix: String, fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
-        val themes = LauncherApp.instance.themes
-        val file = File(getExternalFilesDir(null), "backup.zip")
+        val app = LauncherApp.instance
+        val file = File(getExternalFilesDir(null), "backup.json")
         when (args?.firstOrNull()) {
-            "backup" -> runCatching { runBlocking { file.outputStream().use { themes.backUp(it) } } }
+            "backup" -> runCatching { runBlocking { file.outputStream().use { Backup.write(app, it) } } }
                 .onSuccess { writer.println("Saved ${file.path}") }
                 .onFailure { writer.println("Couldn't save the backup: ${it.message}") }
-            "restore" -> runCatching { runBlocking { file.inputStream().use { themes.restore(it) } } }
-                .onSuccess {
-                    LauncherApp.instance.wallpaper.follow()
-                    writer.println("Backup restored")
-                }
+            "restore" -> runCatching { runBlocking { file.inputStream().use { Backup.restore(app, it) } } }
+                .onSuccess { writer.println("Backup restored") }
                 .onFailure { writer.println("That isn't a launcher backup: ${it.message}") }
             else -> super.dump(prefix, fd, writer, args)
         }
@@ -255,7 +252,6 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
             drawer = drawer,
             onSystemSettings = { context.openSystemSettings() },
             onLauncherSettings = { context.openLauncherSettings() },
-            onStyle = { context.openStyle() },
         )
         Box(
             Modifier.fillMaxSize().drawBehind {

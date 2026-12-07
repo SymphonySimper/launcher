@@ -13,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,43 +57,20 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
 }
 
 @Composable
-internal fun RowScope.BottomButton(icon: ImageVector, label: String, kind: BottomButtonKind = BottomButtonKind.Main, onClick: () -> Unit = {}) {
+internal fun RowScope.BottomButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val modifier = Modifier.weight(1f).height(Sizes.Control)
-    val content: @Composable RowScope.() -> Unit = {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.weight(1f).height(Sizes.Control),
+        shapes = ControlButton.shapes,
+        colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
+        contentPadding = ControlButton.contentPadding,
+    ) {
         Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(Sizes.Control)))
         Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(Sizes.Control)))
         ControlButton.Label { Text(label) }
     }
-    when (kind) {
-        BottomButtonKind.Main -> Button(
-            onClick = onClick,
-            modifier = modifier,
-            shapes = ControlButton.shapes,
-            colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
-            contentPadding = ControlButton.contentPadding,
-            content = content,
-        )
-        BottomButtonKind.Other -> OutlinedButton(
-            onClick = onClick,
-            modifier = modifier,
-            shapes = ControlButton.shapes,
-            contentPadding = ControlButton.contentPadding,
-            content = content,
-        )
-        BottomButtonKind.State -> Button(
-            onClick = onClick,
-            modifier = modifier,
-            enabled = false,
-            shapes = ControlButton.shapes,
-            colors = ButtonDefaults.buttonColors(disabledContainerColor = colors.secondaryContainer, disabledContentColor = colors.onSecondaryContainer),
-            contentPadding = ControlButton.contentPadding,
-            content = content,
-        )
-    }
 }
-
-internal enum class BottomButtonKind { Main, Other, State }
 
 @Composable
 private fun AppRow(app: App, shapes: ListItemShapes, onClick: () -> Unit) {

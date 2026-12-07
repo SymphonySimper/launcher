@@ -9,7 +9,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -19,7 +18,7 @@ import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.ui.theme.LocalTones
 
 @Composable
-fun toneColor(tone: Tone) = when (tone) {
+private fun toneColor(tone: Tone) = when (tone) {
     Tone.Dark -> LocalTones.current.neutral10
     Tone.Light -> LocalTones.current.neutral90
 }
@@ -30,16 +29,15 @@ fun WallpaperText(
     look: Look,
     style: TextStyle,
     modifier: Modifier = Modifier,
-    onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
     val color = toneColor(look.tone)
-    if (!look.shielded) return Text(text, modifier, color = color, style = style, onTextLayout = onTextLayout)
+    if (!look.shielded) return Text(text, modifier, color = color, style = style)
     val density = LocalDensity.current
     val shade = MaterialTheme.colorScheme.scrim
     Box(modifier) {
         // A text paint with no alpha still draws its shadow at the shadow color's own alpha.
         Text(text, color = Color.Transparent, style = style.copy(shadow = density.shadow(style, shade, AmbientShadow)))
-        Text(text, color = color, style = style.copy(shadow = density.shadow(style, shade, KeyShadow)), onTextLayout = onTextLayout)
+        Text(text, color = color, style = style.copy(shadow = density.shadow(style, shade, KeyShadow)))
     }
 }
 

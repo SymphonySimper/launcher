@@ -79,7 +79,7 @@ internal fun StayAwakeTileRow(i: Int, n: Int) {
 }
 
 @Composable
-internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
+internal fun WelcomePage(resumes: Int) {
     val prefs = LauncherApp.instance.prefs
     val activity = LocalActivity.current
     val access = rememberAccess(resumes)
@@ -105,27 +105,24 @@ internal fun WelcomePage(resumes: Int, open: (Page) -> Unit) {
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
         )
         Group {
-            SetupRow(0, 5, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
+            SetupRow(0, 4, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
                 welcomeWaitsForHome = true
                 access.askHome()
             }
             SetupRow(
-                1, 5, Ic.person, stringResource(R.string.contacts_in_search),
+                1, 4, Ic.person, stringResource(R.string.contacts_in_search),
                 stringResource(R.string.contacts_about),
                 access.contactsOn, onClick = access.askContacts,
             )
             SetupRow(
-                2, 5, Ic.bell, stringResource(R.string.notification_badges),
+                2, 4, Ic.bell, stringResource(R.string.notification_badges),
                 stringResource(R.string.badges_about),
                 access.badgesOn,
             ) {
                 prefs.badges = true
                 access.askBadges()
             }
-            StayAwakeTileRow(3, 5)
-            NavRow(4, 5, Ic.palette, stringResource(R.string.themes)) {
-                open(Page.Themes)
-            }
+            StayAwakeTileRow(3, 4)
         }
     }
 }

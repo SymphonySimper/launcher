@@ -5,23 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.res.colorResource
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.symphonysimper.launcher.settings.Page
 import com.symphonysimper.launcher.settings.SettingsRoot
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
-import com.symphonysimper.launcher.ui.theme.pageBackground
 
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,7 +22,6 @@ class SettingsActivity : ComponentActivity() {
         val start = intent.getStringExtra(StartPage)?.let(Page::valueOf) ?: Page.Main
         setContent {
             LauncherTheme {
-                WindowBackground()
                 SettingsRoot(resumes, start)
             }
         }
@@ -45,14 +35,6 @@ class SettingsActivity : ComponentActivity() {
     }
 }
 
-@Composable
-private fun WindowBackground() {
-    val window = LocalActivity.current?.window ?: return
-    val followsSystem = LauncherApp.instance.wallpaper.seed(isSystemInDarkTheme()) == null
-    val color = if (followsSystem) colorResource(R.color.settings_page) else MaterialTheme.colorScheme.pageBackground
-    LaunchedEffect(window, color) { window.setBackgroundDrawable(color.toArgb().toDrawable()) }
-}
-
 private const val StartPage = "page"
 
 private fun Context.openSettings(page: Page) = startWithPlainSplash(
@@ -62,8 +44,6 @@ private fun Context.openSettings(page: Page) = startWithPlainSplash(
 fun Context.openLauncherSettings() = openSettings(Page.Main)
 
 fun Context.openDockSettings() = openSettings(Page.Dock)
-
-fun Context.openStyle() = openSettings(Page.Style)
 
 fun Context.openWelcome() = openSettings(Page.Welcome)
 

@@ -24,73 +24,13 @@
     <string name="no_app">No app can open this</string>
     <string name="not_allowed">Not allowed</string>
     <string name="cant_open">Can\'t open %1$s</string>
-    <string name="wallpaper_failed">Couldn\'t set the wallpaper</string>
 
     <!-- Settings -->
     <string name="back">Back</string>
     <string name="set_default">Set as default launcher</string>
-    <string name="themes">Themes</string>
-    <string name="wallpaper_style">Wallpaper &amp; style</string>
+    <string name="style">Style</string>
     <string name="icons">Icons</string>
-    <string name="first_theme_name">My theme</string>
-    <string name="new_theme_name">Theme %1$d</string>
-    <string name="imported_theme_name">Theme</string>
-    <string name="new_theme">New theme</string>
-    <string name="import_theme">Import theme</string>
-    <string name="edit_theme">Edit %1$s</string>
-    <string name="in_use">In use</string>
-    <string name="shuffle">Shuffle</string>
-    <string name="shuffle_about">A new theme each day</string>
-    <string name="shuffle_needs_two">Needs two themes with pictures</string>
-    <string name="more_options">More options</string>
-    <string name="rename">Rename</string>
-    <string name="duplicate">Duplicate</string>
-    <string name="share">Share</string>
-    <string name="delete">Delete</string>
-    <string name="name">Name</string>
-    <string name="save">Save</string>
-    <string name="use">Use</string>
-    <string name="undo">Undo</string>
-    <plurals name="themes_deleted">
-        <item quantity="one">%1$d theme deleted</item>
-        <item quantity="other">%1$d themes deleted</item>
-    </plurals>
-    <string name="use_theme">Use theme</string>
-    <string name="active_theme">Active theme</string>
-    <string name="archive">Archive</string>
-    <string name="unarchive">Unarchive</string>
-    <string name="archived">Archived</string>
-    <plurals name="themes_archived">
-        <item quantity="one">%1$d theme archived</item>
-        <item quantity="other">%1$d themes archived</item>
-    </plurals>
-    <plurals name="themes_unarchived">
-        <item quantity="one">%1$d theme unarchived</item>
-        <item quantity="other">%1$d themes unarchived</item>
-    </plurals>
-    <string name="theme_added">Theme added</string>
-    <plurals name="themes_added">
-        <item quantity="one">%1$d theme added</item>
-        <item quantity="other">%1$d themes added</item>
-    </plurals>
-    <string name="not_a_theme">That isn\'t a launcher theme</string>
-    <string name="wallpaper">Wallpaper</string>
-    <string name="wallpaper_color">Wallpaper color %1$d</string>
-    <string name="color_red">Red</string>
-    <string name="color_orange">Orange</string>
-    <string name="color_yellow">Yellow</string>
-    <string name="color_olive">Olive</string>
-    <string name="color_green">Green</string>
-    <string name="color_teal">Teal</string>
-    <string name="color_cyan">Cyan</string>
-    <string name="color_blue">Blue</string>
-    <string name="color_indigo">Indigo</string>
-    <string name="color_purple">Purple</string>
-    <string name="color_magenta">Magenta</string>
-    <string name="color_pink">Pink</string>
-    <string name="custom_color">Custom color</string>
-    <string name="themed_dock">Themed dock icons</string>
-    <string name="themed_drawer">Themed drawer icons</string>
+    <string name="themed_icons">Themed icons</string>
     <string name="lawnicons">Lawnicons</string>
     <string name="lawnicons_about">For apps without a themed icon</string>
     <string name="layout_size">Home &amp; drawer size</string>
@@ -120,21 +60,16 @@
     <string name="reset_goes_back">Goes back to default</string>
     <string name="reset_goes_back_about">Dock, hidden apps, size, search and switches</string>
     <string name="stays">Stays as it is</string>
-    <string name="reset_stays_about">Themes and permissions</string>
-    <string name="reset_goes_back_about_themes">Dock, hidden apps, size, search, switches and all themes</string>
-    <string name="reset_stays_about_themes">Permissions</string>
-    <string name="also_delete_themes">Also delete themes</string>
+    <string name="reset_stays_about">Permissions and Stay awake</string>
     <string name="restore_title">Restore this backup?</string>
     <string name="restore_replaces">Replaced</string>
-    <string name="restore_replaces_about">Settings and all themes</string>
+    <string name="restore_replaces_about">All settings</string>
     <string name="restore_stays_about">Permissions and Stay awake</string>
     <string name="restore">Restore</string>
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="settings_reset">Settings reset</string>
-    <string name="settings_and_themes_reset">Settings and themes reset</string>
     <string name="not_a_backup">That isn\'t a launcher backup</string>
-    <string name="theme_file_not_backup">That\'s a theme file. Add it with Import theme in Themes</string>
 
     <!-- Welcome -->
     <string name="welcome">Welcome</string>
@@ -165,32 +100,6 @@
     <string name="custom_engine">Custom</string>
     <string name="url_needs_placeholder" formatted="false">Put %s where the search words go</string>
     <string name="url_needs_https">Start with https://</string>
-
-    <!-- Theme -->
-    <string name="set_wallpaper">Set wallpaper</string>
-    <string name="choose_picture">Choose a picture</string>
-    <string name="color">Color</string>
-    <string name="edit_framing">Edit picture</string>
-    <string name="place_tag">%1$s · %2$s</string>
-    <string name="framing_hint">Drag to move · pinch to zoom</string>
-    <string name="same_as_home">Same picture as home</string>
-    <string name="same_as_light">Same picture as light</string>
-    <string name="use_home">Use home</string>
-    <string name="use_light">Use light</string>
-    <string name="change">Change</string>
-
-    <!-- Wallpaper -->
-    <string name="target_home">Home</string>
-    <string name="target_lock">Lock</string>
-    <string name="light">Light</string>
-    <string name="dark">Dark</string>
-    <string name="image_failed">Couldn\'t use that image</string>
-    <string name="move_image_left">Move image left</string>
-    <string name="move_image_right">Move image right</string>
-    <string name="move_image_up">Move image up</string>
-    <string name="move_image_down">Move image down</string>
-    <string name="zoom_in">Zoom in</string>
-    <string name="zoom_out">Zoom out</string>
 
     <string name="quick_settings">Quick Settings</string>
     <string name="stay_awake_about">Keeps the screen on until you lock the phone</string>
