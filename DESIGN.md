@@ -324,8 +324,8 @@ Reuse these before building anything new.
   Message or Call, leads with our outlined symbol.
 - Settings that only matter inside one feature get their own page behind a `NavRow`, with the
   feature's switch first.
-- A row gets a description only when its title alone doesn't say what it does or why, like Stay
-  awake, Lawnicons or the welcome checklist. No descriptions that list what's inside a page or sum
+- A row gets a description only when its title alone doesn't say what it does or why, like
+  Lawnicons or the welcome checklist. No descriptions that list what's inside a page or sum
   up its state.
 - A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an
   open-in-new icon instead of the chevron. The Version row ends in a copy icon and copies the version.
