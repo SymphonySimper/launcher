@@ -57,6 +57,13 @@ class RulesTest {
         expect(RawFade, 0, source, "ui/Fade.kt")
     }
 
+    @Test fun rawAppIcon() {
+        val app = kotlin("package com.symphonysimper.launcher\nclass App(val icon: Int, val label: String)")
+        val source = "import com.symphonysimper.launcher.App\nfun icon(app: App) = app.icon\nfun label(app: App) = app.label"
+        expect(RawAppIcon, 1, source, stubs = STUBS + app)
+        expect(RawAppIcon, 0, source, "ui/Common.kt", STUBS + app)
+    }
+
     @Test fun unfadedScroll() {
         expect(
             UnfadedScroll, 2,

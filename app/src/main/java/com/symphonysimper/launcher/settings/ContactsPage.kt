@@ -6,6 +6,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.WHATSAPP
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.Lead
 
 @Composable
 internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {

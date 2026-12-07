@@ -69,7 +69,7 @@ internal fun SizeGroup() {
                             scaleY = scaleX
                         },
                     horizontalArrangement = Arrangement.SpaceAround,
-                ) { apps.forEach { PreviewCell(it, prefs.themedIcons, Modifier.weight(1f, fill = false)) } }
+                ) { apps.forEach { PreviewCell(it, Modifier.weight(1f, fill = false)) } }
             }
         }
         val percent = (state.value * 100).roundToInt()
@@ -108,9 +108,9 @@ private fun DefaultMarkedTrack(state: SliderState) {
 }
 
 @Composable
-private fun PreviewCell(app: App, themed: Boolean, modifier: Modifier) {
+private fun PreviewCell(app: App, modifier: Modifier) {
     Column(modifier.width(PreviewCellWidth), horizontalAlignment = Alignment.CenterHorizontally) {
-        AppIcon(app, Sizes.AppIcon, themed = themed)
+        AppIcon(app, Sizes.AppIcon)
         Spacer(Modifier.height(AppLabelGap))
         AppLabel(app.label)
     }

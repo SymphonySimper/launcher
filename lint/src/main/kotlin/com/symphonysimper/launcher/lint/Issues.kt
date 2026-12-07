@@ -44,6 +44,11 @@ val RawFade = issue<BannedApiDetector>(
     "Use `fadedBackground`, `BarBacking` or `fadingEdges`, so every fade shares one look",
     "DESIGN.md, Components",
 )
+val RawAppIcon = issue<BannedApiDetector>(
+    "RawAppIcon",
+    "Draw app icons with `AppIcon`, which applies themed icons and the icon shape everywhere",
+    "DESIGN.md, Shapes",
+)
 val UnfadedScroll = issue<FadeDetector>(
     "UnfadedScroll",
     "Scroll inside `PageScaffold` or `ListPageScaffold`, or give the list `fadingEdges`, so content never ends in a hard cut",

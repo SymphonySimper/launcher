@@ -41,7 +41,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import com.symphonysimper.launcher.ui.NotchGap
-import com.symphonysimper.launcher.ui.addSquircle
+import com.symphonysimper.launcher.ui.addIconOutline
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -368,7 +368,7 @@ object IconRenderer {
             icon.setBounds(inset, inset, size - inset, size - inset)
             canvas.drawBitmap(icon.fitted(size, 1 - 2 * LEGACY_INSET), 0f, 0f, null)
         }
-        val outside = Path().apply { addSquircle(size.toFloat(), size.toFloat()) }.asAndroidPath()
+        val outside = Path().apply { addIconOutline(size.toFloat(), size.toFloat()) }.asAndroidPath()
             .apply { fillType = android.graphics.Path.FillType.INVERSE_WINDING }
         canvas.drawPath(outside, clear)
         return bitmap

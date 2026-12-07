@@ -48,7 +48,7 @@ The roles have fixed jobs:
 |---|---|
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
 | `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. |
-| `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged, the circle behind a settings row icon. Also the launcher's search bar (see below). |
+| `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged, the `Lead` plate behind a row icon. Also the launcher's search bar (see below). |
 | `primary` / `onPrimary` | The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
 | `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. A page's main bottom button (`BottomButton`): Add app. Calmer than `primary`, so it doesn't outshine the list's selected toggles. |
 | `onSurface` | Main text and icons. |
@@ -100,7 +100,7 @@ Always use the tokens in `ui/theme/Sizes.kt`, never a literal dp for something t
 | `ControlLarge` | 64dp | Search result rows and controls floating over content. |
 | `Icon` | 24dp | Icons. |
 | `AppIcon` | 60dp | App icons in the dock and the drawer, the same size in both so nothing jumps when the drawer opens. Icons are rendered at this size. |
-| `RowLead` | 40dp | What leads a list row: app icons in settings rows, a settings row's `Lead` circle, a contact's avatar. |
+| `RowLead` | 40dp | What leads a list row: app icons in settings rows, a row's `Lead` plate, a contact's avatar. |
 
 These sizes are before the user's **Home & drawer size** (75–110%, `Prefs.layoutScale`). `Scaled` in
 `Theme.kt` multiplies the density under home and the drawer only. Settings stays at the system size.
@@ -121,10 +121,18 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
 | `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
-| `SquircleShape` | The plate behind themed icons and contact avatars, matching the icon shape. | `ui/Icons.kt` |
+| `IconShape` (a squircle) | Everything that stands for a thing: app icons and their themed plate, `IconPlate` and `Lead`, contact avatars, `SelectedMark`. See the icon shape rule below. | `ui/Icons.kt` |
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
+
+**Icon shape rule.** Squircles are things, pills are controls. Anything that stands for an app, a
+contact or a setting sits in `IconShape`: app icons (the mask in `IconRenderer` uses the same
+`addIconOutline`), themed icon plates, `IconPlate` and `Lead` behind a symbol, contact photos and
+letters, and the check that replaces a chosen lead. Buttons, toggles, the search field and badges
+stay round. Reuse `IconShape` and `IconPlate` for anything new of the same kind, never a
+`CircleShape` or a fresh squircle. To change the icon shape, change `addIconOutline` and the whole
+launcher follows.
 
 Buttons use Material's expressive press shapes so they squish when pressed: pass
 `shapes = IconButtonDefaults.shapes()` / `ButtonDefaults.shapes()`, and `ToggleButton` with
@@ -204,8 +212,8 @@ covers both with no seam.
   `Search.kt`).
 - **Contacts match names only, not numbers.** Someone who knows a number rarely needs the name for
   it, and caller ID already names saved numbers (`ContactIndex` in `Contacts.kt`).
-- **Contact rows lead with the contact's photo** in a `SquircleShape`, like app icons. Contacts
-  without a photo keep the first letter on a `primaryContainer` squircle. Photos load only for
+- **Contact rows lead with the contact's photo** in `IconShape`, like app icons. Contacts
+  without a photo keep the first letter on a `primaryContainer` `IconPlate`. Photos load only for
   shown results, and the last 16 stay cached so frequent ones appear at once (`ContactAvatar`).
 - **Contacts rank by match, then by use.** Up to four show. Among equal matches, the contact opened,
   called, messaged or WhatsApp'd most in the last 100 from the launcher comes first. Starred
@@ -216,7 +224,7 @@ covers both with no seam.
   initials of any setting's name ("badges", "portrait") shows one Launcher settings row. It opens
   the main settings page, never a single setting. It's the least likely result, so it sits at the top and Enter never opens it. The settings are few, so one row is clearer than
   a row per setting. The names are in `SettingNames` (`settings/Searchable.kt`), and a new setting
-  adds its name there. The row has the tune icon in a squircle `ResultLead`.
+  adds its name there. The row has the tune icon in a `Lead`.
 - **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
   (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
   drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
@@ -284,11 +292,13 @@ Reuse these before building anything new.
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
   Put clips and clicks in `iconModifier` so they never clip the dot. No counts, no red.
   The dot and its notch pop in on `fastSpatialSpec` and shrink away on `fastEffectsSpec`.
-  With `themed = true` it shows the app's monochrome layer the way Pixel does: `primary90`
+  It's the only way to draw an app icon (`RawAppIcon` flags `App.icon` anywhere else), so every
+  icon we draw (home, drawer, search, the dock, hidden apps and app picker pages, the size preview)
+  follows the Themed icons switch by itself. Callers never pass it. When it's on, it shows the app's
+  monochrome layer the way Pixel does: `primary90`
   behind `neutralVariant30` in light, `neutral20` behind `primary90` in dark (`LocalTones`).
   Apps without one use their Lawnicons glyph when Lawnicons is installed, and keep their normal
-  icon otherwise. Installing or removing Lawnicons is the switch. One switch, Themed icons, covers home, the drawer
-  and search together, and it's off by default. Only the icons that are shown themed are loaded themed. When
+  icon otherwise. Installing or removing Lawnicons is the switch. One switch, Themed icons, covers every app icon we draw, and it's off by default. Only the icons that are shown themed are loaded themed. When
   Lawnicons changes, the new glyphs replace the old ones in place, so nothing flashes.
   Themed glyphs and legacy icons are centred and scaled so their longer side spans 60% and 66% of
   the icon, since their padding varies. Adaptive icons stay as shipped, like on Pixel, and so does
@@ -304,9 +314,7 @@ Reuse these before building anything new.
   space", then "Unlock" or "Lock" in `primary`), and its apps follow it while it's unlocked. While
   it's locked its apps aren't loaded, so they're in neither the drawer nor search.
 - Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Actions lead with an `Ic`
-  symbol, not the app that handles them, in a `ResultLead`: a squircle like the app icons and
-  avatars around it, on `secondaryContainer`, or `surfaceBright` when the row is highlighted so the
-  plate still shows against the row: `Ic.travelExplore` for web search, `Ic.openInNew` for a link, phone and message glyphs on contacts. Only WhatsApp, a brand
+  symbol, not the app that handles them, in a `Lead` (`highlight` follows the row): `Ic.travelExplore` for web search, `Ic.openInNew` for a link, phone and message glyphs on contacts. Only WhatsApp, a brand
   action, shows its app glyph, with an `Ic` fallback if it isn't installed.
 
 **Settings (`settings/`)**
@@ -322,8 +330,8 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`surfaceBright`).
-- A row about a brand leads with an outlined mark of that brand in the round `Lead`. WhatsApp uses
-  its app's monochrome layer (`Lead(pkg, fallback)` in `Rows.kt`), since that's already a line
+- A row about a brand leads with an outlined mark of that brand in its `Lead`. WhatsApp uses
+  its app's monochrome layer (`Lead(pkg, fallback)` in `Common.kt`), since that's already a line
   drawing. An app without a monochrome layer gets the fallback glyph. A row about an action, like
   Message or Call, leads with our outlined symbol.
 - Settings that only matter inside one feature get their own page behind a `NavRow`, with the
@@ -351,7 +359,9 @@ Reuse these before building anything new.
   back closes it. Android brings up the
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
-- `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
+- `Lead` (`Common.kt`): an `IconPlate` in `secondaryContainer` behind a row's icon. With
+  `highlight = true` the plate is `surfaceBright` instead, so it still shows on a highlighted
+  `secondaryContainer` row. `BadgeLead` adds a small
   badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
   installed.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
@@ -388,7 +398,7 @@ Reuse these before building anything new.
   is too easy to tap by mistake. Select all comes first among them. A control repeated from the rows,
   like Hidden apps' visibility toggle, lines up with the rows' controls below it. A chosen row turns
   `secondaryContainer` and its lead becomes a `primary` check in the lead's own shape
-  (`SelectedMark`): a squircle for apps. Rows keep their other controls,
+  (`SelectedMark`, in `IconShape`). Rows keep their other controls,
   except a leading remove button, which shrinks away while selecting. Build it with `Selection`, `rememberSelection` and `selectableRow`
   (`Selection.kt`), and pass the selection to `PageScaffold`.
 - `HiddenRow`: one segmented list row (`surfaceBright`, 16dp outer corners): the remove button, the
@@ -414,7 +424,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - All icons live in the `Ic` object (`ui/Icons.kt`) as Material Symbols Rounded path data, weight
   400, 24dp. To add one, paste the symbol's path into `symbol()`. Don't add an icon library.
 - `Ic.dock` is our own drawing, because Material's `dock` shows a charging stand. It is the
-  `mobile_2` frame with three app squircles along the bottom, in the `addSquircle` curve.
+  `mobile_2` frame with three app squircles along the bottom, in the `addIconOutline` curve.
 - **Outlined by default, filled only for a chosen or on state.** `SlidingToggle` passes `chosen` to
   its content, so the option under the pill shows its `…Filled` icon. The private space padlock fills
   when locked.

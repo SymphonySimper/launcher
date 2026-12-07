@@ -85,9 +85,9 @@ object Ic {
     }
 }
 
-val SquircleShape = GenericShape { size, _ -> addSquircle(size.width, size.height) }
+val IconShape = GenericShape { size, _ -> addIconOutline(size.width, size.height) }
 
-fun Path.addSquircle(w: Float, h: Float) {
+fun Path.addIconOutline(w: Float, h: Float) {
     moveTo(.5f * w, 0f)
     cubicTo(.92f * w, 0f, w, .08f * h, w, .5f * h)
     cubicTo(w, .92f * h, .92f * w, h, .5f * w, h)

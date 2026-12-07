@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -129,14 +130,13 @@ fun AppIcon(
     modifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
     badge: Boolean = false,
-    themed: Boolean = false,
 ) {
     val prefs = LauncherApp.instance.prefs
     val dot = badge && prefs.badges && app.pkg in Badges.packages
     val motion = MaterialTheme.motionScheme
     val dotScale = animateFloatAsState(if (dot) 1f else 0f, if (dot) motion.fastSpatialSpec() else motion.fastEffectsSpec())
     val color = MaterialTheme.colorScheme.primary
-    val mono = if (themed) LauncherApp.instance.apps.monochrome(app.key) else null
+    val mono = if (prefs.themedIcons) LauncherApp.instance.apps.monochrome(app.key) else null
     Box(
         modifier.drawWithContent {
             drawContent()
@@ -165,13 +165,31 @@ fun AppIcon(
                 mono,
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(foreground),
-                modifier = notched.background(background, SquircleShape),
+                modifier = notched.background(background, IconShape),
             )
         } else {
             Image(app.icon, contentDescription = null, modifier = notched)
         }
     }
 }
+
+@Composable
+fun IconPlate(color: Color, content: @Composable BoxScope.() -> Unit) =
+    Box(Modifier.size(Sizes.RowLead).background(color, IconShape), contentAlignment = Alignment.Center, content = content)
+
+@Composable
+fun Lead(icon: ImageVector, highlight: Boolean = false) = IconPlate(leadColor(highlight)) {
+    Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+}
+
+@Composable
+fun Lead(pkg: String?, fallback: ImageVector) = IconPlate(leadColor(highlight = false)) {
+    AppGlyph(LauncherApp.instance.apps.ofPackage(pkg), fallback, null, MaterialTheme.colorScheme.onSecondaryContainer)
+}
+
+// A highlighted row is secondaryContainer too, so the plate steps to surfaceBright to stay visible.
+@Composable
+private fun leadColor(highlight: Boolean) = MaterialTheme.colorScheme.run { if (highlight) surfaceBright else secondaryContainer }
 
 // A monochrome layer draws its glyph in about 62% of the icon, so this matches a 24dp Material icon.
 private val AppGlyphSize = 32.dp

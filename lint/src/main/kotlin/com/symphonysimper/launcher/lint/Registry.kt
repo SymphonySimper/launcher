@@ -14,6 +14,7 @@ class Registry : IssueRegistry() {
         ActivityEdgeToEdge,
         RawBottomSheet,
         RawFade,
+        RawAppIcon,
         UnfadedScroll,
         ListenerInEffect,
         Polling,

@@ -57,7 +57,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -267,7 +266,7 @@ fun rememberShowSettings(query: String): Boolean {
 private fun SettingsRow(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = false) {
-        ResultLead(Ic.tune, highlight = false)
+        Lead(Ic.tune)
         Text(stringResource(R.string.settings_label), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -307,20 +306,9 @@ private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, g
 }
 
 @Composable
-private fun ResultLead(icon: ImageVector, highlight: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier.size(Sizes.RowLead).background(if (highlight) colors.surfaceBright else colors.secondaryContainer, SquircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, tint = colors.onSecondaryContainer)
-    }
-}
-
-@Composable
 private fun UrlRow(text: String, onClick: () -> Unit) {
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
-        ResultLead(Ic.openInNew, highlight = true)
+        Lead(Ic.openInNew, highlight = true)
         Text(
             stringResource(R.string.open_url, text),
             style = MaterialTheme.typography.bodyLarge,
@@ -349,7 +337,7 @@ private fun WebRow(query: String, highlight: Boolean) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
-        ResultLead(Ic.travelExplore, highlight)
+        Lead(Ic.travelExplore, highlight)
         Text(
             ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
             style = MaterialTheme.typography.bodyLarge,
@@ -377,7 +365,7 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
                 .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AppIcon(app, Sizes.AppIcon, source.modifier.indication(menu.press, rememberSquish()), badge = true, themed = LauncherApp.instance.prefs.themedIcons)
+            AppIcon(app, Sizes.AppIcon, source.modifier.indication(menu.press, rememberSquish()), badge = true)
             Spacer(Modifier.height(AppLabelGap))
             AppLabel(app.label, Modifier.padding(horizontal = 2.dp))
         }
@@ -445,13 +433,10 @@ private fun ContactAvatar(contact: Contact, highlight: Boolean) {
     val size = with(LocalDensity.current) { Sizes.RowLead.roundToPx() }
     val photo by produceState(contacts.cachedPhoto(contact), contact.photoId, size) { value = contacts.photo(contact, size) }
     photo?.let {
-        Image(it, null, Modifier.size(Sizes.RowLead).clip(SquircleShape), contentScale = ContentScale.Crop)
+        Image(it, null, Modifier.size(Sizes.RowLead).clip(IconShape), contentScale = ContentScale.Crop)
         return
     }
-    Box(
-        Modifier.size(Sizes.RowLead).background(if (highlight) colors.surfaceBright else colors.primaryContainer, SquircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
+    IconPlate(if (highlight) colors.surfaceBright else colors.primaryContainer) {
         Text(contact.name.take(1).uppercase(), color = colors.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
     }
 }

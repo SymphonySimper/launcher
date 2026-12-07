@@ -36,7 +36,6 @@ import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
-import com.symphonysimper.launcher.ui.SquircleShape
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 @Composable
@@ -108,7 +107,7 @@ private fun HiddenRow(
                 InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { onChange(Visibility.Drawer) }, colors.onSurfaceVariant)
             }
         }
-        if (chosen) SelectedMark(SquircleShape, Modifier.size(Sizes.RowLead)) else AppIcon(app, Sizes.RowLead)
+        if (chosen) SelectedMark(Modifier.size(Sizes.RowLead)) else AppIcon(app, Sizes.RowLead)
         Spacer(Modifier.width(16.dp))
         Text(app.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         VisibilityToggle(visibility, Modifier, onChange)

@@ -15,14 +15,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.IconShape
 
 @Stable
 internal class Selection<K : Any>(initial: Set<K>) {
@@ -76,9 +75,9 @@ internal fun <K : Any> Modifier.selectableRow(selection: Selection<K>, key: K, o
 }
 
 @Composable
-internal fun SelectedMark(shape: Shape, modifier: Modifier) {
+internal fun SelectedMark(modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Box(modifier.clip(shape).background(colors.primary), contentAlignment = Alignment.Center) {
+    Box(modifier.background(colors.primary, IconShape), contentAlignment = Alignment.Center) {
         Icon(Ic.check, null, tint = colors.onPrimary)
     }
 }

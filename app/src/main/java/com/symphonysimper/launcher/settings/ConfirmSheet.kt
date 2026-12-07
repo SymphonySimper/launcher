@@ -23,9 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.Lead
 import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.launch
 

@@ -41,10 +41,12 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
     }
 
     // Compose's named colors and gradients use value classes. UAST can't resolve their mangled names, so this matches the receiver.
+    // A Kotlin property read doesn't reach visitReference either, so App.icon is matched by its receiver's type too.
     override fun createUastHandler(context: JavaContext) = object : UElementHandler() {
         override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression) {
             val name = (node.selector as? USimpleNameReferenceExpression)?.identifier
             if (node.receiver.companionOf() == COLOR && name in NAMED_COLORS) report(context, HardcodedColor, node)
+            if (name == "icon" && node.receiver.getExpressionType()?.canonicalText == APP) report(context, RawAppIcon, node)
         }
 
         override fun visitCallExpression(node: UCallExpression) {
@@ -72,6 +74,7 @@ private class Ban(val issue: Issue, val pkg: String, val names: List<String>)
 
 private const val COLOR = "androidx.compose.ui.graphics.Color"
 private const val BRUSH = "androidx.compose.ui.graphics.Brush"
+private const val APP = "com.symphonysimper.launcher.App"
 
 private fun UExpression.companionOf() = ((this as? UResolvable)?.resolve() as? PsiClass)?.qualifiedName?.removeSuffix(".Companion")
 
@@ -83,6 +86,7 @@ private val ALLOWED_IN = mapOf(
     Toast to "/Actions.kt",
     RawBottomSheet to "/settings/Sheet.kt",
     RawFade to "/ui/Fade.kt",
+    RawAppIcon to "/ui/Common.kt",
 )
 
 private val CALLS = listOf(
