@@ -17,9 +17,9 @@ import kotlinx.coroutines.withContext
 
 enum class Tone { Dark, Light }
 
-data class Look(val tone: Tone, val shielded: Boolean = false)
+data class Look(val tone: Tone)
 
-data class WallpaperTones(val clock: Look, val statusBar: Tone, val navigationBar: Tone)
+data class WallpaperTones(val clock: Look, val statusBar: Tone, val navigationBar: Tone, val dark: Boolean = false)
 
 class Wallpaper(private val context: Context) {
     private val manager = context.getSystemService(WallpaperManager::class.java)
@@ -48,12 +48,12 @@ class Wallpaper(private val context: Context) {
 
     private fun unknownTones() = tonesFor(if (context.isDarkMode()) Tone.Light else Tone.Dark)
 
-    private fun tonesFor(tone: Tone) = WallpaperTones(Look(tone, shielded = tone == Tone.Light), tone, tone)
+    private fun tonesFor(tone: Tone, dark: Boolean = false) = WallpaperTones(Look(tone), tone, tone, dark)
 
     private fun WallpaperColors?.tones() = when {
         this == null -> unknownTones()
         colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> tonesFor(Tone.Dark)
-        else -> tonesFor(Tone.Light)
+        else -> tonesFor(Tone.Light, dark = colorHints and WallpaperColors.HINT_SUPPORTS_DARK_THEME != 0)
     }
 }
 

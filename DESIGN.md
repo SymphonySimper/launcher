@@ -46,17 +46,18 @@ The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` l
 
 | Role | Used for |
 |---|---|
-| `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
+| `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light (`surfaceContainer`), `surfaceContainerLowest` in dark: the deepest black that rows and plates still stand out from. |
 | `raised` (`surfaceBright`) | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. Used as `raised`, which in dark mode is `surfaceContainerHigh`: the stock tone glared at night, and the icon plates on rows read better on the calmer one. |
-| `highlight` / `onHighlight` (`secondaryContainer`) | Selected or highlighted: the result Enter will open, the row being dragged. Also every plate (`plateColors`): `Lead`s, contact initials, themed app icons and the launcher search bar. |
-| `accent` / `onAccent` (`primary`) | Toggles that are on, selection ticks, badges and `BottomButton`s. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
+| `highlight` / `onHighlight` (`secondaryContainer` in dark, `secondaryFixedDim` / `onSecondaryFixed` in light) | Selected or highlighted: the result Enter will open, the row being dragged. Also every plate (`plateColors`): `Lead`s, contact initials, themed app icons and the launcher search bar. Light mode takes the deeper fixed tone because `secondaryContainer` was barely 1.1:1 against the page. |
+| `mainAction` / `onMainAction` | A page's wide main button (`BottomButton`): `primary` in light, `primaryContainer` in dark, where a wide `primary` bar glared. |
+| `accent` / `onAccent` (`primary`) | Toggles that are on, selection ticks and badges. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
 | `surfaceContainerHighest` | The track of a sliding toggle (`SlidingToggle`), so it shows on both the page and a row. |
 
 **Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
 the plate colors (`plateColors`), so it matches the dock's themed icons in both modes.
-It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. The colors
+It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. Home provides `LocalOnWallpaper`, and in light mode on a wallpaper with `HINT_SUPPORTS_DARK_THEME` the dock and closed search bar take `darkPlate` / `onDarkPlate` (`accent2_700` / `accent2_100` from `LocalTones`), so pale plates don't glare on a dark photo. The colors
 follow Material You, so they suit any photo. As the drawer opens it fades to `raised`, with the
 sheet's progress, so on the search page the highlighted result is the only tinted thing and it's
 clear what Enter opens. Search bars on settings pages stay
@@ -64,12 +65,12 @@ on the default colors.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
 wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're
-`neutral10` (dark) or `neutral90` (light) from `LocalTones`. The clock sits in an offscreen layer.
+`neutral10` (dark) or `neutral99` (light) from `LocalTones`, and always shielded: light text gets two `scrim` shadows (a soft wide one and a tight one), dark text a `neutral99` halo. The clock sits in an offscreen layer.
 Drawn straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
 One rule picks the clock's look and both bars' icons (`Wallpaper.kt`). Android hides the
 wallpaper's pixels, so the system's `HINT_SUPPORTS_DARK_TEXT` picks the tone: dark text when it's
-set, light text with a soft shadow (`WallpaperText`) otherwise. Before the colors arrive, the tone
+set, light text otherwise (`WallpaperText`). Before the colors arrive, the tone
 follows dark mode.
 
 Never change or cover the wallpaper for this: no baked contrast, no scrims. Both were tried and
@@ -390,8 +391,8 @@ Reuse these before building anything new.
 - **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
   reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
   and 16dp top on a `BarBacking`, at `bottomGap()`. It floats over the page. It holds full-width `Control` high buttons, or Add app's search field.
-  Pages put only the controls in it, never padding. A `BottomButton` is a filled `primary` button with a
-  leading icon, the same color as the toggles that are on, so a page's filled controls match in both modes. The bar slides away (`bottomShown`) while the page
+  Pages put only the controls in it, never padding. A `BottomButton` is a filled `mainAction` button with a
+  leading icon. In light it matches the toggles that are on; in dark it steps to the calmer container tone, since a wide bar carries more color than a toggle. The bar slides away (`bottomShown`) while the page
   is full or has a selection. The settings have no FABs. A floating button over the list hid its last
   row.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of

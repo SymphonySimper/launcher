@@ -20,7 +20,7 @@ import com.symphonysimper.launcher.ui.theme.LocalTones
 @Composable
 private fun toneColor(tone: Tone) = when (tone) {
     Tone.Dark -> LocalTones.current.neutral10
-    Tone.Light -> LocalTones.current.neutral90
+    Tone.Light -> LocalTones.current.neutral99
 }
 
 @Composable
@@ -31,26 +31,21 @@ fun WallpaperText(
     modifier: Modifier = Modifier,
 ) {
     val color = toneColor(look.tone)
-    if (!look.shielded) return Text(text, modifier, color = color, style = style)
     val density = LocalDensity.current
-    val shade = MaterialTheme.colorScheme.scrim
+    val dark = look.tone == Tone.Dark
+    val shade = if (dark) LocalTones.current.neutral99 else MaterialTheme.colorScheme.scrim
+    val shields = if (dark) DarkTextShields else LightTextShields
     Box(modifier) {
         // A text paint with no alpha still draws its shadow at the shadow color's own alpha.
-        Text(text, color = Color.Transparent, style = style.copy(shadow = density.shadow(style, shade, AmbientShadow)))
-        Text(text, color = color, style = style.copy(shadow = density.shadow(style, shade, KeyShadow)))
+        for (shield in shields.dropLast(1)) Text(text, color = Color.Transparent, style = style.copy(shadow = density.shadow(shade, shield)))
+        Text(text, color = color, style = style.copy(shadow = density.shadow(shade, shields.last())))
     }
 }
 
-private class TextShadow(val alpha: Float, val blurEm: Float, val minBlur: Dp, val dropEm: Float)
+private class TextShadow(val alpha: Float, val blur: Dp, val drop: Dp = 0.dp)
 
-private fun Density.shadow(style: TextStyle, shade: Color, shadow: TextShadow): Shadow {
-    val em = style.fontSize.toPx()
-    return Shadow(
-        shade.copy(alpha = shadow.alpha),
-        Offset(0f, em * shadow.dropEm),
-        (em * shadow.blurEm).coerceAtLeast(shadow.minBlur.toPx()),
-    )
-}
+private fun Density.shadow(shade: Color, shadow: TextShadow) =
+    Shadow(shade.copy(alpha = shadow.alpha), Offset(0f, shadow.drop.toPx()), shadow.blur.toPx())
 
-private val AmbientShadow = TextShadow(alpha = 0.35f, blurEm = 0.09f, minBlur = 3.dp, dropEm = 0f)
-private val KeyShadow = TextShadow(alpha = 0.5f, blurEm = 0.025f, minBlur = 1.dp, dropEm = 0.012f)
+private val LightTextShields = listOf(TextShadow(0.55f, 16.dp), TextShadow(0.45f, 3.dp, 1.dp))
+private val DarkTextShields = listOf(TextShadow(0.5f, 10.dp))

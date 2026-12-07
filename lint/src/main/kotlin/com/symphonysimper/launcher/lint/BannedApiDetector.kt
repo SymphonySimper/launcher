@@ -79,7 +79,7 @@ private const val APP = "com.symphonysimper.launcher.App"
 private const val COLOR_SCHEME = "androidx.compose.material3.ColorScheme"
 private val ROLE_COLORS = setOf(
     "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
-    "secondaryContainer", "onSecondaryContainer", "surfaceBright",
+    "secondaryContainer", "onSecondaryContainer", "secondaryFixedDim", "onSecondaryFixed", "surfaceBright",
 )
 
 private fun UExpression.companionOf() = ((this as? UResolvable)?.resolve() as? PsiClass)?.qualifiedName?.removeSuffix(".Companion")

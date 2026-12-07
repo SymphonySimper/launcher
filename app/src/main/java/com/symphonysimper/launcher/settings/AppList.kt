@@ -1,7 +1,7 @@
 package com.symphonysimper.launcher.settings
 
-import com.symphonysimper.launcher.ui.theme.onAccent
-import com.symphonysimper.launcher.ui.theme.accent
+import com.symphonysimper.launcher.ui.theme.onMainAction
+import com.symphonysimper.launcher.ui.theme.mainAction
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -64,7 +64,7 @@ internal fun RowScope.BottomButton(icon: ImageVector, label: String, onClick: ()
         onClick = onClick,
         modifier = Modifier.weight(1f).height(Sizes.Control),
         shapes = ControlButton.shapes,
-        colors = MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(accent, onAccent) },
+        colors = MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(mainAction, onMainAction) },
         contentPadding = ControlButton.contentPadding,
     ) {
         Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(Sizes.Control)))
