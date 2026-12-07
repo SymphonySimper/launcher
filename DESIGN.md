@@ -285,8 +285,8 @@ Reuse these before building anything new.
   With `themed = true` it shows the app's monochrome layer the way Pixel does: `primary90`
   behind `neutralVariant30` in light, `neutral20` behind `primary90` in dark (`LocalTones`).
   Apps without one use their Lawnicons glyph when Lawnicons is installed, and keep their normal
-  icon otherwise. Installing or removing Lawnicons is the switch. Two switches pick where: Themed dock icons
-  (on by default) and Themed drawer icons (off by default), which also covers search. Only the icons that are shown themed are loaded themed. When
+  icon otherwise. Installing or removing Lawnicons is the switch. One switch, Themed icons, covers home, the drawer
+  and search together, and it's off by default. Only the icons that are shown themed are loaded themed. When
   Lawnicons changes, the new glyphs replace the old ones in place, so nothing flashes.
   Themed glyphs and legacy icons are centred and scaled so their longer side spans 60% and 66% of
   the icon, since their padding varies. Adaptive icons stay as shipped, like on Pixel, and so does
@@ -352,8 +352,8 @@ Reuse these before building anything new.
   installed.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
-- **Style** (`StylePage`) holds what changes how home and the drawer look: **Icons** (Themed dock
-  icons, Themed drawer icons and Lawnicons), then **Home & drawer size** with its slider right on the page. It opens from the
+- **Style** (`StylePage`) holds what changes how home and the drawer look: **Icons** (Themed icons
+  and Lawnicons), then **Home & drawer size** with its slider right on the page. It opens from the
   Home & drawer group.
 - The Lawnicons row ends the Icons group, since it only changes themed icons. Its lead is the Lawnicons logo, filled to match the other leads, with the check
   badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
@@ -533,10 +533,10 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 
 ## Backup
 
-A backup is one plain JSON file of settings (`Backup.kt`, `Prefs.toJson`). It's `version` 5, and
+A backup is one plain JSON file of settings (`Backup.kt`, `Prefs.toJson`). It's `version` 4, and
 any other version, or none, is "not a backup". Old files are rejected, never converted: when the
 format changes, the version goes up. It has three groups: `home` (dock, hidden and search-only apps,
-badges, portrait only), `style` (size, themed dock and drawer icons) and `search` (engine, custom URL, `contacts`).
+badges, portrait only), `style` (size, themed icons) and `search` (engine, custom URL, `contacts`).
 
 Inside the version, a missing key keeps its default, and unknown keys and values are ignored (an unknown engine is
 Google). Badges and contacts are saved as their toggles show them: on only with access granted. Work

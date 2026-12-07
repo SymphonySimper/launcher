@@ -44,8 +44,7 @@ class Prefs(val sp: SharedPreferences) {
     var engine by string("engine", DEFAULT_ENGINE)
     var customUrl by string("custom_url", "")
     var portraitOnly by bool("portrait_only", true)
-    var themedDock by bool("themed_dock", true)
-    var themedDrawer by bool("themed_drawer", false)
+    var themedIcons by bool("themed_icons", false)
     val appUses = RecentUses("app_uses")
     val contactUses = RecentUses("contact_uses")
     var layoutScale by float("layout_scale", DEFAULT_SCALE)
@@ -65,8 +64,7 @@ class Prefs(val sp: SharedPreferences) {
             "style",
             JSONObject()
                 .put("size", layoutScale.toBigDecimal())
-                .put("themedDock", themedDock)
-                .put("themedDrawer", themedDrawer),
+                .put("themedIcons", themedIcons),
         )
         .put(
             "search",
@@ -94,8 +92,7 @@ class Prefs(val sp: SharedPreferences) {
         badges = home.optBoolean("notificationBadges", false)
         portraitOnly = home.optBoolean("portraitOnly", portraitOnly)
         layoutScale = style.optDouble("size", layoutScale.toDouble()).toFloat().takeIf { it.isFinite() }?.coerceIn(MIN_SCALE, MAX_SCALE) ?: layoutScale
-        themedDock = style.optBoolean("themedDock", themedDock)
-        themedDrawer = style.optBoolean("themedDrawer", themedDrawer)
+        themedIcons = style.optBoolean("themedIcons", themedIcons)
         engine = search.optString("engine").takeIf { it in ENGINES || it == CUSTOM_ENGINE } ?: DEFAULT_ENGINE
         customUrl = search.optString("customUrl", customUrl)
         contacts = contactGroup.optBoolean("enabled", contacts)
@@ -115,8 +112,7 @@ class Prefs(val sp: SharedPreferences) {
         engine = DEFAULT_ENGINE
         customUrl = ""
         portraitOnly = true
-        themedDock = true
-        themedDrawer = false
+        themedIcons = false
         layoutScale = DEFAULT_SCALE
     }
 

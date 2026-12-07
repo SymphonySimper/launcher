@@ -29,8 +29,7 @@
     <string name="set_default">Set as default launcher</string>
     <string name="style">Style</string>
     <string name="icons">Icons</string>
-    <string name="themed_dock">Themed dock icons</string>
-    <string name="themed_drawer">Themed drawer icons</string>
+    <string name="themed_icons">Themed icons</string>
     <string name="lawnicons">Lawnicons</string>
     <string name="lawnicons_about">For apps without a themed icon</string>
     <string name="layout_size">Home &amp; drawer size</string>
