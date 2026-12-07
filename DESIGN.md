@@ -20,7 +20,6 @@ we differ on purpose:
 | Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`) |
 | Launcher search bar | `surfaceContainerHigh` | `secondaryContainer`, to suit the wallpaper |
 | Bottom sheets | `surfaceContainerLow` | `pageBackground` |
-| Framing chips | 8dp chip, label weight | Pill, body weight, `Level2` shadow |
 | One-of-two choices | Connected button group | `SlidingToggle` |
 | Notification dot | `error` red | `primary` |
 
@@ -31,8 +30,8 @@ we differ on purpose:
 2. **Thumb first.** Things people tap often sit near the bottom. Search results grow upwards from
    the search bar, floating bottom controls are lifted above the gesture bar, and the result that
    Enter would open is the one nearest the thumb.
-3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode, unless the
-   user picks a color. Never hard-code a UI color (`HardcodedColor`).
+3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode. Never
+   hard-code a UI color (`HardcodedColor`).
 4. **Calm surfaces.** Flat by default. Shadows only where something floats over content that could
    be the same color as it.
 5. **Fast.** Opening the drawer, dragging and launching must stay smooth. Animated values are read
@@ -40,9 +39,9 @@ we differ on purpose:
 
 ## Color
 
-Use `MaterialTheme.colorScheme` roles only. `ui/theme/Theme.kt` sets them up: dynamic color by
-default, or a scheme built from the color the user picked (`seedScheme` in `Seed.kt`). Where a role
-doesn't fit, use `LocalTones`, never `android.R.color.system_*`: it follows the picked color too.
+Use `MaterialTheme.colorScheme` roles only. `ui/theme/Theme.kt` sets them up from the system's
+dynamic colors. Where a role doesn't fit, use `LocalTones`, never `android.R.color.system_*` in a
+component.
 The roles have fixed jobs:
 
 | Role | Used for |
@@ -50,11 +49,11 @@ The roles have fixed jobs:
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light, near-black in dark. |
 | `surfaceBright` | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. |
 | `secondaryContainer` / `onSecondaryContainer` | Selected or highlighted: the result Enter will open, the row being dragged, the circle behind a settings row icon. Also the launcher's search bar (see below). |
-| `primary` / `onPrimary` | The single main action on a screen (the Done tick when framing a picture, the edit badge on the theme preview, Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
-| `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. A page's main bottom button (`BottomButton`): Add app, New theme, Use theme, Set wallpaper. Calmer than `primary`, so it doesn't outshine the list's selected toggles. |
+| `primary` / `onPrimary` | The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
+| `primaryContainer` / `onPrimaryContainer` | Contact initial avatars. A page's main bottom button (`BottomButton`): Add app. Calmer than `primary`, so it doesn't outshine the list's selected toggles. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
-| `surfaceContainerHighest` | The track of a sliding toggle (`SlidingToggle`), so it shows on both the page and a row. Also the placeholder behind a picture that's still loading. |
+| `surfaceContainerHighest` | The track of a sliding toggle (`SlidingToggle`), so it shows on both the page and a row. |
 
 **Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
 tonal: `secondaryContainer` with its icon, text and clear button in `onSecondaryContainer`. It sits
@@ -67,34 +66,21 @@ wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. 
 `neutral10` (dark) or `neutral90` (light) from `LocalTones`. The clock sits in an offscreen layer.
 Drawn straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
-One rule picks the clock's look and both bars' icons (`look` in `Legibility.kt`). It counts how much
-of the backdrop each tone clears (3:1 for the time and icons, 4.5:1 for the date). A tone that clears
-90% is used plainly. Otherwise the bars take the better tone, and the clock weighs dark text against
-light text with a soft shadow (`WallpaperText`), counted as 25% darker at the letters' edge.
+One rule picks the clock's look and both bars' icons (`Wallpaper.kt`). Android hides the
+wallpaper's pixels, so the system's `HINT_SUPPORTS_DARK_TEXT` picks the tone: dark text when it's
+set, light text with a soft shadow (`WallpaperText`) otherwise. Before the colors arrive, the tone
+follows dark mode.
 
 Never change or cover the wallpaper for this: no baked contrast, no scrims. Both were tried and
 looked worse. Some pictures will read poorly, and that's accepted.
 
-- A photo the launcher set: tones are measured behind where home reports the clock and date ink can
-  reach (`ClockPlace.kt`, `clockPlace`), through the 110% home zoom, and kept with the picture
-  (`tonesFor`). A new place only re-measures.
-- Any other wallpaper: Android hides its pixels, so `HINT_SUPPORTS_DARK_TEXT` picks the tone.
-  Without the hint the clock gets light text with its shadow.
-
-`ColorScheme.isDark` tells you which mode you're in. The only hard-coded colors in the app are the
-seeds of the basic colors (`ColorSheet.kt`).
-
-A picked color is only a seed: its hue sets every palette, with Material's tonal spot chroma. The
-solver (`Hct.kt`) matches material-color-utilities to one step per channel. A scheme is built once
-per color and mode. A mode without a chosen color uses its home picture's first color while the
-launcher's wallpaper is set, and the system's colors otherwise.
+`ColorScheme.isDark` tells you which mode you're in. The app has no hard-coded colors.
 
 ## Type
 
 - Weights come from Material's type scale: titles and labels are medium (500), body text is
   regular. Never set a `FontWeight` (`TextWeight`). For regular text where Material uses a label,
-  pick a body style instead. Hints over a picture stay quiet: the framing page's chips and pills
-  use `bodyMedium`, and the theme preview's chip `bodySmall`.
+  pick a body style instead.
 - Row and result text: `bodyLarge`. App labels under icons: `bodyMedium` with no letter spacing,
   so names like "HDFC Bank App" fit. Section headers: `labelLarge` in `onSurfaceVariant`.
 - Settings row titles wrap; never cut them to one line, so they stay readable at large font sizes.
@@ -161,8 +147,7 @@ The user describes UI with these names:
   feedback.
   With nothing chosen there's no pill. It fades in on the first pick, then slides from there.
   Material's connected buttons left the unchosen options without a fill, so they read as loose text.
-  Used for light | dark and Home | Lock in the theme editor, and Search only | Hidden on each Hidden
-  apps row. One toggle style everywhere: don't add a tonal one.
+  Used for Search only | Hidden on each Hidden apps row. One toggle style everywhere: don't add a tonal one.
 - **A split is only for pieces that each do something.** A row whose label does nothing is one card
   with its control inside, not a split. Check which pieces act before splitting things apart.
 
@@ -176,12 +161,11 @@ only where a side-by-side shows it reads better, and note it below.
 
 | What | Level |
 |---|---|
-| Controls over a full-screen picture while framing | `Level2`, 3dp. M3's `Level1` got lost on busy photos. |
 | Long-press menu (M3 menu) | `Level2`, 3dp |
 | Snackbar pill | `Level3`, 6dp, as M3's snackbar |
 | A row being dragged (M3 dragged list item) | `Level4`, 8dp, animated in with the lift |
 
-Icon buttons, bottom buttons and the edit badge on the theme preview are flat, as in Material 3.
+Icon buttons and bottom buttons are flat, as in Material 3.
 Material 3 components keep their own default elevation.
 
 The drawer sheet has no shadow. It's told apart from home by its solid color and the flat black scrim
@@ -227,9 +211,8 @@ covers both with no seam.
   since keys don't carry over to another phone. Apps and contacts share one ranking
   (`bestNameMatches` in `Search.kt`) and one use history (`Prefs.RecentUses`).
 - **Settings are found by name.** From two letters, a query that starts a word or matches the
-  initials of any setting's name ("wallpaper", "portrait") shows one Launcher settings row. It opens
-  the main settings page, never a single setting. It's the least likely result ("wallpaper" may mean
-  new wallpapers), so it sits at the top and Enter never opens it. The settings are few, so one row is clearer than
+  initials of any setting's name ("badges", "portrait") shows one Launcher settings row. It opens
+  the main settings page, never a single setting. It's the least likely result, so it sits at the top and Enter never opens it. The settings are few, so one row is clearer than
   a row per setting. The names are in `SettingNames` (`settings/Searchable.kt`), and a new setting
   adds its name there. The row has the tune icon in the round settings lead.
 - **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
@@ -267,13 +250,9 @@ covers both with no seam.
   3-button navigation or the keyboard it's 12dp, since those already lift it. Never pad the bottom
   of a screen by hand. A settings page passes its controls to `PageScaffold`'s `bottom` slot. A
   sheet is a `PageSheet` (`RawBottomSheet`). Anything else calls `bottomGap()`.
-- **Floating controls** (framing a picture): top row under the status bar, bottom row at
-  `bottomGap()`.
 - **Status and navigation bar icons** follow what's behind them, through `SystemBarIcons()`
-  (`ui/SystemBars.kt`). On home and on the framing page they follow the picture's top and bottom
-  strips (`SystemBar` in `Legibility.kt`), by the clock's rule (see [Color](#color)). SystemUI
-  draws light bar icons white and dark ones 60% black over what's behind, so they're judged that
-  way (`Ink.BarIcon`). There's no scrim behind them. Once the
+  (`ui/SystemBars.kt`). On home they take the clock's tone (see [Color](#color)). There's no scrim
+  behind them. Once the
   drawer sheet reaches a bar, its icons follow dark mode again (`HomeBarIcons` in `MainActivity.kt`).
 - **The navigation bar is always transparent**, 3-button navigation included. Call
   `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
@@ -289,18 +268,13 @@ Reuse these before building anything new.
 **Shared (`ui/`)**
 - `SearchField` (`Common.kt`): pill search bar, `Control` high, search icon always, so text never shifts
   as you type. A clear button shows once there is text.
-- `IconLabel` (`Common.kt`): the icon and text inside a button. When the text doesn't fit, only the
-  icon shows, and the text becomes its label for screen readers. Buttons in one group pass all their
-  labels as `group`, so they drop text together and never mix icon-only and labelled pieces. Use it
-  for every button that has both an icon and a text.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
   the arrow. Entries run from the far end to the item, and the order flips when the menu opens
   below it, so the last entry always sits next to the finger. Put the most used entry last. An
   entry that can't act right now stays in place, disabled (`onSurface` at 38%), so the menu keeps
   its shape and shows the action exists. Home's
-  menu (long-press empty space) is System settings, Launcher settings, then Wallpaper & style
-  (opens settings on that page, like Pixel's own home menu). An app icon's last entry is App info. On the dock the menu is Edit dock then
+  menu (long-press empty space) is System settings, then Launcher settings. An app icon's last entry is App info. On the dock the menu is Edit dock then
   App info (Edit dock opens settings on the Dock page). In the drawer and in search results it's
   Hide, Search only, App info. Hide takes the app out of the drawer and search. Search only keeps it
   in search. For an app that's already search only, that entry is Show in drawer. The strongest
@@ -313,14 +287,14 @@ Reuse these before building anything new.
   With `themed = true` it shows the app's monochrome layer the way Pixel does: `primary90`
   behind `neutralVariant30` in light, `neutral20` behind `primary90` in dark (`LocalTones`).
   Apps without one use their Lawnicons glyph when Lawnicons is installed, and keep their normal
-  icon otherwise. Installing or removing Lawnicons is the switch. The dock is themed by default
-  and the drawer (and search) is not. Only the icons that are shown themed are loaded themed. When
+  icon otherwise. Installing or removing Lawnicons is the switch. One switch, Themed icons, covers home, the drawer
+  and search together, and it's off by default. Only the icons that are shown themed are loaded themed. When
   Lawnicons changes, the new glyphs replace the old ones in place, so nothing flashes.
   Themed glyphs and legacy icons are centred and scaled so their longer side spans 60% and 66% of
   the icon, since their padding varies. Adaptive icons stay as shipped, like on Pixel, and so does
   artwork that runs off its canvas. No app gets special sizes.
   Icons come from the app's own resources, the icon its developer shipped. Phone icon themes
-  (Samsung's at least) only change what `LauncherApps` returns, so a theme can't wrap or recolor
+  (Samsung's at least) only change what `LauncherApps` returns, so they can't wrap or recolor
   them. There's no switch to use the phone's theme: our own style already sets the look.
 - `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
   a clip reveal from that icon.
@@ -374,92 +348,26 @@ Reuse these before building anything new.
   icon: the end is only for a switch, a chevron, open-in-new or copy. Stay awake gives every result
   a snackbar, except the user saying no, on the main page and the welcome page alike.
 - **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
-  checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake) and a Themes row
-  with a chevron. Done is the page's one `primary` button, full width in the bottom bar. Done or
+  checklist of `SetupRow`s (default launcher, contacts, badges, Stay awake). Done is the page's one `primary` button, full width in the bottom bar. Done or
   back closes it. It takes the place of home's one-time Stay awake tile prompt. Android brings up the
   new home app as soon as it gets the role, so home reopens the welcome page once after that.
   System screens open in the page's own task, so back returns to it.
 - `Lead`: `RowLead` circle in `secondaryContainer` behind a row's icon. `BadgeLead` adds a small
   badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
   installed, a plus for something a tap adds, in the lead's own `secondaryContainer` tint
-  with an `onSecondaryContainer` plus, so it reads as part of the icon. Only done gets the theme color.
+  with an `onSecondaryContainer` plus, so it reads as part of the icon. Only done gets `primary`.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
-- **Themes** (`ThemesPage`) is the one place for how the launcher looks. It lists every theme as one
-  card: a square collage of the theme's pictures (one to four tiles, each a place with its own
-  picture), its name and a chevron. The whole card opens the editor, as every row with a chevron
-  does. There's no split: a chevron never gets a piece of its own. The theme in use gets the
-  `primary` check badge on its collage. Once any theme is archived, the title bar holds an icon
-  `SlidingToggle` (palette | archive), sized like the editor's light | dark one. It shows one shelf
-  at a time, and the page title names the shelf ("Themes" or "Archived"). The bar never scrolls,
-  so the switch is in reach anywhere in a long list. Switching starts the new shelf at its top. It
-  hides, and the page goes back to Themes, when the last archived theme leaves.
-- **Using a theme** is the editor's Use theme bottom button. It uses
-  the theme and goes home. It doesn't stay in settings: on Moto, the system re-theme that follows a
-  wallpaper change can leave recents stuck if a gesture lands while settings is up.
-- **Archived** themes stay on the phone and can still be used, but Shuffle skips them. Archive is in
-  the selection bar and the editor's ⋮ menu, but not for the theme in use. Unarchive is in the
-  selection bar and the archived theme's editor bottom bar. An archived theme can't be used until
-  it's unarchived. Both keep the theme's place in the list,
-  so unarchiving puts it back where it was. The selection bar's Archive and Unarchive show a
-  snackbar with Undo, since the themes leave the shelf on screen.
-- Shuffle is a `SwitchRow` at the top of the Themes shelf: a new theme each day, or off. Nothing
-  more often, since every change makes Android rework its colors. It's disabled, saying why, until
-  two themes have pictures and aren't archived. It's never on the Archived shelf, since Shuffle
-  skips those. Themes shown lately wait their turn.
-- Import theme (outlined) and New theme (main) share the bottom bar, side by side. The bar
-  hides while themes are selected. New theme opens an empty "Theme N" in the editor. Leaving it without a picture drops it.
-  Import theme takes a theme zip (or a full backup, whose themes are added and settings ignored). A
-  name that's taken gets " 2", " 3" and so on.
-- **Theme editor** (`ThemeEditorPage`) is titled with the theme's name. The title bar ends in a
-  light | dark sliding toggle and a ⋮ menu: Rename (a dialog), Duplicate (opens the copy), Share
-  (the share sheet with `<name>.zip`), Archive (not on an archived theme), and Delete. Archive is
-  disabled for the theme in use. Delete is disabled for the theme in use or the only theme. Delete goes back to Themes with an Undo snackbar. Below it is a phone-shaped
-  preview of the place being edited, half the page wide, with the clock and, for home, the dock and
-  search bar. It's a scaled copy of the real layout (`MiniScreen`) in that mode's colors, so dark mode
-  can be checked from a light phone. On home the clock takes the look home would measure (`previewTones`).
-  With no picture yet the preview is the mode's plain surface with "Choose a picture" in the middle.
-  A `primary` badge at its corner (add, then edit) opens the photo picker or framing. The whole
-  preview takes the tap too. A place that borrows another's picture says so in a chip ("Same picture
-  as home"). A theme with a picture has one bottom button. It says Use theme when the theme isn't
-  in use. For the theme in use it says Set wallpaper while another app set the wallpaper, and stays
-  on the page. Otherwise it's a disabled "Active theme" in `secondaryContainer` with a check circle,
-  so the editor always tells whether this is the theme in use. An archived theme's only button
-  is Unarchive. Use theme comes back once it's unarchived. Under the preview come Home | Lock,
-  then Color (opens the color sheet). Color is per mode. Nothing on the page applies to both modes,
-  so the light | dark toggle covers all of it.
-- **Wallpaper & style** (`StylePage`) holds what changes how home looks: Themes (the theme in use
-  under the title), then **Icons**: Themed dock icons, Themed drawer icons and Lawnicons, then
-  **Home & drawer size** with its slider right on the page. Themed icons are one pair for every theme and both modes. They're
-  a taste, not part of a picture, so a shuffle or a dark switch never changes them.
+- **Style** (`StylePage`) holds what changes how home and the drawer look: **Icons** (Themed icons
+  and Lawnicons), then **Home & drawer size** with its slider right on the page. It opens from the
+  Home & drawer group.
 - The Lawnicons row ends the Icons group, since it only changes themed icons. Its lead is the Lawnicons logo, filled to match the other leads, with the check
   badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
   Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
   launcher, so it ends in open-in-new.
-- **Framing** (`FramingPage`) is the picture full screen, with only the clock over it, where home or
-  the lock screen draws it. Its bar icons are the ones that screen would get. Top row:
-  Back, a chip naming the place ("Dark · Lock") and, while the place has its own picture or
-  framing, Use home (or Use light). Bottom: a hint chip, then a wide Change pill and a round `primary` Done tick. Change picks a new picture. Done keeps the framing.
-- **Color sheet** (`ColorSheet`), a bottom sheet: a card of the picture's colors, a card of basic colors
-  and a custom color card. Swatches sit four to a row. A swatch is a `Control` circle in three pieces with a `SplitGap` between them: primary at tone
-  50 on top, secondary and tertiary at tone 80 below. Pieces that touch, or share a tone, read as a
-  glitch. Draw nothing on top of a swatch. The chosen one shrinks inside a 3dp `primary` ring on
-  `fastSpatialSpec`. Picture colors with nearly the same hue are shown once, since they'd make the
-  same scheme. Near grays are left out, since they have no hue to build one from. Choosing the first
-  picture color stores no color, so the theme follows its picture.
-- The basic colors are 12 hues spread around the circle, not shades. A seed keeps only its hue, so
-  brown would match orange and navy would match indigo. Add a basic color only where the hue circle
-  has a gap.
-- The custom card is a swatch in the first column and a hue slider across the other three. The track
-  is a rainbow of the swatch's top color at each hue, so it shows what you'll get. It's cut around the
-  thumb like Material's track. The slider follows whatever color is chosen. Letting go of it, or
-  tapping its swatch, chooses that hue. A chosen color that isn't among the picture or basic colors
-  shows here, e.g. a picture color after the picture changed.
-  The swatch and track read the slider in the draw phase, so dragging doesn't recompose.
-- **Home & drawer size** (`SizeGroup`) is the last group of Wallpaper & style, not a page of its own,
-  since it's one preview and one slider. Right under the Icons switches, its preview shows a themed
-  dock change at once. It applies to both modes, so it stays off the theme editor
-  and its preview uses the mode the phone is in. A card holds a preview of the dock apps with their
+- **Home & drawer size** (`SizeGroup`) is the last group of Style, not a page of its own,
+  since it's one preview and one slider. Right under the Icons group, its preview shows a themed
+  icons change at once. Its preview uses the mode the phone is in. A card holds a preview of the dock apps with their
   labels. The stepped slider sits below it, its track lined up with the card's edges. A short line on the track marks 100%, the default, in place of a
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
@@ -468,13 +376,13 @@ Reuse these before building anything new.
 - **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
   reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
   and 16dp top on a `BarBacking`, at `bottomGap()`. It floats over the page. It holds full-width `Control` high buttons, or Add app's search field.
-  Pages put only the controls in it, never padding. Two buttons share the row equally. Each `BottomButton` has a leading icon. `Main` is `primaryContainer`, `Other` is
-  outlined, `State` is a disabled `secondaryContainer` status. The bar slides away (`bottomShown`) while the page
+  Pages put only the controls in it, never padding. A `BottomButton` is `primaryContainer` with a
+  leading icon. The bar slides away (`bottomShown`) while the page
   is full or has a selection. The settings have no FABs. A floating button over the list hid its last
-  row, and a FAB menu hid Import behind a tap.
+  row.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
   the apps it can still take. Each held app has a leading remove button.
-- **Selecting.** Lists whose items share actions (Hidden apps, Themes) select like Android's own
+- **Selecting.** Lists whose items share actions (Hidden apps) select like Android's own
   apps. A long press selects a row. Then taps add or drop rows, and back or the close button clears
   the selection. A row that has no tap of its own (Hidden apps) selects on a tap too. While
   selecting, the title says "N selected", the back arrow becomes a close button, and the title
@@ -482,26 +390,17 @@ Reuse these before building anything new.
   is too easy to tap by mistake. Select all comes first among them. A control repeated from the rows,
   like Hidden apps' visibility toggle, lines up with the rows' controls below it. A chosen row turns
   `secondaryContainer` and its lead becomes a `primary` check in the lead's own shape
-  (`SelectedMark`): a squircle for apps, `ThumbShape` for themes. Rows keep their other controls,
+  (`SelectedMark`): a squircle for apps. Rows keep their other controls,
   except a leading remove button, which shrinks away while selecting. Build it with `Selection`, `rememberSelection` and `selectableRow`
   (`Selection.kt`), and pass the selection to `PageScaffold`.
-- Themes' selection actions are Share (one zip of all the chosen themes), Archive (on the Themes
-  shelf, not with the theme in use chosen) or Unarchive (on the Archived shelf) and Delete. Delete shows only when no chosen
-  theme is in use. It deletes them all at once, with one Undo.
 - `HiddenRow`: one segmented list row (`surfaceBright`, 16dp outer corners): the remove button, the
   app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
   button is `onSurfaceVariant`, like the Dock page's. While selecting, the title bar holds the same toggle
   for the selected apps. Its pill shows only when all of them have that state. While selecting, a remove button before it shows them all in the drawer again.
-- A photo preview moves under the finger and zooms with a pinch, up to 4x (`FramedImage`). It zooms
-  around the fingers and never past the image's edges. There are no zoom or crop handles. Screen
-  readers get the same as actions. Each image keeps its own `Framing` (position and zoom). A new
-  image starts centered, without zoom.
-  Nothing over a full-screen photo takes a tap. A ripple there doubled the GPU time of every drag
-  frame.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
-- The main page leads with Wallpaper & style alone, then groups by what a setting changes: **Home & drawer**
-  (dock, hidden apps, badges, orientation), **Search**, **Quick Settings**
+- The main page groups by what a setting changes: **Home & drawer**
+  (dock, hidden apps, style, badges, orientation), **Search**, **Quick Settings**
   (the Stay awake tile). A one-off action that fits no group stands alone without a header: Set as
   default launcher at the top (only while it isn't). Backup & reset and About close the page. No catch-all "More" or "General" group, and
   no two rows with the same title.
@@ -509,10 +408,8 @@ Reuse these before building anything new.
 **Feedback.** In settings, messages go through `LocalNotify` (a snackbar), not a toast. Toasts are
 only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - The snackbar (`NoticeHost`) is a dark pill in `inverseSurface`, only as wide as its text, with a
-  check for something done or an error mark when `failed = true`. It goes away by itself. It may
-  carry one `NoticeAction` (Undo after a delete, Use after an import) in `inversePrimary`. A
-  snackbar with an action stays 10 seconds, one without stays 4. It sits at `bottomGap()`, or just above a page's bottom controls when
-  they're wrapped in `SnackbarAnchor` (`PageScaffold`'s `bottom` and the framing page do this), so
+  check for something done or an error mark when `failed = true`. It goes away by itself after 4 seconds. It sits at `bottomGap()`, or just above a page's bottom controls when
+  they're wrapped in `SnackbarAnchor` (`PageScaffold`'s `bottom` does this), so
   it never covers a button.
 
 ## Icons
@@ -623,13 +520,9 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - A destructive action that can't be undone asks in a bottom sheet, not a dialog (`ConfirmSheet`). It
   has a title, rows for what changes and what stays, then Cancel (outlined) and the action (filled
   `error`) side by side, `Control` high. It's a `PageSheet`, so they sit at `bottomGap()`. Reset settings puts back the dock,
-  hidden apps, size, search and switches. Themes, permissions, Stay awake and launch history stay.
-  An "Also delete themes" switch under the rows, off each time the sheet opens, deletes every theme
-  and its pictures too, leaving one empty theme. The rows above it update to say so.
-  Restore replaces settings and all themes. Stay awake stays. It then asks for the access the backup
+  hidden apps, size, search and switches. Permissions, Stay awake and launch history stay.
+  Restore replaces all settings. Stay awake stays. It then asks for the access the backup
   turned on.
-- A destructive action that can be undone (deleting themes) happens at once, with Undo on the
-  snackbar. Deleting several gives one snackbar ("3 themes deleted") whose Undo brings them all back.
 
 ## Orientation
 
@@ -642,82 +535,26 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 - Short, plain labels. Buttons and menu items are verbs: "Add app", "Hide", "Turn off". Toggles keep
   one label (the thing they switch) and show whether it's on with their fill, and an outlined icon
   that fills in.
-- Messages say what happened in a few words: "Backup saved", "Couldn't use that image",
-  "That isn't a launcher backup". No "successfully", no error codes.
+- Messages say what happened in a few words: "Backup saved", "That isn't a launcher backup". No "successfully", no error codes.
 - Name things the way the system does (Quick Settings, Notification badges).
 
 ## Backup
 
-Backups and shared themes are one zip format (`LauncherZip.kt`): `settings.json`, then
-`themes/<id>/theme.json` and `themes/<id>/<place>.jpg` per theme (`homeLight`, `homeDark`,
-`lockLight`, `lockDark`). The folder is the theme's own id. Ids never clash, since reading gives every
-theme a new one. The zip streams the JPEGs as they are, with no base64 and no whole file in memory.
-Reading caps the entry count and sizes, since the file can come from anyone. Pictures are stored
-under new ids, with the same size rule as a picked photo. A JPEG that already fits is checked by a
-small decode, then copied byte for byte, so restores never lose quality. Only a bigger one is shrunk
-and saved again. A shrunk picture is exactly the size that fits, so the next restore copies it.
-Colors aren't in the file. They're worked out again from the pictures.
+A backup is one plain JSON file of settings (`Backup.kt`, `Prefs.toJson`). It has three groups:
+`home` (dock, hidden and search-only apps, badges, portrait only), `style` (size, themed icons) and
+`search` (engine, custom URL, `contacts`). There's no version: the format just changes, and old
+files aren't kept working.
 
-`settings.json` is version 3, and any other version is "not a backup". A backup has four groups:
-`home` (dock, hidden and search-only apps, badges, portrait only), `style` (size, themed dock and
-drawer), `themes` (the active folder, shuffle) and `search` (engine, custom URL, `contacts`). A shared
-theme's `settings.json` holds only the version. `theme.json` holds the name, archived, framing
-(`{x, y, zoom}` per place) and each mode's chosen color (`light`, `dark`).
+A missing key keeps its default, and unknown keys and values are ignored (an unknown engine is
+Google). Badges and contacts are saved as their toggles show them: on only with access granted. Work
+profile apps keep their `#serial` suffix.
 
-Reading is lenient inside a known version. A missing key keeps its default, and unknown keys and values
-are ignored (an unknown engine is Google, an unknown shuffle is off). So older backups of the same
-version always restore. Badges and contacts are saved as their toggles show them: on only with
-access granted. Work profile apps keep their `#serial` suffix.
-
-Restore needs the `home` and `search` groups. A shared theme gets "That's a theme file", pointing to
-Import theme. The whole file is read first, then settings go back to their defaults and the backup
-applies over them. Afterwards it asks for what the backup turned on: Android's contacts dialog, then
-notification access. Import theme takes either kind and only adds themes. Stay awake, launch history
-and permissions aren't part of a backup. Over adb, `just backup` and `just restore` move the same zip
-through the app's external files folder, and never ask for permissions.
-
-## Themes and wallpaper
-
-A theme (`Theme.kt`) has a name, up to four pictures and, per mode, a color. Its pictures fill four places: Home and Lock, each Light and Dark. Home · Light is the
-first picture and the others are optional. Lock · Light and Home · Dark fall back to Home · Light.
-Lock · Dark falls back to Lock · Light when that has its own picture, and to Home · Dark otherwise. A
-place that borrows a picture also borrows its framing. "Use home" or "Use light" drops a place's own
-picture and framing. Color applies whoever set the wallpaper. Without our wallpaper
-only a chosen color applies, since the picture's colors wouldn't match.
-
-The themes are one JSON pref, plus the id of the one in use (`ThemeLibrary.kt`). There's always at
-least one. Theme and picture ids come from one counter in `Prefs`. Pictures live in `filesDir/theme`
-(`ThemePictures.kt`), named by id. They're stored as JPEG, shrunk only past what still covers the
-screen at 2× zoom. Measure that by covering, not by the short side: a landscape photo is
-limited by the screen's height. A picked photo is always saved again as JPEG, which drops its
-location and other metadata. Edits save at once. Pictures no theme uses are pruned when Themes closes, except those of
-a theme that can still be undone.
-
-Shuffle (`Shuffler.kt`) listens for the screen turning off, only while it's on and two themes that
-aren't archived have pictures. When a day has passed and home's wallpaper is still ours, it
-moves to another theme. `Prefs.recentThemes` keeps the order themes were last shown in, by shuffle
-or by hand. Shuffle picks at random from the least recently shown half of the other themes, and a
-theme never shown counts as oldest (`nextTheme`). So a theme just shown waits at least half the
-themes before it can return, while the order stays unpredictable. It holds a 30 second wake lock
-while the wallpaper is set.
-
-The launcher sets the theme in use as an ordinary still wallpaper (`Wallpaper.kt`). It sets the place
-for the current mode on each screen, and swaps them when the mode changes. Each screen swaps only
-while its wallpaper is still the one the launcher set. If another app sets a wallpaper, the launcher
-leaves it alone until the user taps Set wallpaper, uses a theme or finishes framing, which claims both
-screens. Using a theme sets the wallpaper at once, as home opens. Every other change made in settings
-reaches the wallpaper only when settings stops. So a color change doesn't re-set the picture on every
-tap, and the system re-theme never runs while settings is on screen. A lock screen with no wallpaper id of its
-own shares home's. When both screens show the same picture they're set in one call. Clock and bar
-tones are measured for home only. Photos switch without a fade. The system then takes Material You
-colors from the image itself, which works the same with every maker's theming.
-
-A photo is set already framed: `Wallpaper` decodes it at screen size with its `Framing` and gives the
-system that, with no crop hint. Android 13 fails to apply a crop hint that's a fraction of a pixel
-narrower than the screen. It shows the phone's stock wallpaper instead, while the wallpaper id still
-says ours. `ImageDecoder` also turns sideways camera photos upright and reads HEIC. The preview frames
-the image with the same math, so what the user frames is what home shows. Test a change here with
-everyday photos too: phone snapshots, old scans, sideways and HEIC files, tiny and 50 MP images.
+Restore needs the `home` and `search` groups, and reads at most 1 MB, since the file can come from
+anyone. The whole file is read first, then settings go back to their defaults and the backup applies
+over them. Afterwards it asks for what the backup turned on: Android's contacts dialog, then
+notification access. Stay awake, launch history and permissions aren't part of a backup. Over adb,
+`just backup` and `just restore` move the same file through the app's external files folder, and
+never ask for permissions.
 
 ## Checking UI work
 
