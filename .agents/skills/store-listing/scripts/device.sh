@@ -66,18 +66,30 @@ english_keyboard() {
 
 # The launcher doesn't set wallpapers, so Android's own cropper sets the picture on home and lock.
 set_wallpaper() {
-    local name id
+    local name id before
     name="store-$(basename "$1")"
     a push "$1" "/sdcard/Pictures/$name" >/dev/null
     sh am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/$name" >/dev/null
     sleep 2
     id="$(sh "content query --uri content://media/external/images/media --projection _id --where \"_display_name='$name'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)"
-    sh am start -a android.service.wallpaper.CROP_AND_SET_WALLPAPER -t image/jpeg --grant-read-uri-permission \
-        -d "content://media/external/images/media/$id" -n com.android.wallpapercropper/.WallpaperCropActivity >/dev/null
-    sleep 3
-    tap_text "SET WALLPAPER"
-    sleep 3
+    before="$(wallpaper_id)"
+    for _ in 1 2 3; do
+        sh am start -a android.service.wallpaper.CROP_AND_SET_WALLPAPER -t image/jpeg --grant-read-uri-permission \
+            -d "content://media/external/images/media/$id" -n com.android.wallpapercropper/.WallpaperCropActivity >/dev/null
+        sleep 3
+        tap_text "SET WALLPAPER" || true
+        sleep 3
+        if [ "$(wallpaper_id)" != "$before" ]; then
+            # SystemUI holds back the new colors while the screen is on.
+            sh input keyevent KEYCODE_SLEEP; sleep 2; sh input keyevent KEYCODE_WAKEUP; sleep 3
+            return
+        fi
+    done
+    echo "Couldn't set $1 as the wallpaper" >&2
+    return 1
 }
+
+wallpaper_id() { sh dumpsys wallpaper | sed -n 's/^ *User 0: id=\([0-9]*\).*/\1/p' | head -1; }
 
 restore_backup() {
     local folder=/sdcard/Android/data/$P/files

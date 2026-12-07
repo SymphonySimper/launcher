@@ -14,7 +14,6 @@
   .split { position: absolute; inset: 0; background: var(--bg2); clip-path: polygon(0 88%, 100% 40%, 100% 100%, 0 100%); }
   header { position: absolute; top: 112px; left: 80px; right: 80px; text-align: center; }
   h1 { font-size: 76px; line-height: 1.08; font-weight: 600; letter-spacing: -1.5px; text-wrap: balance; }
-  p { margin-top: 24px; font-size: 38px; line-height: 1.35; font-weight: 400; opacity: 0.72; text-wrap: balance; }
 
   .phone {
     position: absolute;
@@ -32,14 +31,14 @@
     width: calc(var(--w) * 0.036); aspect-ratio: 1; border-radius: 50%; background: #0f0f10; transform: translateX(-50%);
   }
 
-  .single .phone { --w: 640px; left: 50%; transform: translateX(-50%); top: 440px; }
+  .single .phone { --w: 680px; left: 50%; transform: translateX(-50%); top: 340px; }
   .duo .phone { --w: 480px; }
-  .duo .first { left: 28px; top: 620px; }
-  .duo .second { right: 28px; top: 480px; }
-  .trio .phone { --w: 460px; top: 690px; }
-  .trio .first { left: -150px; }
-  .trio .second { --w: 480px; left: 50%; transform: translateX(-50%); top: 520px; z-index: 1; }
-  .trio .third { right: -150px; }
+  .duo .first { left: 28px; top: 480px; }
+  .duo .second { right: 28px; top: 340px; }
+  .trio .phone { --w: 520px; top: 640px; }
+  .trio .first { left: -170px; }
+  .trio .second { --w: 560px; left: 50%; transform: translateX(-50%); top: 400px; z-index: 1; }
+  .trio .third { right: -170px; }
 </style>
 <body>
 <script>
@@ -50,7 +49,7 @@
   root.style.setProperty("--ink", shot.ink);
   document.body.className = shot.screens.length === 1 ? "single" : shot.layout;
   let html = shot.bg2 ? `<div class="split"></div>` : "";
-  html += `<header><h1>${shot.title}</h1>${shot.text ? `<p>${shot.text}</p>` : ""}</header>`;
+  html += `<header><h1>${shot.title}</h1></header>`;
   html += shot.screens.map((src, i) => `<div class="phone ${["first", "second", "third"][i]}"><img src="${src}"></div>`).join("");
   document.body.insertAdjacentHTML("beforeend", html);
 </script>

@@ -2,30 +2,25 @@
   "feature": { "tagline": "Type a little. Press Enter." },
   "shots": [
     {
-      "name": "1-home", "screens": ["home-dunes-light"], "bg": "#f6e4d3", "ink": "#3a2216",
-      "title": "A calm home screen",
-      "text": "The time, the date and your four favourite apps. Nothing to tidy."
+      "name": "1-home", "screens": ["home-dunes-dark"], "bg": "#f6e4d3", "ink": "#3a2216",
+      "title": "A calm home screen"
     },
     {
       "name": "2-search", "screens": ["search-tide-light"], "bg": "#e3f0f0", "ink": "#0f3340",
-      "title": "Type a little, press Enter",
-      "text": "Apps and contacts show up right above your thumb, best match first."
+      "title": "Type a little, press Enter"
     },
     {
       "name": "3-drawer", "screens": ["drawer-bloom-light"], "bg": "#fbe9ee", "ink": "#3a1628",
-      "title": "Every app, one swipe up",
-      "text": "Swipe anywhere on home and the drawer follows your finger."
+      "title": "Every app, one swipe up"
     },
     {
       "name": "4-style", "screens": ["style-moss-light"], "bg": "#e8efdc", "ink": "#1f3317",
-      "title": "Themed icons, one size slider",
-      "text": "Pixel-style icons, and home and the drawer at the size you like."
+      "title": "Themed icons, one size slider"
     },
     {
-      "name": "5-colors", "screens": ["home-bloom-light", "home-tide-dark", "home-moss-light"], "layout": "trio",
+      "name": "5-colors", "screens": ["home-bloom-dark", "home-tide-dark", "home-moss-dark"], "layout": "trio",
       "bg": "#eceee9", "ink": "#1d2a2a",
-      "title": "Colors from your wallpaper",
-      "text": "The search bar and icons take your wallpaper's colors, in light and dark."
+      "title": "Colors from your wallpaper"
     }
   ]
 }

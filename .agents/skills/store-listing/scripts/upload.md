@@ -20,3 +20,5 @@
   and submit".
 - Then "Save". A dialog offers "Go to overview". There, "Submit N changes for review" and "Send
   changes for review". Check that the listed changes are only the listing's.
+- Uploading a file with the same bytes as an existing asset attaches that asset, under its old name,
+  instead of adding a new one.

@@ -11,7 +11,8 @@ here do the mechanical parts. Your job is to judge what the listing should say a
 ## 1. Decide what changed
 
 - Read `git log` since the last `store:` or `repo: … listing` commit, and the README features.
-- Each screenshot sells one thing a user gets, said in its title. No claims without a screen, like
+- Each screenshot sells one thing a user gets, said in its title. A title is all the text it gets:
+  no subtext explaining what the screen already shows. No claims without a screen, like
   "No ads" over a blank phone. Put those in the description instead.
 - Order shots by what a new user cares about first: home, search, drawer, then extras.
 - Edit `.github/store/shots.json` when a feature earns a shot or a shot no longer matches the app.
@@ -33,11 +34,13 @@ Run `.agents/skills/store-listing/scripts/run.sh <scratchpad dir>` with the sand
 - writes `<dir>/sheet.jpg`, every screenshot side by side.
 
 The sheet is only for the overall order. Open every screenshot and the feature graphic at full size,
-and check each one against its own caption:
+and check each one against its own title:
 
-- The screen proves the caption. A claim about colors shows the colors. A claim about one wallpaper
+- The screen proves the title. A claim about colors shows the colors. A claim about one wallpaper
   shows the same wallpaper throughout.
 - Every icon is themed. No blue stock icon stands out.
+- The clock reads at a glance. Android allows dark text only on very bright wallpapers, so home
+  shots use the dark scenes, where the light clock stands out.
 - The phone fills the frame. No large empty band is left under it.
 - Neighbouring shots use different backgrounds.
 - The status bar is clean, with no stray network type, notification or work-profile duplicate.

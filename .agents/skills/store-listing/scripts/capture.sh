@@ -58,18 +58,24 @@ capture() {
     echo "$raw/$1.png"
 }
 
-open_drawer() { home; sh input swipe 540 1700 540 500 250; sleep 3; }
+open_drawer() {
+    home
+    for _ in 1 2 3; do
+        sh input swipe 540 1700 540 500 250; sleep 3
+        ui_xml | grep -q 'text="Aegis"' && return
+    done
+}
 
-scene dunes light; capture home-dunes-light
+scene dunes dark; capture home-dunes-dark
 
 scene tide light
 sh input tap 540 2160; sleep 2; sh input text ma; sleep 3; capture search-tide-light
 hide_keyboard
 scene tide dark; capture home-tide-dark
 
-scene bloom light; capture home-bloom-light
-open_drawer; capture drawer-bloom-light
+scene bloom light; open_drawer; capture drawer-bloom-light
+scene bloom dark; capture home-bloom-dark
 
-scene moss light; capture home-moss-light
-settings_page Style; sleep 2; capture style-moss-light
+scene moss dark; capture home-moss-dark
+scene moss light; settings_page Style; sleep 2; capture style-moss-light
 home

@@ -6,6 +6,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../../.." && pwd)"
 work="$(realpath "${1:-$(mktemp -d)}")"
+mkdir -p "$work"
 export SERIAL="${SERIAL:-emulator-5554}"
 store="$repo/.github/store"
 cd "$repo"
@@ -19,7 +20,7 @@ if ! adb -s "$SERIAL" get-state >/dev/null 2>&1; then
     started=1
     trap 'adb -s "$SERIAL" emu kill >/dev/null 2>&1 || true' EXIT
 fi
-adb -s "$SERIAL" wait-for-device
+timeout 300 adb -s "$SERIAL" wait-for-device || { echo "The emulator didn't start, see $work/emulator.log" >&2; exit 1; }
 until [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
 [ -n "$started" ] && sleep 20
 
