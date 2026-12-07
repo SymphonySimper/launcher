@@ -8,6 +8,10 @@ import androidx.compose.ui.graphics.Color
 val ColorScheme.accent: Color get() = primary
 val ColorScheme.onAccent: Color get() = onPrimary
 
+// A page's main button is a wide bar, so in dark it takes the calmer container tone.
+val ColorScheme.mainAction: Color get() = if (isDark) primaryContainer else primary
+val ColorScheme.onMainAction: Color get() = if (isDark) onPrimaryContainer else onPrimary
+
 val ColorScheme.highlight: Color get() = if (isDark) secondaryContainer else secondaryFixedDim
 val ColorScheme.onHighlight: Color get() = if (isDark) onSecondaryContainer else onSecondaryFixed
 

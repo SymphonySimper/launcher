@@ -130,7 +130,7 @@ private fun MonoSwitch(checked: Boolean, enabled: Boolean) = Switch(
     checked = checked,
     onCheckedChange = null,
     enabled = enabled,
-    colors = plateColors().let { (plate, glyph) -> SwitchDefaults.colors(checkedTrackColor = plate, checkedThumbColor = glyph, checkedIconColor = plate) },
+    colors = SwitchDefaults.colors(uncheckedTrackColor = plateColors().first),
     thumbContent = if (checked) {
         { Icon(Ic.check, null, Modifier.size(SwitchDefaults.IconSize)) }
     } else null,

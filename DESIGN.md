@@ -49,7 +49,8 @@ The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` l
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light (`surfaceContainer`), `surfaceContainerLowest` in dark: the deepest black that rows and plates still stand out from. |
 | `raised` (`surfaceBright`) | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode it's `surfaceContainer`, between the page and the plate tone, so both the row's edge and its icon plate show. |
 | `highlight` / `onHighlight` (`secondaryContainer` in dark, `secondaryFixedDim` / `onSecondaryFixed` in light) | Selected or highlighted: the result Enter will open, the row being dragged. Light mode takes the deeper fixed tone because `secondaryContainer` was barely 1.1:1 against the page. |
-| `accent` / `onAccent` (`primary`) | Selection ticks and badges. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
+| `mainAction` / `onMainAction` | A page's wide main button (`BottomButton`): `primary` in light, `primaryContainer` in dark, where a wide `primary` bar glared. |
+| `accent` / `onAccent` (`primary`) | Toggles that are on, selection ticks and badges. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
 
@@ -129,7 +130,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
 
-**Plate rule.** Every plate behind an icon or initial (`Lead`s, contact initials, themed app icons, the dock and the launcher search bar), and every on state (switches, the `SlidingToggle` pill, `BottomButton`s), takes its colors from `plateColors()` in `Roles.kt`: Pixel's themed-icon pair, `primary90` behind `neutralVariant30` in light and `neutral20` behind `primary90` in dark (`LocalTones`). The pair follows dark mode only, never the wallpaper, as on Pixel. On a highlighted row or cell the plate steps to `raised` so it never melts into the highlight. One source, so a color change happens in one place. Draw new plates with `IconPlate`, never a color of their own.
+**Plate rule.** Every plate behind an icon or initial (`Lead`s, contact initials, themed app icons, the dock and the launcher search bar) takes its colors from `plateColors()` in `Roles.kt`: Pixel's themed-icon pair, `primary90` behind `neutralVariant30` in light and `neutral20` behind `primary90` in dark (`LocalTones`). The pair follows dark mode only, never the wallpaper, as on Pixel. On a highlighted row or cell the plate steps to `raised` so it never melts into the highlight. One source, so a color change happens in one place. Draw new plates with `IconPlate`, never a color of their own.
 
 **Icon shape rule.** Squircles are things, pills are controls. Anything that stands for an app, a
 contact or a setting sits in `IconShape`: app icons (the mask in `IconRenderer` uses the same
@@ -153,9 +154,9 @@ The user describes UI with these names:
 
 - **Split button** ("split thingy"): pieces joined by a 2dp gap, round on the outside and 4dp where
   they meet. The search result rows (contact | WhatsApp | Call) are the reference.
-- **Sliding toggle** (`SlidingToggle`): no track of its own, one option
-  per segment. A pill in the plate colors, inset 4dp, sits behind the chosen one and slides to the next on
-  `defaultSpatialSpec`. Its label takes the plate's glyph color once the pill is more than halfway under it.
+- **Sliding toggle** (`SlidingToggle`): a pill track in the plate color with one option
+  per segment. A `primary` pill inset 4dp sits behind the chosen one and slides to the next on
+  `defaultSpatialSpec`. Its label turns `onPrimary` once the pill is more than halfway under it.
   There's no ripple: a dark ripple over the moving pill looked like a smudge, and the slide is the
   feedback.
   With nothing chosen there's no pill. It fades in on the first pick, then slides from there.
@@ -367,7 +368,7 @@ Reuse these before building anything new.
   `highlight = true` the plate is `raised` instead, so it still shows on a highlighted row. `BadgeLead` adds a small
   badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
   installed.
-- `MonoSwitch`: a Material switch with a check icon in the thumb when on, its on state in the plate colors. Rows use plain `onClick`,
+- `MonoSwitch`: a Material switch with a check icon in the thumb when on. Its off track is the plate color, like the `SlidingToggle` track. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Style** (`StylePage`) holds what changes how home and the drawer look: **Icons** (Themed icons
   and Lawnicons), then **Home & drawer size** with its slider right on the page. It opens from the
@@ -387,8 +388,8 @@ Reuse these before building anything new.
 - **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
   reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
   and 16dp top on a `BarBacking`, at `bottomGap()`. It floats over the page. It holds full-width `Control` high buttons, or Add app's search field.
-  Pages put only the controls in it, never padding. A `BottomButton` is a filled button in the plate colors with a
-  leading icon. The bar slides away (`bottomShown`) while the page
+  Pages put only the controls in it, never padding. A `BottomButton` is a filled `mainAction` button with a
+  leading icon. In light it matches the toggles that are on; in dark it steps to the calmer container tone, since a wide bar carries more color than a toggle. The bar slides away (`bottomShown`) while the page
   is full or has a selection. The settings have no FABs. A floating button over the list hid its last
   row.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
