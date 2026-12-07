@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -87,7 +88,6 @@ import com.symphonysimper.launcher.message
 import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openLauncherSettings
 import com.symphonysimper.launcher.openUrl
-import com.symphonysimper.launcher.settings.Lead
 import com.symphonysimper.launcher.settings.SettingNames
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
@@ -267,7 +267,7 @@ fun rememberShowSettings(query: String): Boolean {
 private fun SettingsRow(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = false) {
-        Lead(Ic.tune, SquircleShape)
+        ResultLead(Ic.tune, highlight = false)
         Text(stringResource(R.string.settings_label), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -307,9 +307,20 @@ private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, g
 }
 
 @Composable
+private fun ResultLead(icon: ImageVector, highlight: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        Modifier.size(Sizes.RowLead).background(if (highlight) colors.surfaceBright else colors.secondaryContainer, SquircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = colors.onSecondaryContainer)
+    }
+}
+
+@Composable
 private fun UrlRow(text: String, onClick: () -> Unit) {
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
-        Lead(Ic.openInNew, SquircleShape)
+        ResultLead(Ic.openInNew, highlight = true)
         Text(
             stringResource(R.string.open_url, text),
             style = MaterialTheme.typography.bodyLarge,
@@ -338,7 +349,7 @@ private fun WebRow(query: String, highlight: Boolean) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
-        Lead(Ic.travelExplore, SquircleShape)
+        ResultLead(Ic.travelExplore, highlight)
         Text(
             ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
             style = MaterialTheme.typography.bodyLarge,
