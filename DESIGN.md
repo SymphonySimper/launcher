@@ -108,8 +108,10 @@ These sizes are before the user's **Home & drawer size** (75–110%, `Prefs.layo
 Anything sized in pixels outside Compose must use the scaled size too, like the icon renders in
 `AppRepository`.
 
-The drawer is roomy, matched to Lawnchair's: 60dp icons, a 10dp gap to the label, 8dp padding inside
-each cell and 12dp between rows (about 120dp a row), with 24dp above the first row. It has four
+The drawer is roomy, matched to Lawnchair's: 60dp icons, a 10dp gap to the label, 12dp padding above
+the icon and 8dp below the label in each cell, and 12dp between rows (about 124dp a row). A highlighted
+cell has 32dp corners, about the icon's squircle corner plus the 12dp above it, so the two curves run
+alongside. Labels keep 8dp clear of each side (`AppLabel`), so a long name ends before the corners, with 24dp above the first row. It has four
 columns, or more on wide screens, where each cell gets at least 100dp.
 
 Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp padding inside rows,

@@ -351,7 +351,7 @@ private fun WebRow(query: String, highlight: Boolean) {
     }
 }
 
-private val CellShape = RoundedCornerShape(20.dp)
+private val CellShape = RoundedCornerShape(32.dp)
 
 @Composable
 private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
@@ -365,12 +365,12 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
                 .fillMaxWidth()
                 .background(if (highlight) MaterialTheme.colorScheme.highlight else Color.Transparent, CellShape)
                 .launchOrShowMenu(menu) { source.launch(app) }
-                .padding(vertical = 8.dp),
+                .padding(top = 12.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AppIcon(app, Sizes.AppIcon, source.modifier.indication(menu.press, rememberSquish()), badge = true, highlight = highlight)
             Spacer(Modifier.height(AppLabelGap))
-            AppLabel(app.label, Modifier.padding(horizontal = 2.dp))
+            AppLabel(app.label)
         }
         LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
             listOf(

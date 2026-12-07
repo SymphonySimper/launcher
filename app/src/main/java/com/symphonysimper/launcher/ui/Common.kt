@@ -219,9 +219,12 @@ fun AppLabel(label: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier,
+        modifier = modifier.padding(horizontal = LabelInset),
     )
 }
+
+// Keeps a long label clear of a highlighted cell's rounded corners.
+private val LabelInset = 8.dp
 
 private const val DotRadius = 0.125f
 const val NotchGap = 0.045f
