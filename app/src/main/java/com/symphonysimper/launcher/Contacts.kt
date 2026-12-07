@@ -1,27 +1,32 @@
 package com.symphonysimper.launcher
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.ContentObserver
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.Contacts
 import android.provider.ContactsContract.Data
 import android.provider.ContactsContract.DeletedContacts
+import android.util.LruCache
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 data class Contact(
     val id: Long,
@@ -30,6 +35,7 @@ data class Contact(
     val phone: String?,
     val whatsAppNumber: String?,
     override val starred: Boolean,
+    val photoId: Long? = null,
 ) : SearchItem {
     override val searchName = SearchName(name)
     override val useKey get() = lookupKey
@@ -39,6 +45,7 @@ fun Context.hasContactsPermission() =
     checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
 
 private const val MAX_CONTACTS = 4
+private const val CACHED_PHOTOS = 16
 
 class ContactIndex(val entries: Map<Long, Contact>) {
     private val sortedEntries = entries.values.sortedByName { it.name }
@@ -60,9 +67,27 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
     var index by mutableStateOf<ContactIndex?>(null)
         private set
 
+    private val photos = LruCache<Long, ImageBitmap>(CACHED_PHOTOS)
+
+    fun cachedPhoto(contact: Contact): ImageBitmap? = contact.photoId?.let(photos::get)
+
+    suspend fun photo(contact: Contact, size: Int): ImageBitmap? {
+        val photoId = contact.photoId ?: return null
+        photos[photoId]?.let { return it }
+        val uri = Uri.withAppendedPath(ContentUris.withAppendedId(Contacts.CONTENT_URI, contact.id), Contacts.Photo.CONTENT_DIRECTORY)
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+                    if (info.size.width > size) decoder.setTargetSize(size, size * info.size.height / info.size.width)
+                }.asImageBitmap()
+            }.getOrNull()
+        }?.also { photos.put(photoId, it) }
+    }
+
     fun watch(): () -> Unit {
         if (!prefs.contacts || !context.hasContactsPermission()) {
             index = null
+            photos.evictAll()
             return {}
         }
         val changes = Channel<Unit>(Channel.CONFLATED)
@@ -106,16 +131,18 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
 
     private fun read(ids: Set<Long>?): List<Contact> {
         val only = ids?.joinToString(",", "(", ")")
-        val names = LinkedHashMap<Long, Triple<String, String, Boolean>>()
+        val names = LinkedHashMap<Long, Contact>()
         context.contentResolver.query(
             Contacts.CONTENT_URI,
-            arrayOf(Contacts._ID, Contacts.LOOKUP_KEY, Contacts.DISPLAY_NAME_PRIMARY, Contacts.STARRED),
+            arrayOf(Contacts._ID, Contacts.LOOKUP_KEY, Contacts.DISPLAY_NAME_PRIMARY, Contacts.STARRED, Contacts.PHOTO_ID),
             only?.let { "${Contacts._ID} IN $it" },
             null,
             Contacts.DISPLAY_NAME_PRIMARY,
         )?.use { c ->
             while (c.moveToNext()) {
-                names[c.getLong(0)] = Triple(c.getString(1) ?: continue, c.getString(2) ?: continue, c.getInt(3) != 0)
+                val id = c.getLong(0)
+                val photoId = if (c.isNull(4)) null else c.getLong(4)
+                names[id] = Contact(id, c.getString(1) ?: continue, c.getString(2) ?: continue, null, null, c.getInt(3) != 0, photoId)
             }
         }
         val phones = HashMap<Long, String>()
@@ -140,6 +167,6 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
                 }
             }
         }
-        return names.map { (id, name) -> Contact(id, name.first, name.second, phones[id], whatsApp[id], name.third) }
+        return names.map { (id, contact) -> contact.copy(phone = phones[id], whatsAppNumber = whatsApp[id]) }
     }
 }

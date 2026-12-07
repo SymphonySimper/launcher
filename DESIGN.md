@@ -121,7 +121,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
 | `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
-| `SquircleShape` | The plate behind themed icons, matching the icon shape. | `ui/Icons.kt` |
+| `SquircleShape` | The plate behind themed icons and contact avatars, matching the icon shape. | `ui/Icons.kt` |
 | 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
@@ -204,6 +204,9 @@ covers both with no seam.
   `Search.kt`).
 - **Contacts match names only, not numbers.** Someone who knows a number rarely needs the name for
   it, and caller ID already names saved numbers (`ContactIndex` in `Contacts.kt`).
+- **Contact rows lead with the contact's photo** in a `SquircleShape`, like app icons. Contacts
+  without a photo keep the first letter on a `primaryContainer` squircle. Photos load only for
+  shown results, and the last 16 stay cached so frequent ones appear at once (`ContactAvatar`).
 - **Contacts rank by match, then by use.** Up to four show. Among equal matches, the contact opened,
   called, messaged or WhatsApp'd most in the last 100 from the launcher comes first. Starred
   contacts come next, then the alphabet. Counts are keyed by lookup key and stay off the backup,

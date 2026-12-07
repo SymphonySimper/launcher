@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -32,12 +31,13 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -47,6 +47,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -58,6 +60,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -76,18 +79,18 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.SearchName
-import com.symphonysimper.launcher.anyNameMatches
-import com.symphonysimper.launcher.openLauncherSettings
-import com.symphonysimper.launcher.settings.Lead
-import com.symphonysimper.launcher.settings.SettingNames
 import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.WHATSAPP
+import com.symphonysimper.launcher.anyNameMatches
 import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.message
 import com.symphonysimper.launcher.openContact
+import com.symphonysimper.launcher.openLauncherSettings
 import com.symphonysimper.launcher.openUrl
+import com.symphonysimper.launcher.settings.Lead
+import com.symphonysimper.launcher.settings.SettingNames
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.webSearch
@@ -415,12 +418,7 @@ private fun ContactRow(
     val hasCall = showCall && hasNumber
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
         Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasMessage && !hasCall), onOpen, Modifier.weight(1f), highlight) {
-            Box(
-                Modifier.size(Sizes.RowLead).clip(RoundedCornerShape(40)).background(if (highlight) colors.surfaceBright else colors.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(contact.name.take(1).uppercase(), color = colors.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
-            }
+            ContactAvatar(contact, highlight)
             Text(contact.name, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (hasWhatsApp) {
@@ -438,5 +436,23 @@ private fun ContactRow(
                 Icon(Ic.phone, stringResource(R.string.call), tint = colors.onSurface)
             }
         }
+    }
+}
+
+@Composable
+private fun ContactAvatar(contact: Contact, highlight: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val contacts = LauncherApp.instance.contacts
+    val size = with(LocalDensity.current) { Sizes.RowLead.roundToPx() }
+    val photo by produceState(contacts.cachedPhoto(contact), contact.photoId, size) { value = contacts.photo(contact, size) }
+    photo?.let {
+        Image(it, null, Modifier.size(Sizes.RowLead).clip(SquircleShape), contentScale = ContentScale.Crop)
+        return
+    }
+    Box(
+        Modifier.size(Sizes.RowLead).background(if (highlight) colors.surfaceBright else colors.primaryContainer, SquircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(contact.name.take(1).uppercase(), color = colors.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
     }
 }
