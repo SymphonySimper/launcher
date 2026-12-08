@@ -27,6 +27,7 @@ class Prefs(val sp: SharedPreferences) {
     var welcomed by bool("welcomed", false)
     var dock by stringList("dock")
     var hidden by stringSet("hidden")
+    var hiddenInSearch by bool("hidden_in_search", false)
     var badges by bool("badges", true)
     private var contactsPref by bool("contacts", false)
     var contacts: Boolean
@@ -67,6 +68,7 @@ class Prefs(val sp: SharedPreferences) {
             JSONObject()
                 .put("engine", engine)
                 .put("customUrl", customUrl)
+                .put("hiddenApps", hiddenInSearch)
                 .put(
                     "contacts",
                     JSONObject()
@@ -90,6 +92,7 @@ class Prefs(val sp: SharedPreferences) {
         themedIcons = style.optBoolean("themedIcons", themedIcons)
         engine = search.optString("engine").takeIf { it in ENGINES || it == CUSTOM_ENGINE } ?: DEFAULT_ENGINE
         customUrl = search.optString("customUrl", customUrl)
+        hiddenInSearch = search.optBoolean("hiddenApps", hiddenInSearch)
         contacts = contactGroup.optBoolean("enabled", contacts)
         contactWhatsApp = contactGroup.optBoolean("whatsApp", contactWhatsApp)
         contactMessage = contactGroup.optBoolean("message", contactMessage)
@@ -98,6 +101,7 @@ class Prefs(val sp: SharedPreferences) {
     }
 
     fun resetToDefaults() {
+        hiddenInSearch = false
         badges = true
         contacts = false
         contactWhatsApp = true

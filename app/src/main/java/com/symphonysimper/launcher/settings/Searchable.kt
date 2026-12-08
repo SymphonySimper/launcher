@@ -14,6 +14,7 @@ val SettingNames = listOf(
     R.string.portrait_only,
     R.string.search_engine,
     R.string.contacts_in_search,
+    R.string.show_hidden_apps,
     R.string.backup_reset,
     R.string.back_up_settings,
     R.string.restore_settings,

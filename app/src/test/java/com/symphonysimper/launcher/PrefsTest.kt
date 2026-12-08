@@ -14,6 +14,7 @@ class PrefsTest {
         val from = prefs().apply {
             dock = listOf("a/.A", "b/.B")
             hidden = setOf("c/.C")
+            hiddenInSearch = true
             contacts = true
             contactWhatsApp = false
             contactMessage = true
@@ -28,6 +29,7 @@ class PrefsTest {
         val to = prefs().apply { restoreOverDefaults(json) }
         assertEquals(from.dock, to.dock)
         assertEquals(from.hidden, to.hidden)
+        assertEquals(true, to.hiddenInSearch)
         assertEquals(true, to.badges)
         assertEquals(true, to.contacts)
         assertEquals(from.contactWhatsApp, to.contactWhatsApp)
@@ -55,6 +57,7 @@ class PrefsTest {
               "search": {
                 "engine": "duckduckgo",
                 "customUrl": "",
+                "hiddenApps": true,
                 "contacts": { "enabled": true, "whatsApp": false, "message": true, "call": false }
               }
             }
@@ -67,6 +70,7 @@ class PrefsTest {
         assertEquals(0.9f, prefs.layoutScale)
         assertEquals(true, prefs.themedIcons)
         assertEquals("duckduckgo", prefs.engine)
+        assertEquals(true, prefs.hiddenInSearch)
         assertEquals(true, prefs.contacts)
         assertEquals(false, prefs.contactWhatsApp)
         assertEquals(true, prefs.contactMessage)
@@ -140,8 +144,10 @@ class PrefsTest {
         val prefs = prefs().apply {
             themedIcons = true
             layoutScale = MIN_SCALE
+            hiddenInSearch = true
         }
         prefs.resetToDefaults()
+        assertEquals(false, prefs.hiddenInSearch)
         assertEquals(false, prefs.themedIcons)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
     }

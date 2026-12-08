@@ -373,7 +373,11 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
         }
         LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
             listOf(
-                MenuEntry(Ic.hide, stringResource(R.string.hide)) { prefs.hidden += app.key },
+                if (app.key in prefs.hidden) {
+                    MenuEntry(Ic.unhide, stringResource(R.string.unhide)) { prefs.hidden -= app.key }
+                } else {
+                    MenuEntry(Ic.hide, stringResource(R.string.hide)) { prefs.hidden += app.key }
+                },
                 MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
             )
         }

@@ -221,7 +221,8 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
         focusOnOpen = false
     }
 
-    val searchable = remember(repo.all, prefs.hidden) { repo.all.filter { it.key !in prefs.hidden } }
+    val inDrawer = remember(repo.all, prefs.hidden) { repo.all.filter { it.key !in prefs.hidden } }
+    val searchable = if (prefs.hiddenInSearch) repo.all else inDrawer
     val dock = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find) }
     val uses = prefs.appUses.counts
     val appResults = remember(searchable, query, uses) { rankApps(searchable, query, uses) }
@@ -266,7 +267,7 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
                 clip = true
             },
         ) {
-            Drawer(apps = searchable, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, showSettings = showSettings, drawer = drawer)
+            Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, showSettings = showSettings, drawer = drawer)
         }
         val (searchColor, searchContent) = plateColors()
         val searchOpenColor = MaterialTheme.colorScheme.raised

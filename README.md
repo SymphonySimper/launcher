@@ -27,7 +27,7 @@
 - **Themed icons,** Pixel style. [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) fills in
   apps that have none.
 - **Work profile and private space** apps in the drawer.
-- **Hidden apps**, kept out of the drawer and, if you like, out of search.
+- **Hidden apps**, kept out of the drawer and search. One switch lets search find them.
 - **One size slider** for home and the drawer.
 - **Back up and restore** settings to one file.
 - **No internet access,** so no tracking and no ads.

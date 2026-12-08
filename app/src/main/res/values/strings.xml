@@ -84,6 +84,7 @@
     <string name="drag_to_reorder">Drag to reorder</string>
     <string name="add_app">Add app</string>
     <string name="unhide">Unhide</string>
+    <string name="show_hidden_apps">Show hidden apps</string>
 
     <!-- Search engine -->
     <string name="custom_engine">Custom</string>

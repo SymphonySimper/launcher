@@ -279,8 +279,10 @@ Reuse these before building anything new.
   its shape and shows the action exists. Home's
   menu (long-press empty space) is System settings, then Launcher settings. An app icon's last entry is App info. On the dock the menu is Edit dock then
   App info (Edit dock opens settings on the Dock page). In the drawer and in search results it's
-  Hide, App info. Hide takes the app out of the drawer and search. The strongest action sits furthest
-  from the finger. The words match the Hidden apps page.
+  Hide, App info. Hide takes the app out of the drawer and search. With Show hidden apps on (Search
+  settings), hidden apps turn up in search results, never in the drawer grid. Their first entry is
+  Unhide instead. They carry no mark: the menu is enough. The strongest action sits furthest from
+  the finger. The words match the Hidden apps page.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
@@ -391,7 +393,7 @@ Reuse these before building anything new.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page groups by what a setting changes: **Home & drawer**
-  (dock, hidden apps, style, badges, orientation), **Search**. A one-off action that fits no group stands alone without a header: Set as
+  (dock, hidden apps, style, badges, orientation), **Search** (engine, contacts, show hidden apps). A one-off action that fits no group stands alone without a header: Set as
   default launcher at the top (only while it isn't). Backup & reset and About close the page. No catch-all "More" or "General" group, and
   no two rows with the same title.
 
