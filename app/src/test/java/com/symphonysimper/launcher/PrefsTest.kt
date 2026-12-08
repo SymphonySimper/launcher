@@ -14,7 +14,6 @@ class PrefsTest {
         val from = prefs().apply {
             dock = listOf("a/.A", "b/.B")
             hidden = setOf("c/.C")
-            searchOnly = setOf("d/.D")
             contacts = true
             contactWhatsApp = false
             contactMessage = true
@@ -29,7 +28,6 @@ class PrefsTest {
         val to = prefs().apply { restoreOverDefaults(json) }
         assertEquals(from.dock, to.dock)
         assertEquals(from.hidden, to.hidden)
-        assertEquals(from.searchOnly, to.searchOnly)
         assertEquals(true, to.badges)
         assertEquals(true, to.contacts)
         assertEquals(from.contactWhatsApp, to.contactWhatsApp)
@@ -46,11 +44,10 @@ class PrefsTest {
     @Test fun sampleBackupAlwaysRestores() {
         val sample = """
             {
-              "version": 4,
+              "version": 5,
               "home": {
                 "dock": ["com.android.dialer/.Main", "com.android.camera/.Camera#10"],
                 "hiddenApps": ["com.android.stk/.Stk"],
-                "searchOnlyApps": ["com.example.bank/.Main"],
                 "notificationBadges": true,
                 "portraitOnly": false
               },
@@ -65,7 +62,6 @@ class PrefsTest {
         val prefs = prefs().apply { restoreOverDefaults(Backup.parse(sample)) }
         assertEquals(listOf("com.android.dialer/.Main", "com.android.camera/.Camera#10"), prefs.dock)
         assertEquals(setOf("com.android.stk/.Stk"), prefs.hidden)
-        assertEquals(setOf("com.example.bank/.Main"), prefs.searchOnly)
         assertEquals(true, prefs.badges)
         assertEquals(false, prefs.portraitOnly)
         assertEquals(0.9f, prefs.layoutScale)
@@ -86,7 +82,6 @@ class PrefsTest {
         }
         assertEquals(listOf("phone/.Default"), prefs.dock)
         assertEquals(setOf("self/.Main"), prefs.hidden)
-        assertEquals(emptySet<String>(), prefs.searchOnly)
         assertEquals(false, prefs.badges)
         assertEquals(true, prefs.portraitOnly)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
@@ -113,12 +108,12 @@ class PrefsTest {
 
     @Test fun rejectsWhatIsNotABackup() {
         listOf(
-            """{"version": 4, "home": {}}""",
-            """{"version": 4, "search": {}}""",
+            """{"version": 5, "home": {}}""",
+            """{"version": 5, "search": {}}""",
             """{"home": {}, "search": {}}""",
-            """{"version": 3, "home": {}, "search": {}}""",
-            """{"version": 5, "home": {}, "search": {}}""",
-            """{"version": "4", "home": {}, "search": {}}""",
+            """{"version": 4, "home": {}, "search": {}}""",
+            """{"version": 6, "home": {}, "search": {}}""",
+            """{"version": "5", "home": {}, "search": {}}""",
             "{}",
         ).forEach { text ->
             assertThrows(IllegalArgumentException::class.java) { Backup.parse(text) }
@@ -136,27 +131,9 @@ class PrefsTest {
         assertEquals(listOf("a/.A"), prefs.appUses.keys)
     }
 
-    @Test fun hiddenWinsOverSearchOnly() {
-        val json = JSONObject("""{"home": {"hiddenApps": ["a/.A"], "searchOnlyApps": ["a/.A", "b/.B"]}, "search": {}}""")
-        val prefs = prefs().apply { restoreOverDefaults(json) }
-        assertEquals(setOf("b/.B"), prefs.searchOnly)
-    }
-
     @Test fun dockKeepsFourApps() {
         val json = JSONObject("""{"home": {"dock": ["a", "b", "c", "d", "e"]}, "search": {}}""")
         assertEquals(listOf("a", "b", "c", "d"), prefs().apply { restoreOverDefaults(json) }.dock)
-    }
-
-    @Test fun setVisibilityMovesEveryKey() {
-        val prefs = prefs()
-        prefs.hidden = setOf("a/.A")
-        prefs.searchOnly = setOf("b/.B", "c/.C")
-        prefs.setVisibility(listOf("a/.A", "b/.B"), Visibility.SearchOnly)
-        assertEquals(emptySet<String>(), prefs.hidden)
-        assertEquals(setOf("a/.A", "b/.B", "c/.C"), prefs.searchOnly)
-        prefs.setVisibility(listOf("a/.A", "c/.C"), Visibility.Hidden)
-        assertEquals(setOf("a/.A", "c/.C"), prefs.hidden)
-        assertEquals(setOf("b/.B"), prefs.searchOnly)
     }
 
     @Test fun resetGoesBackToDefaults() {

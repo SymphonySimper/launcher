@@ -21,15 +21,12 @@ const val CUSTOM_ENGINE = "custom"
 // org.json escapes "/" which makes component names hard to read.
 fun JSONObject.pretty(): String = toString(2).replace("\\/", "/")
 
-enum class Visibility { Drawer, SearchOnly, Hidden }
-
 class Prefs(val sp: SharedPreferences) {
 
     var initialized by bool("initialized", false)
     var welcomed by bool("welcomed", false)
     var dock by stringList("dock")
     var hidden by stringSet("hidden")
-    var searchOnly by stringSet("search_only")
     var badges by bool("badges", true)
     private var contactsPref by bool("contacts", false)
     var contacts: Boolean
@@ -56,7 +53,6 @@ class Prefs(val sp: SharedPreferences) {
             JSONObject()
                 .put("dock", JSONArray(dock))
                 .put("hiddenApps", JSONArray(hidden.sorted()))
-                .put("searchOnlyApps", JSONArray(searchOnly.sorted()))
                 .put("notificationBadges", badgesOn)
                 .put("portraitOnly", portraitOnly),
         )
@@ -88,7 +84,6 @@ class Prefs(val sp: SharedPreferences) {
         val contactGroup = search.optJSONObject("contacts") ?: JSONObject()
         home.optJSONArray("dock")?.let { dock = it.strings().take(MAX_DOCK) }
         home.optJSONArray("hiddenApps")?.let { hidden = it.strings().toSet() }
-        searchOnly = home.optJSONArray("searchOnlyApps")?.strings().orEmpty().toSet() - hidden
         badges = home.optBoolean("notificationBadges", false)
         portraitOnly = home.optBoolean("portraitOnly", portraitOnly)
         layoutScale = style.optDouble("size", layoutScale.toDouble()).toFloat().takeIf { it.isFinite() }?.coerceIn(MIN_SCALE, MAX_SCALE) ?: layoutScale
@@ -103,7 +98,6 @@ class Prefs(val sp: SharedPreferences) {
     }
 
     fun resetToDefaults() {
-        searchOnly = emptySet()
         badges = true
         contacts = false
         contactWhatsApp = true
@@ -114,19 +108,6 @@ class Prefs(val sp: SharedPreferences) {
         portraitOnly = true
         themedIcons = false
         layoutScale = DEFAULT_SCALE
-    }
-
-    fun visibility(key: String) = when (key) {
-        in hidden -> Visibility.Hidden
-        in searchOnly -> Visibility.SearchOnly
-        else -> Visibility.Drawer
-    }
-
-    fun setVisibility(key: String, visibility: Visibility) = setVisibility(listOf(key), visibility)
-
-    fun setVisibility(keys: Collection<String>, visibility: Visibility) {
-        hidden = if (visibility == Visibility.Hidden) hidden + keys else hidden - keys
-        searchOnly = if (visibility == Visibility.SearchOnly) searchOnly + keys else searchOnly - keys
     }
 
     inner class RecentUses(prefKey: String) {

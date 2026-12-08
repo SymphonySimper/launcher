@@ -20,7 +20,6 @@ we differ on purpose:
 | Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`, one step calmer, see below) |
 | Launcher search bar | `surfaceContainerHigh` | The plate colors (`plateColors`), to suit the wallpaper |
 | Bottom sheets | `surfaceContainerLow` | `pageBackground` |
-| One-of-two choices | Connected button group | `SlidingToggle` |
 | Notification dot | `error` red | `primary` |
 
 ## Principles
@@ -135,7 +134,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 **Icon shape rule.** Squircles are things, pills are controls. Anything that stands for an app, a
 contact or a setting sits in `IconShape`: app icons (the mask in `IconRenderer` uses the same
 `addIconOutline`), themed icon plates, `IconPlate` and `Lead` behind a symbol, contact photos and
-letters, and the check that replaces a chosen lead. Buttons, toggles, the search field and badges
+letters. Buttons, toggles, the search field and badges
 stay round. Reuse `IconShape` and `IconPlate` for anything new of the same kind, never a
 `CircleShape` or a fresh squircle. To change the icon shape, change `addIconOutline` and the whole
 launcher follows.
@@ -154,14 +153,6 @@ The user describes UI with these names:
 
 - **Split button** ("split thingy"): pieces joined by a 2dp gap, round on the outside and 4dp where
   they meet. The search result rows (contact | WhatsApp | Call) are the reference.
-- **Sliding toggle** (`SlidingToggle`): a pill track in the plate color with one option
-  per segment. A `primary` pill inset 4dp sits behind the chosen one and slides to the next on
-  `defaultSpatialSpec`. Its label turns `onPrimary` once the pill is more than halfway under it.
-  There's no ripple: a dark ripple over the moving pill looked like a smudge, and the slide is the
-  feedback.
-  With nothing chosen there's no pill. It fades in on the first pick, then slides from there.
-  Material's connected buttons left the unchosen options without a fill, so they read as loose text.
-  Used for Search only | Hidden on each Hidden apps row. One toggle style everywhere: don't add a tonal one.
 - **A split is only for pieces that each do something.** A row whose label does nothing is one card
   with its control inside, not a split. Check which pieces act before splitting things apart.
 
@@ -200,9 +191,7 @@ covers both with no seam.
   moves. The backing takes taps, so content scrolled under it can't be opened by accident.
 - **Settings keylines.** Cards and bottom bars sit 12dp from the screen edges, and the page title
   16dp. A row's lead starts 16dp inside its card, on the same line as section headers (28dp). Its
-  trailing control ends 16dp inside the card. A control that fills most of the row's height, like
-  `SlidingToggle`, ends 8dp in, the same as its inset above and below. A title bar action that
-  repeats a row control sits right above it.
+  trailing control ends 16dp inside the card.
 - **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
   the drawer (`MainActivity.kt`). It sits at `bottomGap()`, level with the settings' bottom bars.
 - **Results grow upwards.** Order from the top: Launcher settings, web search, contacts, apps, then a
@@ -290,9 +279,8 @@ Reuse these before building anything new.
   its shape and shows the action exists. Home's
   menu (long-press empty space) is System settings, then Launcher settings. An app icon's last entry is App info. On the dock the menu is Edit dock then
   App info (Edit dock opens settings on the Dock page). In the drawer and in search results it's
-  Hide, Search only, App info. Hide takes the app out of the drawer and search. Search only keeps it
-  in search. For an app that's already search only, that entry is Show in drawer. The strongest
-  action sits furthest from the finger. The words match the Hidden apps page.
+  Hide, App info. Hide takes the app out of the drawer and search. The strongest action sits furthest
+  from the finger. The words match the Hidden apps page.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
@@ -372,7 +360,7 @@ Reuse these before building anything new.
   `highlight = true` the plate is `raised` instead, so it still shows on a highlighted row. `BadgeLead` adds a small
   badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
   installed.
-- `MonoSwitch`: a Material switch with a check icon in the thumb when on. Its off track is the plate color, like the `SlidingToggle` track. Rows use plain `onClick`,
+- `MonoSwitch`: a Material switch with a check icon in the thumb when on. Its off track is the plate color. Rows use plain `onClick`,
   because the "checked" list item tints the whole row.
 - **Style** (`StylePage`) holds what changes how home and the drawer look: **Icons** (Themed icons
   and Lawnicons), then **Home & drawer size** with its slider right on the page. It opens from the
@@ -398,9 +386,8 @@ Reuse these before building anything new.
   row.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
   the apps it can still take. Each held app has a leading remove button.
-- `HiddenRow`: an `EditRow`: the remove button, the
-  app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
-  button is `onSurfaceVariant`, like the Dock page's. There's no multi-select: each row acts on its own.
+- `HiddenRow`: an `EditRow`: the Unhide remove button, then the app. The leading remove button is
+  `onSurfaceVariant`, like the Dock page's. There's no multi-select: each row acts on its own.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page groups by what a setting changes: **Home & drawer**
@@ -421,8 +408,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   400, 24dp. To add one, paste the symbol's path into `symbol()`. Don't add an icon library.
 - `Ic.dock` is our own drawing, because Material's `dock` shows a charging stand. It is the
   `mobile_2` frame with three app squircles along the bottom, in the `addIconOutline` curve.
-- **Outlined by default, filled only for a chosen or on state.** `SlidingToggle` passes `chosen` to
-  its content, so the option under the pill shows its `…Filled` icon. The private space padlock fills
+- **Outlined by default, filled only for a chosen or on state.** The private space padlock fills
   when locked.
 - Brand marks are outlined too. GitHub and Google Play are Tabler Icons outlines, drawn with
   `line()` at a 2dp stroke. The Lawnicons logo is stroked without a fill.
@@ -434,8 +420,6 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 
 - The theme uses `MotionScheme.expressive()`. Take springs from `MaterialTheme.motionScheme` (the
   drawer uses `defaultSpatialSpec`) rather than writing timings by hand.
-- **A sliding toggle's pill slides.** It moves to the chosen option on `defaultSpatialSpec`, drawn
-  in `drawBehind` so only the draw phase runs per frame.
 - **Home ↔ drawer is a sheet, not a crossfade.** The drawer is a solid `pageBackground` sheet that
   rises from under the search bar and moves 1:1 with the finger: a drag across the whole screen opens
   it. On release, a fling or passing halfway decides where it springs. Its top corners go from 28dp

@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 object Backup {
-    const val Version = 4
+    const val Version = 5
     private const val MaxBytes = 1 shl 20
 
     fun parse(text: String): JSONObject {

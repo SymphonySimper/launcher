@@ -80,7 +80,6 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.SearchName
-import com.symphonysimper.launcher.Visibility
 import com.symphonysimper.launcher.WHATSAPP
 import com.symphonysimper.launcher.anyNameMatches
 import com.symphonysimper.launcher.appInfo
@@ -374,12 +373,7 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
         }
         LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
             listOf(
-                MenuEntry(Ic.hide, stringResource(R.string.hide)) { prefs.setVisibility(app.key, Visibility.Hidden) },
-                if (prefs.visibility(app.key) == Visibility.SearchOnly) {
-                    MenuEntry(Ic.apps, stringResource(R.string.show_in_drawer)) { prefs.setVisibility(app.key, Visibility.Drawer) }
-                } else {
-                    MenuEntry(Ic.search, stringResource(R.string.search_only)) { prefs.setVisibility(app.key, Visibility.SearchOnly) }
-                },
+                MenuEntry(Ic.hide, stringResource(R.string.hide)) { prefs.hidden += app.key },
                 MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
             )
         }

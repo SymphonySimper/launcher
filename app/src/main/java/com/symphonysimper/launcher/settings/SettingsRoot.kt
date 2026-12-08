@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MAX_DOCK
-import com.symphonysimper.launcher.Visibility
 
 internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), About(Main), Backup(Main) }
 
@@ -59,8 +58,8 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                             prefs.dock = (prefs.dock + it.key).take(MAX_DOCK)
                         }
                         Page.Hidden -> HiddenPage(back, arrivals) { open(Page.HideApp) }
-                        Page.HideApp -> AddAppPage(back, offer = { prefs.visibility(it.key) == Visibility.Drawer }) {
-                            prefs.setVisibility(it.key, Visibility.SearchOnly)
+                        Page.HideApp -> AddAppPage(back, offer = { it.key !in prefs.hidden }) {
+                            prefs.hidden += it.key
                             arrivals.land(it.key)
                         }
                         Page.Engine -> EnginePage(back)
