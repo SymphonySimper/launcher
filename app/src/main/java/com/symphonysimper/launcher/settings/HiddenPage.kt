@@ -2,11 +2,8 @@ package com.symphonysimper.launcher.settings
 
 import com.symphonysimper.launcher.ui.theme.highlight
 import com.symphonysimper.launcher.ui.theme.raised
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,32 +34,18 @@ internal fun HiddenPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Uni
     val prefs = LauncherApp.instance.prefs
     val all = LauncherApp.instance.apps.all
     val held by remember(all) { derivedStateOf { all.filter { prefs.visibility(it.key) != Visibility.Drawer } } }
-    val selection = rememberSelection(held.mapTo(HashSet()) { it.key })
     val list = rememberLazyListState()
     val arrival = rememberArrival(arrivals, list) { key -> held.indexOfFirst { it.key == key } }
-    val chosen = held.filter { it.key in selection }
     ListPageScaffold(
         stringResource(R.string.hidden_apps),
         onBack,
         bottom = { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) },
-        bottomShown = !selection.active,
-        selection = selection,
         state = list,
-        actions = {
-            if (selection.active) {
-                InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { prefs.setVisibility(selection.keys, Visibility.Drawer) })
-                val states = chosen.mapTo(HashSet()) { prefs.visibility(it.key) }
-                VisibilityToggle(states.singleOrNull(), Modifier.padding(end = 16.dp)) { visibility ->
-                    prefs.setVisibility(chosen.map { it.key }, visibility)
-                }
-            }
-        },
     ) {
         itemsIndexed(held, key = { _, app -> app.key }) { i, app ->
             HiddenRow(
                 app,
                 prefs.visibility(app.key),
-                selection,
                 ListItemDefaults.segmentedShapes(i, held.size).shape,
                 arrival,
                 modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
@@ -75,37 +58,27 @@ internal fun HiddenPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Uni
 private fun HiddenRow(
     app: App,
     visibility: Visibility,
-    selection: Selection<String>,
     shape: Shape,
     arrival: Arrival,
     modifier: Modifier,
     onChange: (Visibility) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val chosen = app.key in selection
     EditRow(
         app.label,
         shape,
-        if (chosen) colors.highlight else colors.raised,
+        colors.raised,
         modifier,
-        inner = Modifier
-            .arrivalGlow(arrival, app.key, colors.highlight)
-            .selectableRow(selection, app.key, stringResource(R.string.select)) { selection.toggle(app.key) },
+        inner = Modifier.arrivalGlow(arrival, app.key, colors.highlight),
         lead = {
-            Box(Modifier.animateContentSize(MaterialTheme.motionScheme.fastEffectsSpec())) {
-                if (selection.active) {
-                    Spacer(Modifier.width(12.dp))
-                } else {
-                    InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { onChange(Visibility.Drawer) })
-                }
-            }
-            if (chosen) SelectedMark(Modifier.size(Sizes.RowLead)) else AppIcon(app, Sizes.RowLead)
+            InlineIconButton(Ic.remove, stringResource(R.string.show_in_drawer), { onChange(Visibility.Drawer) })
+            AppIcon(app, Sizes.RowLead)
         },
     ) { VisibilityToggle(visibility, Modifier.padding(end = 4.dp), onChange) }
 }
 
 @Composable
-private fun VisibilityToggle(selected: Visibility?, modifier: Modifier, onChange: (Visibility) -> Unit) {
+private fun VisibilityToggle(selected: Visibility, modifier: Modifier, onChange: (Visibility) -> Unit) {
     SlidingToggle(
         HiddenStates,
         selected,

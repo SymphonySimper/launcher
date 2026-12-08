@@ -50,7 +50,7 @@ The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` l
 | `raised` (`surfaceBright`) | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode it's `surfaceContainer`, between the page and the plate tone, so both the row's edge and its icon plate show. |
 | `highlight` / `onHighlight` (`secondaryContainer` in dark, `secondaryFixedDim` / `onSecondaryFixed` in light) | Selected or highlighted: the result Enter will open, the row being dragged. Light mode takes the deeper fixed tone because `secondaryContainer` was barely 1.1:1 against the page. |
 | `mainAction` / `onMainAction` | A page's wide main button (`BottomButton`): `primary` in light, `primaryContainer` in dark, where a wide `primary` bar glared. |
-| `accent` / `onAccent` (`primary`) | Toggles that are on, selection ticks and badges. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
+| `accent` / `onAccent` (`primary`) | Toggles that are on and badges. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
 
@@ -388,31 +388,19 @@ Reuse these before building anything new.
   reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
   doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
 - Add app searches its list from the bottom bar. Hidden apps doesn't, since it holds only a few
-  apps and selection covers acting on many.
+  apps.
 - **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
   reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
   and 16dp top on a `BarBacking`, at `bottomGap()`. It floats over the page. It holds full-width `Control` high buttons, or Add app's search field.
   Pages put only the controls in it, never padding. A `BottomButton` is a filled `mainAction` button with a
   leading icon. In light it matches the toggles that are on; in dark it steps to the calmer container tone, since a wide bar carries more color than a toggle. The bar slides away (`bottomShown`) while the page
-  is full or has a selection. The settings have no FABs. A floating button over the list hid its last
+  is full. The settings have no FABs. A floating button over the list hid its last
   row.
 - A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
   the apps it can still take. Each held app has a leading remove button.
-- **Selecting.** Lists whose items share actions (Hidden apps) select like Android's own
-  apps. A long press selects a row. Then taps add or drop rows, and back or the close button clears
-  the selection. A row that has no tap of its own (Hidden apps) selects on a tap too. While
-  selecting, the title says "N selected", the back arrow becomes a close button, and the title
-  bar's actions act on the selection only, and show only then. A page-wide action without a selection
-  is too easy to tap by mistake. Select all comes first among them. A control repeated from the rows,
-  like Hidden apps' visibility toggle, lines up with the rows' controls below it. A chosen row turns
-  `secondaryContainer` and its lead becomes a `primary` check in the lead's own shape
-  (`SelectedMark`, in `IconShape`). Rows keep their other controls,
-  except a leading remove button, which shrinks away while selecting. Build it with `Selection`, `rememberSelection` and `selectableRow`
-  (`Selection.kt`), and pass the selection to `PageScaffold`.
 - `HiddenRow`: an `EditRow`: the remove button, the
   app, then a `SlidingToggle` (Search only | Hidden) at the end, `MinTouch` high. The leading remove
-  button is `onSurfaceVariant`, like the Dock page's. While selecting, the title bar holds the same toggle
-  for the selected apps. Its pill shows only when all of them have that state. While selecting, a remove button before it shows them all in the drawer again.
+  button is `onSurfaceVariant`, like the Dock page's. There's no multi-select: each row acts on its own.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page groups by what a setting changes: **Home & drawer**

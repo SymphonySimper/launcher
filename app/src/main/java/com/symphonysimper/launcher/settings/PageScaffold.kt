@@ -1,6 +1,5 @@
 package com.symphonysimper.launcher.settings
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -52,7 +51,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.Hyphens
@@ -90,12 +88,10 @@ internal fun PageScaffold(
     onBack: (() -> Unit)?,
     bottom: (@Composable RowScope.() -> Unit)? = null,
     bottomShown: Boolean = true,
-    selection: Selection<*>? = null,
-    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
-    PageFrame(title, onBack, bottom, bottomShown, selection, actions, { scroll.value }, { scroll.maxValue }, { scroll.canScrollForward }) { space ->
+    PageFrame(title, onBack, bottom, bottomShown, { scroll.value }, { scroll.maxValue }, { scroll.canScrollForward }) { space ->
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(space.padding())) {
             space.Title(0.dp)
             content()
@@ -109,14 +105,12 @@ internal fun ListPageScaffold(
     onBack: () -> Unit,
     bottom: @Composable RowScope.() -> Unit,
     bottomShown: Boolean = true,
-    selection: Selection<*>? = null,
-    actions: @Composable RowScope.() -> Unit = {},
     state: LazyListState = rememberLazyListState(),
     spacing: Dp = ListItemDefaults.SegmentedGap,
     list: LazyListScope.() -> Unit,
 ) {
     val scrolled = { if (state.firstVisibleItemIndex > 0) Int.MAX_VALUE else state.firstVisibleItemScrollOffset }
-    PageFrame(title, onBack, bottom, bottomShown, selection, actions, scrolled, state::scrollRange, { state.canScrollForward }) { space ->
+    PageFrame(title, onBack, bottom, bottomShown, scrolled, state::scrollRange, { state.canScrollForward }) { space ->
         LazyColumn(
             Modifier.fillMaxSize(),
             state = state,
@@ -152,8 +146,6 @@ private fun PageFrame(
     onBack: (() -> Unit)?,
     bottom: (@Composable RowScope.() -> Unit)?,
     bottomShown: Boolean,
-    selection: Selection<*>?,
-    actions: @Composable RowScope.() -> Unit,
     scrolled: () -> Int,
     range: () -> Int,
     more: () -> Boolean,
@@ -165,10 +157,7 @@ private fun PageFrame(
         if (bottom != null && bottomShown) BarPadding + Sizes.Control + bottomGap() + ListEndGap else EdgeFade,
         MaterialTheme.motionScheme.fastEffectsSpec(),
     )
-    val selecting = selection?.active == true
-    val heading = if (selecting) pluralStringResource(R.plurals.selected, selection.keys.size, selection.keys.size) else title
-    BackHandler(selecting) { selection?.clear() }
-    val headingState = rememberUpdatedState(heading)
+    val headingState = rememberUpdatedState(title)
     val morph = remember(scrolled, range) { TitleMorph(scrolled, range) }
     val space = remember(morph) { PageSpace(end, headingState) }
     val smallStyle = MaterialTheme.typography.titleLarge
@@ -185,7 +174,7 @@ private fun PageFrame(
                 TopAppBar(
                     title = {
                         Text(
-                            heading,
+                            title,
                             Modifier
                                 .fillMaxWidth()
                                 .clearAndSetSemantics {}
@@ -202,15 +191,7 @@ private fun PageFrame(
                     },
                     modifier = Modifier.zIndex(1f).background(background).barFade(background, VerticalEdge.Bottom, scrolledUnder),
                     navigationIcon = {
-                        if (selecting) {
-                            InlineIconButton(Ic.close, stringResource(R.string.clear_selection), { selection.clear() })
-                        } else if (onBack != null) {
-                            InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
-                        }
-                    },
-                    actions = {
-                        if (selecting) InlineIconButton(Ic.selectAll, stringResource(R.string.select_all), selection::selectAll)
-                        actions()
+                        if (onBack != null) InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
                 )
@@ -227,7 +208,7 @@ private fun PageFrame(
                 }
             }
             BigTitle(
-                heading,
+                title,
                 Modifier
                     .windowInsetsPadding(TopAppBarDefaults.windowInsets)
                     .padding(top = TopAppBarDefaults.TopAppBarExpandedHeight, start = TitleInset, end = TitleInset),
