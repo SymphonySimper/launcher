@@ -6,7 +6,7 @@ import org.junit.Test
 
 class ContactIndexTest {
     private fun entry(id: Long, name: String, phone: String? = null, whatsApp: String? = null, starred: Boolean = false) =
-        Contact(id, "key$id", name, phone, whatsApp, starred)
+        Contact(id, "key$id", name, phone, whatsApp, starred, photoId = null)
 
     private val index = ContactIndex(
         listOf(

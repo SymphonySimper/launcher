@@ -110,9 +110,7 @@ internal fun SwitchRow(
     title: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
-    description: String? = null,
-    enabled: Boolean = true,
-) = SwitchRow(i, n, { Lead(icon) }, title, checked, onChange, description, enabled)
+) = SwitchRow(i, n, { Lead(icon) }, title, checked, onChange)
 
 @Composable
 internal fun SwitchRow(
@@ -122,26 +120,21 @@ internal fun SwitchRow(
     title: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
-    description: String? = null,
-    enabled: Boolean = true,
 ) {
     // Plain onClick, not the checked variant: that one tints the whole row when on.
     SegmentedListItem(
         onClick = { onChange(!checked) },
         shapes = ListItemDefaults.segmentedShapes(i, n),
-        enabled = enabled,
         colors = itemColors,
         leadingContent = lead,
-        supportingContent = description?.let { { Text(it) } },
-        trailingContent = { MonoSwitch(checked, enabled) },
+        trailingContent = { MonoSwitch(checked) },
     ) { Text(title) }
 }
 
 @Composable
-private fun MonoSwitch(checked: Boolean, enabled: Boolean) = Switch(
+private fun MonoSwitch(checked: Boolean) = Switch(
     checked = checked,
     onCheckedChange = null,
-    enabled = enabled,
     colors = SwitchDefaults.colors(uncheckedTrackColor = plateColors().first),
     thumbContent = if (checked) {
         { Icon(Ic.check, null, Modifier.size(SwitchDefaults.IconSize)) }

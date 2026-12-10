@@ -28,7 +28,7 @@ internal fun rememberSheetState(): SheetState = rememberBottomSheetState(SheetVa
 internal fun PageSheet(
     title: String,
     onDismiss: () -> Unit,
-    state: SheetState = rememberSheetState(),
+    state: SheetState,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.pageBackground

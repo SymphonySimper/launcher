@@ -35,7 +35,7 @@ data class Contact(
     val phone: String?,
     val whatsAppNumber: String?,
     override val starred: Boolean,
-    val photoId: Long? = null,
+    val photoId: Long?,
 ) : SearchItem {
     override val searchName = SearchName(name)
     override val useKey get() = lookupKey

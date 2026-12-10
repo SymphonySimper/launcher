@@ -106,7 +106,6 @@ internal fun ListPageScaffold(
     bottom: @Composable RowScope.() -> Unit,
     bottomShown: Boolean = true,
     state: LazyListState = rememberLazyListState(),
-    spacing: Dp = ListItemDefaults.SegmentedGap,
     list: LazyListScope.() -> Unit,
 ) {
     val scrolled = { if (state.firstVisibleItemIndex > 0) Int.MAX_VALUE else state.firstVisibleItemScrollOffset }
@@ -115,7 +114,7 @@ internal fun ListPageScaffold(
             Modifier.fillMaxSize(),
             state = state,
             contentPadding = space.padding(sides = ListSides),
-            verticalArrangement = Arrangement.spacedBy(spacing),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
             item(key = TitleKey) { space.Title(ListSides) }
             list()
