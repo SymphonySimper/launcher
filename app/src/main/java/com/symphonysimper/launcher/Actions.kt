@@ -204,12 +204,10 @@ const val PLAY_STORE = "com.android.vending"
 const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.symphonysimper.launcher"
 const val LAWNICONS_URL = "https://play.google.com/store/apps/details?id=app.lawnchair.lawnicons.play"
 
-val Context.versionName: String get() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
-
 fun Context.reportBug() {
     val url = "$GITHUB_URL/issues/new".toUri().buildUpon()
         .appendQueryParameter("template", "bug.yml")
-        .appendQueryParameter("version", versionName)
+        .appendQueryParameter("version", BuildConfig.VERSION_NAME)
         .appendQueryParameter("android", Build.VERSION.RELEASE)
         .appendQueryParameter("phone", "${Build.MANUFACTURER} ${Build.MODEL}")
         .build()

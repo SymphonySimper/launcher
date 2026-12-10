@@ -3,22 +3,18 @@ package com.symphonysimper.launcher.settings
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.versionName
+import com.symphonysimper.launcher.BuildConfig
 import com.symphonysimper.launcher.ui.Ic
 
 @Composable
 internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
-    val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     val access = rememberAccess(resumes)
-    val version = remember { context.versionName }
 
     PageScaffold(stringResource(R.string.app_name), onBack = null) {
         if (!access.isDefault) {
@@ -45,7 +41,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         Spacer(Modifier.height(24.dp))
         Group {
             NavRow(0, 2, Ic.restore, stringResource(R.string.backup_reset)) { open(Page.Backup) }
-            NavRow(1, 2, Ic.info, stringResource(R.string.about), version) { open(Page.About) }
+            NavRow(1, 2, Ic.info, stringResource(R.string.about), BuildConfig.VERSION_NAME) { open(Page.About) }
         }
     }
 }
