@@ -345,7 +345,9 @@ object IconRenderer {
             canvas.drawColor(Color.WHITE)
             val inset = (size * LEGACY_INSET).toInt()
             icon.setBounds(inset, inset, size - inset, size - inset)
-            canvas.drawBitmap(icon.fitted(size, 1 - 2 * LEGACY_INSET), 0f, 0f, null)
+            val fitted = icon.fitted(size, 1 - 2 * LEGACY_INSET)
+            canvas.drawBitmap(fitted, 0f, 0f, null)
+            fitted.recycle()
         }
         val outside = Path().apply { addIconOutline(size.toFloat(), size.toFloat()) }.asAndroidPath()
             .apply { fillType = android.graphics.Path.FillType.INVERSE_WINDING }
@@ -353,13 +355,14 @@ object IconRenderer {
         return bitmap
     }
 
-    class Badge(val image: BitmapShader, val disc: RectF?)
+    class Badge(val paint: Paint, val disc: RectF?)
 
     fun badge(badged: Drawable, size: Int): Badge {
         val bitmap = createBitmap(size, size)
         badged.setBounds(0, 0, size, size)
         badged.draw(Canvas(bitmap))
-        return Badge(BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP), bitmap.visibleBounds())
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+        return Badge(paint, bitmap.visibleBounds())
     }
 
     // Android's badge is a disc with a soft shadow. Only the disc is drawn, so the notch stays crisp.
@@ -369,7 +372,7 @@ object IconRenderer {
         val gap = NotchGap * icon.width
         val notch = RectF(disc).apply { inset(-gap, -gap) }
         canvas.drawOval(notch, clear)
-        canvas.drawOval(disc, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = badge.image })
+        canvas.drawOval(disc, badge.paint)
     }
 
     private fun Bitmap.visibleBounds(): RectF? {
