@@ -42,23 +42,23 @@ private class Expression(val text: String) {
     }
 
     fun product(): Double {
-        var value = power()
+        var value = unary()
         while (true) value = when {
-            take('*') -> value * power()
-            take('/') -> value / power()
+            take('*') -> value * unary()
+            take('/') -> value / unary()
             else -> return value
         }
-    }
-
-    fun power(): Double {
-        val base = unary()
-        return if (take('^')) base.pow(power()) else base
     }
 
     fun unary(): Double = when {
         take('-') -> -unary()
         take('+') -> unary()
-        else -> atom()
+        else -> power()
+    }
+
+    fun power(): Double {
+        val base = atom()
+        return if (take('^')) base.pow(unary()) else base
     }
 
     fun atom(): Double {

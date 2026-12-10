@@ -11,6 +11,13 @@ class CalcTest {
         assertEquals("512", calculate("2^3^2"))
     }
 
+    @Test fun powerBeforeMinus() {
+        assertEquals("-4", calculate("-2^2"))
+        assertEquals("4", calculate("(-2)^2"))
+        assertEquals("0.5", calculate("2^-1"))
+        assertEquals("-6", calculate("2*-3"))
+    }
+
     @Test fun timesAndDivideSigns() {
         assertEquals("12", calculate("3 x 4"))
         assertEquals("12", calculate("3×4"))
