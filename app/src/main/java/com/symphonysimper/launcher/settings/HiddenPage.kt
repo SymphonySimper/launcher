@@ -2,8 +2,6 @@ package com.symphonysimper.launcher.settings
 
 import com.symphonysimper.launcher.ui.theme.highlight
 import com.symphonysimper.launcher.ui.theme.raised
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -41,7 +39,7 @@ internal fun HiddenPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Uni
                 app,
                 ListItemDefaults.segmentedShapes(i, held.size).shape,
                 arrival,
-                modifier = Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+                modifier = Modifier.animateItem(placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
             ) { prefs.hidden -= app.key }
         }
     }

@@ -2,9 +2,7 @@ package com.symphonysimper.launcher.settings
 
 import com.symphonysimper.launcher.ui.theme.highlight
 import com.symphonysimper.launcher.ui.theme.raised
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.size
@@ -82,6 +80,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
     val list = rememberLazyListState()
     val drag = remember(repo.all) { DockReorder(prefs.dock.filter { repo.find(it) != null }, list) { prefs.dock = it } }
     val order = drag.order
+    val motion = MaterialTheme.motionScheme
 
     ListPageScaffold(
         stringResource(R.string.dock),
@@ -93,7 +92,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
         itemsIndexed(order, key = { _, key -> key }) { i, key ->
             val app = repo.find(key) ?: return@itemsIndexed
             val isDragged = drag.dragging == key
-            val lift by animateFloatAsState(if (isDragged) 1f else 0f, label = "lift")
+            val lift by animateFloatAsState(if (isDragged) 1f else 0f, motion.fastSpatialSpec(), label = "lift")
             EditRow(
                 app,
                 stringResource(R.string.remove),
@@ -101,7 +100,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                 ListItemDefaults.segmentedShapes(i, order.size).shape,
                 MaterialTheme.colorScheme.run { if (isDragged) highlight else raised },
                 Modifier
-                    .animateItem(placementSpec = if (isDragged) null else spring(stiffness = Spring.StiffnessMediumLow))
+                    .animateItem(placementSpec = if (isDragged) null else motion.defaultSpatialSpec())
                     .zIndex(if (isDragged) 1f else 0f)
                     .graphicsLayer {
                         translationY = if (isDragged) drag.offset else 0f
