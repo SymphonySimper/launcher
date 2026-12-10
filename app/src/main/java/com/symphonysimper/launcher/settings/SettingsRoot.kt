@@ -8,6 +8,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,7 +49,8 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     val lift = remember { mutableIntStateOf(0) }
     CompositionLocalProvider(LocalNotify provides notify, LocalSnackbarLift provides lift) {
         Box(Modifier.fillMaxSize()) {
-            AnimatedContent(page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "page") { shownPage ->
+            val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+            AnimatedContent(page, transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }, label = "page") { shownPage ->
                 held.SaveableStateProvider(shownPage.name) {
                     when (shownPage) {
                         Page.Main -> MainPage(resumes, open)

@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -54,7 +53,7 @@ fun LauncherTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalTones provides tones) {
         MaterialExpressiveTheme(
             colorScheme = scheme,
-            motionScheme = MotionScheme.expressive(),
+            motionScheme = LauncherMotion,
             content = content,
         )
     }

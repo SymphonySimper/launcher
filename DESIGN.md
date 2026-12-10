@@ -425,8 +425,10 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 
 ## Motion
 
-- The theme uses `MotionScheme.expressive()`. Take springs from `MaterialTheme.motionScheme` (the
-  drawer uses `defaultSpatialSpec`) rather than writing timings by hand.
+- The theme uses `LauncherMotion`: the expressive scheme's springs at twice the stiffness, so
+  everything settles about 30% sooner with the same bounce. Take springs from
+  `MaterialTheme.motionScheme` (the drawer uses `defaultSpatialSpec`) rather than writing timings by
+  hand. Code outside composition uses `LauncherMotion` directly.
 - **Home ↔ drawer is a sheet, not a crossfade.** The drawer is a solid `pageBackground` sheet that
   rises from under the search bar and moves 1:1 with the finger: a drag across the whole screen opens
   it. On release, a fling or passing halfway decides where it springs. Its top corners go from 28dp

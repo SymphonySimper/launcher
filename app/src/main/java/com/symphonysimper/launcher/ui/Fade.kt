@@ -7,8 +7,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -24,6 +22,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.ui.theme.LauncherMotion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -108,9 +107,8 @@ private class BarFadeNode(var color: Color, var side: VerticalEdge, var under: (
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private suspend fun Animatable<Float, *>.follow(shown: () -> Boolean) {
-    val spec = MotionScheme.expressive().fastEffectsSpec<Float>()
+    val spec = LauncherMotion.fastEffectsSpec<Float>()
     snapshotFlow(shown).collect { animateTo(if (it) 1f else 0f, spec) }
 }
 
