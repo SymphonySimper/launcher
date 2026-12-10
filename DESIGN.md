@@ -132,7 +132,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
 | `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
-| `IconShape` (a squircle) | Everything that stands for a thing: app icons and their themed plate, `IconPlate` and `Lead`, contact avatars, `SelectedMark`. See the icon shape rule below. | `ui/Icons.kt` |
+| `IconShape` (a squircle) | Everything that stands for a thing: app icons and their themed plate, `IconPlate` and `Lead`, contact avatars. See the icon shape rule below. | `ui/Icons.kt` |
 | 32dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
@@ -148,8 +148,8 @@ stay round. Reuse `IconShape` and `IconPlate` for anything new of the same kind,
 launcher follows.
 
 Buttons use Material's expressive press shapes so they squish when pressed: pass
-`shapes = IconButtonDefaults.shapes()` / `ButtonDefaults.shapes()`, and `ToggleButton` with
-`PillShapes`. App icons have no ripple. They squish instead (see Motion).
+`shapes = IconButtonDefaults.shapes()` / `ButtonDefaults.shapes()`.
+App icons have no ripple. They squish instead (see Motion).
 
 A `Control` high button is Material's medium button. Give it `ControlButton.shapes`,
 `ControlButton.contentPadding` and wrap its label in `ControlButton.Label`: 16sp text, 24dp side
