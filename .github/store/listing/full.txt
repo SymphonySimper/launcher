@@ -6,7 +6,7 @@ Type a few letters and press Enter to open the best match. Apps, contacts, sums 
 • Swipe up anywhere for every app
 • Colors from your wallpaper, in light and dark
 • Themed icons, notification dots, work profile and private space
-• Hide apps from the drawer, or from search too
+• Hide apps, and choose whether search still finds them
 
 No internet access, no ads, no tracking. Needs Android 13 or newer.
 

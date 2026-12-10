@@ -1,7 +1,6 @@
 # Helpers for driving the emulator. Source this file; it reads $SERIAL.
 P=com.symphonysimper.launcher.dev
 MAIN=$P/com.symphonysimper.launcher.MainActivity
-SETTINGS=$P/com.symphonysimper.launcher.SettingsActivity
 
 a() { adb -s "$SERIAL" "$@"; }
 sh() { a shell "$@"; }
@@ -26,7 +25,13 @@ pin_time() {
 
 night() { sh cmd uimode night "$1" >/dev/null; sleep 2; }
 home() { sh input keyevent KEYCODE_HOME; sleep "${1:-2}"; }
-settings_page() { sh am start --activity-clear-task -n "$SETTINGS" --es page "$1" >/dev/null; sleep 2; }
+# Settings isn't exported, so open it from the home long-press menu, then its row $1.
+settings_page() {
+    home
+    sh input swipe 540 1100 540 1100 800; sleep 2
+    tap_text "Launcher settings"; sleep 3
+    tap_text "$1"; sleep 2
+}
 shot() { a exec-out screencap -p > "$1"; }
 hide_keyboard() { sh input keyevent KEYCODE_ESCAPE; sleep 1; }
 

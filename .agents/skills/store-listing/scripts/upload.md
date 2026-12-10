@@ -22,3 +22,5 @@
   changes for review". Check that the listed changes are only the listing's.
 - Uploading a file with the same bytes as an existing asset attaches that asset, under its old name,
   instead of adding a new one.
+- If a release is still in review, submitting asks "Do you want to restart your review?". Restarting
+  delays the release, so cancel and ask the user.

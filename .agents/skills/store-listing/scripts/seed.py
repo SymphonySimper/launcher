@@ -24,11 +24,10 @@ HIDDEN = [
 ]
 
 SETTINGS = {
-    "version": 4,
+    "version": 5,
     "home": {
         "dock": DOCK,
         "hiddenApps": sorted(HIDDEN),
-        "searchOnlyApps": [],
         "notificationBadges": True,
         "portraitOnly": True,
     },
@@ -36,6 +35,7 @@ SETTINGS = {
     "search": {
         "engine": "google",
         "customUrl": "",
+        "hiddenApps": False,
         "contacts": {"enabled": True, "whatsApp": True, "message": True, "call": True},
     },
 }
