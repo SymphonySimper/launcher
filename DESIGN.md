@@ -46,7 +46,7 @@ The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` l
 |---|---|
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light (`surfaceContainer`), `surfaceContainerLowest` in dark: the deepest black that rows and plates still stand out from. |
 | `raised` (`surfaceBright`) | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode it's `surfaceContainer`, between the page and the plate tone, so both the row's edge and its icon plate show. |
-| `highlight` / `onHighlight` (`secondaryContainer` in dark, `secondaryFixedDim` / `onSecondaryFixed` in light) | Selected or highlighted: the result Enter will open, the row being dragged. Light mode takes the deeper fixed tone because `secondaryContainer` was barely 1.1:1 against the page. |
+| `highlight` / `onHighlight` (`secondaryContainer` / `onSecondaryContainer`) | Selected or highlighted: the result Enter will open, the row being dragged. Light mode once took the deeper `secondaryFixedDim`. It read as too heavy on the search page, so both modes now take the container tone. |
 | `mainAction` / `onMainAction` | A page's wide main button (`BottomButton`, Welcome's Done): `primary` in light, `primaryContainer` in dark, where a wide `primary` bar glared. |
 | `accent` / `onAccent` (`primary`) | Small marks only: toggles that are on, the slider, badges, a done mark (the check on a done setup row) and the private space's Unlock label. Use sparingly. Large surfaces never take `primary` or `primaryContainer` at full chroma; a wide button uses `mainAction`. |
 | `onSurface` | Main text and icons. |

@@ -12,8 +12,8 @@ val ColorScheme.onAccent: Color get() = onPrimary
 val ColorScheme.mainAction: Color get() = if (isDark) primaryContainer else primary
 val ColorScheme.onMainAction: Color get() = if (isDark) onPrimaryContainer else onPrimary
 
-val ColorScheme.highlight: Color get() = if (isDark) secondaryContainer else secondaryFixedDim
-val ColorScheme.onHighlight: Color get() = if (isDark) onSecondaryContainer else onSecondaryFixed
+val ColorScheme.highlight: Color get() = secondaryContainer
+val ColorScheme.onHighlight: Color get() = onSecondaryContainer
 
 // In dark, rows sit between the page and the plate tone so both edges show.
 val ColorScheme.raised: Color get() = if (isDark) surfaceContainer else surfaceBright
