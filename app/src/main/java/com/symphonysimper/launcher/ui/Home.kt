@@ -61,7 +61,6 @@ import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.calendarIntents
 import com.symphonysimper.launcher.clockIntents
 import com.symphonysimper.launcher.expandNotifications
-import com.symphonysimper.launcher.openDockSettings
 import com.symphonysimper.launcher.ui.theme.Sizes
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -167,10 +166,7 @@ private fun DockIcon(app: App, squish: Squish) {
             badge = true,
         )
         LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
-            listOf(
-                MenuEntry(Ic.dock, stringResource(R.string.edit_dock)) { context.openDockSettings() },
-                MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
-            )
+            listOf(MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) })
         }
     }
 }

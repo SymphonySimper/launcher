@@ -281,11 +281,11 @@ Reuse these before building anything new.
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
   the arrow. Entries run from the far end to the item, and the order flips when the menu opens
   below it, so the last entry always sits next to the finger. Put the most used entry last. Home's
-  menu (long-press empty space) is System settings, then Launcher settings. An app icon's last entry is App info. On the dock the menu is Edit dock then
-  App info (Edit dock opens settings on the Dock page). In the drawer and in search results it's
-  App info alone. Hiding and unhiding happen only on the Hidden apps page, so a stray tap can't make
-  an app vanish. With Show hidden apps on (Search settings), hidden apps turn up in search results,
-  never in the drawer grid. They carry no mark.
+  menu (long-press empty space) is System settings, then Launcher settings. An app icon's menu is
+  App info alone, on the dock, in the drawer and in search results. The dock is edited only in
+  settings, as that's rare. Hiding and unhiding happen only on the Hidden apps page, so a stray tap
+  can't make an app vanish. With Show hidden apps on (Search settings), hidden apps turn up in search
+  results, never in the drawer grid. They carry no mark.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.

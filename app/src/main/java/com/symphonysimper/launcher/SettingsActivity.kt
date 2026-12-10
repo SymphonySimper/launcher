@@ -43,8 +43,6 @@ private fun Context.openSettings(page: Page) = startWithPlainSplash(
 
 fun Context.openLauncherSettings() = openSettings(Page.Main)
 
-fun Context.openDockSettings() = openSettings(Page.Dock)
-
 fun Context.openWelcome() = openSettings(Page.Welcome)
 
 internal var welcomeWaitsForHome = false
