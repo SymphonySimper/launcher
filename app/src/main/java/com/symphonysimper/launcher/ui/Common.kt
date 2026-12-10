@@ -298,7 +298,7 @@ fun SearchField(
     )
 }
 
-class MenuEntry(val icon: ImageVector, val text: String, val enabled: Boolean = true, val onClick: () -> Unit)
+class MenuEntry(val icon: ImageVector, val text: String, val onClick: () -> Unit)
 
 private val MenuMinWidth = 200.dp
 
@@ -395,7 +395,7 @@ fun LauncherMenu(
                     arrow && !position.below && i == ordered.lastIndex -> MenuArrow.Down
                     else -> MenuArrow.None
                 }
-                MenuCard(shape, color, Modifier.clickable(enabled = open && entry.enabled) { onDismiss(); entry.onClick() }, cardArrow, position.arrowX) {
+                MenuCard(shape, color, Modifier.clickable(enabled = open) { onDismiss(); entry.onClick() }, cardArrow, position.arrowX) {
                     MenuRow(entry)
                 }
             }
@@ -458,7 +458,7 @@ private class ArrowShape(private val base: Shape, private val arrowX: Float, pri
 
 @Composable
 private fun MenuRow(entry: MenuEntry) {
-    val color = MaterialTheme.colorScheme.onSurface.let { if (entry.enabled) it else it.copy(alpha = DisabledAlpha) }
+    val color = MaterialTheme.colorScheme.onSurface
     Row(
         Modifier
             .fillMaxWidth()
@@ -471,8 +471,6 @@ private fun MenuRow(entry: MenuEntry) {
         Text(entry.text, style = MaterialTheme.typography.bodyLarge, color = color, maxLines = 1, softWrap = false)
     }
 }
-
-private const val DisabledAlpha = 0.38f
 
 object ControlButton {
     val contentPadding get() = ButtonDefaults.contentPaddingFor(Sizes.Control)

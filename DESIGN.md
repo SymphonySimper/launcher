@@ -282,9 +282,7 @@ Reuse these before building anything new.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
   the arrow. Entries run from the far end to the item, and the order flips when the menu opens
-  below it, so the last entry always sits next to the finger. Put the most used entry last. An
-  entry that can't act right now stays in place, disabled (`onSurface` at 38%), so the menu keeps
-  its shape and shows the action exists. Home's
+  below it, so the last entry always sits next to the finger. Put the most used entry last. Home's
   menu (long-press empty space) is System settings, then Launcher settings. An app icon's last entry is App info. On the dock the menu is Edit dock then
   App info (Edit dock opens settings on the Dock page). In the drawer and in search results it's
   App info alone. Hiding and unhiding happen only on the Hidden apps page, so a stray tap can't make
