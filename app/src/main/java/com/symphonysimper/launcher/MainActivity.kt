@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,12 +65,12 @@ import com.symphonysimper.launcher.ui.bottomGap
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
 import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.isDark
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
-    private var resetSignal by mutableIntStateOf(0)
-    private var homeSignal by mutableIntStateOf(0)
-    private var homeGestureSignal by mutableIntStateOf(0)
+    private val events = Channel<HomeEvent>(Channel.UNLIMITED)
     private var edgeTouch = EdgeTouch.None
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,7 +79,7 @@ class MainActivity : ComponentActivity() {
         followPortraitOnly()
         setContent {
             LauncherTheme {
-                Scaled(LauncherApp.instance.prefs.layoutScale) { LauncherRoot(resetSignal, homeSignal, homeGestureSignal) }
+                Scaled(LauncherApp.instance.prefs.layoutScale) { LauncherRoot(events) }
             }
         }
     }
@@ -105,7 +104,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        resetSignal++
+        events.trySend(HomeEvent.Left)
     }
 
     // The system takes over a swipe from the bottom gesture area as the home or recents gesture.
@@ -122,7 +121,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus && edgeTouch == EdgeTouch.TakenOver) homeGestureSignal++
+        if (!hasFocus && edgeTouch == EdgeTouch.TakenOver) events.trySend(HomeEvent.HomeGesture)
         edgeTouch = EdgeTouch.None
     }
 
@@ -131,7 +130,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeSignal++
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) events.trySend(HomeEvent.HomePressed)
     }
 
     /**
@@ -163,6 +162,8 @@ private const val ScrimAlpha = 0.28f
 
 private enum class EdgeTouch { None, Down, TakenOver }
 
+private enum class HomeEvent { Left, HomePressed, HomeGesture }
+
 @Composable
 private fun HomeBarIcons(drawer: DrawerState) {
     val density = LocalDensity.current
@@ -185,7 +186,7 @@ private fun HomeBarIcons(drawer: DrawerState) {
 private val SheetCorner = 28.dp
 
 @Composable
-private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: Int) {
+private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val prefs = LauncherApp.instance.prefs
@@ -196,9 +197,13 @@ private fun LauncherRoot(resetSignal: Int, homeSignal: Int, homeGestureSignal: I
     val searchFocus = remember { FocusRequester() }
     var focusOnOpen by remember { mutableStateOf(false) }
 
-    LaunchedEffect(resetSignal) { drawer.snapTo(false) }
-    LaunchedEffect(homeSignal) { if (drawer.open) drawer.snapTo(false) }
-    LaunchedEffect(homeGestureSignal) { if (drawer.open) drawer.animateTo(false) }
+    LaunchedEffect(events) {
+        for (event in events) when (event) {
+            HomeEvent.Left -> drawer.snapTo(false)
+            HomeEvent.HomePressed -> if (drawer.open) drawer.snapTo(false)
+            HomeEvent.HomeGesture -> if (drawer.open) drawer.animateTo(false)
+        }
+    }
     val wallpaper = LauncherApp.instance.wallpaper
     LifecycleStartEffect(wallpaper) {
         val stopWatching = wallpaper.watchColors()
