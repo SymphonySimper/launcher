@@ -277,8 +277,8 @@ Reuse these before building anything new.
 
 **Shared (`ui/`)**
 - `SearchField` (`Common.kt`): pill search bar, `Control` high, search icon always, so text never shifts
-  as you type. While empty it shows a "Search" placeholder, so the bar reads as a search field even on a
-  busy wallpaper. The placeholder is `onSurfaceVariant` at 60%: never tinted, and quieter than the icon. A clear button shows once there is text.
+  as you type. No placeholder: the icon says enough, and text there added noise. A clear button shows
+  once there is text.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
   card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
   the arrow. Entries run from the far end to the item, and the order flips when the menu opens
