@@ -143,7 +143,7 @@ fun searchUrlProblem(template: String): SearchUrlProblem? {
 fun Context.webSearch(query: String) {
     val prefs = LauncherApp.instance.prefs
     val custom = prefs.customUrl.takeIf { prefs.engine == CUSTOM_ENGINE && searchUrlProblem(it) == null }
-    val template = custom ?: (ENGINES[prefs.engine] ?: ENGINES.getValue("google")).second
+    val template = custom ?: (ENGINES[prefs.engine] ?: ENGINES.getValue(DEFAULT_ENGINE)).second
     val url = template.replace("%s", encode(query))
     start(Intent(Intent.ACTION_VIEW, url.toUri()))
 }

@@ -15,7 +15,7 @@ const val DEFAULT_SCALE = 1f
 const val MIN_SCALE = 0.75f
 const val MAX_SCALE = 1.1f
 private const val MAX_RECENT_USES = 100
-private const val DEFAULT_ENGINE = "google"
+const val DEFAULT_ENGINE = "google"
 const val CUSTOM_ENGINE = "custom"
 
 // org.json escapes "/" which makes component names hard to read.
