@@ -5,22 +5,10 @@ import java.math.MathContext
 import kotlin.math.abs
 import kotlin.math.pow
 
-private val WORDS = listOf(
-    "divided by" to "/",
-    "multiplied by" to "*",
-    "times" to "*",
-    "plus" to "+",
-    "minus" to "-",
-    "x" to "*",
-    "×" to "*",
-    "÷" to "/",
-)
-
 private val OPERATOR_AFTER_START = Regex("""\S\s*[-+*/^]""")
 
 fun calculate(query: String): String? {
-    var text = query.trim().lowercase()
-    for ((word, symbol) in WORDS) text = text.replace(word, symbol)
+    val text = query.trim().lowercase().replace('x', '*').replace('×', '*').replace('÷', '/')
     if (!OPERATOR_AFTER_START.containsMatchIn(text)) return null
     val value = Expression(text).parse() ?: return null
     if (value.isNaN() || value.isInfinite()) return null

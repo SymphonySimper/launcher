@@ -228,7 +228,7 @@ covers both with no seam.
   the main settings page, never a single setting. It's the least likely result, so it sits at the top and Enter never opens it. The settings are few, so one row is clearer than
   a row per setting. The names are in `SettingNames` (`settings/Searchable.kt`), and a new setting
   adds its name there. The row has the tune icon in a `Lead`.
-- **Sums get an answer.** A query like "9 divided by 4 plus 2" shows "= 4.25" as the last row
+- **Sums get an answer.** A query like "9 ÷ 4 + 2" shows "= 4.25" as the last row
   (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
   drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
   take an expression, so nothing opens it.

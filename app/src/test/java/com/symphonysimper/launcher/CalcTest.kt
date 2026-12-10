@@ -11,10 +11,10 @@ class CalcTest {
         assertEquals("512", calculate("2^3^2"))
     }
 
-    @Test fun words() {
-        assertEquals("2.5", calculate("10 divided by 4"))
+    @Test fun timesAndDivideSigns() {
         assertEquals("12", calculate("3 x 4"))
-        assertEquals("1", calculate("3 minus 2"))
+        assertEquals("12", calculate("3×4"))
+        assertEquals("2.5", calculate("10 ÷ 4"))
     }
 
     @Test fun signsAndDecimals() {
