@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,7 +63,8 @@ import com.symphonysimper.launcher.clockIntents
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.openDockSettings
 import com.symphonysimper.launcher.ui.theme.Sizes
-import java.text.SimpleDateFormat
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
@@ -208,11 +208,11 @@ private val ClockTapPadding = 8.dp
 @Composable
 private fun Clock(modifier: Modifier) {
     val context = LocalContext.current
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableStateOf(ZonedDateTime.now()) }
     LifecycleStartEffect(Unit) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
-                now = System.currentTimeMillis()
+                now = ZonedDateTime.now()
             }
         }
         val filter = IntentFilter().apply {
@@ -221,13 +221,13 @@ private fun Clock(modifier: Modifier) {
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
         }
         context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        now = System.currentTimeMillis()
+        now = ZonedDateTime.now()
         onStopOrDispose { context.unregisterReceiver(receiver) }
     }
     val locale = LocalLocale.current.platformLocale
     val is24 = DateFormat.is24HourFormat(context)
-    val time = remember(locale, is24) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
-    val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
+    val time = remember(locale, is24) { DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", locale) }
+    val date = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
     val tone = LauncherApp.instance.wallpaper.tone
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
