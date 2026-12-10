@@ -2,10 +2,7 @@ package com.symphonysimper.launcher.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -16,13 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.Ic
-import com.symphonysimper.launcher.ui.theme.Sizes
-import com.symphonysimper.launcher.ui.theme.mainAction
-import com.symphonysimper.launcher.ui.theme.onMainAction
 import com.symphonysimper.launcher.welcomeWaitsForHome
 
 @Composable
@@ -70,13 +63,7 @@ internal fun WelcomePage(resumes: Int) {
     LaunchedEffect(access.isDefault) { if (access.isDefault) welcomeWaitsForHome = false }
 
     PageScaffold(stringResource(R.string.welcome), onBack = null, bottom = {
-        Button(
-            onClick = leave,
-            shapes = ControlButton.shapes,
-            colors = MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(mainAction, onMainAction) },
-            contentPadding = ControlButton.contentPadding,
-            modifier = Modifier.weight(1f).height(Sizes.Control),
-        ) { ControlButton.Label { Text(stringResource(R.string.done)) } }
+        BottomButton(null, stringResource(R.string.done), onClick = leave)
     }) {
         Text(
             stringResource(R.string.welcome_intro),

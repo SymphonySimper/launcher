@@ -59,7 +59,7 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
 }
 
 @Composable
-internal fun RowScope.BottomButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+internal fun RowScope.BottomButton(icon: ImageVector?, label: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         modifier = Modifier.weight(1f).height(Sizes.Control),
@@ -67,8 +67,10 @@ internal fun RowScope.BottomButton(icon: ImageVector, label: String, onClick: ()
         colors = MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(mainAction, onMainAction) },
         contentPadding = ControlButton.contentPadding,
     ) {
-        Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(Sizes.Control)))
-        Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(Sizes.Control)))
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(Sizes.Control)))
+            Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(Sizes.Control)))
+        }
         ControlButton.Label { Text(label) }
     }
 }
