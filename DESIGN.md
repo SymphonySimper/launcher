@@ -523,7 +523,8 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 ## Orientation
 
 The launcher and its settings stay upright by default ("Portrait only", on unless turned off), on
-every device. Turned off, they follow auto-rotate like any app. Layouts must still work sideways.
+every phone. Turned off, they follow auto-rotate like any app. Android 16 and later ignores the lock
+on screens 600dp wide or more, so tablets rotate either way. Layouts must still work sideways.
 
 ## Writing
 
