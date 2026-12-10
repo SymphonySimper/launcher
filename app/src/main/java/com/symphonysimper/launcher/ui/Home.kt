@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,8 +50,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -203,6 +204,7 @@ private val DateIndent = 3.dp
 
 private val ClockTapPadding = 8.dp
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Clock(modifier: Modifier) {
     val context = LocalContext.current
@@ -234,7 +236,7 @@ private fun Clock(modifier: Modifier) {
         WallpaperText(
             time.format(now),
             look,
-            MaterialTheme.typography.displayLarge.copy(fontSize = TimeSize, lineHeight = 88.sp, letterSpacing = TimeSpacing),
+            MaterialTheme.typography.displayLargeEmphasized.copy(fontSize = TimeSize, lineHeight = 88.sp, letterSpacing = TimeSpacing),
             modifier = Modifier
                 .then(clockSource.modifier)
                 .clip(ClockTapShape)
@@ -244,7 +246,7 @@ private fun Clock(modifier: Modifier) {
         WallpaperText(
             date.format(now),
             look,
-            TextStyle(fontSize = DateSize),
+            MaterialTheme.typography.bodyLargeEmphasized.copy(fontSize = DateSize, lineHeight = TextUnit.Unspecified, letterSpacing = TextUnit.Unspecified),
             modifier = Modifier
                 .padding(start = DateIndent)
                 .then(calendarSource.modifier)

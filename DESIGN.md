@@ -63,7 +63,10 @@ on the default colors.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
 wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're
-`neutral10` (dark) or `neutral99` (light) from `LocalTones`, and always shielded: light text gets two `scrim` shadows (a soft wide one and a tight one), dark text a `neutral99` halo. The clock sits in an offscreen layer.
+`neutral10` (dark) or `neutral99` (light) from `LocalTones`, and always shielded by a contour: three shadows that hug the glyphs (`WallpaperText`). Light text
+takes `scrim` at 30% blur 10dp, 50% blur 2dp and 60% blur 1dp. Dark text takes `neutral99` at 35%
+blur 8dp, 60% blur 2dp and 70% blur 1dp. A wide soft shadow was tried first. It spread too thin to
+define the digits over pale or busy parts of a photo. The clock sits in an offscreen layer.
 Drawn straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
 One rule picks the clock's look and both bars' icons (`Wallpaper.kt`). Android hides the
@@ -87,7 +90,9 @@ looked worse. Some pictures will read poorly, and that's accepted.
 - Settings row titles wrap; never cut them to one line, so they stay readable at large font sizes.
   A page title may wrap at full size. Collapsed into the bar it's one line. A title too wide for the
   bar then shows the bar's own one-line title with an ellipsis.
-- The home clock is the one custom style (84sp, tight letter spacing). Don't add more.
+- The home clock is the one custom style (84sp, tight letter spacing). It's built on
+  `displayLargeEmphasized`, and the date on `bodyLargeEmphasized`. Their medium weight keeps the
+  strokes sturdy over busy photos. Don't add more.
 
 ## Sizes
 

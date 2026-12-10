@@ -42,10 +42,10 @@ fun WallpaperText(
     }
 }
 
-private class TextShadow(val alpha: Float, val blur: Dp, val drop: Dp = 0.dp)
+private class TextShadow(val alpha: Float, val blur: Dp)
 
 private fun Density.shadow(shade: Color, shadow: TextShadow) =
-    Shadow(shade.copy(alpha = shadow.alpha), Offset(0f, shadow.drop.toPx()), shadow.blur.toPx())
+    Shadow(shade.copy(alpha = shadow.alpha), Offset.Zero, shadow.blur.toPx())
 
-private val LightTextShields = listOf(TextShadow(0.55f, 16.dp), TextShadow(0.45f, 3.dp, 1.dp))
-private val DarkTextShields = listOf(TextShadow(0.5f, 10.dp))
+private val LightTextShields = listOf(TextShadow(0.3f, 10.dp), TextShadow(0.5f, 2.dp), TextShadow(0.6f, 1.dp))
+private val DarkTextShields = listOf(TextShadow(0.35f, 8.dp), TextShadow(0.6f, 2.dp), TextShadow(0.7f, 1.dp))
