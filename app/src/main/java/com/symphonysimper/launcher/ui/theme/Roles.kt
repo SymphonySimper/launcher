@@ -23,6 +23,6 @@ val ColorScheme.raised: Color get() = if (isDark) surfaceContainer else surfaceB
 fun plateColors(highlight: Boolean = false): Pair<Color, Color> {
     val colors = MaterialTheme.colorScheme
     val tones = LocalTones.current
-    val plate = if (colors.isDark) tones.neutral20 to tones.primary90 else tones.primary90 to tones.neutralVariant30
+    val plate = if (colors.isDark) tones.neutral20 to tones.primary90 else tones.secondary90 to tones.neutralVariant30
     return if (highlight) colors.raised to plate.second else plate
 }
