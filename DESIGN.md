@@ -70,10 +70,13 @@ define the digits over pale or busy parts of a photo. The clock sits in an offsc
 Drawn straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
 
 One rule picks the clock's look and both bars' icons (`Wallpaper.kt`). Android hides the
-wallpaper's pixels, so the system's `HINT_SUPPORTS_DARK_THEME` picks the tone: light text when it's
-set, dark text otherwise (`WallpaperText`). `HINT_SUPPORTS_DARK_TEXT` was tried first, but it rarely
-fires, which left white clocks on pale photos; mid and dark photos all carry the dark-theme hint. Before the colors arrive, the tone
-follows dark mode.
+wallpaper's pixels, so the system's color hints pick the tone. `HINT_SUPPORTS_DARK_TEXT` gives dark
+text. `HINT_SUPPORTS_DARK_THEME` gives light text. Many mid-tone photos carry neither hint, and how
+often depends on the phone. Those go by the wallpaper's three main colors: a mean relative luminance
+above 0.38 gives dark text, anything lower gives light. That keeps sunflowers and pale tiles dark and
+turns a red shrine photo white. Light text unless dark-text-hinted was tried, but it put white clocks
+on bright yellow photos. Dark unless dark-theme-hinted put black clocks on mid-tone photos. Before
+the colors arrive, the tone follows dark mode.
 
 Never change or cover the wallpaper for this: no baked contrast, no scrims. Both were tried and
 looked worse. Some pictures will read poorly, and that's accepted.

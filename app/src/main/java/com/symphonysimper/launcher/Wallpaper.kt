@@ -50,11 +50,19 @@ class Wallpaper(private val context: Context) {
 
     private fun tonesFor(tone: Tone) = WallpaperTones(Look(tone), tone, tone)
 
+    // Android sets neither hint on most mid-tone photos, so those fall back to the colors' brightness.
     private fun WallpaperColors?.tones() = when {
         this == null -> unknownTones()
+        colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 -> tonesFor(Tone.Dark)
         colorHints and WallpaperColors.HINT_SUPPORTS_DARK_THEME != 0 -> tonesFor(Tone.Light)
-        else -> tonesFor(Tone.Dark)
+        meanLuminance() > LIGHT_PICTURE_LUMINANCE -> tonesFor(Tone.Dark)
+        else -> tonesFor(Tone.Light)
     }
 }
+
+private const val LIGHT_PICTURE_LUMINANCE = 0.38
+
+private fun WallpaperColors.meanLuminance() =
+    listOfNotNull(primaryColor, secondaryColor, tertiaryColor).map { it.luminance().toDouble() }.average()
 
 fun Context.isDarkMode() = resources.configuration.isNightModeActive
