@@ -133,7 +133,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
 | `IconShape` (a squircle) | Everything that stands for a thing: app icons and their themed plate, `IconPlate` and `Lead`, contact avatars, `SelectedMark`. See the icon shape rule below. | `ui/Icons.kt` |
-| 20dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
+| 32dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
 | 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
 | 16dp rounded rect | Text fields, the shadow of a dragged row. | |
 
@@ -205,7 +205,7 @@ covers both with no seam.
 - **Results grow upwards.** Order from the top: Launcher settings, web search, contacts, apps, then a
   link or an answer nearest the thumb. Contacts run best match last, so the best one sits nearest
   the thumb. The best
-  match is highlighted with `secondaryContainer`, because Enter opens it. A link or an answer takes
+  match takes `highlight`, because Enter opens it. A link or an answer takes
   the highlight when there is one. When nothing else matches, the web search row lights up, since
   Enter searches the web.
 - **Apps rank by match, then by use.** Matches rank in this order: the start of a word ("maps",
@@ -508,7 +508,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   rows around them glide to make room.
 - **An added row shows where it landed.** After Add app returns, the list waits for the keyboard to
   close. Then it scrolls the new row to the middle, unless it's already in full view. The row glows
-  `secondaryContainer`, holds for 2 seconds and fades back. The add flow calls `Arrivals.land`. The
+  `highlight`, holds for 2 seconds and fades back. The add flow calls `Arrivals.land`. The
   list page uses `rememberArrival` and `arrivalGlow` (`settings/Arrival.kt`). The glow is drawn in
   `drawBehind`.
 - Reordering a list: other rows glide to their places with `animateItem`. The dragged row follows
