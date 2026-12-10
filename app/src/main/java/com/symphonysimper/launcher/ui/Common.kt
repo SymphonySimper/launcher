@@ -142,7 +142,7 @@ fun AppIcon(
     val motion = MaterialTheme.motionScheme
     val dotScale = animateFloatAsState(if (dot) 1f else 0f, if (dot) motion.fastSpatialSpec() else motion.fastEffectsSpec())
     val color = MaterialTheme.colorScheme.accent
-    val mono = if (prefs.themedIcons) LauncherApp.instance.apps.monochrome(app.key) else null
+    val mono = app.mono?.takeIf { prefs.themedIcons || app.icon == null }
     Box(
         modifier.drawWithContent {
             drawContent()
@@ -170,7 +170,7 @@ fun AppIcon(
                 colorFilter = ColorFilter.tint(foreground),
                 modifier = notched.background(background, IconShape),
             )
-        } else {
+        } else if (app.icon != null) {
             Image(app.icon, contentDescription = null, modifier = notched)
         }
     }
@@ -197,7 +197,7 @@ private val AppGlyphSize = 32.dp
 
 @Composable
 fun AppGlyph(app: App?, fallback: ImageVector, label: String?, tint: Color) {
-    val glyph = app?.let { LauncherApp.instance.apps.monochrome(it.key) }
+    val glyph = app?.mono
     if (glyph != null) Image(glyph, label, Modifier.size(AppGlyphSize), colorFilter = ColorFilter.tint(tint))
     else Icon(fallback, label, tint = tint)
 }

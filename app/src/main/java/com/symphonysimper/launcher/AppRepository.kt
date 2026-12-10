@@ -30,7 +30,6 @@ import android.provider.MediaStore
 import android.provider.Telephony
 import android.telecom.TelecomManager
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -47,18 +46,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.ConcurrentHashMap
 
 class App(
     val key: String,
     val component: ComponentName,
     val user: UserHandle,
     val label: String,
-    val icon: ImageBitmap,
+    val icon: ImageBitmap?,
+    val mono: ImageBitmap?,
     val inPrivateSpace: Boolean,
 ) : SearchItem {
     val pkg: String get() = component.packageName
@@ -68,34 +68,45 @@ class App(
 
 class PrivateSpace(val user: UserHandle, val locked: Boolean)
 
+private class Mono(val image: ImageBitmap?, val fromApp: Boolean, val packVersion: String?) {
+    fun validFor(version: String?) = fromApp || packVersion == version
+}
+
+private data class IconCache(
+    val labels: Map<String, String> = emptyMap(),
+    val icons: Map<String, ImageBitmap> = emptyMap(),
+    val monos: Map<String, Mono> = emptyMap(),
+    val badges: Map<UserHandle, IconRenderer.Badge> = emptyMap(),
+) {
+    fun withoutPackage(pkg: String): IconCache {
+        fun String.ofPackage() = startsWith("$pkg/")
+        return copy(
+            labels = labels.filterKeys { !it.ofPackage() },
+            icons = icons.filterKeys { !it.ofPackage() },
+            monos = monos.filterKeys { !it.ofPackage() },
+        )
+    }
+}
+
+private class Loaded(val apps: List<App>, val cache: IconCache, val pack: ThemedIconPack?)
+
 class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val users = context.getSystemService(UserManager::class.java)
     private val me = Process.myUserHandle()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val icons = ConcurrentHashMap<String, ImageBitmap>()
-    private val badges = ConcurrentHashMap<UserHandle, IconRenderer.Badge>()
-    private val monochromes = mutableStateMapOf<String, ImageBitmap>()
-    private val noMonochrome = ConcurrentHashMap.newKeySet<String>()
-    private val stale = mutableSetOf<String>()
-    private val fromPack = mutableSetOf<String>()
-    private var packStale = false
-    private var packGeneration = 0
+    private var cache = IconCache()
     private var loadedPack: ThemedIconPack? = null
     private var loadJob: Job? = null
     private var shownIconPx = iconPx
     private var shownLocales = context.resources.configuration.locales
+    private var dialer: String? = null
+    private var messaging: String? = null
 
     var all by mutableStateOf<List<App>>(emptyList())
         private set
 
     var privateSpace by mutableStateOf<PrivateSpace?>(null)
-        private set
-
-    var dialer by mutableStateOf<String?>(null)
-        private set
-
-    var messaging by mutableStateOf<String?>(null)
         private set
 
     var iconPack by mutableStateOf<String?>(null)
@@ -106,45 +117,29 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         context.registerReceiver(profileChanged, profileActions(), Context.RECEIVER_NOT_EXPORTED)
         reload()
         scope.launch(Dispatchers.Main) {
-            snapshotFlow { themedKeys(all) }.drop(1).collectLatest { syncMonochromes(it, all) }
+            snapshotFlow { prefs.themedIcons }.drop(1).collect { reload() }
         }
         scope.launch(Dispatchers.Main) {
-            snapshotFlow { prefs.layoutScale }.drop(1).collect { if (dropIconsIfResized()) reload() }
+            snapshotFlow { prefs.layoutScale }.drop(1).collect { if (forgetIconsIfResized()) reload() }
         }
     }
 
     fun onConfigurationChanged(config: Configuration) {
-        val resized = dropIconsIfResized()
-        if (!resized && config.locales == shownLocales) return
-        shownLocales = config.locales
-        reload()
+        val resized = forgetIconsIfResized()
+        val relabel = config.locales != shownLocales
+        if (relabel) {
+            shownLocales = config.locales
+            cache = cache.copy(labels = emptyMap())
+        }
+        if (resized || relabel) reload()
     }
 
-    private fun dropIconsIfResized(): Boolean {
+    private fun forgetIconsIfResized(): Boolean {
         val px = iconPx
         if (px == shownIconPx) return false
-        icons.clear()
-        badges.clear()
-        monochromes.clear()
-        noMonochrome.clear()
-        stale.clear()
-        fromPack.clear()
         shownIconPx = px
+        cache = IconCache(labels = cache.labels)
         return true
-    }
-
-    private fun packChanged() {
-        packGeneration++
-        loadedPack = null
-        stale += fromPack
-        stale += noMonochrome
-    }
-
-    fun monochrome(key: String): ImageBitmap? = monochromes[key]
-
-    private fun themedKeys(apps: List<App>): Set<String> = buildSet {
-        if (prefs.themedIcons) apps.mapTo(this) { it.key }
-        listOf(PLAY_STORE, WHATSAPP, messaging, dialer).mapNotNullTo(this) { pkg -> apps.mine(pkg)?.key }
     }
 
     fun find(key: String): App? = all.firstOrNull { it.key == key }
@@ -155,24 +150,24 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
 
     private fun reload() {
         loadJob?.cancel()
+        val previous = cache
+        val lastPack = loadedPack
+        val themed = prefs.themedIcons
         loadJob = scope.launch {
             val space = findPrivateSpace()
-            val list = load(space)
+            val pack = ThemedIconPack.find(context)
+            val loaded = load(space, previous, themed, pack, lastPack)
             val dialerPkg = defaultDialer()
             val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
-            val pack = ThemedIconPack.find(context)
             withContext(Dispatchers.Main) {
-                if (pack != iconPack || packStale) {
-                    iconPack = pack
-                    packStale = false
-                    packChanged()
-                }
+                cache = loaded.cache
+                loadedPack = loaded.pack
+                iconPack = pack
                 dialer = dialerPkg
                 messaging = messagingPkg
-                syncMonochromes(themedKeys(list), list)
-                all = list
+                all = loaded.apps
                 privateSpace = space
-                if (!prefs.initialized) applyDefaults(list)
+                if (!prefs.initialized) applyDefaults(loaded.apps)
             }
         }
     }
@@ -193,25 +188,53 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         return PrivateSpace(user, users.isQuietModeEnabled(user))
     }
 
-    private fun load(space: PrivateSpace?): List<App> {
+    private suspend fun load(
+        space: PrivateSpace?,
+        previous: IconCache,
+        themed: Boolean,
+        packName: String?,
+        lastPack: ThemedIconPack?,
+    ): Loaded {
         val density = density
-        val sizePx = iconPx
+        val px = iconPx
         val lockedUser = space?.takeIf { it.locked }?.user
-        return launcherApps.profiles
+        val infos = launcherApps.profiles
             .filter { it != lockedUser }
             .flatMap { launcherApps.getActivityList(null, it) }
-            .map { info ->
-                val key = key(info.componentName, info.user)
-                App(
-                    key = key,
-                    component = info.componentName,
-                    user = info.user,
-                    label = info.label.toString(),
-                    icon = icons.getOrPut(key) { renderIcon(iconOf(info, density), sizePx, info.user) },
-                    inPrivateSpace = info.user == space?.user,
-                )
+        val packVersion = packName?.let { ThemedIconPack.version(context, it) }
+        val pack = lazy {
+            packName?.let { name ->
+                val packages = infos.mapTo(HashSet()) { it.componentName.packageName }
+                lastPack?.takeIf { it.version == packVersion && it.covers(packages) } ?: ThemedIconPack.load(context, name, packages)
             }
-            .sortedByName { it.label }
+        }
+        val labels = HashMap<String, String>()
+        val icons = HashMap<String, ImageBitmap>()
+        val monos = HashMap<String, Mono>()
+        val badges = HashMap(previous.badges)
+        val apps = infos.map { info ->
+            currentCoroutineContext().ensureActive()
+            val key = key(info.componentName, info.user)
+            val drawable by lazy { iconOf(info, density) }
+            val wantsMono = themed || (info.componentName.packageName == WHATSAPP && info.user == me)
+            val mono = if (wantsMono) {
+                previous.monos[key]?.takeIf { it.validFor(packVersion) }
+                    ?: monoOf(drawable, info.componentName.packageName, pack, packVersion, px, density)
+            } else {
+                null
+            }
+            val icon = if (themed && mono?.image != null) {
+                null
+            } else {
+                previous.icons[key] ?: renderIcon(drawable, px, info.user, badges)
+            }
+            val label = previous.labels[key] ?: info.label.toString()
+            labels[key] = label
+            icon?.let { icons[key] = it }
+            mono?.let { monos[key] = it }
+            App(key, info.componentName, info.user, label, icon, mono?.image, info.user == space?.user)
+        }.sortedByName { it.label }
+        return Loaded(apps, IconCache(labels, icons, monos, badges), if (pack.isInitialized()) pack.value else lastPack)
     }
 
     // Apps in the main profile keep the plain component as their key, so saved docks still match.
@@ -226,63 +249,22 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             .getDrawableForDensity(info.activityInfo.iconResource, density, null)
     }.getOrNull()
 
-    private fun renderIcon(icon: Drawable, size: Int, user: UserHandle): ImageBitmap {
+    private fun monoOf(icon: Drawable, pkg: String, pack: Lazy<ThemedIconPack?>, packVersion: String?, size: Int, density: Int): Mono {
+        IconRenderer.renderMonochrome(icon, size)?.let { return Mono(it, fromApp = true, packVersion = null) }
+        val glyph = pack.value?.glyph(pkg, density)?.let { IconRenderer.renderGlyph(it, size) }
+        return Mono(glyph, fromApp = false, packVersion = packVersion)
+    }
+
+    private fun renderIcon(icon: Drawable, size: Int, user: UserHandle, badges: MutableMap<UserHandle, IconRenderer.Badge>): ImageBitmap {
         val bitmap = IconRenderer.render(icon, size)
-        if (user != me) IconRenderer.drawNotched(bitmap, badge(user, size))
+        if (user != me) IconRenderer.drawNotched(bitmap, badges.getOrPut(user) { badge(user, size) })
         return bitmap.toGpu()
     }
 
-    private fun badge(user: UserHandle, size: Int) = badges.getOrPut(user) {
+    private fun badge(user: UserHandle, size: Int): IconRenderer.Badge {
         val blank = createBitmap(size, size)
         val badged = context.packageManager.getUserBadgedIcon(blank.toDrawable(context.resources), user)
-        IconRenderer.badge(badged, size).also { blank.recycle() }
-    }
-
-    private suspend fun syncMonochromes(themed: Set<String>, apps: List<App>) {
-        val wanted = apps.filter { it.key in themed }
-        (monochromes.keys - themed).forEach {
-            monochromes.remove(it)
-            fromPack -= it
-        }
-        val missing = wanted.filter { it.key in stale || (it.key !in monochromes && it.key !in noMonochrome) }
-        if (missing.isEmpty()) return
-        val packName = iconPack
-        val generation = packGeneration
-        val cachedPack = loadedPack
-        val packages = apps.mapTo(HashSet()) { it.pkg }
-        val (rendered, pack) = withContext(Dispatchers.Default) {
-            val density = density
-            val sizePx = iconPx
-            val pack = lazy {
-                packName?.let { name ->
-                    cachedPack?.takeIf { it.pack == name && it.covers(packages) } ?: ThemedIconPack.load(context, name, packages)
-                }
-            }
-            val rendered = missing.map { app ->
-                val info = launcherApps.resolveActivity(Intent(Intent.ACTION_MAIN).setComponent(app.component), app.user)
-                val native = info?.let { IconRenderer.renderMonochrome(iconOf(it, density), sizePx) }
-                val glyph = if (info != null && native == null) {
-                    pack.value?.glyph(app.pkg, density)?.let { IconRenderer.renderGlyph(it, sizePx) }
-                } else {
-                    null
-                }
-                Triple(app.key, native ?: glyph, glyph != null)
-            }
-            rendered to if (pack.isInitialized()) pack.value else cachedPack
-        }
-        if (generation != packGeneration) return
-        loadedPack = pack
-        rendered.forEach { (key, bitmap, packed) ->
-            if (bitmap != null) {
-                monochromes[key] = bitmap
-                noMonochrome -= key
-            } else {
-                monochromes.remove(key)
-                noMonochrome += key
-            }
-            if (packed) fromPack += key else fromPack -= key
-            stale -= key
-        }
+        return IconRenderer.badge(badged, size).also { blank.recycle() }
     }
 
     fun resetSettings() {
@@ -311,11 +293,8 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         )
     }
 
-    private fun changed(packageName: String, user: UserHandle) {
-        icons.keys.removeAll { it.startsWith("$packageName/") }
-        stale += monochromes.keys.filter { it.startsWith("$packageName/") }
-        noMonochrome.removeAll { it.startsWith("$packageName/") }
-        if (packageName == iconPack && user == me) packStale = true
+    private fun changed(packageName: String) {
+        cache = cache.withoutPackage(packageName)
         reload()
     }
 
@@ -337,9 +316,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     private val callback = object : LauncherApps.Callback() {
-        override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(packageName, user)
-        override fun onPackageAdded(packageName: String, user: UserHandle) = changed(packageName, user)
-        override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName, user)
+        override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(packageName)
+        override fun onPackageAdded(packageName: String, user: UserHandle) = changed(packageName)
+        override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName)
         override fun onPackagesAvailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = reload()
         override fun onPackagesUnavailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = reload()
     }

@@ -12,7 +12,7 @@ import java.io.File
 import java.io.IOException
 
 class ThemedIconPack private constructor(
-    val pack: String,
+    val version: String,
     private val resources: Resources,
     private val glyphs: Map<String, Int>,
 ) {
@@ -33,16 +33,18 @@ class ThemedIconPack private constructor(
             return LAWNICONS.firstOrNull { it in answering }
         }
 
+        fun version(context: Context, pack: String): String =
+            "$pack ${runCatching { context.packageManager.getPackageInfo(pack, 0).lastUpdateTime }.getOrDefault(0L)}"
+
         fun load(context: Context, pack: String, packages: Set<String>): ThemedIconPack? {
-            val pm = context.packageManager
-            val resources = runCatching { pm.getResourcesForApplication(pack) }.getOrNull() ?: return null
-            val version = "$pack ${runCatching { pm.getPackageInfo(pack, 0).lastUpdateTime }.getOrDefault(0L)}"
+            val resources = runCatching { context.packageManager.getResourcesForApplication(pack) }.getOrNull() ?: return null
+            val version = version(context, pack)
             val cache = AtomicFile(File(context.noBackupFilesDir, CACHE))
             val cached = read(cache, version)
-            if (cached != null && cached.keys.containsAll(packages)) return ThemedIconPack(pack, resources, cached)
+            if (cached != null && cached.keys.containsAll(packages)) return ThemedIconPack(version, resources, cached)
             val glyphs = parse(resources, pack, packages)
             write(cache, version, glyphs)
-            return ThemedIconPack(pack, resources, glyphs)
+            return ThemedIconPack(version, resources, glyphs)
         }
 
         private fun parse(resources: Resources, pack: String, packages: Set<String>): Map<String, Int> {
