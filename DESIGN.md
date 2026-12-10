@@ -48,8 +48,8 @@ The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` l
 | `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light (`surfaceContainer`), `surfaceContainerLowest` in dark: the deepest black that rows and plates still stand out from. |
 | `raised` (`surfaceBright`) | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode it's `surfaceContainer`, between the page and the plate tone, so both the row's edge and its icon plate show. |
 | `highlight` / `onHighlight` (`secondaryContainer` in dark, `secondaryFixedDim` / `onSecondaryFixed` in light) | Selected or highlighted: the result Enter will open, the row being dragged. Light mode takes the deeper fixed tone because `secondaryContainer` was barely 1.1:1 against the page. |
-| `mainAction` / `onMainAction` | A page's wide main button (`BottomButton`): `primary` in light, `primaryContainer` in dark, where a wide `primary` bar glared. |
-| `accent` / `onAccent` (`primary`) | Toggles that are on and badges. The single main action on a screen (Welcome's Done) or a done mark (the check on a done setup row). Use sparingly. |
+| `mainAction` / `onMainAction` | A page's wide main button (`BottomButton`, Welcome's Done): `primary` in light, `primaryContainer` in dark, where a wide `primary` bar glared. |
+| `accent` / `onAccent` (`primary`) | Small marks only: toggles that are on, the slider, badges, a done mark (the check on a done setup row) and the private space's Unlock label. Use sparingly. Large surfaces never take `primary` or `primaryContainer` at full chroma; a wide button uses `mainAction`. |
 | `onSurface` | Main text and icons. |
 | `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
 
@@ -58,8 +58,8 @@ the plate colors (`plateColors`), so it matches the dock's themed icons in both 
 It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. The colors
 follow Material You, so they suit any photo. As the drawer opens it fades to `raised`, with the
 sheet's progress, so on the search page the highlighted result is the only tinted thing and it's
-clear what Enter opens. Search bars on settings pages stay
-on the default colors.
+clear what Enter opens. Search bars on settings pages are
+`raised`, like the rows above them.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
 wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're

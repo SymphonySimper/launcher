@@ -2,6 +2,7 @@ package com.symphonysimper.launcher.ui
 
 import com.symphonysimper.launcher.ui.theme.accent
 import com.symphonysimper.launcher.ui.theme.highlight
+import com.symphonysimper.launcher.ui.theme.onHighlight
 import com.symphonysimper.launcher.ui.theme.raised
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
@@ -45,10 +46,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -200,8 +203,8 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
         modifier.padding(top = 12.dp).fillMaxWidth().height(Sizes.ControlLarge),
         highlight = false,
     ) {
-        Icon(if (space.locked) Ic.lockFilled else Ic.lockOpen, null, tint = colors.onSurface)
-        Text(stringResource(R.string.private_space), Modifier.weight(1f), colors.onSurface, style = MaterialTheme.typography.bodyLarge)
+        Lead(if (space.locked) Ic.lockFilled else Ic.lockOpen)
+        Text(stringResource(R.string.private_space), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(if (space.locked) R.string.unlock else R.string.lock), color = colors.accent, style = MaterialTheme.typography.labelLarge)
     }
 }
@@ -266,10 +269,9 @@ fun rememberShowSettings(query: String): Boolean {
 
 @Composable
 private fun SettingsRow(onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
     Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = false) {
         Lead(Ic.tune)
-        Text(stringResource(R.string.settings_label), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.settings_label), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -295,17 +297,24 @@ private fun Segment(
     modifier: Modifier,
     highlight: Boolean,
     content: @Composable RowScope.() -> Unit,
-) = Row(
-    modifier.segment(shape, highlight, onClick).padding(horizontal = 16.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(14.dp),
-    content = content,
-)
+) = CompositionLocalProvider(LocalContentColor provides segmentContent(highlight)) {
+    Row(
+        modifier.segment(shape, highlight, onClick).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        content = content,
+    )
+}
 
 @Composable
 private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, glyph: @Composable () -> Unit) {
-    Box(Modifier.width(Sizes.ControlLarge).segment(shape, highlight, onClick), contentAlignment = Alignment.Center) { glyph() }
+    CompositionLocalProvider(LocalContentColor provides segmentContent(highlight)) {
+        Box(Modifier.width(Sizes.ControlLarge).segment(shape, highlight, onClick), contentAlignment = Alignment.Center) { glyph() }
+    }
 }
+
+@Composable
+private fun segmentContent(highlight: Boolean) = MaterialTheme.colorScheme.run { if (highlight) onHighlight else onSurface }
 
 @Composable
 private fun UrlRow(text: String, onClick: () -> Unit) {
@@ -314,7 +323,6 @@ private fun UrlRow(text: String, onClick: () -> Unit) {
         Text(
             stringResource(R.string.open_url, text),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -327,7 +335,6 @@ private fun AnswerRow(answer: String, onClick: () -> Unit) {
         Text(
             "= $answer",
             style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -343,7 +350,6 @@ private fun WebRow(query: String, highlight: Boolean) {
         Text(
             ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -399,7 +405,6 @@ private fun ContactRow(
     onWhatsApp: () -> Unit,
     onMessage: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     val hasWhatsApp = showWhatsApp && contact.whatsAppNumber != null
     val hasNumber = contact.phone != null
     val hasMessage = showMessage && hasNumber
@@ -407,21 +412,21 @@ private fun ContactRow(
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
         Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasMessage && !hasCall), onOpen, Modifier.weight(1f), highlight) {
             ContactAvatar(contact, highlight)
-            Text(contact.name, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(contact.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (hasWhatsApp) {
             IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), onWhatsApp, highlight) {
-                AppGlyph(whatsAppApp, Ic.chat, "WhatsApp", colors.onSurface)
+                AppGlyph(whatsAppApp, Ic.chat, "WhatsApp", LocalContentColor.current)
             }
         }
         if (hasMessage) {
             IconSegment(splitShape(top, bottom, start = false, end = !hasCall), onMessage, highlight) {
-                Icon(Ic.sms, stringResource(R.string.message), tint = colors.onSurface)
+                Icon(Ic.sms, stringResource(R.string.message))
             }
         }
         if (hasCall) {
             IconSegment(splitShape(top, bottom, start = false), onCall, highlight) {
-                Icon(Ic.phone, stringResource(R.string.call), tint = colors.onSurface)
+                Icon(Ic.phone, stringResource(R.string.call))
             }
         }
     }

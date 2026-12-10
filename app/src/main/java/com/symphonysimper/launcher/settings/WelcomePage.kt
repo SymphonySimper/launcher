@@ -5,6 +5,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -20,6 +21,8 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.theme.Sizes
+import com.symphonysimper.launcher.ui.theme.mainAction
+import com.symphonysimper.launcher.ui.theme.onMainAction
 import com.symphonysimper.launcher.welcomeWaitsForHome
 
 @Composable
@@ -70,6 +73,7 @@ internal fun WelcomePage(resumes: Int) {
         Button(
             onClick = leave,
             shapes = ControlButton.shapes,
+            colors = MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(mainAction, onMainAction) },
             contentPadding = ControlButton.contentPadding,
             modifier = Modifier.weight(1f).height(Sizes.Control),
         ) { ControlButton.Label { Text(stringResource(R.string.done)) } }

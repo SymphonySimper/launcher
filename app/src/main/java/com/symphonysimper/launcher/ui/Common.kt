@@ -260,7 +260,7 @@ fun SearchField(
     iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val colors = MaterialTheme.colorScheme
-    val fill = colors.surfaceContainerHighest
+    val fill = colors.raised
     BasicTextField(
         state = state,
         lineLimits = TextFieldLineLimits.SingleLine,
