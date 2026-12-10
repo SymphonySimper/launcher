@@ -86,7 +86,7 @@ class PrefsTest {
         }
         assertEquals(listOf("phone/.Default"), prefs.dock)
         assertEquals(setOf("self/.Main"), prefs.hidden)
-        assertEquals(false, prefs.badges)
+        assertEquals(true, prefs.badges)
         assertEquals(true, prefs.portraitOnly)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
         assertEquals(false, prefs.themedIcons)
@@ -145,8 +145,16 @@ class PrefsTest {
             themedIcons = true
             layoutScale = MIN_SCALE
             hiddenInSearch = true
+            badges = false
+            contacts = true
+            contactUses.record("lookup")
+            dock = listOf("a/.A")
         }
         prefs.resetToDefaults()
+        assertEquals(true, prefs.badges)
+        assertEquals(false, prefs.contacts)
+        assertEquals(emptyList<String>(), prefs.contactUses.keys)
+        assertEquals(listOf("a/.A"), prefs.dock)
         assertEquals(false, prefs.hiddenInSearch)
         assertEquals(false, prefs.themedIcons)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)

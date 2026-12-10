@@ -22,30 +22,25 @@ const val CUSTOM_ENGINE = "custom"
 fun JSONObject.pretty(): String = toString(2).replace("\\/", "/")
 
 class Prefs(val sp: SharedPreferences) {
+    private val settings = mutableListOf<Pref<*>>()
 
     var initialized by bool("initialized", false)
     var welcomed by bool("welcomed", false)
     var dock by stringList("dock")
     var hidden by stringSet("hidden")
-    var hiddenInSearch by bool("hidden_in_search", false)
-    var badges by bool("badges", true)
-    private var contactsPref by bool("contacts", false)
-    var contacts: Boolean
-        get() = contactsPref
-        set(on) {
-            contactsPref = on
-            if (!on) contactUses.clear()
-        }
-    var contactWhatsApp by bool("contact_whatsapp", true)
-    var contactMessage by bool("contact_message", false)
-    var contactCall by bool("contact_call", true)
-    var engine by string("engine", DEFAULT_ENGINE)
-    var customUrl by string("custom_url", "")
-    var portraitOnly by bool("portrait_only", true)
-    var themedIcons by bool("themed_icons", false)
+    var hiddenInSearch by bool("hidden_in_search", false).setting()
+    var badges by bool("badges", true).setting()
+    var contacts by bool("contacts", false) { on -> if (!on) contactUses.clear() }.setting()
+    var contactWhatsApp by bool("contact_whatsapp", true).setting()
+    var contactMessage by bool("contact_message", false).setting()
+    var contactCall by bool("contact_call", true).setting()
+    var engine by string("engine", DEFAULT_ENGINE).setting()
+    var customUrl by string("custom_url", "").setting()
+    var portraitOnly by bool("portrait_only", true).setting()
+    var themedIcons by bool("themed_icons", false).setting()
     val appUses = RecentUses("app_uses")
     val contactUses = RecentUses("contact_uses")
-    var layoutScale by float("layout_scale", DEFAULT_SCALE)
+    var layoutScale by float("layout_scale", DEFAULT_SCALE).setting()
 
     fun toJson(badgesOn: Boolean, contactsOn: Boolean): JSONObject = JSONObject()
         .put("version", Backup.Version)
@@ -86,7 +81,7 @@ class Prefs(val sp: SharedPreferences) {
         val contactGroup = search.optJSONObject("contacts") ?: JSONObject()
         home.optJSONArray("dock")?.let { dock = it.strings().take(MAX_DOCK) }
         home.optJSONArray("hiddenApps")?.let { hidden = it.strings().toSet() }
-        badges = home.optBoolean("notificationBadges", false)
+        badges = home.optBoolean("notificationBadges", badges)
         portraitOnly = home.optBoolean("portraitOnly", portraitOnly)
         layoutScale = style.optDouble("size", layoutScale.toDouble()).toFloat().takeIf { it.isFinite() }?.coerceIn(MIN_SCALE, MAX_SCALE) ?: layoutScale
         themedIcons = style.optBoolean("themedIcons", themedIcons)
@@ -100,19 +95,7 @@ class Prefs(val sp: SharedPreferences) {
         initialized = true
     }
 
-    fun resetToDefaults() {
-        hiddenInSearch = false
-        badges = true
-        contacts = false
-        contactWhatsApp = true
-        contactMessage = false
-        contactCall = true
-        engine = DEFAULT_ENGINE
-        customUrl = ""
-        portraitOnly = true
-        themedIcons = false
-        layoutScale = DEFAULT_SCALE
-    }
+    fun resetToDefaults() = settings.forEach { it.reset() }
 
     inner class RecentUses(prefKey: String) {
         var keys by stringList(prefKey)
@@ -130,33 +113,44 @@ class Prefs(val sp: SharedPreferences) {
 
     private fun JSONArray.strings() = List(length()) { optString(it) }.filter { it.isNotEmpty() }
 
-    private fun bool(key: String, default: Boolean) =
-        pref(sp.getBoolean(key, default)) { putBoolean(key, it) }
+    private fun bool(key: String, default: Boolean, onChange: (Boolean) -> Unit = {}) =
+        Pref(sp.getBoolean(key, default), default, onChange) { putBoolean(key, it) }
 
     private fun float(key: String, default: Float) =
-        pref(sp.getFloat(key, default)) { putFloat(key, it) }
+        Pref(sp.getFloat(key, default), default) { putFloat(key, it) }
 
     private fun string(key: String, default: String) =
-        pref(sp.getString(key, default) ?: default) { putString(key, it) }
+        Pref(sp.getString(key, default) ?: default, default) { putString(key, it) }
 
     private fun stringSet(key: String) =
-        pref(sp.getStringSet(key, null)?.toSet() ?: emptySet()) { putStringSet(key, it) }
+        Pref(sp.getStringSet(key, null)?.toSet() ?: emptySet(), emptySet()) { putStringSet(key, it) }
 
     private fun stringList(key: String) =
-        pref(sp.getString(key, null)?.let { JSONArray(it).strings() } ?: emptyList()) {
+        Pref(sp.getString(key, null)?.let { JSONArray(it).strings() } ?: emptyList(), emptyList()) {
             putString(key, JSONArray(it).toString())
         }
 
-    private fun <T> pref(
+    private fun <T> Pref<T>.setting() = also { settings += it }
+
+    private inner class Pref<T>(
         initial: T,
-        write: SharedPreferences.Editor.(T) -> Unit,
-    ) = object : ReadWriteProperty<Any?, T> {
-        val state = mutableStateOf(initial)
+        private val default: T,
+        private val onChange: (T) -> Unit = {},
+        private val write: SharedPreferences.Editor.(T) -> Unit,
+    ) : ReadWriteProperty<Any?, T> {
+        private val state = mutableStateOf(initial)
+
         override fun getValue(thisRef: Any?, property: KProperty<*>): T = state.value
-        override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) = set(value)
+
+        fun reset() = set(default)
+
+        private fun set(value: T) {
             if (state.value == value) return
             state.value = value
             sp.edit { write(value) }
+            onChange(value)
         }
     }
 }
