@@ -329,7 +329,7 @@ private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val to
 }
 
 fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = true, end: Boolean = true): Shape {
-    val big = 24.dp
+    val big = 16.dp
     val small = SplitJoint
     return RoundedCornerShape(
         topStart = if (top && start) big else small,

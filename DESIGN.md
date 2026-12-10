@@ -15,7 +15,6 @@ we differ on purpose:
 |---|---|---|
 | Long-press menu | Vertical menu | Split cards with an arrow (`LauncherMenu`) |
 | Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
-| Split rows, search results, menu cards | 16dp outer corners | 24dp (`splitShape`) |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`, one step calmer, see below) |
 | Launcher search bar | `surfaceContainerHigh` | The plate colors (`plateColors`), to suit the wallpaper |
@@ -130,7 +129,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | Shape | Where | Defined in |
 |---|---|---|
 | Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
-| `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 24dp outer corners, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
+| `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 16dp outer corners, as in Material, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
 | `IconShape` (a squircle) | Everything that stands for a thing: app icons and their themed plate, `IconPlate` and `Lead`, contact avatars. See the icon shape rule below. | `ui/Icons.kt` |
 | 32dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
