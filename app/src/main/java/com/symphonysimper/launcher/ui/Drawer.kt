@@ -363,7 +363,6 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
     val context = LocalContext.current
     val source = rememberLaunchSource()
     val menu = rememberIconMenu()
-    val prefs = LauncherApp.instance.prefs
     Box(modifier) {
         Column(
             Modifier
@@ -378,14 +377,7 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
             AppLabel(app.label)
         }
         LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
-            listOf(
-                if (app.key in prefs.hidden) {
-                    MenuEntry(Ic.unhide, stringResource(R.string.unhide)) { prefs.hidden -= app.key }
-                } else {
-                    MenuEntry(Ic.hide, stringResource(R.string.hide)) { prefs.hidden += app.key }
-                },
-                MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) },
-            )
+            listOf(MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) })
         }
     }
 }

@@ -287,10 +287,9 @@ Reuse these before building anything new.
   its shape and shows the action exists. Home's
   menu (long-press empty space) is System settings, then Launcher settings. An app icon's last entry is App info. On the dock the menu is Edit dock then
   App info (Edit dock opens settings on the Dock page). In the drawer and in search results it's
-  Hide, App info. Hide takes the app out of the drawer and search. With Show hidden apps on (Search
-  settings), hidden apps turn up in search results, never in the drawer grid. Their first entry is
-  Unhide instead. They carry no mark: the menu is enough. The strongest action sits furthest from
-  the finger. The words match the Hidden apps page.
+  App info alone. Hiding and unhiding happen only on the Hidden apps page, so a stray tap can't make
+  an app vanish. With Show hidden apps on (Search settings), hidden apps turn up in search results,
+  never in the drawer grid. They carry no mark.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
@@ -529,7 +528,7 @@ every device. Turned off, they follow auto-rotate like any app. Layouts must sti
 ## Writing
 
 - Sentence case everywhere: "Hidden apps", "Set as default launcher".
-- Short, plain labels. Buttons and menu items are verbs: "Add app", "Hide", "Turn off". Toggles keep
+- Short, plain labels. Buttons and menu items are verbs: "Add app", "Unhide", "Turn off". Toggles keep
   one label (the thing they switch) and show whether it's on with their fill, and an outlined icon
   that fills in.
 - Messages say what happened in a few words: "Backup saved", "That isn't a launcher backup". No "successfully", no error codes.
