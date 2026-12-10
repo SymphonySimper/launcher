@@ -399,6 +399,14 @@ object IconRenderer {
     private fun tinted(drawable: Drawable, size: Int, inset: Int): ImageBitmap {
         drawable.setBounds(inset, inset, size - inset, size - inset)
         val bitmap = drawable.fitted(size, GLYPH_SPAN)
+        val alpha = bitmap.extractAlpha()
+        // Some GPUs can't hold an 8-bit hardware bitmap. The copy returns null there.
+        val mask = alpha.copy(Bitmap.Config.HARDWARE, false)
+        alpha.recycle()
+        if (mask != null) {
+            bitmap.recycle()
+            return mask.asImageBitmap()
+        }
         Canvas(bitmap).drawColor(Color.WHITE, PorterDuff.Mode.SRC_IN)
         return bitmap.toGpu()
     }
