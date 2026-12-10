@@ -13,7 +13,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.symphonysimper.launcher.Look
 import com.symphonysimper.launcher.Tone
 import com.symphonysimper.launcher.ui.theme.LocalTones
 
@@ -26,13 +25,13 @@ private fun toneColor(tone: Tone) = when (tone) {
 @Composable
 fun WallpaperText(
     text: String,
-    look: Look,
+    tone: Tone,
     style: TextStyle,
     modifier: Modifier = Modifier,
 ) {
-    val color = toneColor(look.tone)
+    val color = toneColor(tone)
     val density = LocalDensity.current
-    val dark = look.tone == Tone.Dark
+    val dark = tone == Tone.Dark
     val shade = if (dark) LocalTones.current.neutral99 else MaterialTheme.colorScheme.scrim
     val shields = if (dark) DarkTextShields else LightTextShields
     Box(modifier) {
