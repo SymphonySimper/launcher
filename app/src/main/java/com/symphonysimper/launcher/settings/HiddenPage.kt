@@ -21,10 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
-import com.symphonysimper.launcher.ui.InlineIconButton
-import com.symphonysimper.launcher.ui.theme.Sizes
 
 @Composable
 internal fun HiddenPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Unit) {
@@ -54,14 +51,12 @@ internal fun HiddenPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Uni
 private fun HiddenRow(app: App, shape: Shape, arrival: Arrival, modifier: Modifier, onUnhide: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     EditRow(
-        app.label,
+        app,
+        stringResource(R.string.unhide),
+        onUnhide,
         shape,
         colors.raised,
         modifier,
         inner = Modifier.arrivalGlow(arrival, app.key, colors.highlight),
-        lead = {
-            InlineIconButton(Ic.remove, stringResource(R.string.unhide), onUnhide)
-            AppIcon(app, Sizes.RowLead)
-        },
     ) { Spacer(Modifier.width(12.dp)) }
 }

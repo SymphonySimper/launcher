@@ -32,9 +32,7 @@ import androidx.compose.ui.zIndex
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MAX_DOCK
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.ui.Ic
-import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
 
@@ -97,7 +95,9 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
             val isDragged = drag.dragging == key
             val lift by animateFloatAsState(if (isDragged) 1f else 0f, label = "lift")
             EditRow(
-                app.label,
+                app,
+                stringResource(R.string.remove),
+                { drag.remove(key) },
                 ListItemDefaults.segmentedShapes(i, order.size).shape,
                 MaterialTheme.colorScheme.run { if (isDragged) highlight else raised },
                 Modifier
@@ -118,10 +118,6 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                             onDragCancel = drag::end,
                         )
                     },
-                lead = {
-                    InlineIconButton(Ic.remove, stringResource(R.string.remove), { drag.remove(key) })
-                    AppIcon(app, Sizes.RowLead)
-                },
             ) {
                 Icon(
                     Ic.drag, stringResource(R.string.drag_to_reorder),

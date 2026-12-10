@@ -332,7 +332,7 @@ Reuse these before building anything new.
 - `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
 - `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
   `SegmentedListItem` with `itemColors` (`raised`).
-- `EditRow` (`Rows.kt`): the one row for editable app lists (Dock, Hidden apps): `ControlLarge` high,
+- `EditRow` (`Rows.kt`): the one row for editable app lists (Dock, Hidden apps): a remove button, the app and its label, `ControlLarge` high,
   4dp side padding so a 48dp leading remove button or trailing control puts its glyph 16dp in, like a
   list row's lead, a 12dp gap before the title, and `onSurfaceVariant` controls. Don't build these rows
   from `SegmentedListItem`: its padding around a 48dp button made them taller and inset further.

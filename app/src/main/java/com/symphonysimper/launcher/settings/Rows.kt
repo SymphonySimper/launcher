@@ -38,6 +38,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ui.Ic
+import com.symphonysimper.launcher.ui.InlineIconButton
+import com.symphonysimper.launcher.ui.AppIcon
+import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.ui.Lead
 import com.symphonysimper.launcher.ui.theme.Sizes
 
@@ -143,12 +146,13 @@ private fun MonoSwitch(checked: Boolean) = Switch(
 
 @Composable
 internal fun EditRow(
-    title: String,
+    app: App,
+    removeLabel: String,
+    onRemove: () -> Unit,
     shape: Shape,
     color: Color,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
     inner: Modifier = Modifier,
-    lead: @Composable RowScope.() -> Unit,
     trailing: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -162,9 +166,10 @@ internal fun EditRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
-            lead()
+            InlineIconButton(Ic.remove, removeLabel, onRemove)
+            AppIcon(app, Sizes.RowLead)
             Spacer(Modifier.width(12.dp))
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(app.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             trailing()
         }
     }
