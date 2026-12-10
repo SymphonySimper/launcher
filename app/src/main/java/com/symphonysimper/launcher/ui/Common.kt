@@ -263,7 +263,6 @@ fun SearchField(
     focusRequester: FocusRequester = FocusRequester(),
     onSearch: () -> Unit = {},
     color: ColorProducer? = null,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -271,7 +270,7 @@ fun SearchField(
     BasicTextField(
         state = state,
         lineLimits = TextFieldLineLimits.SingleLine,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.accent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
         onKeyboardAction = { onSearch() },
@@ -289,7 +288,7 @@ fun SearchField(
                 Spacer(Modifier.width(14.dp))
                 Box(Modifier.weight(1f)) { field() }
                 if (state.text.isNotEmpty()) {
-                    InlineIconButton(Ic.close, stringResource(R.string.clear), state::clearText, contentColor)
+                    InlineIconButton(Ic.close, stringResource(R.string.clear), state::clearText, colors.onSurface)
                 } else {
                     Spacer(Modifier.width(14.dp))
                 }

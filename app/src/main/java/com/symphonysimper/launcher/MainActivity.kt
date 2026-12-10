@@ -281,7 +281,6 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
             onSearch = ::onEnter,
             focusRequester = searchFocus,
             color = { lerp(searchColor, searchOpenColor, drawer.progress) },
-            contentColor = searchContent,
             iconColor = searchContent,
             modifier = Modifier
                 .align(Alignment.BottomCenter)

@@ -57,8 +57,9 @@ the plate colors (`plateColors`), so it matches the dock's themed icons in both 
 It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. The colors
 follow Material You, so they suit any photo. As the drawer opens it fades to `raised`, with the
 sheet's progress, so on the search page the highlighted result is the only tinted thing and it's
-clear what Enter opens. Search bars on settings pages are
-`raised`, like the rows above them.
+clear what Enter opens. Typed text and the clear button are `onSurface` in every search bar.
+You only type with the drawer open, where tinted text competed with the highlight. Search bars on
+settings pages are `raised`, like the rows above them.
 
 **Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
 wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're
