@@ -287,7 +287,7 @@ fun SearchField(
                 Icon(Ic.search, null, tint = iconColor)
                 Spacer(Modifier.width(14.dp))
                 Box(Modifier.weight(1f)) {
-                    if (state.text.isEmpty()) Text(stringResource(R.string.search), style = MaterialTheme.typography.bodyLarge, color = iconColor)
+                    if (state.text.isEmpty()) Text(stringResource(R.string.search), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant.copy(alpha = 0.6f))
                     field()
                 }
                 if (state.text.isNotEmpty()) {
