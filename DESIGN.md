@@ -537,10 +537,11 @@ on screens 600dp wide or more, so tablets rotate either way. Layouts must still 
 
 ## Backup
 
-A backup is one plain JSON file of settings (`Backup.kt`, `Prefs.toJson`). It's `version` 4, and
+A backup is one plain JSON file of settings (`Backup.kt`, `Prefs.toJson`). It's `version` 5, and
 any other version, or none, is "not a backup". Old files are rejected, never converted: when the
-format changes, the version goes up. It has three groups: `home` (dock, hidden and search-only apps,
-badges, portrait only), `style` (size, themed icons) and `search` (engine, custom URL, `contacts`).
+format changes, the version goes up. It has three groups: `home` (dock, hidden apps,
+badges, portrait only), `style` (size, themed icons) and `search` (engine, custom URL, hidden apps
+in search, `contacts`).
 
 Inside the version, a missing key keeps its default, and unknown keys and values are ignored (an unknown engine is
 Google). Badges and contacts are saved as their toggles show them: on only with access granted. Work
