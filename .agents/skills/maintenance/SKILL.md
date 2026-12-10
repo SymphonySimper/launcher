@@ -32,6 +32,9 @@ full. Note each finding as `file:line`, the problem and the proper fix.
 - Per-frame values (`Animatable`, `animate*AsState`, drag and scroll offsets) read in composition
   instead of in `graphicsLayer`, draw or layout lambdas. Allocation inside draw lambdas, and a
   fresh `Paint` per bitmap in icon rendering where one fixed paint does.
+- Insets read in composition (`WindowInsets.ime.getBottom`, `asPaddingValues().calculate…`). The IME
+  moves them every frame. Wrap a yes/no in `derivedStateOf`, and pass sizes on as `WindowInsets`
+  (`add`, `windowInsetsPadding`, `windowInsetsBottomHeight`) so layout reads them.
 - IO, decoding or package queries on the main thread. Activity result callbacks and click handlers
   are easy to miss.
 - Content built while hidden, like menu or sheet items composed while closed. Pass them as a lambda.
@@ -51,7 +54,7 @@ full. Note each finding as `file:line`, the problem and the proper fix.
 **Workarounds**
 - A hand-rolled version of something Compose, AndroidX or the platform provides.
 - A catch-all `try` or `runCatching` where a check fits. Booleans an enum or derived state would
-  express. `!!` and `@Suppress`.
+  express. Wrapper types whose fields always hold the same value. `!!` and `@Suppress`.
 - Deprecated APIs. Read the replacement's signature from its jar in the Gradle cache with `javap`,
   not from memory.
 - Before changing an odd line, check `git log -S`. Many are device quirks (Motorola, ColorOS, Samsung).
@@ -79,9 +82,12 @@ full. Note each finding as `file:line`, the problem and the proper fix.
 
 ## 4. Fix
 
+- The phone walk and step 5 need the phone unlocked. If `dumpsys window` shows
+  `isKeyguardShowing=true`, ask the user to unlock it before starting the fixes.
 - One concern per commit. After each, run `./gradlew :app:assembleDev` and `just test`.
 - If home, the drawer or search changed, run `just install` and walk them on the phone: open the
   drawer, search an app, a contact and a sum, press Enter, clear, long-press an icon, open settings.
+  Settings isn't exported. Reach it by searching "launcher" in the drawer.
 - If functions on those paths moved or were added, or libraries changed, run `just profile` last
   and commit `build: regenerate the baseline profile`. A stale profile costs janky frames.
 
