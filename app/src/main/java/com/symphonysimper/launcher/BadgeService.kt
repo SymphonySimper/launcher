@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.symphonysimper.launcher.ui.BadgedApp
 import com.symphonysimper.launcher.ui.Badges
 
 class BadgeService : NotificationListenerService() {
@@ -13,14 +14,14 @@ class BadgeService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) = refresh()
     override fun onNotificationRemoved(sbn: StatusBarNotification) = refresh()
     override fun onListenerDisconnected() {
-        Badges.packages = emptySet()
+        Badges.apps = emptySet()
     }
 
     private fun refresh() {
         val active = try { activeNotifications } catch (_: SecurityException) { null } ?: return
-        Badges.packages = active
+        Badges.apps = active
             .filter { !it.isOngoing && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
-            .mapTo(HashSet()) { it.packageName }
+            .mapTo(HashSet()) { BadgedApp(it.packageName, it.user) }
     }
 }
 
