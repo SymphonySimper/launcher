@@ -68,10 +68,13 @@ private class BarFadeNode(var color: Color, var side: VerticalEdge, var under: (
     Modifier.Node(), DrawModifierNode {
     private val shown = Animatable(0f)
     private var watching: Job? = null
+    private var brush: Brush? = null
+    private var brushHeight = 0f
 
     override fun onAttach() = watch()
 
     fun update(color: Color, side: VerticalEdge, under: () -> Boolean) {
+        if (color != this.color || side != this.side) brush = null
         this.color = color
         this.side = side
         if (under !== this.under) {
@@ -90,11 +93,18 @@ private class BarFadeNode(var color: Color, var side: VerticalEdge, var under: (
         drawContent()
         if (shown.value <= 0f) return
         val fade = EdgeFade.toPx()
-        val (top, brush) = when (side) {
-            VerticalEdge.Top -> -fade to fadeBrush(color, clearAt = -fade, solidAt = 0f)
-            VerticalEdge.Bottom -> size.height to fadeBrush(color, clearAt = size.height + fade, solidAt = size.height)
+        val top = when (side) {
+            VerticalEdge.Top -> -fade
+            VerticalEdge.Bottom -> size.height
         }
-        drawRect(brush, Offset(0f, top), Size(size.width, fade), alpha = shown.value)
+        val gradient = brush?.takeIf { brushHeight == size.height } ?: when (side) {
+            VerticalEdge.Top -> fadeBrush(color, clearAt = -fade, solidAt = 0f)
+            VerticalEdge.Bottom -> fadeBrush(color, clearAt = size.height + fade, solidAt = size.height)
+        }.also {
+            brush = it
+            brushHeight = size.height
+        }
+        drawRect(gradient, Offset(0f, top), Size(size.width, fade), alpha = shown.value)
     }
 }
 
