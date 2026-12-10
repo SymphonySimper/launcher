@@ -53,6 +53,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -232,11 +233,17 @@ const val NotchGap = 0.045f
 private fun DrawScope.dotCenter() = Offset(size.width * (1 - DotRadius), size.height * DotRadius)
 
 @Composable
-fun keyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+fun keyboardOpen(): Boolean = hasBottom(WindowInsets.ime)
 
 // Gesture navigation has no tappable inset. Only the button bar has one.
 @Composable
-private fun navigationButtons(): Boolean = WindowInsets.tappableElement.getBottom(LocalDensity.current) > 0
+private fun navigationButtons(): Boolean = hasBottom(WindowInsets.tappableElement)
+
+@Composable
+private fun hasBottom(insets: WindowInsets): Boolean {
+    val density = LocalDensity.current
+    return remember(insets, density) { derivedStateOf { insets.getBottom(density) > 0 } }.value
+}
 
 @Composable
 fun bottomGap(): Dp = if (keyboardOpen() || navigationButtons()) BottomGapLow else ThumbLift
