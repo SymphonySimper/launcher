@@ -72,6 +72,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -128,7 +129,7 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
             val motion = MaterialTheme.motionScheme
             val rise = with(LocalDensity.current) { ResultsRise.roundToPx() }
             AnimatedContent(
-                query.isBlank(),
+                browsing,
                 transitionSpec = {
                     val results = slideInVertically(motion.fastSpatialSpec()) { if (targetState) 0 else rise }
                     fadeIn(motion.fastEffectsSpec()) + results togetherWith fadeOut(motion.fastEffectsSpec())
@@ -198,12 +199,7 @@ private const val PRIVATE_SPACE = "private space"
 @Composable
 private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Segment(
-        splitShape(),
-        onClick = { LauncherApp.instance.apps.setPrivateSpaceLocked(!space.locked) },
-        modifier.padding(top = 12.dp).fillMaxWidth().height(Sizes.ControlLarge),
-        highlight = false,
-    ) {
+    WideRow({ LauncherApp.instance.apps.setPrivateSpaceLocked(!space.locked) }, highlight = false, modifier.padding(top = 12.dp)) {
         Lead(if (space.locked) Ic.lockFilled else Ic.lockOpen)
         Text(stringResource(R.string.private_space), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(if (space.locked) R.string.unlock else R.string.lock), color = colors.accent, style = MaterialTheme.typography.labelLarge)
@@ -270,9 +266,9 @@ fun rememberShowSettings(query: String): Boolean {
 
 @Composable
 private fun SettingsRow(onClick: () -> Unit) {
-    Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = false) {
+    WideRow(onClick, highlight = false) {
         Lead(Ic.tune)
-        Text(stringResource(R.string.settings_label), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        RowLabel(stringResource(R.string.settings_label))
     }
 }
 
@@ -315,30 +311,28 @@ private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, g
 }
 
 @Composable
+private fun WideRow(onClick: () -> Unit, highlight: Boolean, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) =
+    Segment(splitShape(), onClick, modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight, content)
+
+@Composable
+private fun RowLabel(text: String, style: TextStyle = MaterialTheme.typography.bodyLarge) =
+    Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+@Composable
 private fun segmentContent(highlight: Boolean) = MaterialTheme.colorScheme.run { if (highlight) onHighlight else onSurface }
 
 @Composable
 private fun UrlRow(text: String, onClick: () -> Unit) {
-    Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
+    WideRow(onClick, highlight = true) {
         Lead(Ic.openInNew, highlight = true)
-        Text(
-            stringResource(R.string.open_url, text),
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        RowLabel(stringResource(R.string.open_url, text))
     }
 }
 
 @Composable
 private fun AnswerRow(answer: String, onClick: () -> Unit) {
-    Segment(splitShape(), onClick, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight = true) {
-        Text(
-            "= $answer",
-            style = MaterialTheme.typography.headlineSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    WideRow(onClick, highlight = true) {
+        RowLabel("= $answer", MaterialTheme.typography.headlineSmall)
     }
 }
 
@@ -346,14 +340,9 @@ private fun AnswerRow(answer: String, onClick: () -> Unit) {
 private fun WebRow(query: String, highlight: Boolean) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
-    Segment(splitShape(), onClick = { context.webSearch(query) }, Modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight) {
+    WideRow({ context.webSearch(query) }, highlight) {
         Lead(Ic.travelExplore, highlight)
-        Text(
-            ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web),
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        RowLabel(ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web))
     }
 }
 
@@ -405,7 +394,7 @@ private fun ContactRow(
     Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
         Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasMessage && !hasCall), onOpen, Modifier.weight(1f), highlight) {
             ContactAvatar(contact, highlight)
-            Text(contact.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            RowLabel(contact.name)
         }
         if (hasWhatsApp) {
             IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), onWhatsApp, highlight) {
