@@ -9,9 +9,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.ui.theme.Sizes
 
 val BarPadding = 16.dp
+
+@Composable
+fun barTop(): Dp = bottomGap() + Sizes.Control + BarPadding
+
+@Composable
+fun barCut(): Dp = bottomGap() + Sizes.Control / 2
 
 @Composable
 fun BarBacking(color: Color, modifier: Modifier, content: @Composable () -> Unit) {

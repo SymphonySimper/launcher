@@ -194,10 +194,11 @@ covers both with no seam.
   scroll clear of them (see `Drawer` and `searchBarSpace()`).
 - **Lists stop halfway down the bottom bar.** A list scrolls under a bottom control and is cut flat
   across the control's middle. Above that line, rows show beside and between the controls.
-  Below it, there's only page color down to the screen edge. In the drawer that's a `BarBacking`
-  (`ui/Bars.kt`) that stays at the screen bottom while the sheet moves, and takes taps. Settings
-  pages end their list's viewport there (`PageScaffold`). The last row still clears the control by
-  20dp.
+  Below it, there's only page color down to the screen edge. `ui/Bars.kt` holds both lines:
+  `barCut()` is the cut, and `barTop()` is where the last row must end. Use them, never sums of
+  `bottomGap()` and `Sizes.Control` by hand. In the drawer, a `BarBacking` covers below the cut and
+  stays at the screen bottom while the sheet moves, and takes taps. Settings pages end their list's
+  viewport at the cut (`PageScaffold`).
 - **Settings keylines.** Cards and bottom bars sit 12dp from the screen edges, and the page title
   16dp. A row's lead starts 16dp inside its card, on the same line as section headers (28dp). Its
   trailing control ends 16dp inside the card.

@@ -53,11 +53,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.ui.BarPadding
+import com.symphonysimper.launcher.ui.barCut
+import com.symphonysimper.launcher.ui.barTop
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.bottomGap
-import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import kotlinx.coroutines.flow.first
 
@@ -116,11 +116,11 @@ private fun PageFrame(
     val background = MaterialTheme.colorScheme.pageBackground
     val barShown = bottom != null && bottomShown
     val end = animateDpAsState(
-        if (barShown) BarPadding + ListUnderBar + ListEndGap else PageEndGap,
+        if (barShown) barTop() - barCut() + ListEndGap else PageEndGap,
         MaterialTheme.motionScheme.fastEffectsSpec(),
     )
     val cut by animateDpAsState(
-        if (barShown) Sizes.Control + bottomGap() - ListUnderBar else 0.dp,
+        if (barShown) barCut() else 0.dp,
         MaterialTheme.motionScheme.fastEffectsSpec(),
     )
     val pageEnd = remember(end) { PageEnd(end) }
@@ -182,6 +182,5 @@ private fun BottomBar(shown: Boolean, modifier: Modifier, content: @Composable R
 
 private val ListSides = 12.dp
 private val ListEndGap = 4.dp
-private val ListUnderBar = Sizes.Control / 2
 private val PageEndGap = 12.dp
 private val Hyphenated = TextStyle(hyphens = Hyphens.Auto)

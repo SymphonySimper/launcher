@@ -111,18 +111,17 @@ private object DrawerColumns : GridCells {
 }
 
 private val ResultsRise = 24.dp
-private val AppsUnderBar = Sizes.Control / 2
 
 @Composable
 fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, showSettings: Boolean, drawer: DrawerState) {
     val bar = WindowInsets.systemBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
-        .add(WindowInsets(bottom = bottomGap() + Sizes.Control + BarPadding))
+        .add(WindowInsets(bottom = barTop()))
     val page = MaterialTheme.colorScheme.pageBackground
     val grid = rememberLazyGridState()
     val sheetHeight = LocalWindowInfo.current.containerSize.height
     val browsing = query.isBlank()
     val cut = WindowInsets.systemBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
-        .add(WindowInsets(bottom = bottomGap() + Sizes.Control - AppsUnderBar))
+        .add(WindowInsets(bottom = barCut()))
     Surface(color = page, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
