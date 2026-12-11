@@ -54,7 +54,7 @@ class RulesTest {
     @Test fun rawFade() {
         val source = "import androidx.compose.ui.graphics.Brush\nval fade = Brush.verticalGradient(emptyList())"
         expect(RawFade, 1, source)
-        expect(RawFade, 0, source, "ui/Fade.kt")
+        expect(RawFade, 1, source, "ui/Bars.kt")
     }
 
     @Test fun rawAppIcon() {
@@ -69,20 +69,6 @@ class RulesTest {
         val source = "import androidx.compose.material3.ColorScheme\nfun accent(c: ColorScheme) = c.primary\nfun page(c: ColorScheme) = c.surface"
         expect(RawColorRole, 1, source, stubs = STUBS + scheme)
         expect(RawColorRole, 0, source, "ui/theme/Roles.kt", STUBS + scheme)
-    }
-
-    @Test fun unfadedScroll() {
-        expect(
-            UnfadedScroll, 2,
-            """
-            import androidx.compose.foundation.lazy.LazyColumn
-            import androidx.compose.foundation.verticalScroll
-            import androidx.compose.ui.Modifier
-            fun Modifier.fadingEdges() = this
-            fun bad() = listOf(LazyColumn {}, Modifier.verticalScroll(0))
-            fun good() = LazyColumn(Modifier.fadingEdges()) {}
-            """,
-        )
     }
 
     @Test fun listenerInEffect() {

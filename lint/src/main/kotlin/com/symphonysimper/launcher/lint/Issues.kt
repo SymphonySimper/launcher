@@ -41,7 +41,7 @@ val RawBottomSheet = issue<BannedApiDetector>(
 )
 val RawFade = issue<BannedApiDetector>(
     "RawFade",
-    "Use `fadedBackground`, `BarBacking` or `fadingEdges`, so every fade shares one look",
+    "No fades: content ends in a straight cut, and bars stand on a solid `BarBacking`",
     "DESIGN.md, Components",
 )
 val RawAppIcon = issue<BannedApiDetector>(
@@ -53,11 +53,6 @@ val RawColorRole = issue<BannedApiDetector>(
     "RawColorRole",
     "Use a role from `ui/theme/Roles.kt` (`accent`, `highlight`, `raised`, `plateColors`), so the same job always gets the same color",
     "DESIGN.md, Colors",
-)
-val UnfadedScroll = issue<FadeDetector>(
-    "UnfadedScroll",
-    "Scroll inside `PageScaffold` or `ListPageScaffold`, or give the list `fadingEdges`, so content never ends in a hard cut",
-    "DESIGN.md, Components",
 )
 val ListenerInEffect = issue<LifecycleDetector>(
     "ListenerInEffect",

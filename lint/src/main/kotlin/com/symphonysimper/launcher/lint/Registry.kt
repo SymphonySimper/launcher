@@ -16,7 +16,6 @@ class Registry : IssueRegistry() {
         RawFade,
         RawAppIcon,
         RawColorRole,
-        UnfadedScroll,
         ListenerInEffect,
         Polling,
         LiteralTouchSize,

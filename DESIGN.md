@@ -191,11 +191,13 @@ covers both with no seam.
 
 - **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
   to the screen edge and scroll behind floating bars, with bottom padding so the last item can
-  scroll clear of them (see `Drawer` and `searchBarSpace()`). Every bar at the bottom stands on a
-  `BarBacking` (`ui/Fade.kt`): solid page color from 16dp (`BarPadding`) above the control down to
-  the screen edge. A control never sits in a fade, and content never shows below the bar or
-  between the navigation buttons. In the drawer it stays at the screen bottom while the sheet
-  moves. The backing takes taps, so content scrolled under it can't be opened by accident.
+  scroll clear of them (see `Drawer` and `searchBarSpace()`).
+- **Lists stop halfway down the bottom bar.** A list scrolls under a bottom control and is cut flat
+  across the control's middle. Above that line, rows show beside and between the controls.
+  Below it, there's only page color down to the screen edge. In the drawer that's a `BarBacking`
+  (`ui/Bars.kt`) that stays at the screen bottom while the sheet moves, and takes taps. Settings
+  pages end their list's viewport there (`PageScaffold`). The last row still clears the control by
+  20dp.
 - **Settings keylines.** Cards and bottom bars sit 12dp from the screen edges, and the page title
   16dp. A row's lead starts 16dp inside its card, on the same line as section headers (28dp). Its
   trailing control ends 16dp inside the card.
@@ -239,24 +241,9 @@ covers both with no seam.
   WhatsApp's own monochrome layer (`AppGlyph` in `Common.kt`). Message and Call are actions, so they
   use our outlined `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them.
   The Contacts settings rows use the same glyphs, so a button looks the same in both places.
-- **No hard cuts.** Scrolling content fades into the page at an edge it's cut by, never a sharp line.
-  The fade is short, 12dp (`EdgeFade`), so it's there when you look but doesn't catch the eye. It
-  shows only while content is past that edge, easing in and out with the fast effects spring. Bars
-  stay solid and the fade lies just outside them, over the content. Every fade comes from
-  `ui/Fade.kt`, drawn in the page color over the content, so none costs a layer (`RawFade`):
-  - `fadingEdges` on a list, at each edge with more content past it. Sheets, the drawer grid and
-    search results use it. Search results stop at the top of the search bar's backing.
-  - `barFade` on a solid bar, on the side facing the content. The caller only says when content
-    is under the bar, and `barFade` eases the fade in and out. The drawer grid scrolls under the
-    search bar, which stays put while the sheet slides, so its fade follows the grid's rows on
-    screen.
-  - `fadedBackground` for anything else: solid, with one edge fading out over a given length.
-
-  Settings pages get theirs from `PageScaffold` or `ListPageScaffold`, never by hand
-  (`UnfadedScroll`). Content scrolls under both bars. The top bar is solid to its bottom edge, and
-  its fade below appears once the page is scrolled. The bottom bar's fade above appears while
-  there's more below, so the last row is never dimmed. Without a bottom bar, the page ends in a
-  12dp fade.
+- **No fades.** Scrolling content ends in a straight cut at every edge: the top bar, the screen
+  edge, and the line under the bottom bar. Nothing else in the launcher fades, so a fade on a list
+  looked out of place. Don't draw gradients over content (`RawFade`).
 - **One bottom gap everywhere.** Every control at the bottom of a screen sits `bottomGap()` above
   the navigation bar (`ui/Common.kt`). That's 40dp above the gesture bar for thumb reach. Above
   3-button navigation or the keyboard it's 12dp, since those already lift it. Never pad the bottom
@@ -321,8 +308,8 @@ Reuse these before building anything new.
 - `PageScaffold` (`PageScaffold.kt`): page background, a one-row top bar with the back button and
   actions, a large title, an optional bottom bar. Its content scrolls in a column.
   `ListPageScaffold` is the same frame around a `LazyColumn` with 12dp sides. Every settings page
-  uses one of them, so it gets the title, both bars and the fades for free. Pages never add their
-  own scroll, fades or title.
+  uses one of them, so it gets the title and both bars for free. Pages never add their own scroll
+  or title.
 - A page keeps its state while it's in the back trail (`SettingsRoot`'s `SaveableStateHolder`).
   Back from a sub-page lands on the same scroll and tab. A page that leaves the trail starts fresh.
 - `PageSheet`: every bottom sheet. Page background, a `headlineSmall` title, scrolling content with

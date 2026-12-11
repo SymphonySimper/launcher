@@ -91,7 +91,6 @@ private val ALLOWED_IN = mapOf(
     HardcodedColor to "/ui/theme/",
     Toast to "/Actions.kt",
     RawBottomSheet to "/settings/Sheet.kt",
-    RawFade to "/ui/Fade.kt",
     RawAppIcon to "/ui/Common.kt",
     RawColorRole to "/ui/theme/Roles.kt",
 )
