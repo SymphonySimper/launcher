@@ -41,6 +41,11 @@
     <string name="search">Search</string>
     <string name="search_engine">Search engine</string>
     <string name="contacts">Contacts</string>
+    <string name="shortcuts">Shortcuts</string>
+    <string name="shortcuts_empty">Shortcuts you add from other apps show up here and in search. In Chrome, Maps or WhatsApp, look for Add to home screen.</string>
+    <string name="add_to_search">Add to search?</string>
+    <string name="add">Add</string>
+    <string name="cant_add_shortcut">Couldn\'t add the shortcut</string>
     <string name="backup_reset">Backup &amp; reset</string>
     <string name="back_up_settings">Back up to a file</string>
     <string name="restore_settings">Restore from a file</string>

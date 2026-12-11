@@ -63,6 +63,17 @@
             android:theme="@style/Theme.Launcher.Settings"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".PinShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Launcher.Sheet">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".BadgeService"
             android:exported="true"

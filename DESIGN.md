@@ -294,6 +294,18 @@ Reuse these before building anything new.
   Icons come from the app's own resources, the icon its developer shipped. Phone icon themes
   (Samsung's at least) only change what `LauncherApps` returns, so they can't wrap or recolor
   them. There's no switch to use the phone's theme: our own style already sets the look.
+- **Pinned shortcuts** (`App.shortcut`). When an app asks to add one ("Add to home screen"),
+  `PinShortcutActivity` asks "Add to search?" in a `PageSheet`. It shows the icon as search will,
+  the name and the app it comes from, then Cancel and Add. Shortcuts live in search only, never the
+  drawer grid or the dock, and rank with the apps. A hidden app hides its shortcuts. The long-press
+  menu is App info of the app it comes from. Removing happens only on the Shortcuts page (Search
+  settings), as hiding happens only on Hidden apps. Android keeps the pins, so backups skip them.
+  `AppIcon` draws a shortcut with its app's icon as a badge, 40% of the icon at the bottom end, in a
+  notch like the notification dot's. The badge follows Themed icons like any app icon. The face is
+  always the shortcut's own art, even with Themed icons on, since a letter or tinted layer loses who
+  or what it points at. Square art and photos fill the squircle, with no white backing. Art with
+  open edges gets the legacy white backing. Without art, the face is its first letter on the plate.
+  Shortcuts get no notification dot.
 - `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
   a clip reveal from that icon.
 - **Profiles.** Work apps mix into the drawer and search, with the badge Android gives them. The
@@ -383,10 +395,12 @@ Reuse these before building anything new.
   the apps it can still take. Each held app has a leading remove button.
 - `HiddenRow`: an `EditRow`: the Unhide remove button, then the app. The leading remove button is
   `onSurfaceVariant`, like the Dock page's. There's no multi-select: each row acts on its own.
+- `ShortcutsPage`: each pinned shortcut as an `EditRow` with Remove. It has no bottom button, since
+  shortcuts are only added from other apps. Empty, it says where to add one.
 - A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
   returns to the page you came from. A page opened straight from home goes up to its parent.
 - The main page groups by what a setting changes: **Home & drawer**
-  (dock, hidden apps, style, badges, orientation), **Search** (engine, contacts, show hidden apps). A one-off action that fits no group stands alone without a header: Set as
+  (dock, hidden apps, style, badges, orientation), **Search** (engine, contacts, shortcuts, show hidden apps). A one-off action that fits no group stands alone without a header: Set as
   default launcher at the top (only while it isn't). Backup & reset and About close the page. No catch-all "More" or "General" group, and
   no two rows with the same title.
 

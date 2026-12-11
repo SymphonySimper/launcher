@@ -79,7 +79,7 @@ internal fun PageScaffold(
 internal fun ListPageScaffold(
     title: String,
     onBack: () -> Unit,
-    bottom: @Composable RowScope.() -> Unit,
+    bottom: (@Composable RowScope.() -> Unit)?,
     bottomShown: Boolean = true,
     state: LazyListState = rememberLazyListState(),
     list: LazyListScope.() -> Unit,

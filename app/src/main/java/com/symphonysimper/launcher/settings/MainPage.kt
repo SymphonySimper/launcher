@@ -34,9 +34,10 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             SwitchRow(4, 5, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
         }
         Group(stringResource(R.string.search)) {
-            NavRow(0, 3, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
-            NavRow(1, 3, Ic.person, stringResource(R.string.contacts)) { open(Page.Contacts) }
-            SwitchRow(2, 3, Ic.unhide, stringResource(R.string.show_hidden_apps), prefs.hiddenInSearch, { prefs.hiddenInSearch = it })
+            NavRow(0, 4, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
+            NavRow(1, 4, Ic.person, stringResource(R.string.contacts)) { open(Page.Contacts) }
+            NavRow(2, 4, Ic.shortcut, stringResource(R.string.shortcuts)) { open(Page.Shortcuts) }
+            SwitchRow(3, 4, Ic.unhide, stringResource(R.string.show_hidden_apps), prefs.hiddenInSearch, { prefs.hiddenInSearch = it })
         }
         Spacer(Modifier.height(24.dp))
         Group {

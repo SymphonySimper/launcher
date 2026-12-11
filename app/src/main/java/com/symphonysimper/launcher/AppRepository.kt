@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
 import androidx.core.graphics.drawable.toDrawable
 import com.symphonysimper.launcher.ui.NotchGap
 import com.symphonysimper.launcher.ui.addIconOutline
@@ -49,6 +51,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -60,11 +63,14 @@ class App(
     val icon: ImageBitmap?,
     val mono: ImageBitmap?,
     val inPrivateSpace: Boolean,
+    val shortcut: Shortcut? = null,
 ) : SearchItem {
     val pkg: String get() = component.packageName
     override val searchName = SearchName(label)
     override val useKey get() = key
 }
+
+class Shortcut(val id: String, val owner: App, val changedAt: Long)
 
 class PrivateSpace(val user: UserHandle, val locked: Boolean)
 
@@ -78,17 +84,14 @@ private data class IconCache(
     val monos: Map<String, Mono> = emptyMap(),
     val badges: Map<UserHandle, IconRenderer.Badge> = emptyMap(),
 ) {
-    fun withoutPackage(pkg: String): IconCache {
-        fun String.ofPackage() = startsWith("$pkg/")
-        return copy(
-            labels = labels.filterKeys { !it.ofPackage() },
-            icons = icons.filterKeys { !it.ofPackage() },
-            monos = monos.filterKeys { !it.ofPackage() },
-        )
-    }
+    fun without(prefix: String): IconCache = copy(
+        labels = labels.filterKeys { !it.startsWith(prefix) },
+        icons = icons.filterKeys { !it.startsWith(prefix) },
+        monos = monos.filterKeys { !it.startsWith(prefix) },
+    )
 }
 
-private class Loaded(val apps: List<App>, val cache: IconCache, val pack: ThemedIconPack?)
+private class Loaded(val apps: List<App>, val shortcuts: List<App>, val cache: IconCache, val pack: ThemedIconPack?)
 
 class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
@@ -104,6 +107,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private var messaging: String? = null
 
     var all by mutableStateOf<List<App>>(emptyList())
+        private set
+
+    var shortcuts by mutableStateOf<List<App>>(emptyList())
         private set
 
     var privateSpace by mutableStateOf<PrivateSpace?>(null)
@@ -166,6 +172,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
                 dialer = dialerPkg
                 messaging = messagingPkg
                 all = loaded.apps
+                shortcuts = loaded.shortcuts
                 privateSpace = space
                 if (!prefs.initialized) applyDefaults(loaded.apps)
             }
@@ -234,7 +241,80 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             mono?.let { monos[key] = it }
             App(key, info.componentName, info.user, label, icon, mono?.image, info.user == space?.user)
         }.sortedByName { it.label }
-        return Loaded(apps, IconCache(labels, icons, monos, badges), if (pack.isInitialized()) pack.value else lastPack)
+        val owners = apps.groupBy { it.pkg to it.user }
+        val shortcuts = launcherApps.profiles
+            .filter { it != lockedUser }
+            .flatMap { pinnedShortcuts(it) }
+            .filter { it.isEnabled }
+            .mapNotNull { info ->
+                currentCoroutineContext().ensureActive()
+                val owner = ownerOf(info, owners) ?: return@mapNotNull null
+                shortcutApp(info, owner, previous, px, density, icons)
+            }
+            .sortedByName { it.label }
+        return Loaded(apps, shortcuts, IconCache(labels, icons, monos, badges), if (pack.isInitialized()) pack.value else lastPack)
+    }
+
+    suspend fun preview(info: ShortcutInfo): App? {
+        val apps = snapshotFlow { all }.first { it.isNotEmpty() }
+        val px = iconPx
+        val density = density
+        return withContext(Dispatchers.Default) {
+            ownerOf(info, apps.groupBy { it.pkg to it.user })?.let { shortcutApp(info, it, IconCache(), px, density, HashMap()) }
+        }
+    }
+
+    private fun ownerOf(info: ShortcutInfo, owners: Map<Pair<String, UserHandle>, List<App>>): App? {
+        val apps = owners[info.`package` to info.userHandle] ?: return null
+        return apps.firstOrNull { it.component == info.activity } ?: apps.first()
+    }
+
+    private fun shortcutApp(
+        info: ShortcutInfo,
+        owner: App,
+        previous: IconCache,
+        px: Int,
+        density: Int,
+        icons: MutableMap<String, ImageBitmap>,
+    ): App {
+        val key = shortcutKey(info)
+        val icon = previous.icons[key] ?: runCatching { launcherApps.getShortcutIconDrawable(info, density) }.getOrNull()
+            ?.let { IconRenderer.renderShortcut(it, px).toGpu() }
+        icon?.let { icons[key] = it }
+        val label = (info.longLabel ?: info.shortLabel)?.toString() ?: owner.label
+        return App(key, owner.component, info.userHandle, label, icon, null, owner.inPrivateSpace, Shortcut(info.id, owner, info.lastChangedTimestamp))
+    }
+
+    // Android refuses shortcut queries unless we're the default home app, and for a profile that's turned off.
+    private fun pinnedShortcuts(user: UserHandle, pkg: String? = null): List<ShortcutInfo> {
+        if (!launcherApps.hasShortcutHostPermission()) return emptyList()
+        val query = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+        pkg?.let(query::setPackage)
+        return try {
+            launcherApps.getShortcuts(query, user).orEmpty()
+        } catch (_: SecurityException) {
+            emptyList()
+        } catch (_: IllegalStateException) {
+            emptyList()
+        }
+    }
+
+    fun unpin(app: App) {
+        val id = app.shortcut?.id ?: return
+        shortcuts = shortcuts - app
+        scope.launch {
+            val keep = pinnedShortcuts(app.user, app.pkg).map { it.id } - id
+            try {
+                launcherApps.pinShortcuts(app.pkg, keep, app.user)
+            } catch (_: SecurityException) {
+            } catch (_: IllegalStateException) {
+            }
+        }
+    }
+
+    private fun shortcutKey(info: ShortcutInfo): String {
+        val key = "${info.`package`}/$SHORTCUT${info.id}"
+        return if (info.userHandle == me) key else "$key#${users.getSerialNumberForUser(info.userHandle)}"
     }
 
     // Apps in the main profile keep the plain component as their key, so saved docks still match.
@@ -294,7 +374,15 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     private fun changed(packageName: String) {
-        cache = cache.withoutPackage(packageName)
+        cache = cache.without("$packageName/")
+        reload()
+    }
+
+    private fun shortcutsChanged(packageName: String, changed: List<ShortcutInfo>, user: UserHandle) {
+        val now = changed.filter { it.isPinned && it.isEnabled }.associate { shortcutKey(it) to it.lastChangedTimestamp }
+        val shown = shortcuts.filter { it.pkg == packageName && it.user == user }.associate { it.key to it.shortcut?.changedAt }
+        if (now == shown) return
+        cache = cache.without("$packageName/$SHORTCUT")
         reload()
     }
 
@@ -321,6 +409,8 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName)
         override fun onPackagesAvailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = reload()
         override fun onPackagesUnavailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = reload()
+        override fun onShortcutsChanged(packageName: String, shortcuts: List<ShortcutInfo>, user: UserHandle) =
+            shortcutsChanged(packageName, shortcuts, user)
     }
 }
 
@@ -349,10 +439,49 @@ object IconRenderer {
             canvas.drawBitmap(fitted, 0f, 0f, null)
             fitted.recycle()
         }
+        canvas.maskToIcon(size)
+        return bitmap
+    }
+
+    fun renderShortcut(icon: Drawable, size: Int): Bitmap {
+        if (icon is AdaptiveIconDrawable) return render(icon, size)
+        val grow = when (icon.edges(size)) {
+            Edges.Open -> return render(icon, size)
+            Edges.Square -> 0
+            Edges.Round -> (size * (COVER - 1) / 2).toInt()
+        }
+        val bitmap = createBitmap(size, size)
+        val canvas = Canvas(bitmap)
+        icon.setBounds(-grow, -grow, size + grow, size + grow)
+        icon.draw(canvas)
+        canvas.maskToIcon(size)
+        return bitmap
+    }
+
+    private enum class Edges { Open, Round, Square }
+
+    private fun Drawable.edges(size: Int): Edges {
+        val probe = createBitmap(size, size)
+        setBounds(0, 0, size, size)
+        draw(Canvas(probe))
+        val near = EDGE_PROBE
+        val far = size - 1 - EDGE_PROBE
+        val mid = size / 2
+        fun solid(x: Int, y: Int) = probe[x, y] ushr 24 >= HALF_ALPHA
+        val sides = solid(mid, near) && solid(mid, far) && solid(near, mid) && solid(far, mid)
+        val corners = solid(near, near) && solid(far, near) && solid(near, far) && solid(far, far)
+        probe.recycle()
+        return when {
+            !sides -> Edges.Open
+            corners -> Edges.Square
+            else -> Edges.Round
+        }
+    }
+
+    private fun Canvas.maskToIcon(size: Int) {
         val outside = Path().apply { addIconOutline(size.toFloat(), size.toFloat()) }.asAndroidPath()
             .apply { fillType = android.graphics.Path.FillType.INVERSE_WINDING }
-        canvas.drawPath(outside, clear)
-        return bitmap
+        drawPath(outside, clear)
     }
 
     class Badge(val paint: Paint, val disc: RectF?)
@@ -430,8 +559,13 @@ object IconRenderer {
     }
 
     private const val LEGACY_INSET = 0.17f
+
+    // A circle this much larger than the icon covers the squircle's corners.
+    private const val COVER = 1.16f
+    private const val EDGE_PROBE = 2
     private const val GLYPH_INSET = 0.2f
     private const val GLYPH_SPAN = 0.6f
     private const val HALF_ALPHA = 0x80
 }
 
+private const val SHORTCUT = "shortcut:"

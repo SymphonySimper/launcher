@@ -227,7 +227,11 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     }
 
     val inDrawer = remember(repo.all, prefs.hidden) { repo.all.filter { it.key !in prefs.hidden } }
-    val searchable = if (prefs.hiddenInSearch) repo.all else inDrawer
+    val searchableApps = if (prefs.hiddenInSearch) repo.all else inDrawer
+    val searchable = remember(searchableApps, repo.shortcuts) {
+        val owners = searchableApps.mapTo(HashSet()) { it.key }
+        searchableApps + repo.shortcuts.filter { it.shortcut?.owner?.key in owners }
+    }
     val dock = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find) }
     val uses = prefs.appUses.counts
     val appResults = remember(searchable, query, uses) { rankApps(searchable, query, uses) }

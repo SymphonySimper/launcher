@@ -21,6 +21,8 @@
   opens the best match.
 - **Contacts** with call and message buttons, the ones you use most first.
 - **Pick a search engine** for web searches, or set your own.
+- **Shortcuts in search.** "Add to home screen" in Chrome, Maps, WhatsApp and other apps adds the
+  shortcut to search. They don't carry over to a new phone, since Android keeps them per launcher.
 - **A quiet home screen.** A clock, the date and a dock of up to four apps.
 - **App drawer.** Swipe up anywhere to open it.
 - **Notification dots** on apps with notifications.
@@ -44,7 +46,7 @@ These are left out on purpose, to keep the launcher fast, light and simple:
 - More than one home page
 - Icon packs (Lawnicons can fill in themed icons for apps that have none)
 - A news feed or a Google Discover page
-- App shortcuts, in the long-press menu or in search
+- An app's own list of shortcuts ("New chat", recent chats), in the long-press menu or in search
 - Notification counts on icons
 
 ## Install

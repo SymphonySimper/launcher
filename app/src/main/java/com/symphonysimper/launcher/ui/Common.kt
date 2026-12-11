@@ -1,6 +1,9 @@
 package com.symphonysimper.launcher.ui
 
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.ColorProducer
 import com.symphonysimper.launcher.ui.theme.accent
 import com.symphonysimper.launcher.ui.theme.plateColors
@@ -139,11 +142,10 @@ fun AppIcon(
     highlight: Boolean = false,
 ) {
     val prefs = LauncherApp.instance.prefs
-    val dot = badge && prefs.badges && BadgedApp(app.pkg, app.user) in Badges.apps
+    val dot = badge && app.shortcut == null && prefs.badges && BadgedApp(app.pkg, app.user) in Badges.apps
     val motion = MaterialTheme.motionScheme
     val dotScale = animateFloatAsState(if (dot) 1f else 0f, if (dot) motion.fastSpatialSpec() else motion.fastEffectsSpec())
     val color = MaterialTheme.colorScheme.accent
-    val mono = app.mono?.takeIf { prefs.themedIcons || app.icon == null }
     Box(
         modifier.drawWithContent {
             drawContent()
@@ -163,19 +165,63 @@ fun AppIcon(
                 val s = dotScale.value
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
-        if (mono != null) {
-            val (background, foreground) = plateColors(highlight)
-            Image(
-                mono,
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(foreground),
-                modifier = notched.background(background, IconShape),
-            )
-        } else if (app.icon != null) {
-            Image(app.icon, contentDescription = null, modifier = notched)
-        }
+        val shortcut = app.shortcut
+        if (shortcut != null) ShortcutFace(app, shortcut.owner, size, notched, highlight)
+        else AppFace(app, notched, highlight)
     }
 }
+
+@Composable
+private fun AppFace(app: App, modifier: Modifier, highlight: Boolean) {
+    val mono = app.mono?.takeIf { LauncherApp.instance.prefs.themedIcons || app.icon == null }
+    if (mono != null) {
+        val (background, foreground) = plateColors(highlight)
+        Image(mono, contentDescription = null, colorFilter = ColorFilter.tint(foreground), modifier = modifier.background(background, IconShape))
+    } else if (app.icon != null) Image(app.icon, contentDescription = null, modifier = modifier)
+}
+
+@Composable
+private fun ShortcutFace(shortcut: App, owner: App, size: Dp, modifier: Modifier, highlight: Boolean) {
+    Box(modifier) {
+        @SuppressLint("HardcodedColor")
+        val face = Modifier
+            .fillMaxSize()
+            // Its own layer, so the notch clears the face only and shows what's behind.
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithCache {
+                val gap = NotchGap * this.size.width
+                val notch = ShortcutBadge * this.size.width + 2 * gap
+                val path = Path().apply {
+                    addIconOutline(notch, notch)
+                    translate(Offset(this@drawWithCache.size.width - notch + gap, this@drawWithCache.size.height - notch + gap))
+                }
+                onDrawWithContent {
+                    drawContent()
+                    drawPath(path, Color.Black, blendMode = BlendMode.Clear)
+                }
+            }
+        if (shortcut.icon != null) Image(shortcut.icon, contentDescription = null, modifier = face)
+        else LetterFace(shortcut.label, size, face, highlight)
+        AppFace(owner, Modifier.fillMaxSize(ShortcutBadge).align(Alignment.BottomEnd), highlight)
+    }
+}
+
+@Composable
+private fun LetterFace(label: String, size: Dp, modifier: Modifier, highlight: Boolean) {
+    val (background, foreground) = plateColors(highlight)
+    val fontSize = with(LocalDensity.current) { (size * LetterSpan).toSp() }
+    Box(modifier.background(background, IconShape), contentAlignment = Alignment.Center) {
+        Text(
+            label.firstOrNull { it.isLetterOrDigit() }?.uppercase().orEmpty(),
+            color = foreground,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = fontSize, lineHeight = fontSize),
+        )
+    }
+}
+
+private const val ShortcutBadge = 0.4f
+
+private const val LetterSpan = 0.4f
 
 @Composable
 fun IconPlate(highlight: Boolean = false, content: @Composable BoxScope.() -> Unit) {

@@ -1,6 +1,6 @@
 # Privacy policy
 
-Launcher, by SymphonySimper. Last updated 7 December 2026.
+Launcher, by SymphonySimper. Last updated 11 December 2026.
 
 Launcher doesn't collect or share any of your data. It has no internet permission, no accounts, no
 analytics and no ads, so nothing it sees can leave your phone through it. What it keeps, it keeps on
@@ -10,6 +10,9 @@ your phone, as described below.
 
 - **Installed apps**: to show them in the app drawer, the dock and search. This includes your work
   profile and private space apps (`ACCESS_HIDDEN_PROFILES`).
+- **Shortcuts you add**: when another app offers a shortcut ("Add to home screen") and you accept
+  it, Android keeps it. The launcher reads its name and icon to show it in search. They aren't in
+  the launcher's backups.
 - **Contacts** (optional, `READ_CONTACTS`): names, photos, phone numbers, starred contacts and
   WhatsApp numbers, so search can show matching contacts and let you call or message them. They're
   held in memory while the launcher is on screen and never written to storage.

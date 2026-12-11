@@ -79,7 +79,10 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
         source = Rect(bounds).apply { offset(origin[0], origin[1]) }
     }
     try {
-        getSystemService(LauncherApps::class.java).startMainActivity(app.component, app.user, source, options)
+        val launcher = getSystemService(LauncherApps::class.java)
+        val shortcut = app.shortcut
+        if (shortcut != null) launcher.startShortcut(app.pkg, shortcut.id, source, options, app.user)
+        else launcher.startMainActivity(app.component, app.user, source, options)
         LauncherApp.instance.prefs.appUses.record(app.useKey)
     } catch (_: Exception) {
         toast(R.string.cant_open, app.label)
