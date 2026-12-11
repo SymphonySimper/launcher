@@ -340,7 +340,7 @@ Reuse these before building anything new.
 - The main page ends with one headerless group, set apart by 24dp: Backup & reset, then About with
   the version as its description. Rarely used and destructive actions live a page deeper.
   `BackupPage` holds Back up to a file, Restore from a file and Reset settings. `AboutPage` holds
-  Version (copies it), Google Play, GitHub with the GitHub mark, and Report a bug.
+  Version (copies it), Source code (opens GitHub), and Report a bug.
 - A row that asks Android for something (`SetupRow`, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
   at the end, like Android's own rows that open a dialog, and the whole row adds it. Once it's
   added, the row stops being tappable and its lead gets a check badge (`BadgeLead`). The lead keeps
@@ -405,8 +405,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   `mobile_2` frame with three app squircles along the bottom, in the `addIconOutline` curve.
 - **Outlined by default, filled only for a chosen or on state.** The private space padlock fills
   when locked.
-- Brand marks are outlined too. GitHub and Google Play are Tabler Icons outlines, drawn with
-  `line()` at a 2dp stroke. The Lawnicons logo is stroked without a fill.
+- Brand marks are outlined too. The Lawnicons logo is stroked without a fill.
 - If a symbol's outlined style is still solid, pick an outlined sibling: `language` for the globe,
   `chat_bubble` for the WhatsApp bubble.
 - Icon-only buttons need a content description. Decorative icons next to text get `null`.

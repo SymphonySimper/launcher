@@ -46,8 +46,7 @@
     <string name="restore_settings">Restore from a file</string>
     <string name="about">About</string>
     <string name="version">Version</string>
-    <string name="google_play">Google Play</string>
-    <string name="github">GitHub</string>
+    <string name="source_code">Source code</string>
     <string name="report_bug">Report a bug</string>
     <string name="backup_saved">Backup saved</string>
     <string name="save_failed">Couldn\'t save the file</string>

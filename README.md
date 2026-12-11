@@ -67,7 +67,6 @@ This launcher borrows ideas from these open-source apps:
 - [Lawnchair](https://github.com/LawnchairLauncher/lawnchair): the home screen and long-press menus
 - [KISS](https://github.com/Neamar/KISS): search as the main way to open apps and contacts
 - [Lawnicons](https://github.com/LawnchairLauncher/lawnicons): themed icons for apps that have none, and its logo in settings
-- [Tabler Icons](https://github.com/tabler/tabler-icons): the outlined GitHub and Google Play marks
 
 ## License
 

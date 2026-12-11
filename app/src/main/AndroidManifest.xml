@@ -26,7 +26,6 @@
             <action android:name="app.lawnchair.icons.THEMED_ICON" />
         </intent>
         <package android:name="com.whatsapp" />
-        <package android:name="com.android.vending" />
     </queries>
 
     <application
