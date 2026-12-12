@@ -24,20 +24,20 @@ HIDDEN = [
 ]
 
 SETTINGS = {
-    "version": 5,
-    "home": {
-        "dock": DOCK,
-        "hiddenApps": sorted(HIDDEN),
-        "notificationBadges": True,
-        "portraitOnly": True,
-    },
-    "style": {"size": 1, "themedIcons": True},
-    "search": {
-        "engine": "google",
-        "customUrl": "",
-        "hiddenApps": False,
-        "contacts": {"enabled": True, "whatsApp": True, "message": True, "call": True},
-    },
+    "version": 6,
+    "dock": DOCK,
+    "hidden": sorted(HIDDEN),
+    "hidden_in_search": False,
+    "badges": True,
+    "contacts": True,
+    "contact_whatsapp": True,
+    "contact_message": True,
+    "contact_call": True,
+    "engine": "google",
+    "custom_url": "",
+    "portrait_only": True,
+    "themed_icons": True,
+    "layout_scale": 1,
 }
 
 if __name__ == "__main__":

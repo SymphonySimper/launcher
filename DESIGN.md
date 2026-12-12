@@ -519,22 +519,20 @@ on screens 600dp wide or more, so tablets rotate either way. Layouts must still 
 
 ## Backup
 
-A backup is one plain JSON file of settings (`Backup.kt`, `Prefs.toJson`). It's `version` 5, and
-any other version, or none, is "not a backup". Old files are rejected, never converted: when the
-format changes, the version goes up. It has three groups: `home` (dock, hidden apps,
-badges, portrait only), `style` (size, themed icons) and `search` (engine, custom URL, hidden apps
-in search, `contacts`).
+A backup is one plain JSON file: `version` and a flat list of settings (`Backup.kt`, `Prefs.toJson`).
+Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in the backup and in
+Reset settings, under the same name the phone stores it as. So never rename a stored setting.
 
-Inside the version, a missing key keeps its default, and unknown keys and values are ignored (an unknown engine is
-Google). Badges and contacts are saved as their toggles show them: on only with access granted. Work
-profile apps keep their `#serial` suffix.
+It's `version` 6, and any other version, or none, is "not a backup". Old files are rejected, never
+converted. A missing key keeps its default, and unknown keys and values are ignored (an unknown
+engine is Google). Badges and contacts are saved as their toggles show them: on only with access
+granted. Work profile apps keep their `#serial` suffix.
 
-Restore needs the version and the `home` and `search` groups, and reads at most 1 MB, since the file can come from
-anyone. The whole file is read first, then settings go back to their defaults and the backup applies
-over them. Afterwards it asks for what the backup turned on: Android's contacts dialog, then
-notification access. Launch history and permissions aren't part of a backup. Over adb,
-`just backup` and `just restore` move the same file through the app's external files folder, and
-never ask for permissions.
+Restore reads at most 1 MB, since the file can come from anyone. The whole file is read first, then
+settings go back to their defaults and the backup applies over them. Afterwards it asks for what the
+backup turned on: Android's contacts dialog, then notification access. Launch history and
+permissions aren't part of a backup. Over adb, `just backup` and `just restore` move the same file
+through the app's external files folder, and never ask for permissions.
 
 ## Checking UI work
 

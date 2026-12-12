@@ -46,20 +46,20 @@ class PrefsTest {
     @Test fun sampleBackupAlwaysRestores() {
         val sample = """
             {
-              "version": 5,
-              "home": {
-                "dock": ["com.android.dialer/.Main", "com.android.camera/.Camera#10"],
-                "hiddenApps": ["com.android.stk/.Stk"],
-                "notificationBadges": true,
-                "portraitOnly": false
-              },
-              "style": { "size": 0.9, "themedIcons": true },
-              "search": {
-                "engine": "duckduckgo",
-                "customUrl": "",
-                "hiddenApps": true,
-                "contacts": { "enabled": true, "whatsApp": false, "message": true, "call": false }
-              }
+              "version": 6,
+              "dock": ["com.android.dialer/.Main", "com.android.camera/.Camera#10"],
+              "hidden": ["com.android.stk/.Stk"],
+              "hidden_in_search": true,
+              "badges": true,
+              "contacts": true,
+              "contact_whatsapp": false,
+              "contact_message": true,
+              "contact_call": false,
+              "engine": "duckduckgo",
+              "custom_url": "https://example.com/?q=%s",
+              "portrait_only": false,
+              "themed_icons": true,
+              "layout_scale": 0.9
             }
         """
         val prefs = prefs().apply { restoreOverDefaults(Backup.parse(sample)) }
@@ -70,6 +70,7 @@ class PrefsTest {
         assertEquals(0.9f, prefs.layoutScale)
         assertEquals(true, prefs.themedIcons)
         assertEquals("duckduckgo", prefs.engine)
+        assertEquals("https://example.com/?q=%s", prefs.customUrl)
         assertEquals(true, prefs.hiddenInSearch)
         assertEquals(true, prefs.contacts)
         assertEquals(false, prefs.contactWhatsApp)
@@ -79,10 +80,10 @@ class PrefsTest {
 
     @Test fun missingKeysKeepDefaults() {
         val prefs = prefs().apply {
+            resetToDefaults()
             dock = listOf("phone/.Default")
             hidden = setOf("self/.Main")
-            resetToDefaults()
-            restoreOverDefaults(JSONObject("""{"home": {}, "search": {}}"""))
+            restoreOverDefaults(JSONObject())
         }
         assertEquals(listOf("phone/.Default"), prefs.dock)
         assertEquals(setOf("self/.Main"), prefs.hidden)
@@ -98,26 +99,27 @@ class PrefsTest {
     }
 
     @Test fun unknownValuesFallBack() {
-        val json = JSONObject("""{"home": {}, "search": {"engine": "bing"}, "extra": 1}""")
+        val json = JSONObject("""{"engine": "bing", "badges": "no", "layout_scale": null, "dock": 1, "extra": 1}""")
         val prefs = prefs().apply { restoreOverDefaults(json) }
         assertEquals("google", prefs.engine)
+        assertEquals(true, prefs.badges)
+        assertEquals(DEFAULT_SCALE, prefs.layoutScale)
+        assertEquals(emptyList<String>(), prefs.dock)
     }
 
     @Test fun backupHoldsWhatTheTogglesShow() {
         val prefs = prefs().apply { contacts = true }
         val json = prefs.toJson(badgesOn = false, contactsOn = false)
-        assertEquals(false, json.getJSONObject("home").getBoolean("notificationBadges"))
-        assertEquals(false, json.getJSONObject("search").getJSONObject("contacts").getBoolean("enabled"))
+        assertEquals(false, json.getBoolean("badges"))
+        assertEquals(false, json.getBoolean("contacts"))
     }
 
     @Test fun rejectsWhatIsNotABackup() {
         listOf(
-            """{"version": 5, "home": {}}""",
-            """{"version": 5, "search": {}}""",
-            """{"home": {}, "search": {}}""",
-            """{"version": 4, "home": {}, "search": {}}""",
-            """{"version": 6, "home": {}, "search": {}}""",
-            """{"version": "5", "home": {}, "search": {}}""",
+            """{"version": 5, "home": {}, "search": {}}""",
+            """{"version": 7}""",
+            """{"version": "6"}""",
+            """{"engine": "google"}""",
             "{}",
         ).forEach { text ->
             assertThrows(IllegalArgumentException::class.java) { Backup.parse(text) }
@@ -136,7 +138,7 @@ class PrefsTest {
     }
 
     @Test fun dockKeepsFourApps() {
-        val json = JSONObject("""{"home": {"dock": ["a", "b", "c", "d", "e"]}, "search": {}}""")
+        val json = JSONObject("""{"dock": ["a", "b", "c", "d", "e"]}""")
         assertEquals(listOf("a", "b", "c", "d"), prefs().apply { restoreOverDefaults(json) }.dock)
     }
 
@@ -149,19 +151,21 @@ class PrefsTest {
             contacts = true
             contactUses.record("lookup")
             dock = listOf("a/.A")
+            hidden = setOf("b/.B")
         }
         prefs.resetToDefaults()
         assertEquals(true, prefs.badges)
         assertEquals(false, prefs.contacts)
         assertEquals(emptyList<String>(), prefs.contactUses.keys)
-        assertEquals(listOf("a/.A"), prefs.dock)
+        assertEquals(emptyList<String>(), prefs.dock)
+        assertEquals(emptySet<String>(), prefs.hidden)
         assertEquals(false, prefs.hiddenInSearch)
         assertEquals(false, prefs.themedIcons)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
     }
 
     @Test fun scaleStaysInRange() {
-        val json = JSONObject("""{"home": {}, "style": {"size": 3}, "search": {}}""")
+        val json = JSONObject("""{"layout_scale": 3}""")
         assertEquals(MAX_SCALE, prefs().apply { restoreOverDefaults(json) }.layoutScale)
     }
 

@@ -7,12 +7,12 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 object Backup {
-    const val Version = 5
+    const val Version = 6
     private const val MaxBytes = 1 shl 20
 
     fun parse(text: String): JSONObject {
         val settings = JSONObject(text)
-        require(settings.opt("version") == Version && settings.optJSONObject("home") != null && settings.optJSONObject("search") != null) { "Not a backup" }
+        require(settings.opt("version") == Version) { "Not a backup" }
         return settings
     }
 
