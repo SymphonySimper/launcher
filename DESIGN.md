@@ -147,9 +147,9 @@ extra parts like the menu's arrow into one path.
 - Work apps mix into the drawer and search with Android's badge. Private space apps never mix in: they
   follow the `PrivateSpaceRow` at the drawer's end, and aren't loaded while it's locked.
 - **`AppIcon` is the only way to draw an app icon** (`RawAppIcon`), so every icon follows Themed icons by
-  itself. The icon comes from the app's own resources, not the phone's icon theme. Themed icons is one
-  switch, off by default. Without a monochrome layer an app uses its Lawnicons glyph, then its normal
-  icon. No app gets special sizes.
+  itself. The icon comes from the app's own resources, not the phone's icon theme, and follows dark
+  mode when the app has a dark one. Themed icons is one switch, off by default. Without a monochrome
+  layer an app uses its Lawnicons glyph, then its normal icon. No app gets special sizes.
 - The notification dot is an `accent` dot in a notch at the icon's corner. No counts, no red. It follows
   Android's own dot setting for each app. Put clips
   and clicks in `iconModifier` so they never clip it.

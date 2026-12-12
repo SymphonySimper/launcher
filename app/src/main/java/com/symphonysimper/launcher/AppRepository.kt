@@ -89,6 +89,8 @@ private data class IconCache(
     }
 }
 
+private data class IconLook(val px: Int, val dark: Boolean)
+
 private class Loaded(val apps: List<App>, val cache: IconCache, val pack: ThemedIconPack?)
 
 class AppRepository(private val context: Context, private val prefs: Prefs) {
@@ -99,7 +101,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private var cache = IconCache()
     private var loadedPack: ThemedIconPack? = null
     private var loadJob: Job? = null
-    private var shownIconPx = iconPx
+    private var shownLook = iconLook
     private var shownLocales = context.resources.configuration.locales
     private var dialer: String? = null
     private var messaging: String? = null
@@ -121,24 +123,24 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             snapshotFlow { prefs.themedIcons }.drop(1).collect { reload() }
         }
         scope.launch(Dispatchers.Main) {
-            snapshotFlow { prefs.layoutScale }.drop(1).collect { if (forgetIconsIfResized()) reload() }
+            snapshotFlow { prefs.layoutScale }.drop(1).collect { if (forgetIconsIfLookChanged()) reload() }
         }
     }
 
     fun onConfigurationChanged(config: Configuration) {
-        val resized = forgetIconsIfResized()
+        val lookChanged = forgetIconsIfLookChanged()
         val relabel = config.locales != shownLocales
         if (relabel) {
             shownLocales = config.locales
             cache = cache.copy(labels = emptyMap())
         }
-        if (resized || relabel) reload()
+        if (lookChanged || relabel) reload()
     }
 
-    private fun forgetIconsIfResized(): Boolean {
-        val px = iconPx
-        if (px == shownIconPx) return false
-        shownIconPx = px
+    private fun forgetIconsIfLookChanged(): Boolean {
+        val look = iconLook
+        if (look == shownLook) return false
+        shownLook = look
         cache = IconCache(labels = cache.labels)
         return true
     }
@@ -175,6 +177,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
 
     private val density get() = context.resources.displayMetrics.densityDpi
     private val iconPx get() = (Sizes.AppIcon.value * context.resources.displayMetrics.density * prefs.layoutScale).toInt()
+    private val iconLook get() = IconLook(iconPx, context.isDarkMode())
 
     fun setPrivateSpaceLocked(locked: Boolean) {
         val space = privateSpace ?: return
