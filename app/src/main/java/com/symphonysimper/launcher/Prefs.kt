@@ -21,7 +21,7 @@ const val CUSTOM_ENGINE = "custom"
 // org.json escapes "/" which makes component names hard to read.
 fun JSONObject.pretty(): String = toString(2).replace("\\/", "/")
 
-class Prefs(val sp: SharedPreferences) {
+class Prefs(private val sp: SharedPreferences) {
     private val settings = mutableListOf<Pref<*>>()
 
     var initialized by bool("initialized", false)
