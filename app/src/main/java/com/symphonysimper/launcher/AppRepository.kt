@@ -14,6 +14,7 @@ import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path as AndroidPath
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
@@ -212,6 +213,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         val icons = HashMap<String, ImageBitmap>()
         val monos = HashMap<String, Mono>()
         val badges = HashMap(previous.badges)
+        val outside by lazy { IconRenderer.outside(px) }
         val apps = infos.map { info ->
             currentCoroutineContext().ensureActive()
             val key = key(info.componentName, info.user)
@@ -226,7 +228,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val icon = if (themed && mono?.image != null) {
                 null
             } else {
-                previous.icons[key] ?: renderIcon(drawable, px, info.user, badges)
+                previous.icons[key] ?: renderIcon(drawable, px, outside, info.user, badges)
             }
             val label = previous.labels[key] ?: info.label.toString()
             labels[key] = label
@@ -255,8 +257,14 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         return Mono(glyph, fromApp = false, packVersion = packVersion)
     }
 
-    private fun renderIcon(icon: Drawable, size: Int, user: UserHandle, badges: MutableMap<UserHandle, IconRenderer.Badge>): ImageBitmap {
-        val bitmap = IconRenderer.render(icon, size)
+    private fun renderIcon(
+        icon: Drawable,
+        size: Int,
+        outside: AndroidPath,
+        user: UserHandle,
+        badges: MutableMap<UserHandle, IconRenderer.Badge>,
+    ): ImageBitmap {
+        val bitmap = IconRenderer.render(icon, size, outside)
         if (user != me) IconRenderer.drawNotched(bitmap, badges.getOrPut(user) { badge(user, size) })
         return bitmap.toGpu()
     }
@@ -333,7 +341,11 @@ fun Bitmap.toGpu(): ImageBitmap {
 object IconRenderer {
     private val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
 
-    fun render(icon: Drawable, size: Int): Bitmap {
+    fun outside(size: Int): AndroidPath =
+        Path().apply { addIconOutline(size.toFloat(), size.toFloat()) }.asAndroidPath()
+            .apply { fillType = AndroidPath.FillType.INVERSE_WINDING }
+
+    fun render(icon: Drawable, size: Int, outside: AndroidPath): Bitmap {
         val bitmap = createBitmap(size, size)
         val canvas = Canvas(bitmap)
         if (icon is AdaptiveIconDrawable) {
@@ -349,8 +361,6 @@ object IconRenderer {
             canvas.drawBitmap(fitted, 0f, 0f, null)
             fitted.recycle()
         }
-        val outside = Path().apply { addIconOutline(size.toFloat(), size.toFloat()) }.asAndroidPath()
-            .apply { fillType = android.graphics.Path.FillType.INVERSE_WINDING }
         canvas.drawPath(outside, clear)
         return bitmap
     }
@@ -376,17 +386,20 @@ object IconRenderer {
     }
 
     private fun Bitmap.visibleBounds(): RectF? {
-        val pixels = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
+        val row = IntArray(width)
         var left = width
         var top = height
         var right = -1
         var bottom = -1
-        for (y in 0 until height) for (x in 0 until width) {
-            if (pixels[y * width + x] ushr 24 < HALF_ALPHA) continue
-            left = minOf(left, x)
-            top = minOf(top, y)
-            right = maxOf(right, x)
-            bottom = maxOf(bottom, y)
+        for (y in 0 until height) {
+            getPixels(row, 0, width, 0, y, width, 1)
+            for (x in 0 until width) {
+                if (row[x] ushr 24 < HALF_ALPHA) continue
+                left = minOf(left, x)
+                top = minOf(top, y)
+                right = maxOf(right, x)
+                bottom = maxOf(bottom, y)
+            }
         }
         return if (right < 0) null else RectF(left.toFloat(), top.toFloat(), right + 1f, bottom + 1f)
     }
