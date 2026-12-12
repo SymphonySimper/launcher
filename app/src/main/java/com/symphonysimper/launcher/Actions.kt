@@ -74,6 +74,7 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
         val origin = IntArray(2).also(view::getLocationOnScreen)
         source = Rect(bounds).apply { offset(origin[0], origin[1]) }
     }
+    // startMainActivity runs in the system server, which OEMs change. It can throw types the SDK doesn't list.
     try {
         getSystemService(LauncherApps::class.java).startMainActivity(app.component, app.user, source, options)
         LauncherApp.instance.prefs.appUses.record(app.useKey)

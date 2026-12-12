@@ -14,6 +14,7 @@ private val DefaultEffects = spring<Any?>(1f, 1600f * Snap)
 private val FastEffects = spring<Any?>(1f, 3800f * Snap)
 private val SlowEffects = spring<Any?>(1f, 800f * Snap)
 
+// Material3's standard scheme also casts one shared spring per role. A spring per call would allocate on every read.
 @Suppress("UNCHECKED_CAST")
 private fun <T> SpringSpec<Any?>.of() = this as FiniteAnimationSpec<T>
 
