@@ -46,14 +46,14 @@ fun MacrobenchmarkScope.search() {
     val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 2_000) ?: return
     field.click()
     device.waitForIdle()
-    var query = ""
-    for (letter in "cal") {
-        query += letter
-        device.findObject(By.clazz("android.widget.EditText"))?.text = query
+    for (typed in listOf("cal", "2+2", "example.com")) {
+        for (end in 1..typed.length) {
+            device.findObject(By.clazz("android.widget.EditText"))?.text = typed.take(end)
+            device.waitForIdle()
+        }
+        device.findObject(By.clazz("android.widget.EditText"))?.text = ""
         device.waitForIdle()
     }
-    device.findObject(By.clazz("android.widget.EditText"))?.text = ""
-    device.waitForIdle()
     val x = device.displayWidth / 2
     device.swipe(x, device.displayHeight / 2, x, device.displayHeight / 10, 4)
     device.waitForIdle()
