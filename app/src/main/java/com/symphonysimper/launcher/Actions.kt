@@ -141,8 +141,7 @@ fun Context.webSearch(query: String) {
     val prefs = LauncherApp.instance.prefs
     val custom = prefs.customUrl.takeIf { prefs.engine == CUSTOM_ENGINE && searchUrlProblem(it) == null }
     val template = custom ?: (ENGINES[prefs.engine] ?: ENGINES.getValue(DEFAULT_ENGINE)).second
-    val url = template.replace("%s", encode(query))
-    start(Intent(Intent.ACTION_VIEW, url.toUri()))
+    openUrl(template.replace("%s", encode(query)).toUri())
 }
 
 private val WEB_SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
@@ -206,7 +205,7 @@ fun Context.reportBug() {
         .appendQueryParameter("android", Build.VERSION.RELEASE)
         .appendQueryParameter("phone", "${Build.MANUFACTURER} ${Build.MODEL}")
         .build()
-    start(Intent(Intent.ACTION_VIEW, url))
+    openUrl(url)
 }
 
 /**
