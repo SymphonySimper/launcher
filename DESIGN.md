@@ -13,7 +13,7 @@ we differ on purpose:
 
 | What | Material 3 | Ours |
 |---|---|---|
-| Long-press menu | Vertical menu | Split cards with an arrow (`LauncherMenu`) |
+| Long-press menu | Vertical menu | One card with an arrow (`AppMenu`) |
 | Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`, one step calmer, see below) |
@@ -129,7 +129,7 @@ Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp paddi
 | Shape | Where | Defined in |
 |---|---|---|
 | Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
-| `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 16dp outer corners, as in Material, 4dp where pieces meet. Menus and search results. | `ui/Common.kt` |
+| `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 16dp outer corners, as in Material, 4dp where pieces meet. Search results. | `ui/Common.kt` |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
 | `IconShape` (a squircle) | Everything that stands for a thing: app icons and their themed plate, `IconPlate` and `Lead`, contact avatars. See the icon shape rule below. | `ui/Icons.kt` |
 | 32dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
@@ -469,7 +469,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   with `defaultSpatialSpec`, while the system shrinks the app away. Scale only, no fade.
 - Menus spring out of where the arrow points: scale from 80% on `fastSpatialSpec`, fading in on
   `fastEffectsSpec`. They close the same way in reverse, on `fastEffectsSpec` only, so they don't
-  bounce on the way out. `LauncherMenu` takes `open` and stays composed while it closes.
+  bounce on the way out. `AppMenu` stays composed while it closes.
 - Typing the first letter of a search crossfades the app grid into the results, which rise 24dp
   from the search bar. Clearing the search crossfades back. This happens on the opaque sheet, so
   the fade never shows wallpaper.

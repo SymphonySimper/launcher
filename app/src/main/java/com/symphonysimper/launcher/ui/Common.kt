@@ -25,14 +25,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.tappableElement
@@ -70,7 +66,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -82,7 +80,6 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -284,7 +281,20 @@ fun SearchField(
     )
 }
 
-class MenuEntry(val icon: ImageVector, val text: String, val onClick: () -> Unit)
+fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = true, end: Boolean = true): Shape {
+    val big = 16.dp
+    val small = SplitJoint
+    return RoundedCornerShape(
+        topStart = if (top && start) big else small,
+        topEnd = if (top && end) big else small,
+        bottomStart = if (bottom && start) big else small,
+        bottomEnd = if (bottom && end) big else small,
+    )
+}
+
+val SplitJoint = 4.dp
+
+val SplitGap = 2.dp
 
 private val MenuMinWidth = 200.dp
 
@@ -314,31 +324,12 @@ private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val to
     }
 }
 
-fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = true, end: Boolean = true): Shape {
-    val big = 16.dp
-    val small = SplitJoint
-    return RoundedCornerShape(
-        topStart = if (top && start) big else small,
-        topEnd = if (top && end) big else small,
-        bottomStart = if (bottom && start) big else small,
-        bottomEnd = if (bottom && end) big else small,
-    )
-}
-
-val SplitJoint = 4.dp
-
-val SplitGap = 2.dp
-
 @Composable
-fun LauncherMenu(
-    open: Boolean,
-    onDismiss: () -> Unit,
-    entries: @Composable () -> List<MenuEntry>,
-) {
+fun AppMenu(app: App, menu: IconMenu) {
     val shown = remember { MutableTransitionState(false) }
-    shown.targetState = open
+    shown.targetState = menu.open
     if (!shown.currentState && !shown.targetState) return
-    val items = entries()
+    val context = LocalContext.current
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
     val position = remember(statusBar) {
@@ -357,79 +348,50 @@ fun LauncherMenu(
         if (it) 1f else MenuFrom
     }
     val fade = transition.animateFloat({ motion.fastEffectsSpec() }, label = "fade") { if (it) 1f else 0f }
-    val color = MaterialTheme.colorScheme.raised
-    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = if (open) OpenMenu else ClosingMenu) {
-        Column(
+    val colors = MaterialTheme.colorScheme
+    Popup(popupPositionProvider = position, onDismissRequest = menu::dismiss, properties = if (menu.open) OpenMenu else ClosingMenu) {
+        val shape = remember(position.below, position.arrowX) { MenuShape(position.arrowX.toFloat(), arrowUp = position.below) }
+        Row(
             Modifier
-                .widthIn(min = MenuMinWidth)
-                .width(IntrinsicSize.Max)
                 .padding(vertical = 4.dp)
                 .graphicsLayer {
                     alpha = fade.value
                     scaleX = grow.value
                     scaleY = scaleX
                     transformOrigin = TransformOrigin(position.arrowX / size.width, if (position.below) 0f else 1f)
-                },
-            verticalArrangement = Arrangement.spacedBy(SplitGap),
+                }
+                .shadow(Elevation.Level2, shape)
+                .background(colors.raised, shape)
+                .clip(shape)
+                .clickable(enabled = menu.open) {
+                    menu.dismiss()
+                    context.appInfo(app)
+                }
+                .padding(if (position.below) PaddingValues(top = ArrowSize.height) else PaddingValues(bottom = ArrowSize.height))
+                .widthIn(min = MenuMinWidth)
+                .height(Sizes.Control)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            val ordered = if (position.below) items.asReversed() else items
-            ordered.forEachIndexed { i, entry ->
-                val shape = splitShape(top = i == 0, bottom = i == ordered.lastIndex)
-                val cardArrow = when {
-                    position.below && i == 0 -> MenuArrow.Up
-                    !position.below && i == ordered.lastIndex -> MenuArrow.Down
-                    else -> MenuArrow.None
-                }
-                MenuCard(shape, color, Modifier.clickable(enabled = open) { onDismiss(); entry.onClick() }, cardArrow, position.arrowX) {
-                    MenuRow(entry)
-                }
-            }
+            Icon(Ic.info, null, Modifier.size(Sizes.Icon), tint = colors.onSurface)
+            Text(stringResource(R.string.app_info), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, softWrap = false)
         }
     }
 }
 
-private enum class MenuArrow { None, Up, Down }
+private val MenuCorner = 16.dp
 
-@Composable
-fun AppMenu(app: App, menu: IconMenu) {
-    val context = LocalContext.current
-    LauncherMenu(menu.open, onDismiss = menu::dismiss) {
-        listOf(MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) })
-    }
-}
-
-@Composable
-private fun MenuCard(
-    shape: Shape,
-    color: Color,
-    modifier: Modifier,
-    arrow: MenuArrow,
-    arrowX: Int,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val outline = when (arrow) {
-        MenuArrow.None -> shape
-        else -> remember(shape, arrow, arrowX) { ArrowShape(shape, arrowX.toFloat(), up = arrow == MenuArrow.Up) }
-    }
-    val room = when (arrow) {
-        MenuArrow.None -> PaddingValues()
-        MenuArrow.Up -> PaddingValues(top = ArrowSize.height)
-        MenuArrow.Down -> PaddingValues(bottom = ArrowSize.height)
-    }
-    Column(Modifier.fillMaxWidth().shadow(Elevation.Level2, outline).background(color, outline).clip(outline).then(modifier).padding(room), content = content)
-}
-
-private class ArrowShape(private val base: Shape, private val arrowX: Float, private val up: Boolean) : Shape {
+private class MenuShape(private val arrowX: Float, private val arrowUp: Boolean) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val w = with(density) { ArrowSize.width.toPx() } / 2
         val h = with(density) { ArrowSize.height.toPx() }
         val fillet = with(density) { 4.dp.toPx() }
-        val body = Path().apply {
-            addOutline(base.createOutline(Size(size.width, size.height - h), layoutDirection, density))
-            if (up) translate(Offset(0f, h))
-        }
-        val out = if (up) -1f else 1f
-        val edge = if (up) h else size.height - h
+        val corner = CornerRadius(with(density) { MenuCorner.toPx() })
+        val cardTop = if (arrowUp) h else 0f
+        val card = Path().apply { addRoundRect(RoundRect(0f, cardTop, size.width, cardTop + size.height - h, corner)) }
+        val out = if (arrowUp) -1f else 1f
+        val edge = if (arrowUp) h else size.height - h
         val tip = Offset(arrowX, edge + out * h)
         val left = Offset(arrowX - w, edge)
         val right = Offset(arrowX + w, edge)
@@ -445,23 +407,7 @@ private class ArrowShape(private val base: Shape, private val arrowX: Float, pri
             lineTo(left.x - fillet, edge - out * fillet)
             close()
         }
-        return Outline.Generic(Path.combine(PathOperation.Union, body, arrow))
-    }
-}
-
-@Composable
-private fun MenuRow(entry: MenuEntry) {
-    val color = MaterialTheme.colorScheme.onSurface
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(Sizes.Control)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Icon(entry.icon, null, Modifier.size(Sizes.Icon), tint = color)
-        Text(entry.text, style = MaterialTheme.typography.bodyLarge, color = color, maxLines = 1, softWrap = false)
+        return Outline.Generic(Path.combine(PathOperation.Union, card, arrow))
     }
 }
 
