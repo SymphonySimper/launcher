@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -105,6 +106,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
 import com.symphonysimper.launcher.ui.theme.Elevation
@@ -397,6 +399,14 @@ fun LauncherMenu(
 }
 
 private enum class MenuArrow { None, Up, Down }
+
+@Composable
+fun AppMenu(app: App, menu: IconMenu) {
+    val context = LocalContext.current
+    LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
+        listOf(MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) })
+    }
+}
 
 @Composable
 private fun MenuCard(

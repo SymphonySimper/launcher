@@ -57,7 +57,6 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.calendarIntents
 import com.symphonysimper.launcher.clockIntents
 import com.symphonysimper.launcher.expandNotifications
@@ -156,7 +155,6 @@ fun Home(
 
 @Composable
 private fun DockIcon(app: App, squish: Squish) {
-    val context = LocalContext.current
     val source = rememberLaunchSource()
     val menu = rememberIconMenu()
     Box {
@@ -165,9 +163,7 @@ private fun DockIcon(app: App, squish: Squish) {
             iconModifier = Modifier.semantics { contentDescription = app.label }.launchOrShowMenu(menu) { source.launch(app) },
             badge = true,
         )
-        LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
-            listOf(MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) })
-        }
+        AppMenu(app, menu)
     }
 }
 

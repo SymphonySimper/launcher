@@ -86,7 +86,6 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.SearchName
 import com.symphonysimper.launcher.WHATSAPP
 import com.symphonysimper.launcher.anyNameMatches
-import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.message
@@ -339,7 +338,6 @@ private val CellShape = RoundedCornerShape(32.dp)
 
 @Composable
 private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
-    val context = LocalContext.current
     val source = rememberLaunchSource()
     val menu = rememberIconMenu()
     Box(modifier) {
@@ -355,9 +353,7 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
             Spacer(Modifier.height(AppLabelGap))
             AppLabel(app.label)
         }
-        LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
-            listOf(MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) })
-        }
+        AppMenu(app, menu)
     }
 }
 
