@@ -150,9 +150,9 @@ Buttons use Material's expressive press shapes so they squish when pressed: pass
 `shapes = IconButtonDefaults.shapes()` / `ButtonDefaults.shapes()`.
 App icons have no ripple. They squish instead (see Motion).
 
-A `Control` high button is Material's medium button. Give it `ControlButton.shapes`,
-`ControlButton.contentPadding` and wrap its label in `ControlButton.Label`: 16sp text, 24dp side
-padding, a 16dp corner when pressed.
+A `Control` high button is Material's medium button. Use `ControlButton` (`Common.kt`), which shares
+its row's width evenly: 16sp text, 24dp side padding, a 16dp corner when pressed. It's flat, so it
+takes only colors, and a border for an outlined one.
 
 ### Vocabulary
 

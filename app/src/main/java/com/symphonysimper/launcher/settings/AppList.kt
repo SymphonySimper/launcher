@@ -4,15 +4,10 @@ import com.symphonysimper.launcher.ui.theme.onMainAction
 import com.symphonysimper.launcher.ui.theme.mainAction
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
@@ -59,21 +54,8 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
 }
 
 @Composable
-internal fun RowScope.BottomButton(icon: ImageVector?, label: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.weight(1f).height(Sizes.Control),
-        shapes = ControlButton.shapes,
-        colors = MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(mainAction, onMainAction) },
-        contentPadding = ControlButton.contentPadding,
-    ) {
-        if (icon != null) {
-            Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(Sizes.Control)))
-            Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(Sizes.Control)))
-        }
-        ControlButton.Label { Text(label) }
-    }
-}
+internal fun RowScope.BottomButton(icon: ImageVector?, label: String, onClick: () -> Unit) =
+    ControlButton(label, MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(mainAction, onMainAction) }, icon, onClick = onClick)
 
 @Composable
 private fun AppRow(app: App, shapes: ListItemShapes, onClick: () -> Unit) {

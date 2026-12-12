@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -28,7 +26,6 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.ui.ControlButton
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.Lead
-import com.symphonysimper.launcher.ui.theme.Sizes
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,22 +51,12 @@ internal fun ConfirmSheet(
         }
         Spacer(Modifier.height(24.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                onClick = { closeThen(onDismiss) },
-                shapes = ControlButton.shapes,
-                contentPadding = ControlButton.contentPadding,
-                modifier = Modifier.weight(1f).height(Sizes.Control),
-            ) { ControlButton.Label { Text(stringResource(R.string.cancel)) } }
-            Button(
-                onClick = { closeThen(onConfirm) },
-                shapes = ControlButton.shapes,
-                contentPadding = ControlButton.contentPadding,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
-                modifier = Modifier.weight(1f).height(Sizes.Control),
-            ) { ControlButton.Label { Text(confirm) } }
+            ControlButton(
+                stringResource(R.string.cancel),
+                ButtonDefaults.outlinedButtonColors(),
+                border = ButtonDefaults.outlinedButtonBorder(),
+            ) { closeThen(onDismiss) }
+            ControlButton(confirm, MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(error, onError) }) { closeThen(onConfirm) }
         }
     }
 }

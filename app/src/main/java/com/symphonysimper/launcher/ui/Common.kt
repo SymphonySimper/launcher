@@ -10,6 +10,10 @@ import android.content.Intent
 import android.graphics.Rect
 import android.view.View
 import android.view.WindowManager
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
@@ -475,11 +479,21 @@ private fun MenuRow(entry: MenuEntry) {
     }
 }
 
-object ControlButton {
-    val contentPadding get() = ButtonDefaults.contentPaddingFor(Sizes.Control)
-
-    val shapes @Composable get() = ButtonDefaults.shapesFor(Sizes.Control)
-
-    @Composable
-    fun Label(content: @Composable () -> Unit) = ProvideTextStyle(ButtonDefaults.textStyleFor(Sizes.Control), content)
+@Composable
+fun RowScope.ControlButton(label: String, colors: ButtonColors, icon: ImageVector? = null, border: BorderStroke? = null, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.weight(1f).height(Sizes.Control),
+        shapes = ButtonDefaults.shapesFor(Sizes.Control),
+        colors = colors,
+        elevation = null,
+        border = border,
+        contentPadding = ButtonDefaults.contentPaddingFor(Sizes.Control),
+    ) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(Sizes.Control)))
+            Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(Sizes.Control)))
+        }
+        ProvideTextStyle(ButtonDefaults.textStyleFor(Sizes.Control)) { Text(label) }
+    }
 }
