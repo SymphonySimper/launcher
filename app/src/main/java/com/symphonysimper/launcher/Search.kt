@@ -63,14 +63,14 @@ class UseCounts(private val byKey: Map<String, Int>) {
 
 class RankedMatch<T>(
     val item: T,
-    val matchKind: Enum<*>,
+    val matchKind: Match,
     private val at: Int,
     private val uses: Int,
     private val starred: Boolean,
     private val order: Int,
 ) : Comparable<RankedMatch<*>> {
     override fun compareTo(other: RankedMatch<*>) = when {
-        matchKind != other.matchKind -> matchKind.ordinal.compareTo(other.matchKind.ordinal)
+        matchKind != other.matchKind -> matchKind.compareTo(other.matchKind)
         uses != other.uses -> other.uses.compareTo(uses)
         starred != other.starred -> other.starred.compareTo(starred)
         at != other.at -> at.compareTo(other.at)
@@ -81,10 +81,10 @@ class RankedMatch<T>(
 class BestMatches<T>(private val limit: Int) {
     private val kept = ArrayList<RankedMatch<T>>(limit + 1)
 
-    fun canTake(matchKind: Enum<*>) = kept.size < limit || limit > 0 && matchKind.ordinal <= kept.last().matchKind.ordinal
+    fun canTake(matchKind: Match) = kept.size < limit || matchKind <= kept.last().matchKind
 
     fun offer(candidate: RankedMatch<T>) {
-        if (kept.size == limit && (limit == 0 || candidate >= kept.last())) return
+        if (kept.size == limit && candidate >= kept.last()) return
         var at = kept.size
         while (at > 0 && candidate < kept[at - 1]) at--
         kept.add(at, candidate)

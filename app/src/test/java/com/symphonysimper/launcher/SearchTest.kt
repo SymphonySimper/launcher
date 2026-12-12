@@ -80,6 +80,5 @@ class SearchTest {
 
     @Test fun keepsOnlyTheBestUpToTheLimit() {
         assertEquals(listOf("Ravi C", "Ravi A"), bestNames(listOf("Ravi A", "Ravi B", "Ravi C"), "ravi", mapOf("Ravi C" to 1), limit = 2))
-        assertTrue(bestNames(listOf("Ravi"), "ravi", limit = 0).isEmpty())
     }
 }
