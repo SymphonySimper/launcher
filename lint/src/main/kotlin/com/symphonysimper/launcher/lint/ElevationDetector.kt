@@ -7,7 +7,6 @@ import com.android.tools.lint.detector.api.SourceCodeScanner
 import org.jetbrains.uast.UBinaryExpression
 import org.jetbrains.uast.UCallExpression
 import org.jetbrains.uast.UExpression
-import org.jetbrains.uast.ULiteralExpression
 import org.jetbrains.uast.UQualifiedReferenceExpression
 import org.jetbrains.uast.USimpleNameReferenceExpression
 import org.jetbrains.uast.UastBinaryOperator
@@ -43,7 +42,7 @@ private fun UExpression.hasLiteralDp(): Boolean {
     accept(
         object : AbstractUastVisitor() {
             override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression): Boolean {
-                if (node.receiver is ULiteralExpression && (node.selector as? USimpleNameReferenceExpression)?.identifier == "dp") found = true
+                if (node.isLiteralDp()) found = true
                 return found
             }
         },

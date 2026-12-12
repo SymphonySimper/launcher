@@ -43,7 +43,7 @@ private fun links(element: UElement): List<UElement> = when (element) {
     else -> listOf(element)
 }
 
-private fun UExpression.isLiteralDp(): Boolean {
+internal fun UExpression.isLiteralDp(): Boolean {
     val dp = skipParenthesizedExprDown() as? UQualifiedReferenceExpression ?: return false
     return dp.receiver is ULiteralExpression && (dp.selector as? USimpleNameReferenceExpression)?.identifier == "dp"
 }
