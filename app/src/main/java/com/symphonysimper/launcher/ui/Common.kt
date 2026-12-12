@@ -345,7 +345,6 @@ val SplitGap = 2.dp
 @Composable
 fun LauncherMenu(
     open: Boolean,
-    arrow: Boolean,
     onDismiss: () -> Unit,
     entries: @Composable () -> List<MenuEntry>,
 ) {
@@ -355,11 +354,11 @@ fun LauncherMenu(
     val items = entries()
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
-    val position = remember(arrow, statusBar) {
+    val position = remember(statusBar) {
         with(density) {
             MenuPosition(
                 inset = 40.dp.roundToPx(),
-                gap = (if (arrow) 2.dp else 32.dp).roundToPx(),
+                gap = 2.dp.roundToPx(),
                 margin = 8.dp.roundToPx(),
                 top = statusBar + 8.dp.roundToPx(),
             )
@@ -390,8 +389,8 @@ fun LauncherMenu(
             ordered.forEachIndexed { i, entry ->
                 val shape = splitShape(top = i == 0, bottom = i == ordered.lastIndex)
                 val cardArrow = when {
-                    arrow && position.below && i == 0 -> MenuArrow.Up
-                    arrow && !position.below && i == ordered.lastIndex -> MenuArrow.Down
+                    position.below && i == 0 -> MenuArrow.Up
+                    !position.below && i == ordered.lastIndex -> MenuArrow.Down
                     else -> MenuArrow.None
                 }
                 MenuCard(shape, color, Modifier.clickable(enabled = open) { onDismiss(); entry.onClick() }, cardArrow, position.arrowX) {
@@ -407,7 +406,7 @@ private enum class MenuArrow { None, Up, Down }
 @Composable
 fun AppMenu(app: App, menu: IconMenu) {
     val context = LocalContext.current
-    LauncherMenu(menu.open, arrow = true, onDismiss = menu::dismiss) {
+    LauncherMenu(menu.open, onDismiss = menu::dismiss) {
         listOf(MenuEntry(Ic.info, stringResource(R.string.app_info)) { context.appInfo(app) })
     }
 }

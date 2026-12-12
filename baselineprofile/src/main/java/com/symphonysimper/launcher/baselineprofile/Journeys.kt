@@ -16,10 +16,6 @@ fun MacrobenchmarkScope.goHome() {
 fun MacrobenchmarkScope.useLauncher() {
     openAndScrollDrawer()
     search()
-    device.swipe(device.displayWidth / 2, device.displayHeight / 3, device.displayWidth / 2, device.displayHeight / 3, 200)
-    device.waitForIdle()
-    device.pressBack()
-    device.waitForIdle()
 }
 
 fun MacrobenchmarkScope.openAndScrollDrawer() {

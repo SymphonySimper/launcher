@@ -18,7 +18,6 @@ import android.os.Bundle
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
-import android.provider.Settings
 import android.util.Patterns
 import android.view.View
 import android.widget.Toast
@@ -192,8 +191,6 @@ fun Context.whatsApp(contact: Contact) {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
     )
 }
-
-fun Context.openSystemSettings() = start(Intent(Settings.ACTION_SETTINGS))
 
 const val GITHUB_URL = "https://github.com/SymphonySimper/launcher"
 const val LAWNICONS_URL = "https://play.google.com/store/apps/details?id=app.lawnchair.lawnicons.play"

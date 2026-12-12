@@ -269,14 +269,14 @@ Reuse these before building anything new.
   as you type. No placeholder: the icon says enough, and text there added noise. A clear button shows
   once there is text.
 - `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
-  card with a 2dp gap. With `arrow = true` it points at the item it belongs to. It springs out of
+  card with a 2dp gap. Its arrow points at the item it belongs to. It springs out of
   the arrow. Entries run from the far end to the item, and the order flips when the menu opens
-  below it, so the last entry always sits next to the finger. Put the most used entry last. Home's
-  menu (long-press empty space) is System settings, then Launcher settings. An app icon's menu is
-  App info alone, on the dock, in the drawer and in search results. The dock is edited only in
+  below it, so the last entry always sits next to the finger. Put the most used entry last. An
+  app icon's menu is App info alone, on the dock, in the drawer and in search results. The dock is edited only in
   settings, as that's rare. Hiding and unhiding happen only on the Hidden apps page, so a stray tap
   can't make an app vanish. With Show hidden apps on (Search settings), hidden apps turn up in search
   results, never in the drawer grid. They carry no mark.
+- Holding empty space on home does nothing. Launcher settings opens from search, like everything else.
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
@@ -465,8 +465,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
   interaction source. Many people turn touch feedback off, so a hold must show on screen as well as
   vibrate.
 - Every hold that opens a menu gives the system's long-press haptic. `combinedClickable` does it for
-  icons. Home's empty-space hold calls `performHapticFeedback(LongPress)` itself. There's no Haptics
-  setting. Android skips the haptic when Touch feedback is off, so the system setting decides.
+  icons. There's no Haptics setting. Android skips the haptic when Touch feedback is off, so the system setting decides.
 - Holding an app icon never opens the app when the finger lifts. Use `combinedClickable` with an
   `onLongClick`.
 - **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size

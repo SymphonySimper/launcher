@@ -9,7 +9,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.indication
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,33 +35,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
-import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.calendarIntents
 import com.symphonysimper.launcher.clockIntents
 import com.symphonysimper.launcher.expandNotifications
 import com.symphonysimper.launcher.ui.theme.Sizes
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -73,16 +63,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 fun Home(
     dock: List<App>,
     drawer: DrawerState,
-    onSystemSettings: () -> Unit,
-    onLauncherSettings: () -> Unit,
 ) {
-    var menuAt by remember { mutableStateOf(Offset.Zero) }
-    var menuOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var canPullShade by remember { mutableStateOf(false) }
     var shadePulled by remember { mutableStateOf(false) }
     val windowInfo = LocalWindowInfo.current
-    val haptics = LocalHapticFeedback.current
     val squish = rememberSquish()
     val settle = rememberHomeSettle()
     LaunchedEffect(shadePulled) {
@@ -96,11 +81,6 @@ fun Home(
     Box(
         Modifier
             .fillMaxSize()
-            .pointerInput(Unit) { detectTapGestures(onLongPress = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    menuAt = it
-                    menuOpen = true
-                }) }
             .draggable(
                 rememberDraggableState { dy ->
                     drawer.drag(dy)
@@ -139,15 +119,6 @@ fun Home(
                     dock.forEach { DockIcon(it, squish) }
                 }
                 Spacer(Modifier.height(barTop() + DockGap))
-            }
-
-            Box(Modifier.offset { IntOffset(menuAt.x.roundToInt(), menuAt.y.roundToInt()) }) {
-                LauncherMenu(menuOpen, arrow = false, onDismiss = { menuOpen = false }) {
-                    listOf(
-                        MenuEntry(Ic.settings, stringResource(R.string.system_settings), onClick = onSystemSettings),
-                        MenuEntry(Ic.tune, stringResource(R.string.settings_label), onClick = onLauncherSettings),
-                    )
-                }
             }
         }
     }

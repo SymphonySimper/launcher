@@ -248,12 +248,7 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
 
     val scrim = MaterialTheme.colorScheme.scrim
     Box(Modifier.fillMaxSize().onSizeChanged { drawer.range = it.height.toFloat() }) {
-        Home(
-            dock = dock,
-            drawer = drawer,
-            onSystemSettings = { context.openSystemSettings() },
-            onLauncherSettings = { context.openLauncherSettings() },
-        )
+        Home(dock = dock, drawer = drawer)
         Box(
             Modifier.fillMaxSize().drawBehind {
                 val p = drawer.progress
