@@ -87,7 +87,7 @@ full. Note each finding as `file:line`, the problem and the proper fix.
 - One concern per commit. After each, run `./gradlew :app:assembleDev` and `just test`.
 - If home, the drawer or search changed, run `just install` and walk them on the phone: open the
   drawer, search an app, a contact and a sum, press Enter, clear, long-press an icon, open settings.
-  Settings isn't exported. Reach it by searching "launcher" in the drawer.
+  Reach settings by searching "launcher" in the drawer.
 - If functions on those paths moved or were added, or libraries changed, run `just profile` last
   and commit `build: regenerate the baseline profile`. A stale profile costs janky frames.
 

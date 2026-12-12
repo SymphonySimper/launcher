@@ -19,7 +19,7 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
         followPortraitOnly()
-        val start = intent.getStringExtra(StartPage)?.let(Page::valueOf) ?: Page.Main
+        val start = intent.getStringExtra(StartPage).let { name -> Page.entries.find { it.name == name } } ?: Page.Main
         setContent {
             LauncherTheme {
                 SettingsRoot(resumes, start)

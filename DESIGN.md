@@ -276,7 +276,8 @@ Reuse these before building anything new.
   settings, as that's rare. Hiding and unhiding happen only on the Hidden apps page, so a stray tap
   can't make an app vanish. With Show hidden apps on (Search settings), hidden apps turn up in search
   results, never in the drawer grid. They carry no mark.
-- Holding empty space on home does nothing. Launcher settings opens from search, like everything else.
+- Holding empty space on home does nothing. Launcher settings opens from search, like everything else,
+  and from Android's App info page (`APPLICATION_PREFERENCES` in the manifest).
 - `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
   notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
   it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.

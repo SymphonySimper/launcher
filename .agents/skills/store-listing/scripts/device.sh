@@ -25,11 +25,9 @@ pin_time() {
 
 night() { sh cmd uimode night "$1" >/dev/null; sleep 2; }
 home() { sh input keyevent KEYCODE_HOME; sleep "${1:-2}"; }
-# Settings isn't exported, so open it from the home long-press menu, then its row $1.
+# Opens the launcher's settings, then its row $1.
 settings_page() {
-    home
-    sh input swipe 540 1100 540 1100 800; sleep 2
-    tap_text "Launcher settings"; sleep 3
+    sh am start -a android.intent.action.APPLICATION_PREFERENCES -p "$P" >/dev/null; sleep 3
     tap_text "$1"; sleep 2
 }
 shot() { a exec-out screencap -p > "$1"; }
