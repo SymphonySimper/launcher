@@ -134,16 +134,12 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Backs up and restores settings from a computer, so testing that reinstalls the
-     * launcher can put them back. Only adb and the system may call this (it needs the DUMP
-     * permission). The file lives in the app's external files folder, which adb can read and write:
-     *
-     *   adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity backup
-     *   adb pull /sdcard/Android/data/com.symphonysimper.launcher/files/backup.json
-     *   adb push backup.json /sdcard/Android/data/com.symphonysimper.launcher/files/backup.json
-     *   adb shell dumpsys activity com.symphonysimper.launcher/.MainActivity restore
+     * Lets `just backup` and `just restore` move settings over adb on the dev build.
+     * Only adb and the system may call this, since it needs the DUMP permission.
+     * The file lives in the app's external files folder, which adb can read and write.
      */
     override fun dump(prefix: String, fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
+        if (!BuildConfig.ADB_BACKUP) return super.dump(prefix, fd, writer, args)
         val app = LauncherApp.instance
         val file = File(getExternalFilesDir(null), "backup.json")
         when (args?.firstOrNull()) {

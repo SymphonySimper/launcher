@@ -531,8 +531,8 @@ granted. Work profile apps keep their `#serial` suffix.
 Restore reads at most 1 MB, since the file can come from anyone. The whole file is read first, then
 settings go back to their defaults and the backup applies over them. Afterwards it asks for what the
 backup turned on: Android's contacts dialog, then notification access. Launch history and
-permissions aren't part of a backup. Over adb, `just backup` and `just restore` move the same file
-through the app's external files folder, and never ask for permissions.
+permissions aren't part of a backup. On the dev build, `just backup` and `just restore` move the same
+file over adb through the app's external files folder, and never ask for permissions.
 
 ## Checking UI work
 

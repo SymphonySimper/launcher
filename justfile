@@ -55,31 +55,27 @@ release:
     git push origin origin/main:refs/heads/release
     @echo "The Release workflow is building it: gh run list --workflow release.yml"
 
-# Save the launcher's settings from the phone to a JSON file (add dev as the second argument for the dev build)
-backup file="launcher-backup.json" app="":
+# Save the dev build's settings from the phone to a JSON file
+backup file="launcher-backup.json":
     #!/usr/bin/env bash
     set -euo pipefail
-    app="{{app}}"
-    pkg="{{package}}${app:+.$app}"
-    folder="/sdcard/Android/data/$pkg/files"
-    adb shell am start -n "$pkg/{{package}}.MainActivity" >/dev/null
+    folder="/sdcard/Android/data/{{dev_package}}/files"
+    adb shell am start -n "{{dev_home}}" >/dev/null
     sleep 1
-    adb shell dumpsys activity "$pkg/{{package}}.MainActivity" backup
+    adb shell dumpsys activity "{{dev_home}}" backup
     adb pull "$folder/backup.json" "{{file}}"
     adb shell rm "$folder/backup.json"
 
-# Put the launcher's settings back on the phone from a JSON file (add dev as the second argument for the dev build)
-restore file="launcher-backup.json" app="":
+# Put the dev build's settings back on the phone from a JSON file
+restore file="launcher-backup.json":
     #!/usr/bin/env bash
     set -euo pipefail
-    app="{{app}}"
-    pkg="{{package}}${app:+.$app}"
-    folder="/sdcard/Android/data/$pkg/files"
-    adb shell am start -n "$pkg/{{package}}.MainActivity" >/dev/null
+    folder="/sdcard/Android/data/{{dev_package}}/files"
+    adb shell am start -n "{{dev_home}}" >/dev/null
     sleep 1
     adb shell mkdir -p "$folder"
     adb push "{{file}}" "$folder/backup.json"
-    adb shell dumpsys activity "$pkg/{{package}}.MainActivity" restore
+    adb shell dumpsys activity "{{dev_home}}" restore
     adb shell rm "$folder/backup.json"
 
 # Show the dev build's memory and frame stats
@@ -108,12 +104,12 @@ bench: dev-home
     #!/usr/bin/env bash
     set -euo pipefail
     saved="$(mktemp --suffix .json)"
-    just backup "$saved" dev
+    just backup "$saved"
     granted="$(adb shell dumpsys package {{dev_package}} | sed -n '/runtime permissions:/,$p' | grep -o '[A-Za-z_.]*: granted=true' | cut -d: -f1 | sort -u)"
     # Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its data.
     restore() {
         just dev-home
-        just restore "$saved" dev
+        just restore "$saved"
         adb shell cmd notification allow_listener {{dev_package}}/{{package}}.BadgeService
         for permission in $granted; do adb shell pm grant {{dev_package}} "$permission"; done
     }

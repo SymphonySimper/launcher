@@ -36,6 +36,7 @@ android {
         targetSdk = 37
         versionCode = commitCount
         versionName = "$commitDate.$commitCount"
+        buildConfigField("boolean", "ADB_BACKUP", "false")
     }
 
     signingConfigs {
@@ -63,6 +64,7 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             matchingFallbacks += "release"
+            buildConfigField("boolean", "ADB_BACKUP", "true")
         }
     }
     compileOptions {

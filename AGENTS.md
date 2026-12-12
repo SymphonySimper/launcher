@@ -43,11 +43,11 @@ launcher fast, lean and idle when nothing is happening:
 - **Dev is always the default home app while you work.** Run `just dev-home` before any work that
   touches the phone. It sets the dev build as home if it isn't (installing it if missing), and
   `just install` runs it too. Leave dev as home when you're done.
-- **Back up the phone's settings before** anything that reinstalls or resets the real launcher
-  (`com.symphonysimper.launcher`), and restore them afterwards: `just backup` saves the settings
-  to `launcher-backup.json`, and `just restore` puts them back. For the dev build, name
-  the file and add `dev` (`just backup dev.json dev`). Both open the launcher and pass the file through its external files folder
-  (`dumpsys activity <package>/<package>.MainActivity backup` or `restore`).
+- **Back up the dev build's settings before** anything that reinstalls or resets it, and restore them
+  afterwards: `just backup` saves them to `launcher-backup.json`, and `just restore` puts them back.
+  Only the dev build can do this over adb (`BuildConfig.ADB_BACKUP`). Before anything that reinstalls
+  or resets the real launcher (`com.symphonysimper.launcher`), save a file on the phone from its
+  Backup & reset page, and restore it there.
   An uninstall also drops notification access for badges; give it back with
   `adb shell cmd notification allow_listener com.symphonysimper.launcher/com.symphonysimper.launcher.BadgeService`.
 
