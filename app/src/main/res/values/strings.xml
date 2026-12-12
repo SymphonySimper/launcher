@@ -67,7 +67,7 @@
 
     <!-- Welcome -->
     <string name="welcome">Welcome</string>
-    <string name="welcome_intro">Set up what you need now. You can change all of it later in Launcher settings.</string>
+    <string name="welcome_intro">Set up what you need now. Search for Launcher settings to change any of it later.</string>
     <string name="installed">Installed</string>
     <string name="done">Done</string>
     <string name="press_home">Press Home to come back here</string>
