@@ -3,7 +3,8 @@
 ## Design
 
 Before changing anything visible, read [DESIGN.md](DESIGN.md): colors, sizes, shapes, components and
-motion the launcher already uses. Follow it, and add to it when you settle a new pattern.
+motion the launcher already uses. Follow it, and update it when you settle a new pattern,
+replacing the old rule.
 
 Never edit or cover the wallpaper to make the clock or bar icons readable. Accept the pictures that
 don't read well (DESIGN.md, Color).
@@ -58,7 +59,10 @@ launcher fast, lean and idle when nothing is happening:
   Android or a library that the code can't show.
 - **Write comments in short, plain sentences**: one fact per sentence, about 20 words at most. Split
   a long sentence instead of chaining clauses with commas, semicolons or colons.
-  (`LongCommentSentence`)
+- **No compatibility code until the app is published.** It's in closed testing, so old backups, stored
+  settings and data formats can break. Don't write migrations. This ends with the first production
+  release on Play. From then on, updates must keep people's settings and old backups working. Delete
+  this rule then, along with the same one in DESIGN.md, Backup.
 - **No dead code.** Remove unused parameters, defaults every caller overrides, and branches that can't
   run, rather than keeping them for later. (`UnusedParameter`)
 

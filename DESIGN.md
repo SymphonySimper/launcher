@@ -1,539 +1,284 @@
 # DESIGN.md
 
 How the launcher looks and behaves, so new UI matches what's already built. Read this before
-touching anything visible. When it doesn't cover a case, copy the nearest existing screen rather
-than inventing something, and add the new rule here.
+touching anything visible. When it doesn't cover a case, copy the nearest existing screen.
+
+**These are defaults with reasons, not laws.** If following one makes the launcher harder to use or
+understand, say so and propose a change instead of working around it or applying it blindly.
+
+**Keep this file short.** It holds current rules and the values behind them. How a component works
+belongs in its code, and history belongs in git. Replace a rule when it changes; don't append to it.
+When an idea was tried and looked worse, add one line to [Tried and dropped](#tried-and-dropped).
 
 The look is **Material 3 Expressive with Material You colors**: soft, rounded, flat surfaces on a
-tinted page, with controls sized and placed for one-handed use.
-
-Material 3 is the guideline, not the rule. Where a side-by-side on the phone showed ours looking
-better, ours stays. Before a visible change toward M3, compare before and after screenshots. Where
-we differ on purpose:
+tinted page, with controls sized and placed for one-handed use. Material 3 is the guideline. Where a
+side-by-side on the phone showed ours looking better, ours stays. Compare before and after
+screenshots before a visible change toward M3. Where we differ on purpose:
 
 | What | Material 3 | Ours |
 |---|---|---|
 | Long-press menu | Vertical menu | One card with an arrow (`AppMenu`) |
 | Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
 | Text fields | 4dp corners | 16dp |
-| Settings rows in dark mode | Darker than the page | Lighter than the page (`surfaceBright`, one step calmer, see below) |
-| Launcher search bar | `surfaceContainerHigh` | The plate colors (`plateColors`), to suit the wallpaper |
+| Settings rows in dark mode | Darker than the page | Lighter than the page |
+| Launcher search bar | `surfaceContainerHigh` | `plateColors()`, to suit the wallpaper |
 | Bottom sheets | `surfaceContainerLow` | `pageBackground` |
 | Notification dot | `error` red | `primary` |
 
 ## Principles
 
-1. **Nothing has a sharp corner.** Every surface, button, highlight, menu arrow and drag shadow is
-   rounded. If a shape has a point, round it (`SharpShape`).
-2. **Thumb first.** Things people tap often sit near the bottom. Search results grow upwards from
-   the search bar, floating bottom controls are lifted above the gesture bar, and the result that
-   Enter would open is the one nearest the thumb.
-3. **Follow the system.** Colors come from the phone's wallpaper palette and dark mode. Never
-   hard-code a UI color (`HardcodedColor`).
-4. **Calm surfaces.** Flat by default. Shadows only where something floats over content that could
-   be the same color as it.
-5. **Fast.** Opening the drawer, dragging and launching must stay smooth. Animated values are read
-   while drawing, not during composition.
+1. **Nothing has a sharp corner.** Surfaces, highlights, menu arrows and drag shadows are rounded.
+2. **Thumb first.** Things people tap often sit near the bottom. Results grow upwards from the search
+   bar, and the one Enter opens is nearest the thumb.
+3. **Follow the system.** Colors come from the wallpaper palette and dark mode, never hard-coded
+   (`HardcodedColor`). Settings the system has (haptics, animation scale) need no copy here.
+4. **Calm surfaces.** Flat by default, told apart by color.
+5. **Fast.** Values that change every frame are read while drawing, not during composition.
+6. **For everyone.** Screen readers get what the eye gets. A control drawn by hand, or a row that acts
+   as a switch or a choice, sets its role, state and name with `semantics`. Check with TalkBack.
 
 ## Color
 
-Use `MaterialTheme.colorScheme` roles only. `ui/theme/Theme.kt` sets them up from the system's
-dynamic colors. Where a role doesn't fit, use `LocalTones`, never `android.R.color.system_*` in a
-component.
-The roles have fixed jobs. `accent`, `highlight`, `raised` and `plateColors()` live in `ui/theme/Roles.kt`, and lint (`RawColorRole`) rejects the raw Material colors behind them anywhere else, so one job can't drift to two colors:
+Use the roles in `ui/theme/Roles.kt` and `MaterialTheme.colorScheme`. Lint (`RawColorRole`) rejects the
+raw colors behind our roles, so one job can't drift to two colors. Where no role fits, use
+`LocalTones`, never `android.R.color.system_*` in a component.
 
 | Role | Used for |
 |---|---|
-| `pageBackground` (extension in `Theme.kt`) | The page behind everything: drawer, settings pages. Tinted in light (`surfaceContainer`), `surfaceContainerLowest` in dark: the deepest black that rows and plates still stand out from. |
-| `raised` (`surfaceBright`) | Anything sitting on the page: list rows, the settings search bar, menu cards, result segments, floating controls. In dark mode it's `surfaceContainer`, between the page and the plate tone, so both the row's edge and its icon plate show. |
-| `highlight` / `onHighlight` (`secondaryContainer` / `onSecondaryContainer`) | Selected or highlighted: the result Enter will open, the row being dragged. Light mode once took the deeper `secondaryFixedDim`. It read as too heavy on the search page, so both modes now take the container tone. |
-| `mainAction` / `onMainAction` | A page's wide main button (`BottomButton`, Welcome's Done): `primary` in light, `primaryContainer` in dark, where a wide `primary` bar glared. |
-| `accent` / `onAccent` (`primary`) | Small marks only: toggles that are on, the slider, badges, a done mark (the check on a done setup row) and the private space's Unlock label. Use sparingly. Large surfaces never take `primary` or `primaryContainer` at full chroma; a wide button uses `mainAction`. |
-| `onSurface` | Main text and icons. |
-| `onSurfaceVariant` | Secondary text and icons: section headers, unselected toggles, the search icon. |
+| `pageBackground` | The page behind everything: drawer, settings pages, sheets. |
+| `raised` | Anything sitting on the page: rows, settings search bar, menu, results, floating controls. In dark mode it sits between the page and the plate tone, so both edges show. |
+| `highlight` / `onHighlight` | Selected: the result Enter opens, a row being dragged, a row that was just added. |
+| `mainAction` / `onMainAction` | A page's wide main button. |
+| `accent` / `onAccent` | Small marks only: toggles that are on, the slider, badges, a done check, Unlock. Never a large surface. |
+| `plateColors()` | Every plate behind an icon or initial, themed app icons, the dock and the launcher search bar. Follows dark mode, never the wallpaper's brightness. On a highlighted row the plate steps to `raised`. |
+| `onSurface` / `onSurfaceVariant` | Main text and icons / secondary ones: section headers, the search icon. |
 
-**Exception: the launcher's search bar** (home and drawer, `SearchField` in `MainActivity.kt`) is
-the plate colors (`plateColors`), so it matches the dock's themed icons in both modes.
-It sits straight on the wallpaper, where `surfaceBright` vanishes on a white image. The colors
-follow Material You, so they suit any photo. As the drawer opens it fades to `raised`, with the
-sheet's progress, so on the search page the highlighted result is the only tinted thing and it's
-clear what Enter opens. Typed text and the clear button are `onSurface` in every search bar.
-You only type with the drawer open, where tinted text competed with the highlight. Search bars on
-settings pages are `raised`, like the rows above them.
+The same element has the same color on every page.
 
-**Exception: the home clock and date** sit straight on the wallpaper, so their color follows the
-wallpaper, not dark mode. A dark photo in light mode would otherwise hide them. They're
-`neutral10` (dark) or `neutral99` (light) from `LocalTones`, and always shielded by a contour: three shadows that hug the glyphs (`WallpaperText`). Light text
-takes `scrim` at 30% blur 10dp, 50% blur 2dp and 60% blur 1dp. Dark text takes `neutral99` at 35%
-blur 8dp, 60% blur 2dp and 70% blur 1dp. A wide soft shadow was tried first. It spread too thin to
-define the digits over pale or busy parts of a photo. The clock sits in an offscreen layer.
-Drawn straight, its glyphs are kept once per scale while home moves, which cost 1.4 MB.
-
-One rule picks the clock's look and both bars' icons (`Wallpaper.kt`). Android hides the
-wallpaper's pixels, so the system's color hints pick the tone. `HINT_SUPPORTS_DARK_TEXT` gives dark
-text. `HINT_SUPPORTS_DARK_THEME` gives light text. Many mid-tone photos carry neither hint, and how
-often depends on the phone. Those go by the wallpaper's three main colors: a mean relative luminance
-above 0.38 gives dark text, anything lower gives light. That keeps sunflowers and pale tiles dark and
-turns a red shrine photo white. Light text unless dark-text-hinted was tried, but it put white clocks
-on bright yellow photos. Dark unless dark-theme-hinted put black clocks on mid-tone photos. Before
-the colors arrive, the tone follows dark mode.
-
-Never change or cover the wallpaper for this: no baked contrast, no scrims. Both were tried and
-looked worse. Some pictures will read poorly, and that's accepted.
-
-`ColorScheme.isDark` tells you which mode you're in. The app has no hard-coded colors.
+- **The launcher search bar** sits on the wallpaper, so it takes `plateColors()` and fades to `raised`
+  as the drawer opens. With the drawer open, the highlighted result is the only tinted thing. Typed
+  text and the clear button are `onSurface` in every search bar.
+- **The home clock and date** follow the wallpaper, not dark mode. They're near-black or near-white
+  from `LocalTones`, each with a tight three-shadow contour (`WallpaperText`). `Wallpaper.kt` picks the
+  tone once for the clock and both bars' icons: the system's dark-text hint, then its dark-theme hint,
+  then the mean luminance of the wallpaper's main colors. The 0.38 cut was tuned on real photos:
+  sunflowers get dark text, a red shrine gets light.
+- **Never change or cover the wallpaper** to make the clock readable. Some pictures will read poorly,
+  and that's accepted.
 
 ## Type
 
-- Weights come from Material's type scale: titles and labels are medium (500), body text is
-  regular. Never set a `FontWeight` (`TextWeight`). For regular text where Material uses a label,
-  pick a body style instead.
-- Row and result text: `bodyLarge`. App labels under icons: `bodyMedium` with no letter spacing,
-  so names like "HDFC Bank App" fit. Section headers: `labelLarge` in `onSurfaceVariant`.
-- Settings row titles wrap; never cut them to one line, so they stay readable at large font sizes.
-  A page title is one line, ending in an ellipsis if it's too wide.
-- The home clock is the one custom style (84sp, tight letter spacing). It's built on
-  `displayLargeEmphasized`, and the date on `bodyLargeEmphasized`. Their medium weight keeps the
-  strokes sturdy over busy photos. Don't add more.
+- Weights come from Material's type styles. Never set a `FontWeight` (`TextWeight`). For regular text
+  where Material uses a label, pick a body style.
+- Row and result text is `bodyLarge`. App labels are `bodyMedium` with no letter spacing, so names like
+  "HDFC Bank App" fit. Section headers are `labelLarge` in `onSurfaceVariant`.
+- Settings row titles wrap, so they stay readable at large font sizes. A page title is one line.
+- The home clock is the one custom style. Don't add more.
 
 ## Sizes
 
-Always use the tokens in `ui/theme/Sizes.kt`, never a literal dp for something tappable
-(`LiteralTouchSize`). If a size is missing, add a token there.
+Size anything tappable with a token from `ui/theme/Sizes.kt` (`LiteralTouchSize`). Add one if it's
+missing.
 
 | Token | Size | For |
 |---|---|---|
-| `MinTouch` | 48dp | Smallest anything tappable can be; inline icon buttons (`InlineIconButton`: clear, back, remove). |
+| `MinTouch` | 48dp | Smallest anything tappable can be; `InlineIconButton`. |
 | `Control` | 56dp | Buttons, toggles, menu rows, the search field. |
-| `ControlLarge` | 64dp | Search result rows and controls floating over content. |
+| `ControlLarge` | 64dp | Result rows, editable rows. |
 | `Icon` | 24dp | Icons. |
-| `AppIcon` | 60dp | App icons in the dock and the drawer, the same size in both so nothing jumps when the drawer opens. Icons are rendered at this size. |
-| `RowLead` | 40dp | What leads a list row: app icons in settings rows, a row's `Lead` plate, a contact's avatar. |
+| `AppIcon` | 60dp | App icons in the dock and the drawer, the same in both so nothing jumps. |
+| `RowLead` | 40dp | What leads a list row: app icons, a `Lead` plate, a contact's avatar. |
 
-These sizes are before the user's **Home & drawer size** (75–110%, `Prefs.layoutScale`). `Scaled` in
-`Theme.kt` multiplies the density under home and the drawer only. Settings stays at the system size.
-Anything sized in pixels outside Compose must use the scaled size too, like the icon renders in
-`AppRepository`.
+**Home & drawer size** (75–110%) scales home and the drawer through `Scaled`, never settings. Anything
+sized in pixels outside Compose must use the scaled size too.
 
-The drawer is roomy, matched to Lawnchair's: 60dp icons, a 10dp gap to the label, 12dp padding above
-the icon and 8dp below the label in each cell, and 12dp between rows (about 124dp a row). A highlighted
-cell has 32dp corners, about the icon's squircle corner plus the 12dp above it, so the two curves run
-alongside. Labels keep 8dp clear of each side (`AppLabel`), so a long name ends before the corners, with 24dp above the first row. It has four
-columns, or more on wide screens, where each cell gets at least 100dp.
-
-Spacing that keeps coming up: 12dp side padding for lists and groups, 16dp padding inside rows,
-`SplitGap` (2dp) between joined pieces, `ListItemDefaults.SegmentedGap` between settings rows.
+Spacing that keeps coming up: 12dp side padding for lists, groups and settings bottom bars, 16dp inside rows
+and beside page titles and the launcher search bar, `SplitGap` (2dp) between joined pieces, `ListItemDefaults.SegmentedGap` between
+settings rows. A row's lead and the section header share a 28dp keyline. The drawer is roomy on
+purpose: four columns, more only when each cell keeps 100dp.
 
 ## Shapes
 
-| Shape | Where | Defined in |
-|---|---|---|
-| Pill (`CircleShape`) | Buttons, the search field, button groups, toggles, round icon buttons. | Compose |
-| `splitShape(top, bottom, start, end)` | Pieces of a group of rows or a split row: 16dp outer corners, as in Material, 4dp where pieces meet. Search results. | `ui/Common.kt` |
-| `ListItemDefaults.segmentedShapes(i, n)` | Settings list rows: round at the ends of a group, tighter in the middle. | Material 3 |
-| `IconShape` (a squircle) | Everything that stands for a thing: app icons and their themed plate, `IconPlate` and `Lead`, contact avatars. See the icon shape rule below. | `ui/Icons.kt` |
-| 32dp rounded rect | Highlight behind an app cell in the drawer. | `ui/Drawer.kt` |
-| 28dp top corners → 0 | The drawer sheet while it moves; square once fully open. Clipped in `graphicsLayer`. | `MainActivity.kt` |
-| 16dp rounded rect | Text fields, the shadow of a dragged row. | |
+| Shape | Where |
+|---|---|
+| Pill (`CircleShape`) | Controls: buttons, the search field, toggles, round icon buttons, badges. |
+| `IconShape` (a squircle) | Things: app icons, `IconPlate`, `Lead`, contact photos and letters. To change it, change `addIconOutline`. |
+| `splitShape(…)` | Pieces of a split row: 16dp outside, 4dp where pieces meet. |
+| `ListItemDefaults.segmentedShapes(i, n)` | Settings rows. |
+| 16dp rounded rect | Text fields, the menu card, the shadow of a dragged row. |
+| 32dp rounded rect | Highlight behind a drawer cell, so its curve runs alongside the icon's. |
 
-**Plate rule.** Every plate behind an icon or initial (`Lead`s, contact initials, themed app icons, the dock and the launcher search bar) takes its colors from `plateColors()` in `Roles.kt`: `secondary90` behind `neutralVariant30` in light and `neutral20` behind `primary90` in dark (`LocalTones`). Light takes `secondary90`, not Pixel's `primary90`. `primary90` is the wallpaper's strongest hue, and pale plates in it glowed on vivid photos. `secondary90` has the same lightness at about half the chroma. `secondary80` was too grey on the drawer. The pair follows dark mode only, never the wallpaper, as on Pixel. On a highlighted row or cell the plate steps to `raised` so it never melts into the highlight. One source, so a color change happens in one place. Draw new plates with `IconPlate`, never a color of their own.
+Buttons pass `ButtonDefaults.shapes()` / `IconButtonDefaults.shapes()`, so they squish when pressed.
 
-**Icon shape rule.** Squircles are things, pills are controls. Anything that stands for an app, a
-contact or a setting sits in `IconShape`: app icons (the mask in `IconRenderer` uses the same
-`addIconOutline`), themed icon plates, `IconPlate` and `Lead` behind a symbol, contact photos and
-letters. Buttons, toggles, the search field and badges
-stay round. Reuse `IconShape` and `IconPlate` for anything new of the same kind, never a
-`CircleShape` or a fresh squircle. To change the icon shape, change `addIconOutline` and the whole
-launcher follows.
-
-Buttons use Material's expressive press shapes so they squish when pressed: pass
-`shapes = IconButtonDefaults.shapes()` / `ButtonDefaults.shapes()`.
-App icons have no ripple. They squish instead (see Motion).
-
-A `Control` high button is Material's medium button. Use `ControlButton` (`Common.kt`), which shares
-its row's width evenly: 16sp text, 24dp side padding, a 16dp corner when pressed. It's flat, so it
-takes only colors, and a border for an outlined one.
-
-### Vocabulary
-
-The user describes UI with these names:
-
-- **Split button** ("split thingy"): pieces joined by a 2dp gap, round on the outside and 4dp where
-  they meet. The search result rows (contact | WhatsApp | Call) are the reference.
-- **A split is only for pieces that each do something.** A row whose label does nothing is one card
-  with its control inside, not a split. Check which pieces act before splitting things apart.
+**Split button** ("split thingy" to the user): pieces joined by a 2dp gap, like a contact's result row
+(contact | WhatsApp | Call). **A split is only for pieces that each do something.** A row whose label
+does nothing is one card with its control inside.
 
 ## Elevation
 
-Flat by default: surfaces are told apart by color (`surfaceBright` on `pageBackground`), not
-shadow. Add a shadow only when something floats over content that might match it. Its height is
-a Material 3 level from `Elevation` (`ui/theme/Elevation.kt`), never a literal dp
-(`LiteralElevation`). Start from the component's token in the Material 3 source. Go a level higher
-only where a side-by-side shows it reads better, and note it below.
-
-| What | Level |
-|---|---|
-| Long-press menu (M3 menu) | `Level2`, 3dp |
-| Snackbar pill | `Level3`, 6dp, as M3's snackbar |
-| A row being dragged (M3 dragged list item) | `Level4`, 8dp, animated in with the lift |
-
-Icon buttons and bottom buttons are flat, as in Material 3.
-Material 3 components keep their own default elevation.
-
-The drawer sheet has no shadow. It's told apart from home by its solid color and the flat black scrim
-it pulls over home (up to 28%).
-
-The shadow's shape must be the exact outline that's drawn. For a shape with extra parts (the menu
-card and its arrow), join them into one path (`Path.combine(PathOperation.Union, …)`) so the shadow
-covers both with no seam.
+Flat unless something floats over content that could be the same color. Heights are Material levels
+from `Elevation`, never a literal dp: the menu is `Level2`, the snackbar `Level3`, a dragged row
+`Level4`. The drawer sheet and buttons have none. A shadow follows the exact outline drawn, so join
+extra parts like the menu's arrow into one path.
 
 ## Layout
 
-- **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
-  to the screen edge and scroll behind floating bars, with bottom padding so the last item can
-  scroll clear of them (see `Drawer` and `barTop()`).
-- **Lists stop halfway down the bottom bar.** A list scrolls under a bottom control and is cut flat
-  across the control's middle. Above that line, rows show beside and between the controls.
-  Below it, there's only page color down to the screen edge. `ui/Bars.kt` holds both lines:
-  `barCut()` is the cut, and `barTop()` is where the last row must end. Use them, never sums of
-  `bottomGap()` and `Sizes.Control` by hand. In the drawer, a `BarBacking` covers below the cut and
-  stays at the screen bottom while the sheet moves, and takes taps. Settings pages end their list's
-  viewport at the cut (`PageScaffold`).
-- **Settings keylines.** Cards and bottom bars sit 12dp from the screen edges, and the page title
-  16dp. A row's lead starts 16dp inside its card, on the same line as section headers (28dp). Its
-  trailing control ends 16dp inside the card.
-- **Bottom-anchored search.** The launcher's one search bar floats at the bottom over both home and
-  the drawer (`MainActivity.kt`). It sits at `bottomGap()`, level with the settings' bottom bars.
-- **Results grow upwards.** Order from the top: Launcher settings, web search, contacts, apps, then a
-  link or an answer nearest the thumb. Contacts run best match last, so the best one sits nearest
-  the thumb. The best
-  match takes `highlight`, because Enter opens it. A link or an answer takes
-  the highlight when there is one. When nothing else matches, the web search row lights up, since
-  Enter searches the web. `topResult` in `Search.kt` picks the one result for both the highlight and
-  Enter.
-- **Apps rank by match, then by use.** Matches rank in this order: the start of a word ("maps",
-  or "app" in WhatsApp), initials ("gm" for Google Maps), inside a word, then letters in order from
-  a word start ("whtsp", only for three letters or more). Accents and case don't matter. Among
-  equal matches, the app opened most in the last 100 launches comes first (`rankApps` in
-  `Search.kt`).
-- **Contacts match names only, not numbers.** Someone who knows a number rarely needs the name for
-  it, and caller ID already names saved numbers (`ContactIndex` in `Contacts.kt`).
-- **Contact rows lead with the contact's photo** in `IconShape`, like app icons. Contacts
-  without a photo keep the first letter on an `IconPlate`. Photos load only for
-  shown results, and the last 16 stay cached so frequent ones appear at once (`ContactAvatar`).
-- **Contacts rank by match, then by use.** Up to four show. Among equal matches, the contact opened,
-  called, messaged or WhatsApp'd most in the last 100 from the launcher comes first. Starred
-  contacts come next, then the alphabet. Counts are keyed by lookup key and stay off the backup,
-  since keys don't carry over to another phone. Apps and contacts share one ranking
-  (`bestNameMatches` in `Search.kt`) and one use history (`Prefs.RecentUses`).
-- **Settings are found by name.** From two letters, a query that starts a word or matches the
-  initials of any setting's name ("badges", "portrait") shows one Launcher settings row. It opens
-  the main settings page, never a single setting. It's the least likely result, so it sits at the top and Enter never opens it. The settings are few, so one row is clearer than
-  a row per setting. The names are in `SettingNames` (`settings/Searchable.kt`), and a new setting
-  adds its name there. The row has the tune icon in a `Lead`.
-- **Sums get an answer.** A query like "9 ÷ 4 + 2" shows "= 4.25" as the last row
-  (`calculate` in `Calc.kt`). Enter or a tap copies it. Android shows its own "copied" popup. The
-  drawer stays open, so the search can go on to an app or a contact. The phone's calculator can't
-  take an expression, so nothing opens it.
-- **Muscle memory.** Things stay in the same place. A contact row is always contact | WhatsApp |
-  Message | Call, in that order, and pieces that are off or missing just drop out. WhatsApp and
-  Call are on by default, and Message is off. Message opens the default SMS app. All of it
-  lives on the Contacts settings page.
-- **Contact buttons are our own outlined glyphs in `onSurface`, with no tile**: `Ic.whatsApp`,
-  `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them. The Contacts
-  settings rows use the same glyphs, so a button looks the same in both places.
-- **No fades.** Scrolling content ends in a straight cut at every edge: the top bar, the screen
-  edge, and the line under the bottom bar. Nothing else in the launcher fades, so a fade on a list
-  looked out of place. Don't draw gradients over content (`RawFade`).
-- **One bottom gap everywhere.** Every control at the bottom of a screen sits `bottomGap()` above
-  the navigation bar (`ui/Common.kt`). That's 40dp above the gesture bar for thumb reach. Above
-  3-button navigation or the keyboard it's 12dp, since those already lift it. Never pad the bottom
-  of a screen by hand. A settings page passes its controls to `PageScaffold`'s `bottom` slot. A
-  sheet is a `PageSheet` (`RawBottomSheet`). Anything else calls `bottomGap()`.
-- **Status and navigation bar icons** follow what's behind them, through `SystemBarIcons()`
-  (`ui/SystemBars.kt`). On home they take the clock's tone (see [Color](#color)). There's no scrim
-  behind them. Once the
-  drawer sheet reaches a bar, its icons follow dark mode again (`HomeBarIcons` in `MainActivity.kt`).
-- **The navigation bar is always transparent**, 3-button navigation included. Call
-  `WindowCompat.enableEdgeToEdge(window)`, not androidx.activity's `enableEdgeToEdge()`. That one
-  asks Android for a scrim behind the buttons, and asks again on every configuration change.
-  (`ActivityEdgeToEdge`)
+- **Edge to edge.** Every screen draws behind the system bars and pads with insets. Call
+  `WindowCompat.enableEdgeToEdge(window)`, never androidx.activity's, which puts a scrim behind
+  3-button navigation (`ActivityEdgeToEdge`).
+- **One bottom gap.** Every control at the bottom sits at `bottomGap()`: 40dp above the gesture bar for
+  thumb reach, 12dp above 3-button navigation or the keyboard. Never pad a screen's bottom by hand. A
+  settings page uses `PageScaffold`'s `bottom` slot, and a sheet is a `PageSheet` (`RawBottomSheet`).
+- **Lists end in a straight cut**, halfway down the bottom control: `barCut()` is the cut and
+  `barTop()` is where the last row ends (`ui/Bars.kt`). No fades or gradients over content.
+- **System bar icons** follow what's behind them (`SystemBarIcons`).
+- **Orientation.** Upright by default ("Portrait only"), but Android ignores that on wide screens, so
+  layouts must work sideways.
 
-## Components
+## Home and the drawer
+
+- Home holds the clock, the date, the dock and the search bar. The clock opens the clock app and the
+  date opens the calendar. Swiping down opens the notification shade.
+- Holding empty space on home does nothing. Launcher settings opens from search, and from Android's
+  App info page.
+- `AppMenu` is an icon's long-press menu, with App info alone. The dock and hidden apps are edited only
+  in settings, so a stray tap can't make an app vanish.
+- Hidden apps never show in the drawer grid. With Show hidden apps on, search finds them, unmarked.
+- Work apps mix into the drawer and search with Android's badge. Private space apps never mix in: they
+  follow the `PrivateSpaceRow` at the drawer's end, and aren't loaded while it's locked.
+- **`AppIcon` is the only way to draw an app icon** (`RawAppIcon`), so every icon follows Themed icons by
+  itself. The icon comes from the app's own resources, not the phone's icon theme. Themed icons is one
+  switch, off by default. Without a monochrome layer an app uses its Lawnicons glyph, then its normal
+  icon. No app gets special sizes.
+- The notification dot is an `accent` dot in a notch at the icon's corner. No counts, no red. It follows
+  Android's own dot setting for each app. Put clips
+  and clicks in `iconModifier` so they never clip it.
+
+## Search
+
+- **Order from the top:** Launcher settings, web search, contacts, apps, then a link or an answer
+  nearest the thumb. Best matches sit lowest. `topResult` picks the one result that's highlighted and
+  that Enter opens. With no other match, that's the web search.
+- **Apps and contacts rank by match, then by use** in the last 100 launches (`rankApps`,
+  `bestNameMatches`): start of a word, initials, inside a word, then letters in order.
+- **Contacts** match names, not numbers. Up to four show. Starred ones break ties.
+- **A contact row is always contact | WhatsApp | Message | Call**, in that order, and pieces that are off
+  or missing drop out. Its buttons are our outlined glyphs in `onSurface` with no tile.
+- **Settings are found by name**, as one Launcher settings row that Enter never opens. A new setting adds
+  its name to `SettingNames` (`settings/Searchable.kt`).
+- **Sums show an answer.** Enter or a tap copies it, and the drawer stays open. Phone calculators can't
+  take an expression, so nothing opens one.
+- Actions lead with an `Ic` symbol in a `Lead`, not the icon of the app that handles them.
+- `SearchField` has no placeholder: the icon says enough. Screen readers hear "Search".
+
+## Settings
 
 Reuse these before building anything new.
 
-**Shared (`ui/`)**
-- `SearchField` (`Common.kt`): pill search bar, `Control` high, search icon always, so text never shifts
-  as you type. No placeholder: the icon says enough, and text there added noise. Screen readers hear
-  "Search". A clear button shows once there is text.
-- `AppMenu` (`Common.kt`): an app icon's long-press menu, on the dock, in the drawer and in search
-  results. It's one card with App info alone. Its arrow points at the icon, and it springs out of
-  the arrow. The dock is edited only in
-  settings, as that's rare. Hiding and unhiding happen only on the Hidden apps page, so a stray tap
-  can't make an app vanish. With Show hidden apps on (Search settings), hidden apps turn up in search
-  results, never in the drawer grid. They carry no mark.
-- Holding empty space on home does nothing. Launcher settings opens from search, like everything else,
-  and from Android's App info page (`APPLICATION_PREFERENCES` in the manifest).
-- `AppIcon` (`Common.kt`): an app icon. On home and in the drawer (`badge = true`) apps with
-  notifications get a `primary` dot at the top-end corner, with a thin notch cut into the icon around
-  it instead of an outline, so it reads on any background. The dot stays inside the icon's bounds.
-  Put clips and clicks in `iconModifier` so they never clip the dot. No counts, no red.
-  The dot and its notch pop in on `fastSpatialSpec` and shrink away on `fastEffectsSpec`.
-  It's the only way to draw an app icon (`RawAppIcon` flags `App.icon` anywhere else), so every
-  icon we draw (home, drawer, search, the dock, hidden apps and app picker pages, the size preview)
-  follows the Themed icons switch by itself. Callers never pass it. When it's on, it shows the app's
-  monochrome layer in `plateColors()`, the same as every `Lead`.
-  Apps without one use their Lawnicons glyph when Lawnicons is installed, and keep their normal
-  icon otherwise. Installing or removing Lawnicons is the switch. One switch, Themed icons, covers every app icon we draw, and it's off by default. Only the icons that are shown themed are loaded themed. When
-  Lawnicons changes, the new glyphs replace the old ones in place, so nothing flashes.
-  Themed glyphs and legacy icons are centred and scaled so their longer side spans 60% and 66% of
-  the icon, since their padding varies. Adaptive icons stay as shipped, like on Pixel, and so does
-  artwork that runs off its canvas. No app gets special sizes.
-  Icons come from the app's own resources, the icon its developer shipped. Phone icon themes
-  (Samsung's at least) only change what `LauncherApps` returns, so they can't wrap or recolor
-  them. There's no switch to use the phone's theme: our own style already sets the look.
-- `rememberLaunchSource()` (`Common.kt`): put its modifier on the icon itself, so the app opens with
-  a clip reveal from that icon.
-- **Profiles.** Work apps mix into the drawer and search, with the badge Android gives them. The
-  badge sits in a notch cut into the icon, like the notification dot, and without Android's shadow.
-  Private space apps never mix in. The drawer ends with a `PrivateSpaceRow` (lock icon, "Private
-  space", then "Unlock" or "Lock" in `primary`), and its apps follow it while it's unlocked. While
-  it's locked its apps aren't loaded, so they're in neither the drawer nor search.
-- Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Actions lead with an `Ic`
-  symbol, not the app that handles them, in a `Lead` (`highlight` follows the row): `Ic.travelExplore` for web search, `Ic.openInNew` for a link, phone and message glyphs on contacts.
+- `PageScaffold` / `ListPageScaffold`: every page's frame, with the collapsing title, the back button and
+  an optional bottom bar. Pages never add their own scroll or title. A new page is a `Page` entry with
+  its parent and a case in `SettingsRoot`.
+- `Group(header)`, `NavRow`, `SwitchRow`, `AppRow`: list rows. `EditRow`: a row in an editable app list,
+  with the remove button leading. `SetupRow`: asks Android for something, and gets a check badge on its
+  lead once done.
+- `BottomButton`: a page's main action, always in the bottom bar, never the last item of a list. There
+  are no FABs.
+- `PageSheet`: every bottom sheet. `ConfirmSheet`: asks before a destructive action that can't be undone,
+  listing what changes and what stays, with Cancel and an `error` button side by side.
+- `LocalNotify`: messages, as a snackbar that never covers a button. Toasts are only for failures in
+  `Actions.kt` (`Toast`). Where Android confirms by itself, like a copy, add nothing.
 
-**Settings (`settings/`)**
-- `PageScaffold` (`PageScaffold.kt`): page background, Material's `LargeFlexibleTopAppBar` with the
-  back button and the page title (it collapses on scroll, see Motion), an optional bottom bar. Its content scrolls in a column.
-  `ListPageScaffold` is the same frame around a `LazyColumn` with 12dp sides. Every settings page
-  uses one of them, so it gets the title and both bars for free. Pages never add their own scroll
-  or title.
-- A page keeps its state while it's in the back trail (`SettingsRoot`'s `SaveableStateHolder`).
-  Back from a sub-page lands on the same scroll and tab. A page that leaves the trail starts fresh.
-- `PageSheet`: every bottom sheet. Page background, a `headlineSmall` title, scrolling content with
-  12dp sides, opening fully expanded.
-- `Group(header)`: rows stacked with `SegmentedGap` and a `labelLarge` header.
-- `NavRow` (icon, title, chevron), `SwitchRow` (title, `MonoSwitch`), `AppRow`: built on
-  `SegmentedListItem` with `itemColors` (`raised`).
-- `EditRow` (`Rows.kt`): the one row for editable app lists (Dock, Hidden apps): a remove button, the app and its label, `ControlLarge` high,
-  4dp side padding so a 48dp leading remove button or trailing control puts its glyph 16dp in, like a
-  list row's lead, a 12dp gap before the title, and `onSurfaceVariant` controls. Don't build these rows
-  from `SegmentedListItem`: its padding around a 48dp button made them taller and inset further.
-- A row about a brand leads with an outlined mark of that brand in its `Lead`, like `Ic.whatsApp`.
-  A row about an action, like Message or Call, leads with our outlined symbol.
-- Settings that only matter inside one feature get their own page behind a `NavRow`, with the
-  feature's switch first.
-- A row gets a description only when its title alone doesn't say what it does or why, like
-  Lawnicons or the welcome checklist. No descriptions that list what's inside a page or sum
-  up its state.
-- A `NavRow` that opens something outside the launcher (a web page, the Play Store) ends in an
-  open-in-new icon instead of the chevron. The Version row ends in a copy icon and copies the version.
-  Android shows its own copy confirmation, so it gets no snackbar.
-- The Backup group has two rows: Back up to a file and Restore from a file. There's no Google
-  account backup or device transfer (`res/xml/no_backup.xml`). A backup happens only when the user saves one, so it's
-  always clear when and what.
-- The main page ends with one headerless group, set apart by 24dp: Backup & reset, then About with
-  the version as its description. Rarely used and destructive actions live a page deeper.
-  `BackupPage` holds Back up to a file, Restore from a file and Reset settings. `AboutPage` holds
-  Version (copies it), Source code (opens GitHub), and Report a bug.
-- A row that asks Android for something (`SetupRow`, the welcome checklist) is not a `NavRow`. It has a one-line description and nothing
-  at the end, like Android's own rows that open a dialog, and the whole row adds it. Once it's
-  added, the row stops being tappable and its lead gets a check badge (`BadgeLead`). The lead keeps
-  its icon, so a done row still says what it is. Rows never end in a bare check, add or download
-  icon: the end is only for a switch, a chevron, open-in-new or copy.
-- **Welcome** (`WelcomePage`): shows once, the first time home opens on a new install. It's a
-  checklist of `SetupRow`s (default launcher, contacts, badges). Done is the page's one `primary` button, full width in the bottom bar. Done or
-  back closes it. Android brings up the
-  new home app as soon as it gets the role, so home reopens the welcome page once after that.
-  System screens open in the page's own task, so back returns to it.
-- `Lead` (`Common.kt`): an `IconPlate` in the plate colors behind a row's icon. With
-  `highlight = true` the plate is `raised` instead, so it still shows on a highlighted row. `BadgeLead` adds a small
-  badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
-  installed.
-- `MonoSwitch`: a Material switch with a check icon in the thumb when on. Its off track is the plate color. Rows use plain `onClick`,
-  because the "checked" list item tints the whole row. So `SwitchRow` sets the switch role and state
-  for screen readers itself.
-- **Style** (`StylePage`) holds what changes how home and the drawer look: **Icons** (Themed icons
-  and Lawnicons), then **Home & drawer size** with its slider right on the page. It opens from the
-  Home & drawer group.
-- The Lawnicons row ends the Icons group, since it only changes themed icons. Its lead is the Lawnicons logo, filled to match the other leads, with the check
-  badge while Lawnicons is installed. Its description is "For apps without a themed icon". It opens
-  Lawnicons (to request missing icons) when installed and its Play listing when not. Both leave the
-  launcher, so it ends in open-in-new.
-- **Home & drawer size** (`SizeGroup`) is the last group of Style, not a page of its own,
-  since it's one preview and one slider. Right under the Icons group, its preview shows a themed
-  icons change at once. Its preview uses the mode the phone is in. A card holds a preview of the dock apps with their
-  labels. The stepped slider sits below it, its track lined up with the card's edges. A short line on the track marks 100%, the default, in place of a
-  reset button. The preview is laid out at the largest size and shrunk in `graphicsLayer`, so dragging
-  doesn't relayout. It reuses the icons in memory. They're rendered again once, when the finger lifts.
-- Add app searches its list from the bottom bar. Hidden apps doesn't, since it holds only a few
-  apps.
-- **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
-  reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
-  at `bottomGap()`, with no backing. It floats over the page, whose list ends at `barCut()`. It holds full-width `Control` high buttons, or Add app's search field.
-  Pages put only the controls in it, never padding. A `BottomButton` is a filled `mainAction` button, with a
-  leading icon unless its label is a plain word like Done. In light it matches the toggles that are on; in dark it steps to the calmer container tone, since a wide bar carries more color than a toggle. The bar slides away (`bottomShown`) while the page
-  is full. The settings have no FABs. A floating button over the list hid its last
-  row.
-- A page that collects apps lists only the apps it holds. Add app opens `AddAppPage`, a picker of
-  the apps it can still take. Each held app has a leading remove button.
-- `HiddenRow`: an `EditRow`: the Unhide remove button, then the app. The leading remove button is
-  `onSurfaceVariant`, like the Dock page's. There's no multi-select: each row acts on its own.
-- A new settings page is a `Page` enum entry with its parent and a case in `SettingsRoot`. Back
-  returns to the page you came from. A page opened straight from home goes up to its parent.
-- The main page groups by what a setting changes: **Home & drawer**
-  (dock, hidden apps, style, badges, orientation), **Search** (engine, contacts, show hidden apps). A one-off action that fits no group stands alone without a header: Set as
-  default launcher at the top (only while it isn't). Backup & reset and About close the page. No catch-all "More" or "General" group, and
-  no two rows with the same title.
+Rules:
 
-**Feedback.** In settings, messages go through `LocalNotify` (a snackbar), not a toast. Toasts are
-only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
-- The snackbar (`NoticeHost`) is a dark pill in `inverseSurface`, only as wide as its text, with a
-  check for something done or an error mark when `failed = true`. It goes away by itself after 4 seconds. It sits at `bottomGap()`, or just above a page's bottom controls when
-  they're wrapped in `SnackbarAnchor` (`PageScaffold`'s `bottom` does this), so
-  it never covers a button.
+- **Rows end in** a switch, a chevron, open-in-new (it leaves the launcher), copy, or nothing. Never a
+  bare check, add or download icon. Dock rows end in a drag handle.
+- **A row gets a description only when its title doesn't say what it does or why.** Never to list what's
+  inside a page or sum up its state. About's version is the one exception.
+- **Rows lead with** an `Ic` symbol in a `Lead`. A brand gets an outlined mark, like `Ic.whatsApp`.
+- **The main page groups by what a setting changes:** Home & drawer, then Search. Set as default launcher
+  stands at the top while it isn't. Backup & reset and About close the page. No "More" or "General"
+  group, and no two rows with the same title. Rare and destructive actions live a page deeper.
+- A feature with several settings gets its own page, with its switch first.
+- A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
+  Each row acts on its own: there's no multi-select.
+- **Welcome** shows once, on a new install. It's a checklist of `SetupRow`s and Done.
 
 ## Icons
 
-- All icons live in the `Ic` object (`ui/Icons.kt`) as Material Symbols Rounded path data, weight
-  400, 24dp. To add one, paste the symbol's path into `symbol()`. Don't add an icon library.
-- `Ic.dock` is our own drawing, because Material's `dock` shows a charging stand. It is the
-  `mobile_2` frame with three app squircles along the bottom, in the `addIconOutline` curve.
-- **Outlined by default, filled only for a chosen or on state.** The private space padlock fills
-  when locked.
-- Brand marks are outlined too. The Lawnicons logo is stroked without a fill.
-- If a symbol's outlined style is still solid, pick an outlined sibling: `language` for the globe.
-- Icon-only buttons need a content description. Decorative icons next to text get `null`.
-- Screen readers must get what the eye gets. A control drawn by hand, or a row that acts as a switch
-  or a choice, sets its `role`, state and name with `semantics`. Check with TalkBack.
+- All icons live in `Ic` (`ui/Icons.kt`): Material Symbols Rounded, weight 400, 24dp. Paste the path into
+  `symbol()`. Don't add an icon library.
+- Outlined by default, brand marks too. Filled only for a chosen or on state. If an outlined symbol still
+  looks solid, pick an outlined sibling.
+- Icon-only buttons need a content description. Icons next to text get `null`.
 
 ## Motion
 
-- The theme uses `LauncherMotion`: the expressive scheme's springs at twice the stiffness, so
-  everything settles about 30% sooner with the same bounce. Take springs from
-  `MaterialTheme.motionScheme` (the drawer uses `defaultSpatialSpec`) rather than writing timings by
-  hand. Code outside composition uses `LauncherMotion` directly.
-- **Home ↔ drawer is a sheet, not a crossfade.** The drawer is a solid `pageBackground` sheet that
-  rises from under the search bar and moves 1:1 with the finger: a drag across the whole screen opens
-  it. On release, a fling or passing halfway decides where it springs. Its top corners go from 28dp
-  when closed to square as it reaches the top. Home doesn't fade: it lifts 40dp and shrinks 4% as the
-  sheet covers it, under a flat black scrim that rises to 28%. Don't fade home or the drawer's
-  contents: fading a layer of content shows the wallpaper through every icon and looks muddy. A flat
-  single-color scrim is the only fade allowed (`LauncherRoot` in `MainActivity.kt`).
-- The drawer's progress is read only inside `graphicsLayer` and draw lambdas, so following the finger
-  never recomposes. Do the same for anything animated every frame. Closed, the sheet sits fully off
-  screen so it can't catch touches meant for home.
-- Swiping down on home pulls down the notification shade as soon as the swipe is known to be
-  downward (past the touch slop). Android lets only the system drag the shade with the finger, so
-  starting it early is as close as a launcher can get. A swipe that has moved the drawer at all never
-  opens the shade.
-- Tapping the home clock opens the clock app; tapping the date opens the calendar on today. Both grow
-  out of the text, like apps from their icons.
-- Only animate what people see. Record the real path on the phone before adding motion. The system
-  owns the home gesture: over home it shrinks the launcher's window and fades it out within about
-  150ms, then fades it back in with its own spring. Anything the launcher animates in that gap is
-  invisible, so there it only makes sure the window comes back in the right state.
-- Small things can overshoot: icons, menus, badge dots. Surfaces as big as the screen never do. A
-  full-screen sheet that rises past its rest and drops back reads as a layout shift, not a spring.
-- **The drawer lands with a stretch.** The sheet's spring stops where it reaches the top. Its speed
-  there goes into the grid's overscroll stretch at the bottom edge, so the grid stretches up and
-  relaxes, as any Android list does when a fling hits its end. Pixel's launcher does the same with
-  its app list. The grid uses `DrawerState.overscroll` as its `overscrollEffect`.
-- Going home with the drawer open closes it the way back does, with the same spring. The system takes
-  over a swipe from the bottom gesture area: it cancels the launcher's touch, then takes window focus.
-  The drawer closes on that, while the finger still moves, so it slides down inside the window the
-  system shrinks. With the keyboard up, the gesture's touches go to the keyboard instead, and the
-  drawer waits for the home intent. That intent only comes on release, as the window fades back in.
-  Springing there showed a ghost drawer and keyboard, so that intent only snaps a drawer that is
-  still open. The home key only sends that intent, so it snaps too.
-- Known flash: after the home gesture with the keyboard up, the keyboard is still fading out as home
-  fades in. It shows faintly over the dock for about 2 frames (40 ms). Hiding the keyboard in
-  `MainActivity.onWindowFocusChanged` when focus goes removes it. But focus also goes for the icon
-  long-press menu and the notification shade, and dropping the keyboard there looked bad. So the
-  flash stays unless it starts to bother.
-- Apps open with a clip reveal from their icon.
-- **App icons squish when pressed.** The icon and its badge shrink to 90% on a fast spatial spring
-  and spring back on release. Use `rememberSquish()` (`ui/Squish.kt`) as the indication on the
-  icon, with `indication = null` on the clickable, so a drawer cell's label stays still. No ripple
-  or grey overlay on icons.
-- **A held icon lifts.** When a long-press opens an icon's menu, the icon springs up to 110% and
-  stays there until the menu closes. Send `MenuInteraction.Open` and `Close` to the icon's
-  interaction source. Many people turn touch feedback off, so a hold must show on screen as well as
-  vibrate.
-- Every hold that opens a menu gives the system's long-press haptic. `combinedClickable` does it for
-  icons. There's no Haptics setting. Android skips the haptic when Touch feedback is off, so the system setting decides.
-- Holding an app icon never opens the app when the finger lifts. Use `combinedClickable` with an
-  `onLongClick`.
-- **Home settles in.** Each time home comes back on screen, its layer springs from 94% to full size
-  with `defaultSpatialSpec`, while the system shrinks the app away. Scale only, no fade.
-- Menus spring out of where the arrow points: scale from 80% on `fastSpatialSpec`, fading in on
-  `fastEffectsSpec`. They close the same way in reverse, on `fastEffectsSpec` only, so they don't
-  bounce on the way out. `AppMenu` stays composed while it closes.
-- Typing the first letter of a search crossfades the app grid into the results, which rise 24dp
-  from the search bar. Clearing the search crossfades back. This happens on the opaque sheet, so
-  the fade never shows wallpaper.
-- Apps in the drawer grid glide to their new places with `animateItem` when an app is hidden,
-  installed or removed.
-- The launcher's own screens open with `startWithPlainSplash`, on a plain window in the page's color, not the
-  splash screen with the launcher's icon that Android shows for app launches. Android draws that
-  first window from resources, so it keeps the system tint.
-- Settings pages crossfade over the window, which takes the page's color when an accent is chosen.
-- **The page title collapses into the bar.** Settings pages use Material's
-  `LargeFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior`. Scrolling down collapses the bar
-  first, then the content scrolls under it. The large title fades out as the bar's title fades in.
-- Rows that join or leave a list (Dock, Hidden apps) fade in or out with `animateItem`, and the
-  rows around them glide to make room.
-- **An added row shows where it landed.** After Add app returns, the list waits for the keyboard to
-  close. Then it scrolls the new row to the middle, unless it's already in full view. The row glows
-  `highlight`, holds for 2 seconds and fades back. The add flow calls `Arrivals.land`. The
-  list page uses `rememberArrival` and `arrivalGlow` (`settings/Arrival.kt`). The glow is drawn in
-  `drawBehind`.
-- Reordering a list: other rows glide to their places with `animateItem`. The dragged row follows
-  the finger exactly, grows 3% and gains a shadow.
-
-- A destructive action that can't be undone asks in a bottom sheet, not a dialog (`ConfirmSheet`). It
-  has a title, rows for what changes and what stays, then Cancel (outlined) and the action (filled
-  `error`) side by side, `Control` high. It's a `PageSheet`, so they sit at `bottomGap()`. Reset settings puts back the dock,
-  hidden apps, size, search and switches. Permissions and launch history stay.
-  Restore replaces all settings. Permissions and launch history stay. It then asks for the access the backup
-  turned on.
-
-## Orientation
-
-The launcher and its settings stay upright by default ("Portrait only", on unless turned off), on
-every phone. Turned off, they follow auto-rotate like any app. Android 16 and later ignores the lock
-on screens 600dp wide or more, so tablets rotate either way. Layouts must still work sideways.
+- Take springs from `MaterialTheme.motionScheme`, or `LauncherMotion` outside composition. Don't write
+  timings by hand.
+- **Small things can overshoot** (icons, menus, dots). Surfaces as big as the screen never do.
+- **Home ↔ drawer is a sheet, not a crossfade.** It follows the finger 1:1, and home shrinks behind it
+  under a flat scrim. Never fade the sheet or home: the wallpaper shows through. Content can
+  crossfade on the opaque sheet, as the app grid and results do. The sheet's spring ends in the grid's
+  overscroll stretch.
+- **Going home** with the drawer open closes it on losing window focus, while the finger still moves. The
+  home intent arrives later, so it only snaps a drawer that's still open.
+- **Icons** squish to 90% when pressed (`rememberSquish`), with no ripple. A held icon lifts to 110% until
+  its menu closes, because many people turn haptics off. Apps open with a clip reveal from the icon
+  (`rememberLaunchSource`, on the icon itself).
+- A hold uses `combinedClickable` with `onLongClick`, which gives the system haptic and never opens the
+  app on release.
+- Menus spring out of their arrow, and close without a bounce.
+- Rows and apps that join, leave or move use `animateItem`. On Hidden apps, a row that was just
+  added glows (`settings/Arrival.kt`).
+- The launcher's own screens open with `startWithPlainSplash`, so no splash icon shows.
+- Only animate what people see. During the home gesture the system fades the launcher out within about
+  150 ms, then back in. Anything animated in between is invisible. Record the real path on the phone
+  before adding motion.
 
 ## Writing
 
-- Sentence case everywhere: "Hidden apps", "Set as default launcher".
-- Short, plain labels. Buttons and menu items are verbs: "Add app", "Unhide", "Turn off". Toggles keep
-  one label (the thing they switch) and show whether it's on with their fill, and an outlined icon
-  that fills in.
-- Messages say what happened in a few words: "Backup saved", "That isn't a launcher backup". No "successfully", no error codes.
+- Sentence case: "Hidden apps", "Set as default launcher".
+- Short, plain labels. Buttons and menu items are verbs: "Add app", "Unhide". A toggle keeps one label.
+- Messages say what happened in a few words: "Backup saved". No "successfully", no error codes.
 - Name things the way the system does (Quick Settings, Notification badges).
 
 ## Backup
 
-A backup is one plain JSON file: `version` and a flat list of settings (`Backup.kt`, `Prefs.toJson`).
-Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in the backup and in
-Reset settings, under the same name the phone stores it as. So never rename a stored setting.
+- A backup is one JSON file, saved only when the user asks. There's no Google account backup or device
+  transfer, for privacy: it's always clear when a copy is made and where it is.
+- Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in the backup and in Reset
+  settings, under its stored name. So never rename a stored setting.
+- Until the app is published, other versions are "not a backup" and are never converted (AGENTS.md, Code). A missing key keeps its default, and unknown keys are ignored.
+- The file can come from anyone, so restore reads at most 1 MB, and reads all of it before changing
+  anything. Launch history and permissions aren't in it. Restore asks for the access it needs afterwards.
+- `just backup` and `just restore` move the same file over adb, on the dev build only.
 
-It's `version` 6, and any other version, or none, is "not a backup". Old files are rejected, never
-converted. A missing key keeps its default, and unknown keys and values are ignored (an unknown
-engine is Google). Badges and contacts are saved as their toggles show them: on only with access
-granted. Work profile apps keep their `#serial` suffix.
+## Tried and dropped
 
-Restore reads at most 1 MB, since the file can come from anyone. The whole file is read first, then
-settings go back to their defaults and the backup applies over them. Afterwards it asks for what the
-backup turned on: Android's contacts dialog, then notification access. Launch history and
-permissions aren't part of a backup. On the dev build, `just backup` and `just restore` move the same
-file over adb through the app's external files folder, and never ask for permissions.
+Don't bring these back without a new reason.
+
+| Idea | Why not |
+|---|---|
+| Contrast or scrims baked onto the wallpaper | Looked worse than a clock that's sometimes hard to read. |
+| One wide soft shadow behind the clock | Too thin to define digits over pale photos. |
+| Light clock unless dark is hinted, or the reverse | White on bright yellow photos, black on mid-tone ones. |
+| `primary90` or `secondary80` plates | Glowed on vivid photos; too grey on the drawer. |
+| `secondaryFixedDim` as `highlight`, a `primary` main button in dark | Too heavy; glared. |
+| The clock drawn outside an offscreen layer | Its glyphs were cached per scale, costing 1.4 MB. |
+| Fades at list edges | Nothing else fades, so they looked out of place. |
+| FABs in settings | Hid the last row. |
+| Several entries, or hide and edit actions, in the icon menu | Rare, and easy to hit by accident. |
+| A row per setting in search results | So few settings that one row is clearer. |
+| A placeholder in the search bar | Noise. |
+| Contact buttons with the phone and messaging apps' own icons | Often solid, so they clash with our outlined glyphs. |
+| Springing the drawer shut on the home intent | It arrives as the window fades back in, so it showed a ghost drawer and keyboard. |
+| The `checked` variant of list items | Tints the whole row. |
+| Editable rows from `SegmentedListItem` | Its padding made them taller and inset further. |
+| Hiding the keyboard when focus goes, to stop its 40 ms flash after the home gesture | It also dropped the keyboard behind menus and the shade. |
+| A switch to use the phone's icon theme | Our own style already sets the look. |
 
 ## Checking UI work
 
-- Install the dev build (`just install`, optimized like release) and look at the change on the
-  phone. Debug builds are much slower and misjudge smoothness.
-- Check light and dark mode, and an empty and a full state where there is one.
-- Check nothing tappable is under 48dp and nothing has a sharp corner.
+- Look at the change on the dev build (`just install`). Debug builds misjudge smoothness.
+- Check light and dark, an empty and a full state, and a large font size.
+- Walk changed controls with TalkBack.
