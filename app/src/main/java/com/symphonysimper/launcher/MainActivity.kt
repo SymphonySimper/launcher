@@ -233,17 +233,16 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     val appResults = remember(searchable, query, uses) { rankApps(searchable, query, uses) }
     val contacts = rememberContacts(query)
     val showSettings = rememberShowSettings(query)
-    val url = remember(query) { webUrl(query) }
-    val answer = remember(query) { calculate(query) }
+    val top = remember(query, appResults, contacts) { topResult(query, appResults, contacts) }
 
     fun onEnter() {
-        when {
-            query.isBlank() -> Unit
-            url != null -> context.openUrl(url)
-            answer != null -> context.copy(answer)
-            appResults.isNotEmpty() -> context.launch(appResults.first())
-            contacts.isNotEmpty() -> context.openContact(contacts.first())
-            else -> context.webSearch(query)
+        if (query.isBlank()) return
+        when (top) {
+            is TopResult.Link -> context.openUrl(top.url)
+            is TopResult.Answer -> context.copy(top.text)
+            is TopResult.BestApp -> context.launch(top.app)
+            is TopResult.BestContact -> context.openContact(top.contact)
+            TopResult.WebSearch -> context.webSearch(query)
         }
     }
 
@@ -272,7 +271,7 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
                 clip = true
             },
         ) {
-            Drawer(apps = inDrawer, query = query, url = url, answer = answer, appResults = appResults, contacts = contacts, showSettings = showSettings, drawer = drawer)
+            Drawer(apps = inDrawer, query = query, top = top, appResults = appResults, contacts = contacts, showSettings = showSettings, drawer = drawer)
         }
         val (searchColor, searchContent) = plateColors()
         val searchOpenColor = MaterialTheme.colorScheme.raised

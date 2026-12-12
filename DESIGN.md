@@ -209,7 +209,8 @@ covers both with no seam.
   the thumb. The best
   match takes `highlight`, because Enter opens it. A link or an answer takes
   the highlight when there is one. When nothing else matches, the web search row lights up, since
-  Enter searches the web.
+  Enter searches the web. `topResult` in `Search.kt` picks the one result for both the highlight and
+  Enter.
 - **Apps rank by match, then by use.** Matches rank in this order: the start of a word ("maps",
   or "app" in WhatsApp), initials ("gm" for Google Maps), inside a word, then letters in order from
   a word start ("whtsp", only for three letters or more). Accents and case don't matter. Among

@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher
 
+import android.net.Uri
 import java.text.Collator
 import java.text.Normalizer
 
@@ -116,3 +117,18 @@ fun anyNameMatches(names: List<SearchName>, query: String): Boolean {
     val q = searchQuery(query)
     return q.length >= MIN_SETTINGS_QUERY && names.any { name -> name.match(q)?.let { it.match <= Match.Initials } == true }
 }
+
+sealed interface TopResult {
+    data class Link(val url: Uri) : TopResult
+    data class Answer(val text: String) : TopResult
+    data class BestApp(val app: App) : TopResult
+    data class BestContact(val contact: Contact) : TopResult
+    data object WebSearch : TopResult
+}
+
+fun topResult(query: String, apps: List<App>, contacts: List<Contact>): TopResult =
+    webUrl(query)?.let(TopResult::Link)
+        ?: calculate(query)?.let(TopResult::Answer)
+        ?: apps.firstOrNull()?.let(TopResult::BestApp)
+        ?: contacts.firstOrNull()?.let(TopResult::BestContact)
+        ?: TopResult.WebSearch

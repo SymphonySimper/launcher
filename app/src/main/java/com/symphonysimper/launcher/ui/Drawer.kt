@@ -4,7 +4,6 @@ import com.symphonysimper.launcher.ui.theme.accent
 import com.symphonysimper.launcher.ui.theme.highlight
 import com.symphonysimper.launcher.ui.theme.onHighlight
 import com.symphonysimper.launcher.ui.theme.raised
-import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,6 +83,7 @@ import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.SearchName
+import com.symphonysimper.launcher.TopResult
 import com.symphonysimper.launcher.WHATSAPP
 import com.symphonysimper.launcher.anyNameMatches
 import com.symphonysimper.launcher.call
@@ -112,7 +112,7 @@ private object DrawerColumns : GridCells {
 private val ResultsRise = 24.dp
 
 @Composable
-fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResults: List<App>, contacts: List<Contact>, showSettings: Boolean, drawer: DrawerState) {
+fun Drawer(apps: List<App>, query: String, top: TopResult, appResults: List<App>, contacts: List<Contact>, showSettings: Boolean, drawer: DrawerState) {
     val floor = WindowInsets.systemBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
     val bar = floor.add(WindowInsets(bottom = barTop()))
     val page = MaterialTheme.colorScheme.pageBackground
@@ -133,7 +133,7 @@ fun Drawer(apps: List<App>, query: String, url: Uri?, answer: String?, appResult
                 label = "search",
             ) { blank ->
                 if (blank) AppGrid(apps, grid, drawer, bar)
-                else Results(query, url, answer, appResults, contacts, showSettings, bar)
+                else Results(query, top, appResults, contacts, showSettings, bar)
             }
         }
         BarBacking(
@@ -196,9 +196,8 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
 }
 
 @Composable
-private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, contacts: List<Contact>, showSettings: Boolean, bar: WindowInsets) {
+private fun Results(query: String, top: TopResult, apps: List<App>, contacts: List<Contact>, showSettings: Boolean, bar: WindowInsets) {
     val context = LocalContext.current
-    val enterOpensBottomRow = url != null || answer != null
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
@@ -209,7 +208,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (showSettings) SettingsRow { context.openLauncherSettings() }
-            WebRow(query, highlight = !enterOpensBottomRow && apps.isEmpty() && contacts.isEmpty())
+            WebRow(query, highlight = top is TopResult.WebSearch)
             if (contacts.isNotEmpty()) {
                 val whatsApp = rememberApp(WHATSAPP)
                 val prefs = LauncherApp.instance.prefs
@@ -221,7 +220,7 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
                             showWhatsApp = prefs.contactWhatsApp,
                             showMessage = prefs.contactMessage,
                             showCall = prefs.contactCall,
-                            highlight = !enterOpensBottomRow && apps.isEmpty() && i == contacts.lastIndex,
+                            highlight = top is TopResult.BestContact && contact === top.contact,
                             top = i == 0,
                             bottom = i == contacts.lastIndex,
                             onOpen = { context.openContact(contact) },
@@ -234,12 +233,12 @@ private fun Results(query: String, url: Uri?, answer: String?, apps: List<App>, 
             }
             apps.chunked(COLUMNS).forEach { row ->
                 Row(Modifier.fillMaxWidth()) {
-                    row.forEach { AppCell(it, Modifier.weight(1f), highlight = !enterOpensBottomRow && it === apps.first()) }
+                    row.forEach { AppCell(it, Modifier.weight(1f), highlight = top is TopResult.BestApp && it === top.app) }
                     repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            if (url != null) UrlRow(query.trim()) { context.openUrl(url) }
-            else if (answer != null) AnswerRow(answer) { context.copy(answer) }
+            if (top is TopResult.Link) UrlRow(query.trim()) { context.openUrl(top.url) }
+            if (top is TopResult.Answer) AnswerRow(top.text) { context.copy(top.text) }
         }
     }
 }
