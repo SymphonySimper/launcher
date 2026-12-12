@@ -139,7 +139,7 @@ fun Home(
                 ) {
                     dock.forEach { DockIcon(it, squish) }
                 }
-                Spacer(Modifier.height(18.dp + searchBarSpace()))
+                Spacer(Modifier.height(barTop() + DockGap))
             }
 
             Box(Modifier.offset { IntOffset(menuAt.x.roundToInt(), menuAt.y.roundToInt()) }) {
@@ -190,6 +190,8 @@ private fun rememberHomeSettle(): Animatable<Float, AnimationVector1D> {
     }
     return settle
 }
+
+private val DockGap = 12.dp
 
 private val HomeLift = 40.dp
 private const val HomeShrink = 0.04f

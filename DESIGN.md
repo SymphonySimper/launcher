@@ -191,7 +191,7 @@ covers both with no seam.
 
 - **Edge to edge.** Every screen draws behind the system bars and pads with window insets. Lists run
   to the screen edge and scroll behind floating bars, with bottom padding so the last item can
-  scroll clear of them (see `Drawer` and `searchBarSpace()`).
+  scroll clear of them (see `Drawer` and `barTop()`).
 - **Lists stop halfway down the bottom bar.** A list scrolls under a bottom control and is cut flat
   across the control's middle. Above that line, rows show beside and between the controls.
   Below it, there's only page color down to the screen edge. `ui/Bars.kt` holds both lines:

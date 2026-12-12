@@ -109,7 +109,6 @@ import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
 import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
-import com.symphonysimper.launcher.ui.theme.isDark
 
 class LaunchSource(private val view: View) {
     private var icon: LayoutCoordinates? = null
@@ -250,11 +249,6 @@ fun bottomGap(): Dp = if (keyboardOpen() || navigationButtons()) BottomGapLow el
 
 private val BottomGapLow = 12.dp
 private val ThumbLift = 40.dp
-
-@Composable
-fun searchBarSpace(): Dp = SearchBarGap + Sizes.Control + bottomGap()
-
-val SearchBarGap = 10.dp
 
 @Composable
 fun SearchField(
