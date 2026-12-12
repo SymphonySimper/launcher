@@ -4,7 +4,6 @@ import com.symphonysimper.launcher.ui.theme.onMainAction
 import com.symphonysimper.launcher.ui.theme.mainAction
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ButtonDefaults
