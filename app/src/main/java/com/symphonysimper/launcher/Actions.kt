@@ -45,10 +45,6 @@ const val WHATSAPP_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.profile"
 
 fun Context.toast(@StringRes text: Int, vararg args: Any) = Toast.makeText(this, getString(text, *args), Toast.LENGTH_SHORT).show()
 
-fun Context.goHome() = startActivity(
-    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-)
-
 fun Context.start(intent: Intent, options: Bundle? = null) = startInTask(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
 
 // In a new task, a Settings screen joins the Settings task already open. Back then shows that task's old screen.
