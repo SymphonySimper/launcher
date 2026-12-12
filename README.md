@@ -45,6 +45,8 @@ These are left out on purpose, to keep the launcher fast, light and simple:
 - Icon packs (Lawnicons can fill in themed icons for apps that have none)
 - A news feed or a Google Discover page
 - App shortcuts, in the long-press menu or in search
+- Shortcuts pinned with "Add to home screen" (tried in
+  [archive/app-shortcuts](https://github.com/SymphonySimper/launcher/tree/archive/app-shortcuts) and left out)
 - Notification counts on icons
 
 ## Install
