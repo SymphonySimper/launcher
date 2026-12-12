@@ -306,8 +306,8 @@ Reuse these before building anything new.
   action, shows its app glyph, with an `Ic` fallback if it isn't installed.
 
 **Settings (`settings/`)**
-- `PageScaffold` (`PageScaffold.kt`): page background, a one-row top bar with the back button and
-  actions, a large title, an optional bottom bar. Its content scrolls in a column.
+- `PageScaffold` (`PageScaffold.kt`): page background, Material's `LargeFlexibleTopAppBar` with the
+  back button and the page title (it collapses on scroll, see Motion), an optional bottom bar. Its content scrolls in a column.
   `ListPageScaffold` is the same frame around a `LazyColumn` with 12dp sides. Every settings page
   uses one of them, so it gets the title and both bars for free. Pages never add their own scroll
   or title.
@@ -374,7 +374,7 @@ Reuse these before building anything new.
   apps.
 - **A page's main action sits in the bottom bar**, never as the last item of a list, so it's in
   reach however long the list is. `PageScaffold`'s `bottom` slot is that bar: a row with 12dp sides
-  and 16dp top on a `BarBacking`, at `bottomGap()`. It floats over the page. It holds full-width `Control` high buttons, or Add app's search field.
+  at `bottomGap()`, with no backing. It floats over the page, whose list ends at `barCut()`. It holds full-width `Control` high buttons, or Add app's search field.
   Pages put only the controls in it, never padding. A `BottomButton` is a filled `mainAction` button, with a
   leading icon unless its label is a plain word like Done. In light it matches the toggles that are on; in dark it steps to the calmer container tone, since a wide bar carries more color than a toggle. The bar slides away (`bottomShown`) while the page
   is full. The settings have no FABs. A floating button over the list hid its last
