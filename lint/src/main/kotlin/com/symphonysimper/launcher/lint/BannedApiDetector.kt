@@ -26,7 +26,7 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
 
     override fun getApplicableReferenceNames() = REFERENCES.flatMap { it.names }
 
-    override fun getApplicableUastTypes(): List<Class<out UElement>> = listOf(UQualifiedReferenceExpression::class.java, UCallExpression::class.java)
+    override fun getApplicableUastTypes(): List<Class<out UElement>> = listOf(UQualifiedReferenceExpression::class.java)
 
     override fun appliesToResourceRefs() = true
 
@@ -40,7 +40,7 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
         REFERENCES.find(context, referenced)?.let { report(context, it.issue, reference) }
     }
 
-    // Compose's named colors and gradients use value classes. UAST can't resolve their mangled names, so this matches the receiver.
+    // Compose's named colors use value classes. UAST can't resolve their mangled names, so this matches the receiver.
     // A Kotlin property read doesn't reach visitReference either, so App.icon is matched by its receiver's type too.
     override fun createUastHandler(context: JavaContext) = object : UElementHandler() {
         override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression) {
@@ -48,10 +48,6 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
             if (node.receiver.companionOf() == COLOR && name in NAMED_COLORS) report(context, HardcodedColor, node)
             if (name == "icon" && node.receiver.getExpressionType()?.canonicalText == APP) report(context, RawAppIcon, node)
             if (name in ROLE_COLORS && node.receiver.getExpressionType()?.canonicalText == COLOR_SCHEME) report(context, RawColorRole, node)
-        }
-
-        override fun visitCallExpression(node: UCallExpression) {
-            if (node.receiver?.companionOf() == BRUSH && node.methodName == "verticalGradient") report(context, RawFade, node)
         }
     }
 
@@ -74,7 +70,6 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
 private class Ban(val issue: Issue, val pkg: String, val names: List<String>)
 
 private const val COLOR = "androidx.compose.ui.graphics.Color"
-private const val BRUSH = "androidx.compose.ui.graphics.Brush"
 private const val APP = "com.symphonysimper.launcher.App"
 private const val COLOR_SCHEME = "androidx.compose.material3.ColorScheme"
 private val ROLE_COLORS = setOf(
@@ -97,14 +92,12 @@ private val ALLOWED_IN = mapOf(
 
 private val CALLS = listOf(
     Ban(HardcodedColor, "androidx.compose.ui.graphics", listOf("Color")),
-    Ban(SharpShape, "androidx.compose.foundation.shape", listOf("CutCornerShape", "AbsoluteCutCornerShape")),
     Ban(Toast, "android.widget", listOf("makeText")),
     Ban(ActivityEdgeToEdge, "androidx.activity", listOf("enableEdgeToEdge")),
     Ban(RawBottomSheet, "androidx.compose.material3", listOf("ModalBottomSheet")),
 )
 
 private val REFERENCES = listOf(
-    Ban(SharpShape, "androidx.compose.ui.graphics", listOf("RectangleShape")),
     Ban(
         TextWeight,
         "androidx.compose.ui.text.font",

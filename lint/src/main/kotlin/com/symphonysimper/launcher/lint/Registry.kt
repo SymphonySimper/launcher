@@ -7,21 +7,17 @@ import com.android.tools.lint.detector.api.CURRENT_API
 class Registry : IssueRegistry() {
     override val issues = listOf(
         HardcodedColor,
-        SharpShape,
         TextWeight,
         SoftwareBitmap,
         Toast,
         ActivityEdgeToEdge,
         RawBottomSheet,
-        RawFade,
         RawAppIcon,
         RawColorRole,
         ListenerInEffect,
         Polling,
         LiteralTouchSize,
-        LiteralElevation,
         NullableBoolean,
-        LongCommentSentence,
         UnusedParameter,
     )
     override val api = CURRENT_API

@@ -33,28 +33,10 @@ class RulesTest {
         )
     }
 
-    @Test fun sharpShape() {
-        expect(
-            SharpShape, 2,
-            """
-            import androidx.compose.foundation.shape.CutCornerShape
-            import androidx.compose.ui.graphics.RectangleShape
-            val shapes = listOf(RectangleShape, CutCornerShape(4))
-            """,
-            skip = TestMode.IMPORT_ALIAS,
-        )
-    }
-
     @Test fun rawBottomSheet() {
         val source = "import androidx.compose.material3.ModalBottomSheet\nfun sheet() = ModalBottomSheet {}"
         expect(RawBottomSheet, 1, source)
         expect(RawBottomSheet, 0, source, "settings/Sheet.kt")
-    }
-
-    @Test fun rawFade() {
-        val source = "import androidx.compose.ui.graphics.Brush\nval fade = Brush.verticalGradient(emptyList())"
-        expect(RawFade, 1, source)
-        expect(RawFade, 1, source, "ui/Bars.kt")
     }
 
     @Test fun rawAppIcon() {
@@ -108,48 +90,8 @@ class RulesTest {
         )
     }
 
-    @Test fun literalElevation() {
-        expect(
-            LiteralElevation, 3,
-            """
-            import androidx.compose.ui.Dp
-            import androidx.compose.ui.Modifier
-            import androidx.compose.ui.draw.shadow
-            import androidx.compose.ui.unit.dp
-            class Layer { var shadowElevation = 0f }
-            fun Surface(shadowElevation: Dp, content: () -> Unit) = Unit
-            val Level1 = 1.dp
-            val bad = Modifier.shadow(3.dp)
-            val good = Modifier.shadow(Level1)
-            fun bad(layer: Layer) { layer.shadowElevation = 6.dp.value * 2 }
-            fun good(layer: Layer) { layer.shadowElevation = Level1.value }
-            val badSurface = Surface(shadowElevation = 6.dp) {}
-            val goodSurface = Surface(shadowElevation = Level1) {}
-            """,
-        )
-    }
-
     @Test fun nullableBoolean() {
         expect(NullableBoolean, 2, "fun f(a: Boolean?, b: Boolean): Boolean? = a ?: b", skip = TestMode.TYPE_ALIAS)
-    }
-
-    @Test fun longCommentSentence() {
-        expect(
-            LongCommentSentence, 1,
-            """
-            // One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen
-            // sixteen seventeen eighteen nineteen twenty twenty-one.
-            val a = 1
-
-            // Short. Also short.
-            /**
-             * Code lines don't count:
-             *
-             *   one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one
-             */
-            val b = 2
-            """,
-        )
     }
 
     @Test fun unusedParameter() {
@@ -194,9 +136,6 @@ private val STUBS: Array<TestFile> = arrayOf(
         }
         fun Color(color: Long) = Color(color.toULong())
         fun Color(color: Int) = Color(color.toLong())
-        class Brush { companion object { fun verticalGradient(colors: List<Color>) = Brush() } }
-        interface Shape
-        val RectangleShape = object : Shape {}
         """,
     ),
     kotlin(
@@ -205,13 +144,6 @@ private val STUBS: Array<TestFile> = arrayOf(
         class FontWeight(val weight: Int) {
             companion object { val W500 = FontWeight(500); val Normal = FontWeight(400); val Bold = FontWeight(700) }
         }
-        """,
-    ),
-    kotlin(
-        """
-        package androidx.compose.foundation.shape
-        import androidx.compose.ui.graphics.Shape
-        fun CutCornerShape(percent: Int): Shape = TODO()
         """,
     ),
     kotlin(
@@ -230,7 +162,6 @@ private val STUBS: Array<TestFile> = arrayOf(
     ),
     kotlin("package androidx.compose.material3\nfun ModalBottomSheet(content: () -> Unit) = Unit"),
     kotlin("package androidx.compose.ui.unit\nimport androidx.compose.ui.Dp\nval Int.dp get() = Dp(toFloat())"),
-    kotlin("package androidx.compose.ui.draw\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.Dp\nfun Modifier.shadow(elevation: Dp) = this"),
     kotlin(
         """
         package androidx.compose.foundation

@@ -17,7 +17,6 @@ val HardcodedColor = issue<BannedApiDetector>(
     "Use a `MaterialTheme.colorScheme` role or `LocalTones`, not a hard-coded color",
     "DESIGN.md, Color",
 )
-val SharpShape = issue<BannedApiDetector>("SharpShape", "Use a rounded shape", "DESIGN.md, Shapes")
 val TextWeight = issue<BannedApiDetector>("TextWeight", "Take the weight from a type style, never set one", "DESIGN.md, Type")
 val SoftwareBitmap = issue<BannedApiDetector>(
     "SoftwareBitmap",
@@ -27,7 +26,7 @@ val SoftwareBitmap = issue<BannedApiDetector>(
 val Toast = issue<BannedApiDetector>(
     "Toast",
     "Use `LocalNotify` (a snackbar), not a toast, outside `Actions.kt`",
-    "DESIGN.md, Components",
+    "DESIGN.md, Settings",
 )
 val ActivityEdgeToEdge = issue<BannedApiDetector>(
     "ActivityEdgeToEdge",
@@ -37,22 +36,17 @@ val ActivityEdgeToEdge = issue<BannedApiDetector>(
 val RawBottomSheet = issue<BannedApiDetector>(
     "RawBottomSheet",
     "Use `PageSheet`, which keeps every sheet's bottom gap the same",
-    "DESIGN.md, Components",
-)
-val RawFade = issue<BannedApiDetector>(
-    "RawFade",
-    "No fades: content ends in a straight cut, and bars stand on a solid `BarBacking`",
-    "DESIGN.md, Components",
+    "DESIGN.md, Layout",
 )
 val RawAppIcon = issue<BannedApiDetector>(
     "RawAppIcon",
     "Draw app icons with `AppIcon`, which applies themed icons and the icon shape everywhere",
-    "DESIGN.md, Shapes",
+    "DESIGN.md, Home and the drawer",
 )
 val RawColorRole = issue<BannedApiDetector>(
     "RawColorRole",
     "Use a role from `ui/theme/Roles.kt` (`accent`, `highlight`, `raised`, `plateColors`), so the same job always gets the same color",
-    "DESIGN.md, Colors",
+    "DESIGN.md, Color",
 )
 val ListenerInEffect = issue<LifecycleDetector>(
     "ListenerInEffect",
@@ -65,19 +59,9 @@ val LiteralTouchSize = issue<TouchSizeDetector>(
     "Size tappable things with a `Sizes` token, not a literal dp",
     "DESIGN.md, Sizes",
 )
-val LiteralElevation = issue<ElevationDetector>(
-    "LiteralElevation",
-    "Take a shadow's height from `Elevation`, the Material 3 levels, not a literal dp",
-    "DESIGN.md, Elevation",
-)
 val NullableBoolean = issue<NullableBooleanDetector>(
     "NullableBoolean",
     "Use an enum, not a nullable `Boolean`",
-    "AGENTS.md, Code",
-)
-val LongCommentSentence = issue<CommentDetector>(
-    "LongCommentSentence",
-    "Split comment sentences longer than $MAX_COMMENT_WORDS words",
     "AGENTS.md, Code",
 )
 val UnusedParameter = issue<UnusedParameterDetector>("UnusedParameter", "Remove the unused parameter", "AGENTS.md, Code")
