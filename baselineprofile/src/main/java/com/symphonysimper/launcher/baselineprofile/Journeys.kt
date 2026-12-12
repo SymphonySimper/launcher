@@ -22,6 +22,10 @@ fun MacrobenchmarkScope.openAndScrollDrawer() {
     val x = device.displayWidth / 2
     device.swipe(x, device.displayHeight * 3 / 4, x, device.displayHeight / 6, 30)
     device.waitForIdle()
+    device.findObjects(By.longClickable(true)).first { it.visibleCenter.y < device.displayHeight / 2 }.longClick()
+    device.waitForIdle()
+    device.pressBack()
+    device.waitForIdle()
     repeat(2) {
         device.swipe(x, device.displayHeight * 3 / 4, x, device.displayHeight / 4, 8)
         device.waitForIdle()
@@ -30,10 +34,6 @@ fun MacrobenchmarkScope.openAndScrollDrawer() {
         device.swipe(x, device.displayHeight / 4, x, device.displayHeight * 3 / 4, 8)
         device.waitForIdle()
     }
-    device.swipe(device.displayWidth / 8, device.displayHeight / 5, device.displayWidth / 8, device.displayHeight / 5, 200)
-    device.waitForIdle()
-    device.pressBack()
-    device.waitForIdle()
     device.pressBack()
     device.waitForIdle()
 }
