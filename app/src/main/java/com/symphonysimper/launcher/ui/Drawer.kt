@@ -84,7 +84,6 @@ import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.SearchName
 import com.symphonysimper.launcher.TopResult
-import com.symphonysimper.launcher.WHATSAPP
 import com.symphonysimper.launcher.anyNameMatches
 import com.symphonysimper.launcher.call
 import com.symphonysimper.launcher.copy
@@ -210,13 +209,11 @@ private fun Results(query: String, top: TopResult, apps: List<App>, contacts: Li
             if (showSettings) SettingsRow { context.openLauncherSettings() }
             WebRow(query, highlight = top is TopResult.WebSearch)
             if (contacts.isNotEmpty()) {
-                val whatsApp = rememberApp(WHATSAPP)
                 val prefs = LauncherApp.instance.prefs
                 Column(verticalArrangement = Arrangement.spacedBy(SplitGap)) {
                     contacts.asReversed().forEachIndexed { i, contact ->
                         ContactRow(
                             contact = contact,
-                            whatsAppApp = whatsApp,
                             showWhatsApp = prefs.contactWhatsApp,
                             showMessage = prefs.contactMessage,
                             showCall = prefs.contactCall,
@@ -257,12 +254,6 @@ private fun SettingsRow(onClick: () -> Unit) {
         Lead(Ic.tune)
         RowLabel(stringResource(R.string.settings_label))
     }
-}
-
-@Composable
-private fun rememberApp(pkg: String?): App? {
-    val apps = LauncherApp.instance.apps
-    return remember(apps.all, pkg) { apps.ofPackage(pkg) }
 }
 
 @Composable
@@ -359,7 +350,6 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
 @Composable
 private fun ContactRow(
     contact: Contact,
-    whatsAppApp: App?,
     showWhatsApp: Boolean,
     showMessage: Boolean,
     showCall: Boolean,
@@ -382,7 +372,7 @@ private fun ContactRow(
         }
         if (hasWhatsApp) {
             IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), onWhatsApp, highlight) {
-                AppGlyph(whatsAppApp, Ic.chat, "WhatsApp", LocalContentColor.current)
+                Icon(Ic.whatsApp, "WhatsApp")
             }
         }
         if (hasMessage) {

@@ -218,14 +218,13 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             currentCoroutineContext().ensureActive()
             val key = key(info.componentName, info.user)
             val drawable by lazy { iconOf(info, density) }
-            val wantsMono = themed || (info.componentName.packageName == WHATSAPP && info.user == me)
-            val mono = if (wantsMono) {
+            val mono = if (themed) {
                 previous.monos[key]?.takeIf { it.validFor(packVersion) }
                     ?: monoOf(drawable, info.componentName.packageName, pack, packVersion, px, density)
             } else {
                 null
             }
-            val icon = if (themed && mono?.image != null) {
+            val icon = if (mono?.image != null) {
                 null
             } else {
                 previous.icons[key] ?: renderIcon(drawable, px, outside, info.user, badges)

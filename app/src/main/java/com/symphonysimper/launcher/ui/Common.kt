@@ -148,7 +148,6 @@ fun AppIcon(
     val motion = MaterialTheme.motionScheme
     val dotScale = animateFloatAsState(if (dot) 1f else 0f, if (dot) motion.fastSpatialSpec() else motion.fastEffectsSpec())
     val color = MaterialTheme.colorScheme.accent
-    val mono = app.mono?.takeIf { prefs.themedIcons || app.icon == null }
     Box(
         modifier.drawWithContent {
             drawContent()
@@ -168,10 +167,10 @@ fun AppIcon(
                 val s = dotScale.value
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
-        if (mono != null) {
+        if (app.mono != null) {
             val (background, foreground) = plateColors(highlight)
             Image(
-                mono,
+                app.mono,
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(foreground),
                 modifier = notched.background(background, IconShape),
@@ -192,21 +191,6 @@ fun IconPlate(highlight: Boolean = false, content: @Composable BoxScope.() -> Un
 
 @Composable
 fun Lead(icon: ImageVector, highlight: Boolean = false) = IconPlate(highlight) { Icon(icon, null) }
-
-@Composable
-fun Lead(pkg: String?, fallback: ImageVector) = IconPlate {
-    AppGlyph(LauncherApp.instance.apps.ofPackage(pkg), fallback, null, LocalContentColor.current)
-}
-
-// A monochrome layer draws its glyph in about 62% of the icon, so this matches a 24dp Material icon.
-private val AppGlyphSize = 32.dp
-
-@Composable
-fun AppGlyph(app: App?, fallback: ImageVector, label: String?, tint: Color) {
-    val glyph = app?.mono
-    if (glyph != null) Image(glyph, label, Modifier.size(AppGlyphSize), colorFilter = ColorFilter.tint(tint))
-    else Icon(fallback, label, tint = tint)
-}
 
 @Composable
 fun InlineIconButton(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = LocalContentColor.current) {

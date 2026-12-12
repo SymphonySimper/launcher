@@ -239,10 +239,9 @@ covers both with no seam.
   Message | Call, in that order, and pieces that are off or missing just drop out. WhatsApp and
   Call are on by default, and Message is off. Message opens the default SMS app. All of it
   lives on the Contacts settings page.
-- **Contact buttons are glyphs in `onSurface`, with no tile.** WhatsApp is a brand, so it shows
-  WhatsApp's own monochrome layer (`AppGlyph` in `Common.kt`). Message and Call are actions, so they
-  use our outlined `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them.
-  The Contacts settings rows use the same glyphs, so a button looks the same in both places.
+- **Contact buttons are our own outlined glyphs in `onSurface`, with no tile**: `Ic.whatsApp`,
+  `Ic.sms` and `Ic.phone`. Phone apps often ship solid glyphs that clash with them. The Contacts
+  settings rows use the same glyphs, so a button looks the same in both places.
 - **No fades.** Scrolling content ends in a straight cut at every edge: the top bar, the screen
   edge, and the line under the bottom bar. Nothing else in the launcher fades, so a fade on a list
   looked out of place. Don't draw gradients over content (`RawFade`).
@@ -304,8 +303,7 @@ Reuse these before building anything new.
   space", then "Unlock" or "Lock" in `primary`), and its apps follow it while it's unlocked. While
   it's locked its apps aren't loaded, so they're in neither the drawer nor search.
 - Split rows (`Segment`, `IconSegment` in `Drawer.kt`): result rows. Actions lead with an `Ic`
-  symbol, not the app that handles them, in a `Lead` (`highlight` follows the row): `Ic.travelExplore` for web search, `Ic.openInNew` for a link, phone and message glyphs on contacts. Only WhatsApp, a brand
-  action, shows its app glyph, with an `Ic` fallback if it isn't installed.
+  symbol, not the app that handles them, in a `Lead` (`highlight` follows the row): `Ic.travelExplore` for web search, `Ic.openInNew` for a link, phone and message glyphs on contacts.
 
 **Settings (`settings/`)**
 - `PageScaffold` (`PageScaffold.kt`): page background, Material's `LargeFlexibleTopAppBar` with the
@@ -324,10 +322,8 @@ Reuse these before building anything new.
   4dp side padding so a 48dp leading remove button or trailing control puts its glyph 16dp in, like a
   list row's lead, a 12dp gap before the title, and `onSurfaceVariant` controls. Don't build these rows
   from `SegmentedListItem`: its padding around a 48dp button made them taller and inset further.
-- A row about a brand leads with an outlined mark of that brand in its `Lead`. WhatsApp uses
-  its app's monochrome layer (`Lead(pkg, fallback)` in `Common.kt`), since that's already a line
-  drawing. An app without a monochrome layer gets the fallback glyph. A row about an action, like
-  Message or Call, leads with our outlined symbol.
+- A row about a brand leads with an outlined mark of that brand in its `Lead`, like `Ic.whatsApp`.
+  A row about an action, like Message or Call, leads with our outlined symbol.
 - Settings that only matter inside one feature get their own page behind a `NavRow`, with the
   feature's switch first.
 - A row gets a description only when its title alone doesn't say what it does or why, like
@@ -408,8 +404,7 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - **Outlined by default, filled only for a chosen or on state.** The private space padlock fills
   when locked.
 - Brand marks are outlined too. The Lawnicons logo is stroked without a fill.
-- If a symbol's outlined style is still solid, pick an outlined sibling: `language` for the globe,
-  `chat_bubble` for the WhatsApp bubble.
+- If a symbol's outlined style is still solid, pick an outlined sibling: `language` for the globe.
 - Icon-only buttons need a content description. Decorative icons next to text get `null`.
 
 ## Motion
