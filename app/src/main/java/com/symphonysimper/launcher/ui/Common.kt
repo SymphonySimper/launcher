@@ -93,6 +93,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -251,6 +253,7 @@ fun SearchField(
 ) {
     val colors = MaterialTheme.colorScheme
     val fill = colors.raised
+    val label = stringResource(R.string.search)
     BasicTextField(
         state = state,
         lineLimits = TextFieldLineLimits.SingleLine,
@@ -258,7 +261,7 @@ fun SearchField(
         cursorBrush = SolidColor(colors.accent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
         onKeyboardAction = { onSearch() },
-        modifier = modifier.focusRequester(focusRequester),
+        modifier = modifier.semantics { contentDescription = label }.focusRequester(focusRequester),
         decorator = { field ->
             Row(
                 Modifier

@@ -265,13 +265,11 @@ Reuse these before building anything new.
 
 **Shared (`ui/`)**
 - `SearchField` (`Common.kt`): pill search bar, `Control` high, search icon always, so text never shifts
-  as you type. No placeholder: the icon says enough, and text there added noise. A clear button shows
-  once there is text.
-- `LauncherMenu` + `MenuEntry` (`Common.kt`): long-press menu. Each entry is its own `splitShape`
-  card with a 2dp gap. Its arrow points at the item it belongs to. It springs out of
-  the arrow. Entries run from the far end to the item, and the order flips when the menu opens
-  below it, so the last entry always sits next to the finger. Put the most used entry last. An
-  app icon's menu is App info alone, on the dock, in the drawer and in search results. The dock is edited only in
+  as you type. No placeholder: the icon says enough, and text there added noise. Screen readers hear
+  "Search". A clear button shows once there is text.
+- `AppMenu` (`Common.kt`): an app icon's long-press menu, on the dock, in the drawer and in search
+  results. It's one card with App info alone. Its arrow points at the icon, and it springs out of
+  the arrow. The dock is edited only in
   settings, as that's rare. Hiding and unhiding happen only on the Hidden apps page, so a stray tap
   can't make an app vanish. With Show hidden apps on (Search settings), hidden apps turn up in search
   results, never in the drawer grid. They carry no mark.
@@ -354,7 +352,8 @@ Reuse these before building anything new.
   badge at its bottom corner, ringed in the row colour: a filled `primary` check for something done or
   installed.
 - `MonoSwitch`: a Material switch with a check icon in the thumb when on. Its off track is the plate color. Rows use plain `onClick`,
-  because the "checked" list item tints the whole row.
+  because the "checked" list item tints the whole row. So `SwitchRow` sets the switch role and state
+  for screen readers itself.
 - **Style** (`StylePage`) holds what changes how home and the drawer look: **Icons** (Themed icons
   and Lawnicons), then **Home & drawer size** with its slider right on the page. It opens from the
   Home & drawer group.
@@ -406,6 +405,8 @@ only for failures in `Actions.kt`, which runs outside Compose. (`Toast`)
 - Brand marks are outlined too. The Lawnicons logo is stroked without a fill.
 - If a symbol's outlined style is still solid, pick an outlined sibling: `language` for the globe.
 - Icon-only buttons need a content description. Decorative icons next to text get `null`.
+- Screen readers must get what the eye gets. A control drawn by hand, or a row that acts as a switch
+  or a choice, sets its `role`, state and name with `semantics`. Check with TalkBack.
 
 ## Motion
 

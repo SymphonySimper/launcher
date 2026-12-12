@@ -34,6 +34,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -124,10 +129,14 @@ internal fun SwitchRow(
     checked: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    // Plain onClick, not the checked variant: that one tints the whole row when on.
+    // The checked variant tints the whole row when on. The plain one needs the switch's semantics added.
     SegmentedListItem(
         onClick = { onChange(!checked) },
         shapes = ListItemDefaults.segmentedShapes(i, n),
+        modifier = Modifier.semantics {
+            role = Role.Switch
+            toggleableState = ToggleableState(checked)
+        },
         colors = itemColors,
         leadingContent = lead,
         trailingContent = { MonoSwitch(checked) },

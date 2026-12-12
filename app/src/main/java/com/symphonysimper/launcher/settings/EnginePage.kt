@@ -12,6 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.CUSTOM_ENGINE
 import com.symphonysimper.launcher.ENGINES
@@ -29,6 +33,10 @@ internal fun EnginePage(onBack: () -> Unit) {
                 SegmentedListItem(
                     onClick = { prefs.engine = key },
                     shapes = ListItemDefaults.segmentedShapes(i, options.size),
+                    modifier = Modifier.semantics {
+                        role = Role.RadioButton
+                        selected = prefs.engine == key
+                    },
                     colors = itemColors,
                     leadingContent = { RadioButton(selected = prefs.engine == key, onClick = null) },
                     supportingContent = if (key == CUSTOM_ENGINE) {

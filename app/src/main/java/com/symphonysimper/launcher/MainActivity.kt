@@ -45,6 +45,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -231,6 +233,11 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     val showSettings = rememberShowSettings(query)
     val top = remember(query, appResults, contacts) { topResult(query, appResults, contacts) }
 
+    fun openSearch() {
+        focusOnOpen = true
+        drawer.animateTo(true)
+    }
+
     fun onEnter() {
         if (query.isBlank()) return
         when (top) {
@@ -278,13 +285,17 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
                 .padding(start = 16.dp, end = 16.dp, bottom = bottomGap())
                 .fillMaxWidth()
                 .focusProperties { canFocus = drawer.open }
+                // A screen reader's double tap only asks for focus, which the closed drawer refuses.
+                .semantics {
+                    if (!drawer.open) onClick {
+                        openSearch()
+                        true
+                    }
+                }
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         awaitFirstDown(pass = PointerEventPass.Initial)
-                        if (!drawer.open) {
-                            focusOnOpen = true
-                            drawer.animateTo(true)
-                        }
+                        if (!drawer.open) openSearch()
                     }
                 },
         )
