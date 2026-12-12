@@ -11,6 +11,7 @@ import com.symphonysimper.launcher.ui.Badges
 
 class BadgeService : NotificationListenerService() {
     private val shown = HashMap<String, BadgedApp>()
+    private val ranking = Ranking()
 
     override fun onListenerConnected() {
         val active = try { activeNotifications } catch (_: SecurityException) { null } ?: return
@@ -29,6 +30,8 @@ class BadgeService : NotificationListenerService() {
         publish()
     }
 
+    override fun onNotificationRankingUpdate(rankingMap: RankingMap) = publish()
+
     override fun onListenerDisconnected() {
         shown.clear()
         publish()
@@ -40,7 +43,10 @@ class BadgeService : NotificationListenerService() {
     }
 
     private fun publish() {
-        Badges.apps = shown.values.toSet()
+        val rankings = currentRanking
+        Badges.apps = shown.entries.mapNotNullTo(HashSet()) { (key, app) ->
+            app.takeIf { rankings.getRanking(key, ranking) && ranking.canShowBadge() }
+        }
     }
 }
 

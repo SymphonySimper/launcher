@@ -1,6 +1,6 @@
 # Privacy policy
 
-Launcher, by SymphonySimper. Last updated 7 December 2026.
+Launcher, by SymphonySimper. Last updated 12 December 2026.
 
 Launcher doesn't collect or share any of your data. It has no internet permission, no accounts, no
 analytics and no ads, so nothing it sees can leave your phone through it. What it keeps, it keeps on
@@ -15,8 +15,9 @@ your phone, as described below.
   held in memory while the launcher is on screen and never written to storage.
 - **Phone calls** (optional, `CALL_PHONE`): to call a contact straight from search. It's asked for
   together with contacts.
-- **Notifications** (optional, notification access): only which apps have notifications, to show
-  dots on their icons. It doesn't read what the notifications say.
+- **Notifications** (optional, notification access): only which apps have notifications, and whether
+  Android allows a dot for them, to show dots on their icons. It doesn't read what the notifications
+  say.
 - **Notification shade** (`EXPAND_STATUS_BAR`): to pull it down when you swipe down on the home
   screen.
 
