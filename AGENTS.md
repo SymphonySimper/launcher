@@ -41,9 +41,10 @@ launcher fast, lean and idle when nothing is happening:
 - **Test on the dev build, not the phone's real launcher.** The dev build
   (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
   with Google's key, so a local release build can't install over a Play install.
-- **Dev is always the default home app while you work.** Run `just dev-home` before any work that
+- **Dev is the default home app only while you work.** Run `just dev-home` before any work that
   touches the phone. It sets the dev build as home if it isn't (installing it if missing), and
-  `just install` runs it too. Leave dev as home when you're done.
+  `just install` runs it too. When you're done, give home back to the Play copy with
+  `adb shell cmd package set-home-activity com.symphonysimper.launcher/.MainActivity`.
 - **Never reinstall or reset the real launcher** (`com.symphonysimper.launcher`). Its settings can't be
   saved and brought back.
 - An uninstall drops notification access for badges. Give it back with
