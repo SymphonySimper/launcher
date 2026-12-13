@@ -13,7 +13,7 @@ body:
     id: version
     attributes:
       label: Launcher version
-      description: Settings → About → Version. Tap it to copy.
+      description: Settings → Version. Tap it to copy.
     validations:
       required: true
   - type: input

@@ -196,10 +196,10 @@ Rules:
 - **Rows end in** a switch, a chevron, open-in-new (it leaves the launcher), copy, or nothing. Never a
   bare check, add or download icon. Dock rows end in a drag handle.
 - **A row gets a description only when its title doesn't say what it does or why.** Never to list what's
-  inside a page or sum up its state. About's version is the one exception.
+  inside a page or sum up its state. Version's number is the one exception.
 - **Rows lead with** an `Ic` symbol in a `Lead`. A brand gets an outlined mark, like `Ic.whatsApp`.
 - **The main page groups by what a setting changes:** Home & drawer, then Search. Set as default launcher
-  stands at the top while it isn't. Reset settings and About close the page. No "More" or "General"
+  stands at the top while it isn't. Reset settings, Version and Source code close the page. No "More" or "General"
   group, and no two rows with the same title. A destructive action asks first in a `ConfirmSheet`.
 - A feature with several settings gets its own page, with its switch first.
 - A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
