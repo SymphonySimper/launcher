@@ -26,3 +26,10 @@ updates:
       actions:
         patterns:
           - "*"
+
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: deps
