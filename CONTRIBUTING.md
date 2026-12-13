@@ -29,10 +29,10 @@ rewritten. One more commit on main fixes it.
 
 The Release workflow then builds a signed APK and an app bundle (`.aab`, for Google Play) and
 publishes both as a GitHub release. It creates the `v<version>` tag on that commit itself, so don't
-tag by hand. The version is `<commit date in UTC>.<commit count>` (like `2026.11.28.100`), and the
-count makes every release install over the one before it. The count needs the full history, so the
-build fails on a shallow clone (`git fetch --unshallow` fixes it). Signing uses the secrets listed
-at the top of [release.yml](.github/workflows/release.yml).
+tag by hand. The version is the commit count (like `536`), so every release installs over the one
+before it. The count needs the full history, so the build fails on a shallow clone
+(`git fetch --unshallow` fixes it). Signing uses the secrets listed at the top of
+[release.yml](.github/workflows/release.yml).
 
 The workflow then runs [scripts/release-play](scripts/release-play), which uploads the app bundle to
 Play's closed test (the `alpha` track) and rolls it out to testers. Its release notes list the `app:` and `ui:` commits since the newest build on Play, so

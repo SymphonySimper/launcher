@@ -1,7 +1,3 @@
-import java.time.Instant
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,10 +14,6 @@ val commitCount: Int = git("rev-list", "--count", "HEAD")?.toInt()?.also {
     }
 } ?: 1
 
-val commitDate: String = git("log", "-1", "--format=%ct")?.let {
-    Instant.ofEpochSecond(it.toLong()).atZone(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))
-} ?: "0000.00.00"
-
 android {
     namespace = "com.symphonysimper.launcher"
     compileSdk {
@@ -35,7 +27,7 @@ android {
         minSdk = 33
         targetSdk = 37
         versionCode = commitCount
-        versionName = "$commitDate.$commitCount"
+        versionName = "$commitCount"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

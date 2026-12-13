@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
 # Prints the version a commit is released as, the way app/build.gradle.kts works it out.
-# Fails when another commit already used its version code, because Play takes each code only once.
+# Fails when another commit already used its version, because Play takes each version code only once.
 # That happens after history is rewritten and the commit count goes back. One more commit fixes it.
 set -euo pipefail
 
 commit=$(git rev-parse "${1:-HEAD}^{commit}")
 code=$(git rev-list --count "$commit")
 
-for tag in $(git tag --list "v*.$code"); do
-  if [ "$(git rev-list -n 1 "$tag")" != "$commit" ]; then
-    echo "Version code $code is already out as $tag, on another commit. Add a commit and release again." >&2
-    exit 1
-  fi
-done
+if released=$(git rev-parse --quiet --verify "refs/tags/v$code^{commit}") && [ "$released" != "$commit" ]; then
+  echo "v$code is already out, on another commit. Add a commit and release again." >&2
+  exit 1
+fi
 
-echo "$(TZ=UTC git log -1 --date=format-local:%Y.%m.%d --format=%cd "$commit").$code"
+echo "$code"

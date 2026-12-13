@@ -34,7 +34,7 @@ def git(*args: str) -> list[str]:
 
 def release_notes(version: str, newest_on_play: int) -> str:
     notes = ""
-    for tag in git("tag", "--list", f"v*.{newest_on_play}"):
+    for tag in git("tag", "--list", f"v{newest_on_play}"):
         for subject in git("log", "--format=%s", f"{tag}..v{version}"):
             scope, _, message = subject.partition(": ")
             line = f"• {message[:1].upper()}{message[1:]}\n"
@@ -45,7 +45,7 @@ def release_notes(version: str, newest_on_play: int) -> str:
 
 def main() -> None:
     version, bundle = sys.argv[1:]
-    code = int(version.rsplit(".", 1)[1])
+    code = int(version)
 
     edit = call("POST", API)["id"]
     tracks = call("GET", f"{API}/{edit}/tracks")["tracks"]
@@ -58,8 +58,8 @@ def main() -> None:
     print(f"Release notes:\n{notes}")
     call("POST", f"{UPLOAD}/{edit}/bundles?uploadType=media", Path(bundle).read_bytes(), "application/octet-stream")
     release = {
-        "name": f"{code} ({version})",
-        "versionCodes": [str(code)],
+        "name": version,
+        "versionCodes": [version],
         "status": "completed",
         "releaseNotes": [{"language": "en-US", "text": notes}],
     }
