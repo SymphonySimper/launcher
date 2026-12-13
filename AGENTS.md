@@ -85,6 +85,11 @@ unless the user asks. Only re-check one if a report doesn't match what's describ
   OEM recents screen up: a zoomed wallpaper with no dock or clock. A second press reaches home. The
   same OEM path causes it.
 
+## History
+
+Never make merge commits. Keep history linear. When a branch has diverged, rebase onto it instead of
+merging. Ask before rewriting a branch that's already pushed.
+
 ## Commit messages
 
 Use the format `<scope>: <message>`.
