@@ -13,7 +13,6 @@ import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.AlarmClock
 import android.provider.CalendarContract
@@ -187,16 +186,6 @@ fun Context.whatsApp(contact: Contact) {
 
 const val GITHUB_URL = "https://github.com/SymphonySimper/launcher"
 const val LAWNICONS_URL = "https://play.google.com/store/apps/details?id=app.lawnchair.lawnicons.play"
-
-fun Context.reportBug() {
-    val url = "$GITHUB_URL/issues/new".toUri().buildUpon()
-        .appendQueryParameter("template", "bug.yml")
-        .appendQueryParameter("version", BuildConfig.VERSION_NAME)
-        .appendQueryParameter("android", Build.VERSION.RELEASE)
-        .appendQueryParameter("phone", "${Build.MANUFACTURER} ${Build.MODEL}")
-        .build()
-    openUrl(url)
-}
 
 /**
  * Pulls down the notification shade. There's no public API for this, so it calls the hidden

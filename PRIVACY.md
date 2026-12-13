@@ -40,10 +40,6 @@ keeps is copied off your phone.
 When you search the web, your search goes to the search engine you chose, in your browser. When you
 open a contact, an app or a link, that app handles what happens next under its own privacy policy.
 
-**Report a bug** in settings opens a new GitHub issue in your browser. The form is filled in with
-the launcher's version, your Android version and your phone's maker and model. Nothing is sent until
-you submit the issue yourself.
-
 ## Contact
 
 Questions: [apps@symphonysimper.com](mailto:apps@symphonysimper.com)

@@ -47,7 +47,6 @@
     <string name="about">About</string>
     <string name="version">Version</string>
     <string name="source_code">Source code</string>
-    <string name="report_bug">Report a bug</string>
     <string name="reset_settings">Reset settings</string>
     <string name="reset_settings_title">Reset settings?</string>
     <string name="reset_goes_back">Goes back to default</string>
