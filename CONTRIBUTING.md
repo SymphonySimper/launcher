@@ -8,9 +8,13 @@ before changing anything visible.
 The [justfile](justfile) has the common tasks; run `just` to list them. `just install` puts the
 dev build on a connected phone. It's optimized like a release, but has its own package
 (`com.symphonysimper.launcher.dev`, shown as "Launcher dev"), so it installs next to the Play or
-GitHub copy without touching it. `just profile` and `just bench` run on the dev build too.
-`just test` runs the unit tests, and `just check` runs lint too, as the pre-push hook does. `just install-release` installs the release build itself, which only installs over a GitHub
-release. It uses Android Studio's bundled JDK when `JAVA_HOME` isn't set.
+GitHub copy without touching it. `just bench` runs on the dev build too. `just test` runs the unit
+tests, and `just check` runs shellcheck and lint too, as the pre-push hook does. Any other Gradle
+task runs with `just gradle <task>`.
+
+With [Nix](https://nixos.org), `just` gets every tool except the Android SDK from
+[flake.nix](flake.nix). Without it, have a JDK in `JAVA_HOME`, and `adb` and `shellcheck` on your
+`PATH`. The SDK comes from Android Studio or `ANDROID_HOME`.
 
 ## Releasing
 

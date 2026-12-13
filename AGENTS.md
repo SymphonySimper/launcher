@@ -11,10 +11,10 @@ don't read well (DESIGN.md, Color).
 
 ## Checks
 
-`just check` runs lint and the tests. A pre-push hook runs it, and a commit-msg hook checks the
-commit format. Gradle turns both hooks on. The lint rules in `lint/` enforce parts of this file and
-DESIGN.md. Each rule names its check. The checks catch common cases only. The written rule still
-applies where they're silent. Suppress one with `@SuppressLint("<id>")` only where the
+`just check` runs shellcheck, lint and the tests. A pre-push hook runs it, and a commit-msg hook
+checks the commit format. Gradle turns both hooks on. The lint rules in `lint/` enforce parts of
+this file and DESIGN.md. Each rule names its check. The checks catch common cases only. The written
+rule still applies where they're silent. Suppress one with `@SuppressLint("<id>")` only where the
 rule doesn't hold, like a bitmap whose pixels are read.
 
 ## Performance
@@ -34,10 +34,10 @@ launcher fast, lean and idle when nothing is happening:
 - **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer and
   search run, so it's compiled ahead of time; the result is committed in `app/src/release/generated`.
   After adding a screen or reworking a main path, extend `Journeys.kt` and regenerate with
-  `just profile`. It records the dev build on an API 36 emulator that Gradle starts, and saves the
-  result for release. Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its
-  data. So never record on the phone. `just bench` (`LauncherBenchmarks`) measures the gain on the
-  phone and gives the dev build back its permissions afterwards.
+  `just profile`. It records the release build on an API 36 emulator that Gradle starts. Below API 34,
+  Macrobenchmark resets the app by reinstalling it, which wipes its data. So never record on the
+  phone. `just bench` (`LauncherBenchmarks`) measures the gain on the phone and gives the dev build
+  back its permissions afterwards.
 - **Test on the dev build, not the phone's real launcher.** The dev build
   (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
   with Google's key, so a local release build can't install over a Play install.
@@ -49,6 +49,19 @@ launcher fast, lean and idle when nothing is happening:
   saved and brought back.
 - An uninstall drops notification access for badges. Give it back with
   `adb shell cmd notification allow_listener <package>/com.symphonysimper.launcher.BadgeService`.
+
+## Tools
+
+- **`flake.nix` declares every tool** the scripts and recipes use, and `flake.lock` pins them.
+  `just` enters that shell itself, so start everything with `just`. Never call `nix run nixpkgs#…` or
+  search for a program in a script. Add it to the flake. `nix flake update` moves the versions.
+- **The Android SDK stays in `~/Android/Sdk`.** Android Studio writes that path to `local.properties`,
+  which Gradle prefers over `ANDROID_HOME`.
+- **The `justfile` only runs things.** A recipe is a command or two. Anything with a condition, a loop
+  or a cleanup goes in `scripts/`, where shellcheck reads it. Run any Gradle task with
+  `just gradle <task>`.
+- **Put device work in an instrumented test, not a shell script.** A test waits for the screen instead
+  of sleeping, and Gradle starts a clean emulator for it.
 
 ## Code
 

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Runs a command, then puts the phone's home app back if it changed.
+# Usage: keep-home [--dev] <command>. With --dev, the dev build is the home app while it runs.
+set -euo pipefail
+
+home_app() {
+    adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
+        tail -1 | tr -d '\r'
+}
+
+set_home_app() {
+    adb shell cmd package set-home-activity "$1"
+    adb shell input keyevent KEYCODE_HOME
+}
+
+before="$(home_app)"
+put_back() {
+    # Android opens this picker when there's no default home app.
+    if [[ "$before" = */*ResolverActivity || "$(home_app)" = "$before" ]]; then return; fi
+    set_home_app "$before"
+    echo "Put $before back as the home app"
+}
+trap put_back EXIT
+
+if [[ "${1:-}" = --dev ]]; then
+    shift
+    set_home_app com.symphonysimper.launcher.dev/com.symphonysimper.launcher.MainActivity
+fi
+"$@"

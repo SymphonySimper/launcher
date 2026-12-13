@@ -12,19 +12,18 @@ shared helper exists, a copied block, or a listener that outlives the screen. `A
 ## 1. Baseline
 
 - Start on a clean `main`, level with `origin/main`.
-- Run `export JAVA_HOME=$(just --evaluate JAVA_HOME)` before Gradle. Without it Gradle prints nothing.
-- `just test` and `./gradlew :app:assembleDev` pass.
+- `just test` and `just gradle :app:assembleDev` pass.
 - Compiler warnings:
-  `./gradlew --warning-mode all --rerun-tasks :app:compileDevKotlin :baselineprofile:compileNonMinifiedDevKotlin 2>&1 | grep -A3 "Problem found"`
-- Lint: `./gradlew :app:lintDebug`, then read `app/build/reports/lint-results-debug.txt`.
+  `just gradle --warning-mode all --rerun-tasks :app:compileDevKotlin :baselineprofile:compileNonMinifiedDevKotlin 2>&1 | grep -A3 "Problem found"`
+- Lint: `just gradle :app:lintDebug`, then read `app/build/reports/lint-results-debug.txt`.
 - Every warning is a finding, deprecations included.
 - Read `git log --oneline -40`. The files touched most often hide the most hurried fixes.
 - Note the current commit. It is the "before" build for step 5.
 
 ## 2. Read everything
 
-Read every file in `app/src/main` and `baselineprofile/`, and the Gradle files and `justfile`, in
-full. Note each finding as `file:line`, the problem and the proper fix.
+Read every file in `app/src/main` and `baselineprofile/`, and the Gradle files, `flake.nix`, `justfile`
+and `scripts/`, in full. Note each finding as `file:line`, the problem and the proper fix.
 
 **Performance**
 - Listeners, receivers or coroutines in `DisposableEffect` or `LaunchedEffect` that should stop off
@@ -69,7 +68,8 @@ full. Note each finding as `file:line`, the problem and the proper fix.
 **Build**
 - Dependency updates that lint reports go in one `deps:` commit. Fix new compiler errors or warnings
   they cause in a commit before it.
-- `justfile` recipes that point at missing tasks or paths.
+- Run `nix flake update`, then `just check`, in a `deps:` commit of its own.
+- `justfile` recipes and `scripts/` that point at missing tasks or paths.
 - `Journeys.kt` covers home, the drawer and search. Gesture with coordinates. A `UiObject2` held
   across a UI change goes stale.
 
@@ -84,7 +84,7 @@ full. Note each finding as `file:line`, the problem and the proper fix.
 
 - The phone walk and step 5 need the phone unlocked. If `dumpsys window` shows
   `isKeyguardShowing=true`, ask the user to unlock it before starting the fixes.
-- One concern per commit. After each, run `./gradlew :app:assembleDev` and `just test`.
+- One concern per commit. After each, run `just gradle :app:assembleDev` and `just test`.
 - If home, the drawer or search changed, run `just install` and walk them on the phone: open the
   drawer, search an app, a contact and a sum, press Enter, clear, long-press an icon, open settings.
   Reach settings by searching "launcher" in the drawer.

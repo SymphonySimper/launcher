@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs the benchmarks on the phone's dev build.
+set -euo pipefail
+package=com.symphonysimper.launcher
+
+# Below API 34, Macrobenchmark resets the app by reinstalling it, which drops its permissions.
+grant() {
+    adb shell pm grant "$package.dev" android.permission.READ_CONTACTS
+    adb shell pm grant "$package.dev" android.permission.CALL_PHONE
+    adb shell cmd notification allow_listener "$package.dev/$package.BadgeService"
+}
+trap grant EXIT
+
+"$(dirname "$0")/keep-home" ./gradlew :baselineprofile:connectedBenchmarkDevAndroidTest \
+    -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+    -Pandroid.testInstrumentationRunnerArguments.class="$package.baselineprofile.LauncherBenchmarks"
