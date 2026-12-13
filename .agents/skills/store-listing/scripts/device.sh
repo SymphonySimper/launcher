@@ -1,5 +1,5 @@
 # Helpers for driving the emulator. Source this file; it reads $SERIAL.
-P=com.symphonysimper.launcher.dev
+P=com.symphonysimper.launcher.debug
 MAIN=$P/com.symphonysimper.launcher.MainActivity
 
 a() { adb -s "$SERIAL" "$@"; }
@@ -94,14 +94,11 @@ set_wallpaper() {
 
 wallpaper_id() { sh dumpsys wallpaper | sed -n 's/^ *User 0: id=\([0-9]*\).*/\1/p' | head -1; }
 
-# Replaces the launcher's settings with the file $1. Needs a root adb, so a Google APIs image, not Google Play.
+# Replaces the launcher's settings with the file $1. run-as only works on a debuggable build.
 seed_settings() {
-    local prefs=/data/data/$P/shared_prefs/launcher.xml
-    a root >/dev/null
-    a wait-for-device
     a push "$1" /data/local/tmp/launcher.xml >/dev/null
     # The home app restarts as soon as it stops. The second stop makes it load the new file.
-    sh "am force-stop $P && cp /data/local/tmp/launcher.xml $prefs && am force-stop $P && rm /data/local/tmp/launcher.xml"
+    sh "am force-stop $P && run-as $P cp /data/local/tmp/launcher.xml shared_prefs/launcher.xml && am force-stop $P && rm /data/local/tmp/launcher.xml"
     sh am start -n "$MAIN" >/dev/null
     sleep 3
 }

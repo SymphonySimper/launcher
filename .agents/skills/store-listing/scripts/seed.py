@@ -1,6 +1,6 @@
 """Writes the launcher's settings file that sets up the emulator for store screenshots.
 
-It's Android's SharedPreferences XML. device.sh copies it over the app's own file as root.
+It's Android's SharedPreferences XML. device.sh copies it over the app's own file.
 
 Usage: seed.py <out.xml>
 """
@@ -21,6 +21,7 @@ HIDDEN = [
     "com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.VoiceSearchActivity",
     "app.lawnchair.lawnicons/app.lawnchair.lawnicons.MainActivity",
     "com.symphonysimper.launcher/com.symphonysimper.launcher.MainActivity",
+    "com.symphonysimper.launcher.debug/com.symphonysimper.launcher.MainActivity",
     "com.symphonysimper.launcher.dev/com.symphonysimper.launcher.MainActivity",
     "dev.test.themeicons/android.app.Activity",
     "dev.test.themeicons/dev.test.themeicons.Globe",

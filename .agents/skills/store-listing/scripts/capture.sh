@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Captures every raw screen that .github/store/shots.json names, on the test36 emulator.
 # Usage: capture.sh <work dir>. Writes <work dir>/raw/<screen>.png.
-# Needs the emulator running and app/build/outputs/apk/dev/app-dev.apk built.
+# Needs the emulator running and app/build/outputs/apk/debug/app-debug.apk built.
 set -euo pipefail
 work="$(realpath "${1:?usage: capture.sh <work dir>}")"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -28,7 +28,7 @@ for apk in "$cache"/*.apk; do
     sh pm path --user 0 "$(basename "$apk" .apk)" >/dev/null 2>&1 || a install --user 0 "$apk" >/dev/null
 done
 
-a install -r "$repo/app/build/outputs/apk/dev/app-dev.apk" >/dev/null
+a install -r "$repo/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
 sh cmd package set-home-activity "$MAIN" >/dev/null
 sh pm grant "$P" android.permission.READ_CONTACTS
 sh cmd notification allow_listener "$P/com.symphonysimper.launcher.BadgeService"

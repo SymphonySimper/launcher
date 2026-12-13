@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Makes every store image from scratch and puts it in .github/store.
-# Usage: run.sh [work dir]. Builds the dev APK, boots test36 if it isn't running, captures, frames,
+# Usage: run.sh [work dir]. Builds the debug APK, boots test36 if it isn't running, captures, frames,
 # then writes <work dir>/sheet.jpg to review all screenshots at once.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -24,7 +24,7 @@ timeout 300 adb -s "$SERIAL" wait-for-device || { echo "The emulator didn't star
 until [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
 [ -n "$started" ] && sleep 20
 
-JAVA_HOME="$(just --evaluate JAVA_HOME)" ./gradlew --quiet :app:assembleDev
+JAVA_HOME="$(just --evaluate JAVA_HOME)" ./gradlew --quiet :app:assembleDebug
 "$here/wallpapers.sh" "$work/wallpapers"
 "$here/capture.sh" "$work"
 python3 "$here/frame.py" "$work" "$work/out"
