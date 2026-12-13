@@ -251,8 +251,9 @@ Rules:
   transfer, for privacy: it's always clear when a copy is made and where it is.
 - Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in the backup and in Reset
   settings, under its stored name. So never rename a stored setting.
-- Clock color stays out of the backup, because it suits the wallpaper, and that isn't in there either.
-  Restoring leaves it alone. Reset settings turns it back to Auto.
+- **Back up every setting, unless it only makes sense with something the backup doesn't include.** Clock
+  color stays out, because it suits the wallpaper. Restoring leaves it alone. Reset settings turns it
+  back to Auto. Size stays in, because it suits the person.
 - Until the app is published, other versions are "not a backup" and are never converted (AGENTS.md, Code). A missing key keeps its default, and unknown keys are ignored.
 - The file can come from anyone, so restore reads at most 1 MB, and reads all of it before changing
   anything. Launch history and permissions aren't in it. Restore asks for the access it needs afterwards.
