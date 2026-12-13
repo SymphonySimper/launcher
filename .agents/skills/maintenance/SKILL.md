@@ -98,7 +98,8 @@ Single runs are noise. PSS swung from 26 to 76 MB between identical runs. Compar
 1. Build the before commit in a worktree (`git worktree add --detach`, copy `local.properties`).
    Set its `versionCode` to the commit count of `HEAD`, never higher. A higher one blocks later
    installs as a downgrade.
-2. Script each run: install, set dev as home, press home and wait 10 s for the profile installer,
+2. Script each run and start the script with `just dev-home`, which puts the old home app back
+   afterwards: install, press home and wait 10 s for the profile installer,
    `cmd package compile -m speed-profile -f`, force-stop, home, reset `gfxinfo`, open and close
    the drawer 6 times, search and clear, then print `dumpsys meminfo` and `dumpsys gfxinfo`.
 3. Alternate before and after for 3 rounds. Compare medians.

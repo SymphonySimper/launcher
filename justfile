@@ -1,5 +1,4 @@
 package := "com.symphonysimper.launcher"
-home := package + "/.MainActivity"
 dev_package := package + ".dev"
 dev_home := dev_package + "/" + package + ".MainActivity"
 
@@ -26,19 +25,36 @@ check:
     ./gradlew --quiet :lint:test :app:lintDebug :app:testDebugUnitTest
 
 # Install the dev build next to the Play or GitHub copy (judge speed and smoothness on this one)
-install: && dev-home
-    ./gradlew :app:installDev
+install: (keep-home "./gradlew" ":app:installDev")
 
-# Make the dev build the phone's default home app, installing it first if it's missing
-dev-home:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    current="$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | tr -d '\r')"
-    if [ "$current" = "{{dev_home}}" ]; then echo "Dev is the default home app"; exit 0; fi
-    adb shell pm path {{dev_package}} >/dev/null 2>&1 || ./gradlew :app:installDev
+# Run a command with the dev build as the phone's home app, then put the old home app back
+[positional-arguments]
+dev-home +command:
+    @just keep-home just _as-dev-home "$@"
+
+[positional-arguments]
+@_as-dev-home +command:
     adb shell cmd package set-home-activity {{dev_home}}
     adb shell input keyevent KEYCODE_HOME
-    echo "Dev is now the default home app (was $current)"
+    "$@"
+
+# Run a command, then put the phone's home app back if it changed
+[positional-arguments]
+[private]
+keep-home +command:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    home_app() { adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | tr -d '\r'; }
+    before="$(home_app)"
+    put_back() {
+        # Android opens this picker when there's no default home app.
+        if [[ "$before" = */*ResolverActivity || "$(home_app)" = "$before" ]]; then return; fi
+        adb shell cmd package set-home-activity "$before"
+        adb shell input keyevent KEYCODE_HOME
+        echo "Put $before back as the home app"
+    }
+    trap put_back EXIT
+    "$@"
 
 # Install the release build; it only installs over a GitHub release, not over the Play copy
 install-release:
@@ -77,16 +93,15 @@ profile:
     rm -r app/src/dev/generated
 
 # Run the startup and scrolling benchmarks on the phone's dev build, keeping its permissions
-bench: dev-home
+bench:
     #!/usr/bin/env bash
     set -euo pipefail
-    granted="$(adb shell dumpsys package {{dev_package}} | sed -n '/runtime permissions:/,$p' | grep -o '[A-Za-z_.]*: granted=true' | cut -d: -f1 | sort -u)"
+    granted="$(adb shell dumpsys package {{dev_package}} | sed -n '/runtime permissions:/,$p' | grep -o '[A-Za-z_.]*: granted=true' | cut -d: -f1 | sort -u || true)"
     # Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its data.
     restore() {
-        just dev-home
         adb shell cmd notification allow_listener {{dev_package}}/{{package}}.BadgeService
         for permission in $granted; do adb shell pm grant {{dev_package}} "$permission"; done
     }
     trap restore EXIT
-    ./gradlew :baselineprofile:connectedBenchmarkDevAndroidTest {{keep_installed}} \
+    just keep-home ./gradlew :baselineprofile:connectedBenchmarkDevAndroidTest {{keep_installed}} \
         -Pandroid.testInstrumentationRunnerArguments.class={{package}}.baselineprofile.LauncherBenchmarks
