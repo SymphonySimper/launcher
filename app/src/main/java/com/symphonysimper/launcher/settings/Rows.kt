@@ -190,7 +190,7 @@ internal fun <T> ChoiceRow(options: List<Pair<T, String>>, chosen: T, onChoose: 
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-                colors = ToggleButtonDefaults.toggleButtonColors(
+                colors = ToggleButtonDefaults.colors(
                     containerColor = colors.raised,
                     contentColor = colors.onSurface,
                     checkedContainerColor = colors.highlight,
