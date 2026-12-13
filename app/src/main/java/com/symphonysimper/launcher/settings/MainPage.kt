@@ -3,6 +3,10 @@ package com.symphonysimper.launcher.settings
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -15,6 +19,8 @@ import com.symphonysimper.launcher.ui.Ic
 internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val prefs = LauncherApp.instance.prefs
     val access = rememberAccess(resumes)
+    val notify = LocalNotify.current
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
 
     PageScaffold(stringResource(R.string.app_name), onBack = null) {
         if (!access.isDefault) {
@@ -40,8 +46,23 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         }
         Spacer(Modifier.height(24.dp))
         Group {
-            NavRow(0, 2, Ic.restore, stringResource(R.string.backup_reset)) { open(Page.Backup) }
+            NavRow(0, 2, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true }
             NavRow(1, 2, Ic.info, stringResource(R.string.about), BuildConfig.VERSION_NAME) { open(Page.About) }
         }
+    }
+    if (confirmReset) {
+        ConfirmSheet(
+            stringResource(R.string.reset_settings_title),
+            stringResource(R.string.reset_goes_back),
+            stringResource(R.string.reset_goes_back_about),
+            stringResource(R.string.stays_about),
+            stringResource(R.string.reset),
+            onConfirm = {
+                confirmReset = false
+                LauncherApp.instance.apps.resetSettings()
+                notify(R.string.settings_reset)
+            },
+            onDismiss = { confirmReset = false },
+        )
     }
 }

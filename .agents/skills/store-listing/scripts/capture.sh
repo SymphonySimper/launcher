@@ -36,9 +36,9 @@ trap 'work_profile on; demo exit; sh settings put global auto_time 1; night no' 
 work_profile off
 english_keyboard
 
-python3 "$here/seed.py" "$work/seed.json"
+python3 "$here/seed.py" "$work/seed.xml"
 home
-restore_backup "$work/seed.json"
+seed_settings "$work/seed.xml"
 
 # Sets <scene>-<mode>.jpg as the wallpaper, in that mode.
 scene() {

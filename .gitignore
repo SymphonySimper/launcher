@@ -14,5 +14,3 @@ build/
 local.properties
 .DS_Store
 
-# Settings saved by `just backup`
-/launcher-settings.json

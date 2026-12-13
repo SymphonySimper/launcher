@@ -199,8 +199,8 @@ Rules:
   inside a page or sum up its state. About's version is the one exception.
 - **Rows lead with** an `Ic` symbol in a `Lead`. A brand gets an outlined mark, like `Ic.whatsApp`.
 - **The main page groups by what a setting changes:** Home & drawer, then Search. Set as default launcher
-  stands at the top while it isn't. Backup & reset and About close the page. No "More" or "General"
-  group, and no two rows with the same title. Rare and destructive actions live a page deeper.
+  stands at the top while it isn't. Reset settings and About close the page. No "More" or "General"
+  group, and no two rows with the same title. A destructive action asks first in a `ConfirmSheet`.
 - A feature with several settings gets its own page, with its switch first.
 - A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
   Each row acts on its own: there's no multi-select.
@@ -242,22 +242,15 @@ Rules:
 
 - Sentence case: "Hidden apps", "Set as default launcher".
 - Short, plain labels. Buttons and menu items are verbs: "Add app", "Unhide". A toggle keeps one label.
-- Messages say what happened in a few words: "Backup saved". No "successfully", no error codes.
+- Messages say what happened in a few words: "Settings reset". No "successfully", no error codes.
 - Name things the way the system does (Quick Settings, Notification badges).
 
-## Backup
+## Settings
 
-- A backup is one JSON file, saved only when the user asks. There's no Google account backup or device
-  transfer, for privacy: it's always clear when a copy is made and where it is.
-- Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in the backup and in Reset
-  settings, under its stored name. So never rename a stored setting.
-- **Back up every setting, unless it only makes sense with something the backup doesn't include.** Clock
-  color stays out, because it suits the wallpaper. Restoring leaves it alone. Reset settings turns it
-  back to Auto. Size stays in, because it suits the person.
-- Until the app is published, other versions are "not a backup" and are never converted (AGENTS.md, Code). A missing key keeps its default, and unknown keys are ignored.
-- The file can come from anyone, so restore reads at most 1 MB, and reads all of it before changing
-  anything. Launch history and permissions aren't in it. Restore asks for the access it needs afterwards.
-- `just backup` and `just restore` move the same file over adb, on the dev build only.
+- Settings stay on the phone. There's no backup to a file, and no Google account backup or device
+  transfer.
+- Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in Reset settings.
+  Launch history and permissions stay out.
 
 ## Tried and dropped
 
@@ -282,6 +275,7 @@ Don't bring these back without a new reason.
 | Editable rows from `SegmentedListItem` | Its padding made them taller and inset further. |
 | Hiding the keyboard when focus goes, to stop its 40 ms flash after the home gesture | It also dropped the keyboard behind menus and the shade. |
 | A switch to use the phone's icon theme | Our own style already sets the look. |
+| Back up and restore settings to a file | Few settings, mostly tied to the phone, and quick to set again. |
 
 ## Checking UI work
 

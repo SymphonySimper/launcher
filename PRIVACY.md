@@ -32,10 +32,8 @@ these in Android's settings, at any time.
   ones you use most rank first in search. For contacts it keeps only Android's contact reference, not
   names or numbers. Turning contacts off in the launcher's settings clears the contact history.
 
-Launcher opts out of Android's Google account backup. If you use **Back up to a file**, your
-settings are saved to a file you choose. The recent use history and the clock color aren't included. The file notes
-whether notification badges and contacts in search were on. Restoring it asks for those permissions
-again, and you can say no.
+Launcher opts out of Android's Google account backup, and it has no backup to a file. Nothing it
+keeps is copied off your phone.
 
 ## Other apps
 

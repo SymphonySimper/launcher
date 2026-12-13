@@ -6,9 +6,6 @@ import com.symphonysimper.launcher.ui.theme.plateColors
 import android.content.Intent
 import android.os.Bundle
 import android.view.MotionEvent
-import java.io.File
-import java.io.FileDescriptor
-import java.io.PrintWriter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -69,7 +66,6 @@ import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.isDark
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
-import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
     private val events = Channel<HomeEvent>(Channel.UNLIMITED)
@@ -133,26 +129,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) events.trySend(HomeEvent.HomePressed)
-    }
-
-    /**
-     * Lets `just backup` and `just restore` move settings over adb on the dev build.
-     * Only adb and the system may call this, since it needs the DUMP permission.
-     * The file lives in the app's external files folder, which adb can read and write.
-     */
-    override fun dump(prefix: String, fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
-        if (!BuildConfig.ADB_BACKUP) return super.dump(prefix, fd, writer, args)
-        val app = LauncherApp.instance
-        val file = File(getExternalFilesDir(null), "backup.json")
-        when (args?.firstOrNull()) {
-            "backup" -> runCatching { runBlocking { file.outputStream().use { Backup.write(app, it) } } }
-                .onSuccess { writer.println("Saved ${file.path}") }
-                .onFailure { writer.println("Couldn't save the backup: ${it.message}") }
-            "restore" -> runCatching { runBlocking { file.inputStream().use { Backup.restore(app, it) } } }
-                .onSuccess { writer.println("Backup restored") }
-                .onFailure { writer.println("That isn't a launcher backup: ${it.message}") }
-            else -> super.dump(prefix, fd, writer, args)
-        }
     }
 }
 

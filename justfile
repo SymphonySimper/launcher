@@ -55,29 +55,6 @@ release:
     git push origin origin/main:refs/heads/release
     @echo "The Release workflow is building it: gh run list --workflow release.yml"
 
-# Save the dev build's settings from the phone to a JSON file
-backup file="launcher-backup.json":
-    #!/usr/bin/env bash
-    set -euo pipefail
-    folder="/sdcard/Android/data/{{dev_package}}/files"
-    adb shell am start -n "{{dev_home}}" >/dev/null
-    sleep 1
-    adb shell dumpsys activity "{{dev_home}}" backup
-    adb pull "$folder/backup.json" "{{file}}"
-    adb shell rm "$folder/backup.json"
-
-# Put the dev build's settings back on the phone from a JSON file
-restore file="launcher-backup.json":
-    #!/usr/bin/env bash
-    set -euo pipefail
-    folder="/sdcard/Android/data/{{dev_package}}/files"
-    adb shell am start -n "{{dev_home}}" >/dev/null
-    sleep 1
-    adb shell mkdir -p "$folder"
-    adb push "{{file}}" "$folder/backup.json"
-    adb shell dumpsys activity "{{dev_home}}" restore
-    adb shell rm "$folder/backup.json"
-
 # Show the dev build's memory and frame stats
 stats:
     adb shell dumpsys meminfo {{dev_package}} | sed -n '/App Summary/,/TOTAL SWAP/p'
@@ -99,17 +76,14 @@ profile:
     mv app/src/dev/generated/baselineProfiles/*.txt app/src/release/generated/baselineProfiles/
     rm -r app/src/dev/generated
 
-# Run the startup and scrolling benchmarks on the phone's dev build, keeping its settings and permissions
+# Run the startup and scrolling benchmarks on the phone's dev build, keeping its permissions
 bench: dev-home
     #!/usr/bin/env bash
     set -euo pipefail
-    saved="$(mktemp --suffix .json)"
-    just backup "$saved"
     granted="$(adb shell dumpsys package {{dev_package}} | sed -n '/runtime permissions:/,$p' | grep -o '[A-Za-z_.]*: granted=true' | cut -d: -f1 | sort -u)"
     # Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its data.
     restore() {
         just dev-home
-        just restore "$saved"
         adb shell cmd notification allow_listener {{dev_package}}/{{package}}.BadgeService
         for permission in $granted; do adb shell pm grant {{dev_package}} "$permission"; done
     }

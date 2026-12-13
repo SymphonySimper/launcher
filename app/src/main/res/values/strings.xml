@@ -44,31 +44,19 @@
     <string name="search">Search</string>
     <string name="search_engine">Search engine</string>
     <string name="contacts">Contacts</string>
-    <string name="backup_reset">Backup &amp; reset</string>
-    <string name="back_up_settings">Back up to a file</string>
-    <string name="restore_settings">Restore from a file</string>
     <string name="about">About</string>
     <string name="version">Version</string>
     <string name="source_code">Source code</string>
     <string name="report_bug">Report a bug</string>
-    <string name="backup_saved">Backup saved</string>
-    <string name="save_failed">Couldn\'t save the file</string>
-    <string name="backup_restored">Backup restored</string>
     <string name="reset_settings">Reset settings</string>
     <string name="reset_settings_title">Reset settings?</string>
     <string name="reset_goes_back">Goes back to default</string>
     <string name="reset_goes_back_about">Dock, hidden apps, clock color, size, search and switches</string>
     <string name="stays">Stays as it is</string>
     <string name="stays_about">Permissions and launch history</string>
-    <string name="restore_title">Restore this backup?</string>
-    <string name="restore_replaces">Replaced</string>
-    <string name="restore_replaces_about">All other settings</string>
-    <string name="restore_stays_about">Clock color, permissions and launch history</string>
-    <string name="restore">Restore</string>
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="settings_reset">Settings reset</string>
-    <string name="not_a_backup">That isn\'t a launcher backup</string>
 
     <!-- Welcome -->
     <string name="welcome">Welcome</string>

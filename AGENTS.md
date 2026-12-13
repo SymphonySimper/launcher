@@ -37,20 +37,17 @@ launcher fast, lean and idle when nothing is happening:
   `just profile`. It records the dev build on an API 36 emulator that Gradle starts, and saves the
   result for release. Below API 34, Macrobenchmark resets the app by reinstalling it, which wipes its
   data. So never record on the phone. `just bench` (`LauncherBenchmarks`) measures the gain on the
-  phone and restores the dev build's settings and permissions afterwards.
+  phone and gives the dev build back its permissions afterwards.
 - **Test on the dev build, not the phone's real launcher.** The dev build
   (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
   with Google's key, so a local release build can't install over a Play install.
 - **Dev is always the default home app while you work.** Run `just dev-home` before any work that
   touches the phone. It sets the dev build as home if it isn't (installing it if missing), and
   `just install` runs it too. Leave dev as home when you're done.
-- **Back up the dev build's settings before** anything that reinstalls or resets it, and restore them
-  afterwards: `just backup` saves them to `launcher-backup.json`, and `just restore` puts them back.
-  Only the dev build can do this over adb (`BuildConfig.ADB_BACKUP`). Before anything that reinstalls
-  or resets the real launcher (`com.symphonysimper.launcher`), save a file on the phone from its
-  Backup & reset page, and restore it there.
-  An uninstall also drops notification access for badges; give it back with
-  `adb shell cmd notification allow_listener com.symphonysimper.launcher/com.symphonysimper.launcher.BadgeService`.
+- **Never reinstall or reset the real launcher** (`com.symphonysimper.launcher`). Its settings can't be
+  saved and brought back.
+- An uninstall drops notification access for badges. Give it back with
+  `adb shell cmd notification allow_listener <package>/com.symphonysimper.launcher.BadgeService`.
 
 ## Code
 
@@ -59,10 +56,9 @@ launcher fast, lean and idle when nothing is happening:
   Android or a library that the code can't show.
 - **Write comments in short, plain sentences**: one fact per sentence, about 20 words at most. Split
   a long sentence instead of chaining clauses with commas, semicolons or colons.
-- **No compatibility code until the app is published.** It's in closed testing, so old backups, stored
-  settings and data formats can break. Don't write migrations. This ends with the first production
-  release on Play. From then on, updates must keep people's settings and old backups working. Delete
-  this rule then, along with the same one in DESIGN.md, Backup.
+- **No compatibility code until the app is published.** It's in closed testing, so stored settings and
+  data formats can break. Don't write migrations. This ends with the first production release on
+  Play. From then on, updates must keep people's settings working. Delete this rule then.
 - **No dead code.** Remove unused parameters, defaults every caller overrides, and branches that can't
   run, rather than keeping them for later. (`UnusedParameter`)
 
@@ -70,8 +66,7 @@ launcher fast, lean and idle when nothing is happening:
 
 [PRIVACY.md](PRIVACY.md) is the policy Google Play links to, so it must match the app. Update it in
 the same commit as any change to what the launcher reads, keeps, shares or opens elsewhere. That
-covers permissions, new stored data, what backups include and what leaves the phone through other
-apps. `PrivacyPolicyTest` fails when a permission in the manifest isn't named in it. Bump its date
+covers permissions, new stored data and what leaves the phone through other apps. `PrivacyPolicyTest` fails when a permission in the manifest isn't named in it. Bump its date
 when you change it.
 
 ## Known OEM issues

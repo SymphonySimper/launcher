@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.LocalResources
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.MAX_DOCK
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), About(Main), Backup(Main) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), About(Main) }
 
 @Composable
 internal fun SettingsRoot(resumes: Int, start: Page) {
@@ -68,7 +68,6 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                         Page.Contacts -> ContactsPage(resumes, back)
                         Page.Style -> StylePage(back)
                         Page.About -> AboutPage(back)
-                        Page.Backup -> BackupPage(resumes, back)
                     }
                 }
             }

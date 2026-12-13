@@ -19040,8 +19040,6 @@ SPLcom/symphonysimper/launcher/Prefs$RecentUses$$ExternalSyntheticLambda0;->invo
 Lcom/symphonysimper/launcher/Prefs$RecentUses$counts_delegate$lambda$0$$inlined$groupingBy$1;
 SPLcom/symphonysimper/launcher/Prefs$RecentUses$counts_delegate$lambda$0$$inlined$groupingBy$1;-><init>(Ljava/lang/Iterable;)V
 SPLcom/symphonysimper/launcher/Prefs$RecentUses$counts_delegate$lambda$0$$inlined$groupingBy$1;->sourceIterator()Ljava/util/Iterator;
-Lcom/symphonysimper/launcher/Prefs$Setting;
-SPLcom/symphonysimper/launcher/Prefs$Setting;-><init>(Lcom/symphonysimper/launcher/Prefs$Pref;Lkotlin/jvm/functions/Function1;)V
 Lcom/symphonysimper/launcher/Prefs$stringList$2;
 SPLcom/symphonysimper/launcher/Prefs$stringList$2;-><clinit>()V
 SPLcom/symphonysimper/launcher/Prefs$stringList$2;-><init>()V

@@ -29,7 +29,6 @@
 - **Work profile and private space** apps in the drawer.
 - **Hidden apps**, kept out of the drawer and search. One switch lets search find them.
 - **One size slider** for home and the drawer.
-- **Back up and restore** settings to one file.
 - **No internet access,** so no tracking and no ads.
 
 Needs Android 13 or newer.
@@ -57,8 +56,7 @@ Or download the APK from the [latest release](https://github.com/SymphonySimper/
 install it, then choose Launcher as your home app. Each release installs over the last one.
 
 Google Play and GitHub builds are signed with different keys, so one can't install over the other.
-To switch, use Back up to a file in the launcher's settings, uninstall it, install the other build,
-then use Restore from a file.
+To switch, uninstall one, then install the other. Settings don't carry over.
 
 To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

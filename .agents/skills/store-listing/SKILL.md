@@ -28,7 +28,8 @@ Run `.agents/skills/store-listing/scripts/run.sh <scratchpad dir>` with the sand
 - builds the dev APK and boots the `test36` emulator if needed (see memory on emulator on NixOS),
 - draws the wallpapers from `.github/store/wallpapers/wallpaper.html`,
 - installs Lawnicons, so every icon is themed, and a few F-Droid apps, so the drawer looks used,
-- seeds settings, sets each shot's wallpaper with Android's cropper, hides work-profile apps, and
+- seeds settings by writing the launcher's settings file as root (so `test36` must be a Google APIs
+  image, not Google Play), sets each shot's wallpaper with Android's cropper, hides work-profile apps, and
   captures every raw screen,
 - frames them with `.github/store/frame/*.html` and copies the result into `.github/store/`,
 - writes `<dir>/sheet.jpg`, every screenshot side by side.
