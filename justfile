@@ -52,6 +52,7 @@ store-images:
 # Publish a GitHub release of main as it is on GitHub
 [confirm("Publish a release of origin/main?")]
 release:
-    git fetch -q origin main
+    git fetch -q --tags origin main
+    scripts/release-version origin/main
     git push origin origin/main:refs/heads/release
     @echo "The Release workflow is building it: gh run list --workflow release.yml"
