@@ -128,5 +128,5 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.uiautomator)
-    androidTestUtil(files(providers.environmentVariable("STORE_APPS").map { File(it).listFiles()!!.toList() }))
+    androidTestUtil(files(providers.environmentVariable("LAWNICONS")))
 }

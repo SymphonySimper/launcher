@@ -45,9 +45,7 @@ private val DOCK = listOf(
 
 private val HIDDEN = setOf(
     "com.android.stk/com.android.stk.StkMain",
-    "com.google.android.apps.safetyhub/com.google.android.apps.safetyhub.LauncherActivity",
     "com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.VoiceSearchActivity",
-    "app.lawnchair.lawnicons/app.lawnchair.lawnicons.MainActivity",
     "com.symphonysimper.launcher.debug/com.symphonysimper.launcher.MainActivity",
 )
 
@@ -105,7 +103,7 @@ class StoreScreens {
         scene("bloom", Mode.Light)
         val x = device.displayWidth / 2
         device.swipe(x, device.displayHeight * 3 / 4, x, device.displayHeight / 6, 30)
-        find(By.text("Aegis"))
+        find(By.text("Calendar"))
         screenshot("drawer-bloom-light")
         scene("bloom", Mode.Dark)
         screenshot("home-bloom-dark")

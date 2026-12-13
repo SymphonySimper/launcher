@@ -54,30 +54,10 @@
 
       storeEnv = pkgs: {
         CHROMIUM = pkgs.playwright-driver.components.chromium-headless-shell;
-        STORE_APPS = pkgs.linkFarm "store-apps" (storeApps pkgs);
-      };
-
-      # Lawnicons themes the icons Google's apps leave plain. The others fill the drawer like a phone in use.
-      storeApps = pkgs: {
-        "lawnicons.apk" = pkgs.fetchurl {
+        # Lawnicons themes the icons Google's apps leave plain.
+        LAWNICONS = pkgs.fetchurl {
           url = "https://github.com/LawnchairLauncher/lawnicons/releases/download/v2.19.0/Lawnicons.2.19.0.apk";
           hash = "sha256-XtZ6AzjCB70PjEQ5Le266NBEn+9cjXc6ICRR1Cu9jN0=";
-        };
-        "aegis.apk" = pkgs.fetchurl {
-          url = "https://github.com/beemdevelopment/Aegis/releases/download/v3.4.3/aegis-v3.4.3.apk";
-          hash = "sha256-+gkckZEsDVbsNVM5T6xBWPmp0XjpO8uzVBlgHXiMtSg=";
-        };
-        "music-player.apk" = pkgs.fetchurl {
-          url = "https://github.com/FossifyOrg/Music-Player/releases/download/1.8.6/musicplayer-19-foss-release.apk";
-          hash = "sha256-vcKtxOdTmYOO69pxtTkGkCq32y34Z02fhwC7hbF8e5I=";
-        };
-        "antennapod.apk" = pkgs.fetchurl {
-          # F-Droid moves older versions to its archive.
-          urls = [
-            "https://f-droid.org/repo/de.danoeh.antennapod_3130095.apk"
-            "https://f-droid.org/archive/de.danoeh.antennapod_3130095.apk"
-          ];
-          hash = "sha256-YevF5/uoDGceInNj3UO2LuChtXKl3LZlk4d6kTF2W5U=";
         };
       };
     in

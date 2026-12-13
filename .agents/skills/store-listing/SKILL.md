@@ -30,8 +30,8 @@ Run `just store-images` with the sandbox off. It takes a few minutes and:
   the phone, the launcher's settings and two made-up contacts, then captures every screen,
 - frames the captures with `.github/store/frame/*.html`, straight into `.github/store/`.
 
-The extra apps in the drawer are pinned in `flake.nix`. Lawnicons is one of them, so that every icon
-is themed.
+The drawer shows the emulator's own apps. Lawnicons is pinned in `flake.nix` so that every icon is
+themed.
 
 Open every screenshot and the feature graphic at full size,
 and check each one against its own title:
