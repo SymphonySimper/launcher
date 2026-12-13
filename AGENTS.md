@@ -66,8 +66,8 @@ launcher fast, lean and idle when nothing is happening:
 
 [PRIVACY.md](PRIVACY.md) is the policy Google Play links to, so it must match the app. Update it in
 the same commit as any change to what the launcher reads, keeps, shares or opens elsewhere. That
-covers permissions, new stored data and what leaves the phone through other apps. `PrivacyPolicyTest` fails when a permission in the manifest isn't named in it. Bump its date
-when you change it.
+covers permissions, new stored data and what leaves the phone through other apps. `PrivacyPolicyTest`
+fails when a permission in the manifest isn't named in it. Bump its date when you change it.
 
 ## Known OEM issues
 

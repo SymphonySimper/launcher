@@ -202,7 +202,8 @@ Rules:
 - **Rows lead with** an `Ic` symbol in a `Lead`. A brand gets an outlined mark, like `Ic.whatsApp`.
 - **The main page groups by what a setting changes:** Home & drawer, then Search. Set as default launcher
   stands at the top while it isn't. Reset settings stands alone after them, then Version and Source
-  code close the page. No "More" or "General" group, and no two rows with the same title. A destructive action asks first in a `ConfirmSheet`.
+  code close the page. No "More" or "General" group, and no two rows with the same title. A destructive
+  action asks first in a `ConfirmSheet`.
 - A feature with several settings gets its own page, with its switch first.
 - A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
   Each row acts on its own: there's no multi-select.
