@@ -52,9 +52,12 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         }
         Spacer(Modifier.height(24.dp))
         Group {
-            NavRow(0, 3, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true }
-            NavRow(1, 3, Ic.info, stringResource(R.string.version), BuildConfig.VERSION_NAME, trailing = Ic.copy) { context.copy(BuildConfig.VERSION_NAME) }
-            NavRow(2, 3, Ic.code, stringResource(R.string.source_code), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) }
+            NavRow(0, 1, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true }
+        }
+        Spacer(Modifier.height(12.dp))
+        Group {
+            NavRow(0, 2, Ic.info, stringResource(R.string.version), BuildConfig.VERSION_NAME, trailing = Ic.copy) { context.copy(BuildConfig.VERSION_NAME) }
+            NavRow(1, 2, Ic.code, stringResource(R.string.source_code), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) }
         }
     }
     if (confirmReset) {
