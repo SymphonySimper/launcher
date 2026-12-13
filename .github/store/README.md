@@ -1,7 +1,7 @@
 # Store assets
 
-Everything on the Google Play listing, made from files in this folder. The `store-listing` skill in
-`.agents/skills/` rebuilds and uploads it.
+Everything on the Google Play listing, made from files in this folder. `just store-images`
+remakes the images. The `store-listing` skill in `.agents/skills/` rebuilds and uploads the listing.
 
 - `listing/`: the title, short description and full description, as they appear on Play.
 - `shots.json`: which screens to capture, their titles and colors, and the feature graphic's tagline.

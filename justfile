@@ -45,6 +45,10 @@ profile:
 bench:
     scripts/bench
 
+# Remake the Play listing's images from the current app
+store-images:
+    nix develop --no-warn-dirty .#store --command scripts/store-images
+
 # Publish a GitHub release of main as it is on GitHub
 [confirm("Publish a release of origin/main?")]
 release:

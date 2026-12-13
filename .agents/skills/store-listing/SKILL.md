@@ -5,8 +5,8 @@ description: Rebuild the Google Play store listing (screenshots, feature graphic
 
 # Store listing
 
-Everything on the listing lives in `.github/store/`. Its README says what each file is. The scripts
-here do the mechanical parts. Your job is to judge what the listing should say and show, then upload it.
+Everything on the listing lives in `.github/store/`. Its README says what each file is. `just
+store-images` does the mechanical parts. Your job is to judge what the listing should say and show, then upload it.
 
 ## 1. Decide what changed
 
@@ -17,24 +17,23 @@ here do the mechanical parts. Your job is to judge what the listing should say a
 - Order shots by what a new user cares about first: home, search, drawer, then extras.
 - Edit `.github/store/shots.json` when a feature earns a shot or a shot no longer matches the app.
   `screens` names raw captures. `layout` is `duo` (two phones, with a split background in `bg2`) or `trio` (three, the middle one in front).
-- If a shot needs a screen that isn't captured yet, add it to `scripts/capture.sh`. It uses the
-  helpers in `scripts/device.sh` (`home`, `settings_page`, `tap_text`, `night`, `set_wallpaper`). Settings
-  come from `scripts/seed.py`.
+- If a shot needs a screen that isn't captured yet, add it to
+  `app/src/androidTest/java/com/symphonysimper/launcher/StoreScreens.kt`. Wait for something on the
+  screen with `find` before each `screenshot`, so a screen that didn't open fails the test.
 
 ## 2. Make the images
 
-Run `.agents/skills/store-listing/scripts/run.sh <scratchpad dir>` with the sandbox off. It:
+Run `just store-images` with the sandbox off. It takes a few minutes and:
 
-- builds the debug APK and boots the `test36` emulator if needed (see memory on emulator on NixOS),
 - draws the wallpapers from `.github/store/wallpapers/wallpaper.html`,
-- installs Lawnicons, so every icon is themed, and a few F-Droid apps, so the drawer looks used,
-- seeds settings by writing the launcher's settings file with `run-as`, which only the debug build
-  allows, sets each shot's wallpaper with Android's cropper, hides work-profile apps, and captures
-  every raw screen,
-- frames them with `.github/store/frame/*.html` and copies the result into `.github/store/`,
-- writes `<dir>/sheet.jpg`, every screenshot side by side.
+- starts a clean API 36 emulator through Gradle and runs the `StoreScreens` test on it, which sets up
+  the phone, the launcher's settings and two made-up contacts, then captures every screen,
+- frames the captures with `.github/store/frame/*.html`, straight into `.github/store/`.
 
-The sheet is only for the overall order. Open every screenshot and the feature graphic at full size,
+The extra apps in the drawer are pinned in `flake.nix`. Lawnicons is one of them, so that every icon
+is themed.
+
+Open every screenshot and the feature graphic at full size,
 and check each one against its own title:
 
 - The screen proves the title. A claim about colors shows the colors. A claim about one wallpaper
@@ -45,14 +44,13 @@ and check each one against its own title:
 - The phone fills the frame. No large empty band is left under it.
 - Neighbouring shots use different backgrounds.
 - The status bar is clean, with no stray network type, notification or work-profile duplicate.
-- The keyboard's space bar is blank. `english_keyboard` in `scripts/device.sh` removes other Gboard languages.
+- The keyboard's space bar is blank or says English only.
 - Nothing is cut, overlapped by accident, or collides at a split.
 
-Fix the template or `shots.json`. For a change to the framing only, rerun `frame.py <dir> <dir>/out`
-and copy the result over.
+Fix the template or `shots.json` and run it again. Gradle skips the capture when the app and the
+wallpapers haven't changed, so a change to the framing only takes seconds.
 
-The emulator holds fake contacts only. Never capture on the user's phone. Stop an emulator you booted
-with `adb -s emulator-5554 emu kill`.
+Never capture on the user's phone.
 
 ## 3. Write the text
 
@@ -89,8 +87,8 @@ Do it yourself through the `browse` MCP. Never ask the user to upload, or who sh
 - "Save", then send the changes for review from the Publishing overview.
 - Verify on a fresh load of the edit page, then close the tab you opened.
 
-`scripts/upload.md` notes the console's quirks found so far. Add to it when the console changes.
+`upload.md` notes the console's quirks found so far. Add to it when the console changes.
 
 ## 6. Commit
 
-Commit `.github/store/`, `README.md` and any script changes as `store: <what changed>`, and push.
+Commit `.github/store/`, `README.md` and any other changes as `store: <what changed>`, and push.

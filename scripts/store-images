@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Remakes the Play listing's images in .github/store, as shots.json lists them. Run it with `just store-images`.
+
+Draws the wallpapers, captures the launcher on them with the StoreScreens test, then frames the captures.
+Gradle skips the capture when neither the app nor the wallpapers changed.
+"""
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+STORE = REPO / ".github" / "store"
+WALLPAPERS = REPO / "app" / "build" / "store" / "wallpapers"
+CAPTURES = REPO / "app/build/outputs/managed_device_android_test_additional_output/debug/pixel6Api36"
+
+
+def render(url: str, out: Path, width: int, height: int) -> None:
+    [browser] = Path(os.environ["CHROMIUM"]).glob("*/chrome-headless-shell")
+    subprocess.run(
+        [browser, "--no-sandbox", "--hide-scrollbars", f"--window-size={width},{height}",
+         "--virtual-time-budget=8000", f"--screenshot={out}", url],
+        check=True, capture_output=True, timeout=90,
+    )
+
+
+def render_template(name: str, data: dict, out: Path, width: int, height: int) -> None:
+    page = (STORE / "frame" / name).as_uri()
+    render(f"{page}#{urllib.parse.quote(json.dumps(data))}", out, width, height)
+    print(out)
+
+
+def draw_wallpapers(screens: set[str]) -> None:
+    WALLPAPERS.mkdir(parents=True, exist_ok=True)
+    page = (STORE / "wallpapers" / "wallpaper.html").as_uri()
+    for scene, mode in {tuple(screen.split("-")[1:]) for screen in screens}:
+        render(f"{page}?scene={scene}&mode={mode}", WALLPAPERS / f"{scene}-{mode}.png", 1080, 2400)
+
+
+def capture(screens: set[str]) -> None:
+    subprocess.run(["./gradlew", ":app:pixel6Api36DebugAndroidTest"], cwd=REPO, check=True)
+    # Gradle reports success even when the test process crashes.
+    missing = sorted(screen for screen in screens if not (CAPTURES / f"{screen}.png").exists())
+    if missing:
+        sys.exit(f"StoreScreens didn't capture {', '.join(missing)}")
+
+
+def main() -> None:
+    listing = json.loads((STORE / "shots.json").read_text())
+    screens = {screen for shot in listing["shots"] for screen in shot["screens"]}
+    draw_wallpapers(screens)
+    capture(screens)
+
+    logo = (STORE.parent / "logo.svg").as_uri()
+    render_template("feature.html", {**listing["feature"], "logo": logo}, STORE / "feature-graphic.png", 1024, 500)
+    for old in (STORE / "screenshots").glob("*.png"):
+        old.unlink()
+    for shot in listing["shots"]:
+        pictures = [(CAPTURES / f"{screen}.png").as_uri() for screen in shot["screens"]]
+        render_template("template.html", {**shot, "screens": pictures}, STORE / "screenshots" / f"{shot['name']}.png", 1080, 1920)
+
+
+main()

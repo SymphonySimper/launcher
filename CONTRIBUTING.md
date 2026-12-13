@@ -14,7 +14,7 @@ task runs with `just gradle <task>`.
 
 With [Nix](https://nixos.org), `just` gets every tool except the Android SDK from
 [flake.nix](flake.nix). Without it, have a JDK in `JAVA_HOME`, and `adb` and `shellcheck` on your
-`PATH`. The SDK comes from Android Studio or `ANDROID_HOME`.
+`PATH`. The SDK comes from Android Studio or `ANDROID_HOME`. `just store-images` always needs Nix.
 
 ## Releasing
 

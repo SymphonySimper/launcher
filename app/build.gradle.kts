@@ -36,6 +36,14 @@ android {
         targetSdk = 37
         versionCode = commitCount
         versionName = "$commitDate.$commitCount"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    testOptions.managedDevices.localDevices.create("pixel6Api36") {
+        device = "Pixel 6"
+        sdkVersion = 36
+        systemImageSource = "google_apis_playstore"
+        testedAbi = "x86_64"
     }
 
     signingConfigs {
@@ -81,6 +89,7 @@ android {
     }
     sourceSets {
         getByName("dev").baselineProfiles.directories += "src/release/generated/baselineProfiles"
+        getByName("androidTest").assets.directories += "build/store"
     }
 }
 
@@ -116,4 +125,8 @@ dependencies {
     lintChecks(project(":lint"))
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.uiautomator)
+    androidTestUtil(files(providers.environmentVariable("STORE_APPS").map { File(it).listFiles()!!.toList() }))
 }
