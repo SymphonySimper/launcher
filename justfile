@@ -54,5 +54,4 @@ store-images:
 release:
     git fetch -q --tags origin main
     scripts/release-version origin/main
-    git push origin origin/main:refs/heads/release
-    @echo "The Release workflow is building it: gh run list --workflow release.yml"
+    gh workflow run release.yml --ref main

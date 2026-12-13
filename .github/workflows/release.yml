@@ -2,18 +2,17 @@
 # SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS and SIGNING_KEY_PASSWORD. Every release must be signed with
 # the same key, or phones can't update from one release to the next.
 #
-# The version job stops the release early if its version code is already taken. Running the workflow
-# again on a released commit skips the build and only finishes the Play upload.
+# The version job stops the release early if its version code is already taken, or if the workflow was
+# started on another branch than main. Rerun the failed jobs of a run to finish that release. A new
+# run releases main as it is by then.
 #
 # The play job uploads each release to Play's closed test. It signs in through Workload Identity
 # Federation, so no Google key is stored here. Google only trusts this workflow file, run from the
-# release branch of this repository. Its service account can release to testing tracks, never to
+# main branch of this repository. Its service account can release to testing tracks, never to
 # production.
 name: Release
 
 on:
-  push:
-    branches: [release]
   workflow_dispatch:
 
 concurrency:
@@ -37,6 +36,10 @@ jobs:
 
       - id: version
         run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Releases only run from main, not $GITHUB_REF."
+            exit 1
+          fi
           version=$(scripts/release-version)
           published=$([ -z "$(git tag --list "v$version")" ] && echo false || echo true)
           printf 'version=%s\npublished=%s\n' "$version" "$published" | tee -a "$GITHUB_OUTPUT"
