@@ -39,6 +39,7 @@ class Prefs(private val sp: SharedPreferences) {
     var engine by string("engine", DEFAULT_ENGINE).setting { if (it in ENGINES || it == CUSTOM_ENGINE) it else DEFAULT_ENGINE }
     var customUrl by string("custom_url", "").setting()
     var portraitOnly by bool("portrait_only", true).setting()
+    var clockColor by enum("clock_color", ClockColor.Auto)
     var themedIcons by bool("themed_icons", false).setting()
     val appUses = RecentUses("app_uses")
     val contactUses = RecentUses("contact_uses")
@@ -55,7 +56,12 @@ class Prefs(private val sp: SharedPreferences) {
         initialized = true
     }
 
-    fun resetToDefaults() = settings.forEach { it.reset() }
+    fun resetBackedUp() = settings.forEach { it.reset() }
+
+    fun resetToDefaults() {
+        resetBackedUp()
+        clockColor = ClockColor.Auto
+    }
 
     inner class RecentUses(prefKey: String) {
         var keys by stringList(prefKey)
@@ -86,6 +92,11 @@ class Prefs(private val sp: SharedPreferences) {
 
     private fun string(key: String, default: String) =
         Pref(key, sp.getString(key, default) ?: default, default, fromJson = { it as? String }) { putString(key, it) }
+
+    private inline fun <reified T : Enum<T>> enum(key: String, default: T): Pref<T> {
+        val named = { name: Any? -> enumValues<T>().find { it.name == name } }
+        return Pref(key, named(sp.getString(key, null)) ?: default, default, toJson = { it.name }, fromJson = named) { putString(key, it.name) }
+    }
 
     private fun stringSet(key: String) = Pref(
         key,

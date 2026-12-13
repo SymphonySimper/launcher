@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
@@ -140,6 +142,28 @@ internal fun SwitchRow(
         colors = itemColors,
         leadingContent = lead,
         trailingContent = { MonoSwitch(checked) },
+    ) { Text(title) }
+}
+
+@Composable
+internal fun RadioRow(
+    i: Int,
+    n: Int,
+    title: String,
+    chosen: Boolean,
+    supporting: (@Composable () -> Unit)? = null,
+    onChoose: () -> Unit,
+) {
+    SegmentedListItem(
+        onClick = onChoose,
+        shapes = ListItemDefaults.segmentedShapes(i, n),
+        modifier = Modifier.semantics {
+            role = Role.RadioButton
+            selected = chosen
+        },
+        colors = itemColors,
+        leadingContent = { RadioButton(selected = chosen, onClick = null) },
+        supportingContent = supporting,
     ) { Text(title) }
 }
 

@@ -17,13 +17,16 @@ import kotlinx.coroutines.withContext
 
 enum class Tone { Dark, Light }
 
-class Wallpaper(private val context: Context) {
+enum class ClockColor(val tone: Tone?) { Auto(null), Light(Tone.Light), Dark(Tone.Dark) }
+
+class Wallpaper(private val context: Context, private val prefs: Prefs) {
     private val manager = context.getSystemService(WallpaperManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
     private val main = Handler(Looper.getMainLooper())
 
     var tone by mutableStateOf(unknownTone())
         private set
+    val clockTone get() = prefs.clockColor.tone ?: tone
 
     private val colorsListener = WallpaperManager.OnColorsChangedListener { colors, which ->
         if (which and FLAG_SYSTEM != 0) readTone(colors)

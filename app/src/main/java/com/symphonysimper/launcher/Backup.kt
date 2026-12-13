@@ -26,7 +26,7 @@ object Backup {
         val bytes = withContext(Dispatchers.IO) { from.readNBytes(MaxBytes + 1) }
         require(bytes.size <= MaxBytes) { "Too big" }
         val settings = parse(bytes.decodeToString())
-        app.apps.resetSettings()
+        app.apps.resetForRestore()
         app.prefs.restoreOverDefaults(settings)
     }
 }

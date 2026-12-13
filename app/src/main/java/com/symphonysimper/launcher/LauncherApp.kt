@@ -17,7 +17,7 @@ class LauncherApp : Application() {
         super.onCreate()
         instance = this
         prefs = Prefs(getSharedPreferences("launcher", MODE_PRIVATE))
-        wallpaper = Wallpaper(this)
+        wallpaper = Wallpaper(this, prefs)
         apps = AppRepository(this, prefs)
         apps.start()
         contacts = ContactSearch(this, prefs)

@@ -29,6 +29,10 @@
     <string name="themed_icons">Themed icons</string>
     <string name="lawnicons">Lawnicons</string>
     <string name="lawnicons_about">For apps without a themed icon</string>
+    <string name="clock_color">Clock color</string>
+    <string name="clock_color_auto">Auto</string>
+    <string name="clock_color_light">Light</string>
+    <string name="clock_color_dark">Dark</string>
     <string name="layout_size">Home &amp; drawer size</string>
     <string name="size_percent">%1$d%%</string>
     <string name="size_default">%1$d%%, default</string>
@@ -53,12 +57,13 @@
     <string name="reset_settings">Reset settings</string>
     <string name="reset_settings_title">Reset settings?</string>
     <string name="reset_goes_back">Goes back to default</string>
-    <string name="reset_goes_back_about">Dock, hidden apps, size, search and switches</string>
+    <string name="reset_goes_back_about">Dock, hidden apps, clock color, size, search and switches</string>
     <string name="stays">Stays as it is</string>
     <string name="stays_about">Permissions and launch history</string>
     <string name="restore_title">Restore this backup?</string>
     <string name="restore_replaces">Replaced</string>
-    <string name="restore_replaces_about">All settings</string>
+    <string name="restore_replaces_about">All other settings</string>
+    <string name="restore_stays_about">Clock color, permissions and launch history</string>
     <string name="restore">Restore</string>
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>

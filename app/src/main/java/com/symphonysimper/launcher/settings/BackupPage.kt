@@ -66,7 +66,7 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
             stringResource(R.string.restore_title),
             stringResource(R.string.restore_replaces),
             stringResource(R.string.restore_replaces_about),
-            stringResource(R.string.stays_about),
+            stringResource(R.string.restore_stays_about),
             stringResource(R.string.restore),
             onConfirm = {
                 restoring = null

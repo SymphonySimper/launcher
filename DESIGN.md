@@ -63,6 +63,9 @@ The same element has the same color on every page.
   tone once for the clock and both bars' icons: the system's dark-text hint, then its dark-theme hint,
   then the mean luminance of the wallpaper's main colors. The 0.38 cut was tuned on real photos:
   sunflowers get dark text, a red shrine gets light.
+- **Clock color** (Auto, Light, Dark) on Style overrides that guess. Apps can't read the wallpaper's
+  pixels, so no rule gets every picture right. It also sets the status bar icons, which share the
+  clock's backdrop. The navigation bar keeps the guess. The choice stays when the wallpaper changes.
 - **Never change or cover the wallpaper** to make the clock readable. Some pictures will read poorly,
   and that's accepted.
 
@@ -178,7 +181,7 @@ Reuse these before building anything new.
 - `PageScaffold` / `ListPageScaffold`: every page's frame, with the collapsing title, the back button and
   an optional bottom bar. Pages never add their own scroll or title. A new page is a `Page` entry with
   its parent and a case in `SettingsRoot`.
-- `Group(header)`, `NavRow`, `SwitchRow`, `AppRow`: list rows. `EditRow`: a row in an editable app list,
+- `Group(header)`, `NavRow`, `SwitchRow`, `RadioRow`, `AppRow`: list rows. `EditRow`: a row in an editable app list,
   with the remove button leading. `SetupRow`: asks Android for something, and gets a check badge on its
   lead once done.
 - `BottomButton`: a page's main action, always in the bottom bar, never the last item of a list. There
@@ -248,6 +251,8 @@ Rules:
   transfer, for privacy: it's always clear when a copy is made and where it is.
 - Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in the backup and in Reset
   settings, under its stored name. So never rename a stored setting.
+- Clock color stays out of the backup, because it suits the wallpaper, and that isn't in there either.
+  Restoring leaves it alone. Reset settings turns it back to Auto.
 - Until the app is published, other versions are "not a backup" and are never converted (AGENTS.md, Code). A missing key keeps its default, and unknown keys are ignored.
 - The file can come from anyone, so restore reads at most 1 MB, and reads all of it before changing
   anything. Launch history and permissions aren't in it. Restore asks for the access it needs afterwards.

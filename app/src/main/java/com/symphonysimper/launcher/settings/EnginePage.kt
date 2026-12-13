@@ -2,20 +2,12 @@ package com.symphonysimper.launcher.settings
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.CUSTOM_ENGINE
 import com.symphonysimper.launcher.ENGINES
@@ -30,16 +22,12 @@ internal fun EnginePage(onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.search_engine), onBack) {
         Group {
             options.forEachIndexed { i, (key, name) ->
-                SegmentedListItem(
-                    onClick = { prefs.engine = key },
-                    shapes = ListItemDefaults.segmentedShapes(i, options.size),
-                    modifier = Modifier.semantics {
-                        role = Role.RadioButton
-                        selected = prefs.engine == key
-                    },
-                    colors = itemColors,
-                    leadingContent = { RadioButton(selected = prefs.engine == key, onClick = null) },
-                    supportingContent = if (key == CUSTOM_ENGINE) {
+                RadioRow(
+                    i,
+                    options.size,
+                    name,
+                    chosen = prefs.engine == key,
+                    supporting = if (key == CUSTOM_ENGINE) {
                         {
                             val problem = prefs.customUrl.takeIf { it.isNotBlank() }?.let(::searchUrlProblem)
                             OutlinedTextField(
@@ -57,7 +45,7 @@ internal fun EnginePage(onBack: () -> Unit) {
                             )
                         }
                     } else null,
-                ) { Text(name) }
+                ) { prefs.engine = key }
             }
         }
     }

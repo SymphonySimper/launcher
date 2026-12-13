@@ -193,7 +193,7 @@ private fun Clock(modifier: Modifier) {
     val is24 = DateFormat.is24HourFormat(context)
     val time = remember(locale, is24) { DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", locale) }
     val date = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    val tone = LauncherApp.instance.wallpaper.tone
+    val tone = LauncherApp.instance.wallpaper.clockTone
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
     // Skia keeps the text's glyphs once per scale. In an offscreen layer they're drawn once while home scales.

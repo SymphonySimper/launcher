@@ -7,6 +7,7 @@ val SettingNames = listOf(
     R.string.style,
     R.string.themed_icons,
     R.string.lawnicons,
+    R.string.clock_color,
     R.string.layout_size,
     R.string.dock,
     R.string.hidden_apps,

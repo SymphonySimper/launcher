@@ -164,6 +164,27 @@ class PrefsTest {
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
     }
 
+    @Test fun clockColorStaysOutOfBackups() {
+        val from = prefs().apply { clockColor = ClockColor.Dark }
+        val json = from.toJson(badgesOn = true, contactsOn = true)
+        assertEquals(false, json.has("clock_color"))
+        val to = prefs().apply {
+            clockColor = ClockColor.Light
+            resetBackedUp()
+            restoreOverDefaults(json)
+        }
+        assertEquals(ClockColor.Light, to.clockColor)
+    }
+
+    @Test fun clockColorIsKeptUntilReset() {
+        val stored = FakePreferences()
+        Prefs(stored).clockColor = ClockColor.Dark
+        val prefs = Prefs(stored)
+        assertEquals(ClockColor.Dark, prefs.clockColor)
+        prefs.resetToDefaults()
+        assertEquals(ClockColor.Auto, prefs.clockColor)
+    }
+
     @Test fun scaleStaysInRange() {
         val json = JSONObject("""{"layout_scale": 3}""")
         assertEquals(MAX_SCALE, prefs().apply { restoreOverDefaults(json) }.layoutScale)

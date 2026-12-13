@@ -174,10 +174,10 @@ private fun HomeBarIcons(drawer: DrawerState) {
         derivedStateOf { drawer.progress * drawer.range > navigationBarBottom }
     }
     val onPage = if (MaterialTheme.colorScheme.isDark) Tone.Light else Tone.Dark
-    val tone = LauncherApp.instance.wallpaper.tone
+    val wallpaper = LauncherApp.instance.wallpaper
     SystemBarIcons(
-        status = if (sheetUnderStatusBar) onPage else tone,
-        navigation = if (sheetUnderNavigationBar) onPage else tone,
+        status = if (sheetUnderStatusBar) onPage else wallpaper.clockTone,
+        navigation = if (sheetUnderNavigationBar) onPage else wallpaper.tone,
     )
 }
 
