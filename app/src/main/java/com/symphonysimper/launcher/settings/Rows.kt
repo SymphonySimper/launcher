@@ -1,6 +1,8 @@
 package com.symphonysimper.launcher.settings
 
 import com.symphonysimper.launcher.ui.theme.accent
+import com.symphonysimper.launcher.ui.theme.highlight
+import com.symphonysimper.launcher.ui.theme.onHighlight
 import com.symphonysimper.launcher.ui.theme.onAccent
 import com.symphonysimper.launcher.ui.theme.plateColors
 import com.symphonysimper.launcher.ui.theme.raised
@@ -13,12 +15,15 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ListItemDefaults
@@ -28,6 +33,8 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -49,6 +56,7 @@ import com.symphonysimper.launcher.ui.InlineIconButton
 import com.symphonysimper.launcher.ui.AppIcon
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.ui.Lead
+import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 internal val itemColors @Composable get() = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.raised)
@@ -165,6 +173,32 @@ internal fun RadioRow(
         leadingContent = { RadioButton(selected = chosen, onClick = null) },
         supportingContent = supporting,
     ) { Text(title) }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun <T> ChoiceRow(options: List<Pair<T, String>>, chosen: T, onChoose: (T) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
+        options.forEachIndexed { i, (value, label) ->
+            ToggleButton(
+                checked = value == chosen,
+                onCheckedChange = { onChoose(value) },
+                modifier = Modifier.weight(1f).heightIn(min = Sizes.Control).semantics { role = Role.RadioButton },
+                shapes = when (i) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                colors = ToggleButtonDefaults.toggleButtonColors(
+                    containerColor = colors.raised,
+                    contentColor = colors.onSurface,
+                    checkedContainerColor = colors.highlight,
+                    checkedContentColor = colors.onHighlight,
+                ),
+            ) { Text(label) }
+        }
+    }
 }
 
 @Composable

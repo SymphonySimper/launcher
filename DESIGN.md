@@ -47,7 +47,7 @@ raw colors behind our roles, so one job can't drift to two colors. Where no role
 |---|---|
 | `pageBackground` | The page behind everything: drawer, settings pages, sheets. |
 | `raised` | Anything sitting on the page: rows, settings search bar, menu, results, floating controls. In dark mode it sits between the page and the plate tone, so both edges show. |
-| `highlight` / `onHighlight` | Selected: the result Enter opens, a row being dragged, a row that was just added. |
+| `highlight` / `onHighlight` | Selected: the result Enter opens, a row being dragged, a row that was just added, the chosen button in a `ChoiceRow`. |
 | `mainAction` / `onMainAction` | A page's wide main button. |
 | `accent` / `onAccent` | Small marks only: toggles that are on, the slider, badges, a done check, Unlock. Never a large surface. |
 | `plateColors()` | Every plate behind an icon or initial, themed app icons, the dock and the launcher search bar. Follows dark mode, never the wallpaper's brightness. On a highlighted row the plate steps to `raised`. |
@@ -184,6 +184,8 @@ Reuse these before building anything new.
 - `Group(header)`, `NavRow`, `SwitchRow`, `RadioRow`, `AppRow`: list rows. `EditRow`: a row in an editable app list,
   with the remove button leading. `SetupRow`: asks Android for something, and gets a check badge on its
   lead once done.
+- `ChoiceRow`: connected toggle buttons for two or three short choices, like Clock color. Longer or
+  more choices are `RadioRow`s.
 - `BottomButton`: a page's main action, always in the bottom bar, never the last item of a list. There
   are no FABs.
 - `PageSheet`: every bottom sheet. `ConfirmSheet`: asks before a destructive action that can't be undone,

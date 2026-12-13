@@ -21,9 +21,7 @@ internal fun StylePage(onBack: () -> Unit) {
             Lawnicons(1, 2)
         }
         Group(stringResource(R.string.clock_color)) {
-            ClockColors.forEachIndexed { i, (color, name) ->
-                RadioRow(i, ClockColors.size, stringResource(name), chosen = prefs.clockColor == color) { prefs.clockColor = color }
-            }
+            ChoiceRow(ClockColors.map { (color, name) -> color to stringResource(name) }, prefs.clockColor) { prefs.clockColor = it }
         }
         SizeGroup()
     }
