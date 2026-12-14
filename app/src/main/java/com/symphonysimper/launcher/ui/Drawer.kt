@@ -150,7 +150,7 @@ fun Drawer(
                 label = "search",
             ) { blank ->
                 val shown = transition.animateFloat({ motion.defaultEffectsSpec() }, label = "shown") { if (it == EnterExitState.Visible) 1f else 0f }
-                val lift = transition.animateFloat({ motion.fastSpatialSpec() }, label = "lift") { if (it == EnterExitState.Visible) 0f else 1f }
+                val lift = transition.animateFloat({ motion.defaultSpatialSpec() }, label = "lift") { if (it == EnterExitState.Visible) 0f else 1f }
                 val through = Modifier.graphicsLayer {
                     val t = shown.value
                     val entering = transition.targetState == EnterExitState.Visible
