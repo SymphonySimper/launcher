@@ -5,9 +5,15 @@ import com.symphonysimper.launcher.ui.theme.highlight
 import com.symphonysimper.launcher.ui.theme.onHighlight
 import com.symphonysimper.launcher.ui.theme.raised
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -42,9 +48,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -84,8 +88,8 @@ import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.SearchName
 import com.symphonysimper.launcher.TopResult
-import com.symphonysimper.launcher.anyNameMatches
 import com.symphonysimper.launcher.call
+import com.symphonysimper.launcher.anyNameMatches
 import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.message
 import com.symphonysimper.launcher.openContact
@@ -110,29 +114,56 @@ private object DrawerColumns : GridCells {
 
 private val ResultsRise = 24.dp
 
+private const val FadeSplit = 0.35f
+
+private val GridSide = 12.dp
+
+private val RowInset = BarSide - GridSide
+
+private val ResultsTop = 12.dp
+
+@Stable
+class EnterTile {
+    var source: LaunchSource? = null
+}
+
 @Composable
-fun Drawer(apps: List<App>, query: String, top: TopResult, appResults: List<App>, contacts: List<Contact>, showSettings: Boolean, drawer: DrawerState) {
-    val floor = WindowInsets.systemBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
-    val bar = floor.add(WindowInsets(bottom = barTop()))
+fun Drawer(
+    apps: List<App>,
+    query: String,
+    top: TopResult,
+    appResults: List<App>,
+    contacts: List<Contact>,
+    showSettings: Boolean,
+    drawer: DrawerState,
+    floor: WindowInsets,
+    enterTile: EnterTile,
+) {
+    val bar = floor.add(WindowInsets(bottom = BarRise))
+    val cut = floor.add(WindowInsets(bottom = CutRise))
     val page = MaterialTheme.colorScheme.pageBackground
     val grid = rememberLazyGridState()
     val sheetHeight = LocalWindowInfo.current.containerSize.height
     val browsing = query.isBlank()
-    val cut = floor.add(WindowInsets(bottom = barCut()))
     Surface(color = page, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val motion = MaterialTheme.motionScheme
-            val rise = with(LocalDensity.current) { ResultsRise.roundToPx() }
+            val rise = with(LocalDensity.current) { ResultsRise.toPx() }
             AnimatedContent(
                 browsing,
-                transitionSpec = {
-                    val results = slideInVertically(motion.fastSpatialSpec()) { if (targetState) 0 else rise }
-                    fadeIn(motion.fastEffectsSpec()) + results togetherWith fadeOut(motion.fastEffectsSpec())
-                },
+                transitionSpec = { EnterTransition.None togetherWith ExitTransition.KeepUntilTransitionsFinished },
                 label = "search",
             ) { blank ->
-                if (blank) AppGrid(apps, grid, drawer, bar)
-                else Results(query, top, appResults, contacts, showSettings, bar)
+                val shown = transition.animateFloat({ motion.defaultEffectsSpec() }, label = "shown") { if (it == EnterExitState.Visible) 1f else 0f }
+                val lift = transition.animateFloat({ motion.fastSpatialSpec() }, label = "lift") { if (it == EnterExitState.Visible) 0f else 1f }
+                val through = Modifier.graphicsLayer {
+                    val t = shown.value
+                    val entering = transition.targetState == EnterExitState.Visible
+                    alpha = if (entering) ((t - FadeSplit) / (1f - FadeSplit)).coerceIn(0f, 1f) else ((t - 1f + FadeSplit) / FadeSplit).coerceIn(0f, 1f)
+                    if (!blank && entering) translationY = lift.value * rise
+                }
+                if (blank) AppGrid(apps, grid, drawer, bar, through)
+                else Results(query, top, appResults, contacts, showSettings, cut, enterTile, through)
             }
         }
         BarBacking(
@@ -157,7 +188,7 @@ fun rememberContacts(query: String): List<Contact> {
 }
 
 @Composable
-private fun AppGrid(apps: List<App>, grid: LazyGridState, drawer: DrawerState, bar: WindowInsets) {
+private fun AppGrid(apps: List<App>, grid: LazyGridState, drawer: DrawerState, bar: WindowInsets, modifier: Modifier) {
     val motion = MaterialTheme.motionScheme
     LaunchedEffect(drawer) {
         snapshotFlow { drawer.progress <= 0f }.filter { it }.collect { grid.scrollToItem(0) }
@@ -169,9 +200,9 @@ private fun AppGrid(apps: List<App>, grid: LazyGridState, drawer: DrawerState, b
     LazyVerticalGrid(
         columns = DrawerColumns,
         state = grid,
-        modifier = Modifier.fillMaxSize().nestedScroll(drawer.pullToClose),
+        modifier = modifier.fillMaxSize().nestedScroll(drawer.pullToClose),
         overscrollEffect = drawer.overscroll,
-        contentPadding = bar.add(WindowInsets(left = 12.dp, top = 24.dp, right = 12.dp)).asPaddingValues(),
+        contentPadding = bar.add(WindowInsets(left = GridSide, top = 24.dp, right = GridSide)).asPaddingValues(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(mainApps, key = { it.key }) { AppCell(it, Modifier.animateItem(fade, place, fade)) }
@@ -187,56 +218,83 @@ private const val PRIVATE_SPACE = "private space"
 @Composable
 private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    WideRow({ LauncherApp.instance.apps.setPrivateSpaceLocked(!space.locked) }, highlight = false, modifier.padding(top = 12.dp)) {
+    WideRow({ LauncherApp.instance.apps.setPrivateSpaceLocked(!space.locked) }, highlight = false, modifier.padding(start = RowInset, top = 12.dp, end = RowInset)) {
         Lead(if (space.locked) Ic.lockFilled else Ic.lockOpen)
         Text(stringResource(R.string.private_space), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(if (space.locked) R.string.unlock else R.string.lock), color = colors.accent, style = MaterialTheme.typography.labelLarge)
     }
 }
 
+private const val SETTINGS = "settings"
+private const val WEB = "web"
+private const val LINK = "link"
+private const val ANSWER = "answer"
+
+private val ResultGap = 12.dp
+
 @Composable
-private fun Results(query: String, top: TopResult, apps: List<App>, contacts: List<Contact>, showSettings: Boolean, bar: WindowInsets) {
+private fun Results(
+    query: String,
+    top: TopResult,
+    apps: List<App>,
+    contacts: List<Contact>,
+    showSettings: Boolean,
+    cut: WindowInsets,
+    enterTile: EnterTile,
+    modifier: Modifier,
+) {
     val context = LocalContext.current
-    val scroll = rememberScrollState()
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Column(
-            Modifier
-                .verticalScroll(scroll, reverseScrolling = true)
-                .windowInsetsPadding(bar)
-                .padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (showSettings) SettingsRow { context.openLauncherSettings() }
-            WebRow(query, highlight = top is TopResult.WebSearch)
-            if (contacts.isNotEmpty()) {
-                val prefs = LauncherApp.instance.prefs
-                Column(verticalArrangement = Arrangement.spacedBy(SplitGap)) {
-                    contacts.asReversed().forEachIndexed { i, contact ->
-                        ContactRow(
-                            contact = contact,
-                            showWhatsApp = prefs.contactWhatsApp,
-                            showMessage = prefs.contactMessage,
-                            showCall = prefs.contactCall,
-                            highlight = top is TopResult.BestContact && contact === top.contact,
-                            top = i == 0,
-                            bottom = i == contacts.lastIndex,
-                            onOpen = { context.openContact(contact) },
-                            onCall = { context.call(contact) },
-                            onWhatsApp = { context.whatsApp(contact) },
-                            onMessage = { context.message(contact) },
-                        )
-                    }
-                }
-            }
-            apps.chunked(COLUMNS).forEach { row ->
-                Row(Modifier.fillMaxWidth()) {
-                    row.forEach { AppCell(it, Modifier.weight(1f), highlight = top is TopResult.BestApp && it === top.app) }
-                    repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-            if (top is TopResult.Link) UrlRow(query.trim()) { context.openUrl(top.url) }
-            if (top is TopResult.Answer) AnswerRow(top.text) { context.copy(top.text) }
+    val prefs = LauncherApp.instance.prefs
+    val motion = MaterialTheme.motionScheme
+    val fade = motion.fastEffectsSpec<Float>()
+    val place = motion.fastSpatialSpec<IntOffset>()
+    val wide = Modifier.padding(start = RowInset, top = ResultGap, end = RowInset)
+    fun LazyGridScope.wideItem(key: Any, content: @Composable LazyGridItemScope.() -> Unit) =
+        item(key = key, span = { GridItemSpan(maxLineSpan) }, content = content)
+    fun LazyGridScope.appItems() = items(apps, key = { it.key }) {
+        AppCell(
+            it,
+            Modifier.animateItem(fade, place, fade).padding(top = ResultGap),
+            highlight = top is TopResult.BestApp && it === top.app,
+            enterTile = enterTile,
+        )
+    }
+    fun LazyGridScope.contactItems() = contacts.forEachIndexed { i, contact ->
+        val topmost = i == contacts.lastIndex
+        wideItem(contact.id) {
+            ContactRow(
+                contact = contact,
+                modifier = Modifier.animateItem(fade, place, fade).padding(start = RowInset, top = if (topmost) ResultGap else SplitGap, end = RowInset),
+                showWhatsApp = prefs.contactWhatsApp,
+                showMessage = prefs.contactMessage,
+                showCall = prefs.contactCall,
+                highlight = top is TopResult.BestContact && contact === top.contact,
+                top = topmost,
+                bottom = i == 0,
+                onOpen = { context.openContact(contact) },
+                onCall = { context.call(contact) },
+                onWhatsApp = { context.whatsApp(contact) },
+                onMessage = { context.message(contact) },
+            )
         }
+    }
+    LazyVerticalGrid(
+        columns = DrawerColumns,
+        modifier = modifier.fillMaxSize().windowInsetsPadding(cut),
+        reverseLayout = true,
+        contentPadding = PaddingValues(start = GridSide, top = ResultsTop, end = GridSide, bottom = BarRise - CutRise),
+    ) {
+        if (top is TopResult.Link) wideItem(LINK) { UrlRow(query.trim(), Modifier.animateItem(fade, place, fade).then(wide)) { context.openUrl(top.url) } }
+        if (top is TopResult.Answer) wideItem(ANSWER) { AnswerRow(top.text, Modifier.animateItem(fade, place, fade).then(wide)) { context.copy(top.text) } }
+        if (top is TopResult.BestContact) {
+            contactItems()
+            appItems()
+        } else {
+            appItems()
+            contactItems()
+        }
+        wideItem(WEB) { WebRow(query, highlight = top is TopResult.WebSearch, Modifier.animateItem(fade, place, fade).then(wide)) }
+        if (showSettings) wideItem(SETTINGS) { SettingsRow(Modifier.animateItem(fade, place, fade).then(wide)) { context.openLauncherSettings() } }
     }
 }
 
@@ -249,8 +307,8 @@ fun rememberShowSettings(query: String): Boolean {
 }
 
 @Composable
-private fun SettingsRow(onClick: () -> Unit) {
-    WideRow(onClick, highlight = false) {
+private fun SettingsRow(modifier: Modifier, onClick: () -> Unit) {
+    WideRow(onClick, highlight = false, modifier) {
         Lead(Ic.tune)
         RowLabel(stringResource(R.string.settings_label))
     }
@@ -300,25 +358,25 @@ private fun RowLabel(text: String, style: TextStyle = MaterialTheme.typography.b
 private fun segmentContent(highlight: Boolean) = MaterialTheme.colorScheme.run { if (highlight) onHighlight else onSurface }
 
 @Composable
-private fun UrlRow(text: String, onClick: () -> Unit) {
-    WideRow(onClick, highlight = true) {
+private fun UrlRow(text: String, modifier: Modifier, onClick: () -> Unit) {
+    WideRow(onClick, highlight = true, modifier) {
         Lead(Ic.openInNew, highlight = true)
         RowLabel(stringResource(R.string.open_url, text))
     }
 }
 
 @Composable
-private fun AnswerRow(answer: String, onClick: () -> Unit) {
-    WideRow(onClick, highlight = true) {
+private fun AnswerRow(answer: String, modifier: Modifier, onClick: () -> Unit) {
+    WideRow(onClick, highlight = true, modifier) {
         RowLabel("= $answer", MaterialTheme.typography.headlineSmall)
     }
 }
 
 @Composable
-private fun WebRow(query: String, highlight: Boolean) {
+private fun WebRow(query: String, highlight: Boolean, modifier: Modifier) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
-    WideRow({ context.webSearch(query) }, highlight) {
+    WideRow({ context.webSearch(query) }, highlight, modifier) {
         Lead(Ic.travelExplore, highlight)
         RowLabel(ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web))
     }
@@ -327,9 +385,15 @@ private fun WebRow(query: String, highlight: Boolean) {
 private val CellShape = RoundedCornerShape(32.dp)
 
 @Composable
-private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
+private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false, enterTile: EnterTile? = null) {
     val source = rememberLaunchSource()
     val menu = rememberIconMenu()
+    if (highlight && enterTile != null) {
+        DisposableEffect(enterTile, source) {
+            enterTile.source = source
+            onDispose { if (enterTile.source === source) enterTile.source = null }
+        }
+    }
     Box(modifier) {
         Column(
             Modifier
@@ -350,6 +414,7 @@ private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false) {
 @Composable
 private fun ContactRow(
     contact: Contact,
+    modifier: Modifier,
     showWhatsApp: Boolean,
     showMessage: Boolean,
     showCall: Boolean,
@@ -365,7 +430,7 @@ private fun ContactRow(
     val hasNumber = contact.phone != null
     val hasMessage = showMessage && hasNumber
     val hasCall = showCall && hasNumber
-    Row(Modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
+    Row(modifier.fillMaxWidth().height(Sizes.ControlLarge), horizontalArrangement = Arrangement.spacedBy(SplitGap)) {
         Segment(splitShape(top, bottom, end = !hasWhatsApp && !hasMessage && !hasCall), onOpen, Modifier.weight(1f), highlight) {
             ContactAvatar(contact, highlight)
             RowLabel(contact.name)

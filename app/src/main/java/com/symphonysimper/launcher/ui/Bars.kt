@@ -15,11 +15,17 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 
 val BarPadding = 16.dp
 
-@Composable
-fun barTop(): Dp = bottomGap() + Sizes.Control + BarPadding
+val BarSide = 16.dp
+
+val BarRise = Sizes.Control + BarPadding
+
+val CutRise = Sizes.Control / 2
 
 @Composable
-fun barCut(): Dp = bottomGap() + Sizes.Control / 2
+fun barTop(): Dp = bottomGap() + BarRise
+
+@Composable
+fun barCut(): Dp = bottomGap() + CutRise
 
 @Composable
 fun BarBacking(color: Color, modifier: Modifier, content: @Composable () -> Unit) {

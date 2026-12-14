@@ -12,6 +12,8 @@ import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -58,10 +60,12 @@ import com.symphonysimper.launcher.ui.Home
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.rememberContacts
 import com.symphonysimper.launcher.ui.rememberShowSettings
+import com.symphonysimper.launcher.ui.rememberBottomFloor
+import com.symphonysimper.launcher.ui.EnterTile
+import com.symphonysimper.launcher.ui.BarSide
 import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
 import com.symphonysimper.launcher.ui.SystemBarIcons
-import com.symphonysimper.launcher.ui.bottomGap
 import com.symphonysimper.launcher.ui.theme.LauncherTheme
 import com.symphonysimper.launcher.ui.theme.Scaled
 import com.symphonysimper.launcher.ui.theme.isDark
@@ -170,7 +174,8 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     val search = rememberTextFieldState()
     val query by remember { derivedStateOf { search.text.toString() } }
     val searchFocus = remember { FocusRequester() }
-    var focusOnOpen by remember { mutableStateOf(false) }
+    val floor = rememberBottomFloor()
+    val enterTile = remember { EnterTile() }
 
     LaunchedEffect(events) {
         for (event in events) when (event) {
@@ -193,13 +198,10 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     HomeBarIcons(drawer)
     BackHandler(drawer.open) { drawer.animateTo(false) }
     LaunchedEffect(drawer.open) {
-        if (drawer.open) {
-            if (focusOnOpen) searchFocus.requestFocus()
-        } else {
+        if (!drawer.open) {
             focusManager.clearFocus()
             search.clearText()
         }
-        focusOnOpen = false
     }
 
     val inDrawer = remember(repo.all, prefs.hidden) { repo.all.filter { it.key !in prefs.hidden } }
@@ -212,8 +214,8 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     val top = remember(query, appResults, contacts) { topResult(query, appResults, contacts) }
 
     fun openSearch() {
-        focusOnOpen = true
         drawer.animateTo(true)
+        searchFocus.requestFocus()
     }
 
     fun onEnter() {
@@ -221,7 +223,7 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
         when (top) {
             is TopResult.Link -> context.openUrl(top.url)
             is TopResult.Answer -> context.copy(top.text)
-            is TopResult.BestApp -> context.launch(top.app)
+            is TopResult.BestApp -> enterTile.source?.launch(top.app) ?: context.launch(top.app)
             is TopResult.BestContact -> context.openContact(top.contact)
             TopResult.WebSearch -> context.webSearch(query)
         }
@@ -247,20 +249,32 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
                 clip = true
             },
         ) {
-            Drawer(apps = inDrawer, query = query, top = top, appResults = appResults, contacts = contacts, showSettings = showSettings, drawer = drawer)
+            Drawer(
+                apps = inDrawer,
+                query = query,
+                top = top,
+                appResults = appResults,
+                contacts = contacts,
+                showSettings = showSettings,
+                drawer = drawer,
+                floor = floor,
+                enterTile = enterTile,
+            )
         }
         val (searchColor, searchContent) = plateColors()
         val searchOpenColor = MaterialTheme.colorScheme.raised
+        val searchOpenContent = MaterialTheme.colorScheme.onSurfaceVariant
         SearchField(
             state = search,
             onSearch = ::onEnter,
             focusRequester = searchFocus,
             color = { lerp(searchColor, searchOpenColor, drawer.progress) },
-            iconColor = searchContent,
+            iconColor = { lerp(searchContent, searchOpenContent, drawer.progress) },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))
-                .padding(start = 16.dp, end = 16.dp, bottom = bottomGap())
+                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
+                .windowInsetsPadding(floor)
+                .padding(horizontal = BarSide)
                 .fillMaxWidth()
                 .focusProperties { canFocus = drawer.open }
                 // A screen reader's double tap only asks for focus, which the closed drawer refuses.
