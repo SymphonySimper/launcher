@@ -38,6 +38,11 @@ val RawBottomSheet = issue<BannedApiDetector>(
     "Use `PageSheet`, which keeps every sheet's bottom gap the same",
     "DESIGN.md, Layout",
 )
+val RawBottomInset = issue<BannedApiDetector>(
+    "RawBottomInset",
+    "Place bottom controls with `bottomFloor()`, `barTop()`, `barCut()` or `pageCut()` from `ui/Bars.kt`, so every screen shares one bottom edge",
+    "DESIGN.md, Layout",
+)
 val RawAppIcon = issue<BannedApiDetector>(
     "RawAppIcon",
     "Draw app icons with `AppIcon`, which applies themed icons and the icon shape everywhere",

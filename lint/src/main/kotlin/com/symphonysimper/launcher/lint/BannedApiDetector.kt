@@ -46,6 +46,7 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
         override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression) {
             val name = (node.selector as? USimpleNameReferenceExpression)?.identifier
             if (node.receiver.companionOf() == COLOR && name in NAMED_COLORS) report(context, HardcodedColor, node)
+            if (name in KEYBOARD_INSETS && node.receiver.companionOf() == WINDOW_INSETS) report(context, RawBottomInset, node)
             if (name == "icon" && node.receiver.getExpressionType()?.canonicalText == APP) report(context, RawAppIcon, node)
             if (name in ROLE_COLORS && node.receiver.getExpressionType()?.canonicalText == COLOR_SCHEME) report(context, RawColorRole, node)
         }
@@ -70,6 +71,8 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
 private class Ban(val issue: Issue, val pkg: String, val names: List<String>)
 
 private const val COLOR = "androidx.compose.ui.graphics.Color"
+private const val WINDOW_INSETS = "androidx.compose.foundation.layout.WindowInsets"
+private val KEYBOARD_INSETS = setOf("ime", "imeAnimationSource", "imeAnimationTarget")
 private const val APP = "com.symphonysimper.launcher.App"
 private const val COLOR_SCHEME = "androidx.compose.material3.ColorScheme"
 private val ROLE_COLORS = setOf(
@@ -86,6 +89,7 @@ private val ALLOWED_IN = mapOf(
     HardcodedColor to "/ui/theme/",
     Toast to "/Actions.kt",
     RawBottomSheet to "/settings/Sheet.kt",
+    RawBottomInset to "/ui/Bars.kt",
     RawAppIcon to "/ui/Common.kt",
     RawColorRole to "/ui/theme/Roles.kt",
 )
@@ -95,6 +99,11 @@ private val CALLS = listOf(
     Ban(Toast, "android.widget", listOf("makeText")),
     Ban(ActivityEdgeToEdge, "androidx.activity", listOf("enableEdgeToEdge")),
     Ban(RawBottomSheet, "androidx.compose.material3", listOf("ModalBottomSheet")),
+    Ban(
+        RawBottomInset,
+        "androidx.compose.foundation.layout",
+        listOf("imePadding", "navigationBarsPadding", "systemBarsPadding", "safeDrawingPadding", "safeContentPadding"),
+    ),
 )
 
 private val REFERENCES = listOf(

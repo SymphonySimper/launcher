@@ -39,6 +39,20 @@ class RulesTest {
         expect(RawBottomSheet, 0, source, "settings/Sheet.kt")
     }
 
+    @Test fun rawBottomInset() {
+        val source = """
+            import androidx.compose.foundation.layout.WindowInsets
+            import androidx.compose.foundation.layout.ime
+            import androidx.compose.foundation.layout.imePadding
+            import androidx.compose.foundation.layout.statusBars
+            import androidx.compose.ui.Modifier
+            fun bad() = listOf(WindowInsets.ime, Modifier.imePadding())
+            fun good() = WindowInsets.statusBars
+            """
+        expect(RawBottomInset, 2, source)
+        expect(RawBottomInset, 0, source, "ui/Bars.kt")
+    }
+
     @Test fun rawAppIcon() {
         val app = kotlin("package com.symphonysimper.launcher\nclass App(val icon: Int, val label: String)")
         val source = "import com.symphonysimper.launcher.App\nfun icon(app: App) = app.icon\nfun label(app: App) = app.label"
@@ -161,6 +175,16 @@ private val STUBS: Array<TestFile> = arrayOf(
         """,
     ),
     kotlin("package androidx.compose.material3\nfun ModalBottomSheet(content: () -> Unit) = Unit"),
+    kotlin(
+        """
+        package androidx.compose.foundation.layout
+        import androidx.compose.ui.Modifier
+        interface WindowInsets { companion object }
+        val WindowInsets.Companion.ime: WindowInsets get() = object : WindowInsets {}
+        val WindowInsets.Companion.statusBars: WindowInsets get() = object : WindowInsets {}
+        fun Modifier.imePadding(): Modifier = this
+        """,
+    ),
     kotlin("package androidx.compose.ui.unit\nimport androidx.compose.ui.Dp\nval Int.dp get() = Dp(toFloat())"),
     kotlin(
         """

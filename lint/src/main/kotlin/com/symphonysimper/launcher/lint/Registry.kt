@@ -12,6 +12,7 @@ class Registry : IssueRegistry() {
         Toast,
         ActivityEdgeToEdge,
         RawBottomSheet,
+        RawBottomInset,
         RawAppIcon,
         RawColorRole,
         ListenerInEffect,
