@@ -6,6 +6,11 @@ Before changing anything visible, read [DESIGN.md](DESIGN.md): colors, sizes, sh
 motion the launcher already uses. Follow it, and update it when you settle a new pattern,
 replacing the old rule.
 
+**Change the shared thing, never add a second one.** When a shared value or component (the bottom
+edge, a color role, a size, a row) can't do what a screen needs, change it in its one place so every
+screen gets the change. Never build a parallel version for one screen, even a better one. Screens
+that drift apart are the worst outcome here.
+
 Never edit or cover the wallpaper to make the clock or bar icons readable. Accept the pictures that
 don't read well (DESIGN.md, Color).
 

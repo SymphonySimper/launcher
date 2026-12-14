@@ -99,11 +99,11 @@ missing.
 **Home & drawer size** (75–110%) scales home and the drawer through `Scaled`, never settings. Anything
 sized in pixels outside Compose must use the scaled size too.
 
-Spacing that keeps coming up: 12dp side padding for lists, groups and settings bottom bars, 16dp inside rows
-and beside page titles and the launcher search bar (`BarSide`), `SplitGap` (2dp) between joined pieces, `ListItemDefaults.SegmentedGap` between
+Spacing that keeps coming up: one side gap, `PageSide` (12dp, `ui/Bars.kt`), for every list, group,
+sheet, the drawer grid, search results and every bottom bar, the launcher's included; 16dp inside rows
+and beside page titles, `SplitGap` (2dp) between joined pieces, `ListItemDefaults.SegmentedGap` between
 settings rows. A row's lead and the section header share a 28dp keyline. The drawer is roomy on
-purpose: four columns, more only when each cell keeps 100dp. Its grid has 12dp sides, but full-width
-rows in the drawer and search line up with the search bar's 16dp.
+purpose: four columns, more only when each cell keeps 100dp.
 
 ## Shapes
 
@@ -134,15 +134,15 @@ extra parts like the menu's arrow into one path.
 - **Edge to edge.** Every screen draws behind the system bars and pads with insets. Call
   `WindowCompat.enableEdgeToEdge(window)`, never androidx.activity's, which puts a scrim behind
   3-button navigation (`ActivityEdgeToEdge`).
-- **One bottom gap.** Every control at the bottom sits at `bottomGap()`: 40dp above the gesture bar for
-  thumb reach, 12dp above 3-button navigation or the keyboard. Never pad a screen's bottom by hand. A
-  settings page uses `PageScaffold`'s `bottom` slot, and a sheet is a `PageSheet` (`RawBottomSheet`).
-- **The launcher sheet rides the keyboard.** Its bar, cut and results share one `BottomFloor`, read
-  every frame: the higher of 12dp above the keyboard and the bottom gap above the system bar. So
-  nothing dips or pops while the keyboard moves. It holds still while the launcher is paused, so an
-  opening app doesn't watch the results slide down.
+- **One bottom edge.** Every control at the bottom, on every screen, sits on `bottomFloor()`
+  (`ui/Bars.kt`): the higher of 12dp above the keyboard and the gap above the system bar, 40dp over
+  the gesture bar for thumb reach or 12dp over 3-button navigation. It's read every frame, so bars
+  ride the keyboard with no dip or pop. It holds still while the app is paused, so an opening app
+  doesn't watch the screen slide down. `LauncherTheme` provides it. Never pad a bottom by hand with
+  keyboard or system bar insets (`RawBottomInset`). A settings page uses `PageScaffold`'s `bottom`
+  slot, and a sheet is a `PageSheet` (`RawBottomSheet`).
 - **Lists end in a straight cut**, halfway down the bottom control: `barCut()` is the cut and
-  `barTop()` is where the last row ends (`ui/Bars.kt`). The top is cut straight at the status bar.
+  `barTop()` is where the last row ends. A page whose bottom bar comes and goes uses `pageCut()`. The top is cut straight at the status bar.
   No fades or gradients over content.
 - **System bar icons** follow what's behind them (`SystemBarIcons`).
 - **Orientation.** Upright by default ("Portrait only"), but Android ignores that on wide screens, so
