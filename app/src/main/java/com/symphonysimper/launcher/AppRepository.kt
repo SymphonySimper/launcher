@@ -47,11 +47,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentMap
+import java.util.concurrent.Executors
 
 class App(
     val key: String,
@@ -90,6 +95,11 @@ private data class IconCache(
 }
 
 private data class IconLook(val px: Int, val dark: Boolean)
+
+// The main thread and the render thread draw the first frame while icons load.
+private val IconThreads = maxOf(1, Runtime.getRuntime().availableProcessors() - 2)
+
+private class LoadedApp(val app: App, val icon: ImageBitmap?, val mono: Mono?)
 
 private class Loaded(val apps: List<App>, val cache: IconCache, val pack: ThemedIconPack?)
 
@@ -212,40 +222,47 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
                 lastPack?.takeIf { it.version == packVersion && it.covers(packages) } ?: ThemedIconPack.load(context, name, packages)
             }
         }
-        val labels = HashMap<String, String>()
-        val icons = HashMap<String, ImageBitmap>()
-        val monos = HashMap<String, Mono>()
-        val badges = HashMap(previous.badges)
-        val outside by lazy { IconRenderer.outside(px) }
-        val apps = infos.map { info ->
-            currentCoroutineContext().ensureActive()
-            val key = key(info.componentName, info.user)
-            val drawable by lazy { iconOf(info, density) }
-            val mono = if (themed) {
-                previous.monos[key]?.takeIf { it.validFor(packVersion) }
-                    ?: monoOf(drawable, info.componentName.packageName, pack, packVersion, px, density)
-            } else {
-                null
+        val badges = ConcurrentHashMap(previous.badges)
+        // Drawing threads keep native caches until they exit, so the pool lives only as long as the load.
+        val loaded = Executors.newFixedThreadPool(IconThreads).asCoroutineDispatcher().use { workers ->
+            coroutineScope {
+                infos.map { info ->
+                    async(workers) {
+                        val key = key(info.componentName, info.user)
+                        val drawable by lazy { iconOf(info, density) }
+                        val mono = if (themed) {
+                            previous.monos[key]?.takeIf { it.validFor(packVersion) }
+                                ?: monoOf(drawable, info.componentName.packageName, pack, packVersion, px, density)
+                        } else {
+                            null
+                        }
+                        val icon = if (mono?.image != null) {
+                            null
+                        } else {
+                            previous.icons[key] ?: renderIcon(drawable, px, info.user, badges)
+                        }
+                        val label = previous.labels[key] ?: info.label.toString()
+                        LoadedApp(App(key, info.componentName, info.user, label, icon, mono?.image, info.user == space?.user), icon, mono)
+                    }
+                }.awaitAll()
             }
-            val icon = if (mono?.image != null) {
-                null
-            } else {
-                previous.icons[key] ?: renderIcon(drawable, px, outside, info.user, badges)
-            }
-            val label = previous.labels[key] ?: info.label.toString()
-            labels[key] = label
-            icon?.let { icons[key] = it }
-            mono?.let { monos[key] = it }
-            App(key, info.componentName, info.user, label, icon, mono?.image, info.user == space?.user)
-        }.sortedByName { it.label }
-        return Loaded(apps, IconCache(labels, icons, monos, badges), if (pack.isInitialized()) pack.value else lastPack)
+        }
+        val cache = IconCache(
+            labels = loaded.associate { it.app.key to it.app.label },
+            icons = loaded.mapNotNull { entry -> entry.icon?.let { entry.app.key to it } }.toMap(),
+            monos = loaded.mapNotNull { entry -> entry.mono?.let { entry.app.key to it } }.toMap(),
+            badges = badges,
+        )
+        val apps = loaded.map { it.app }.sortedByName { it.label }
+        return Loaded(apps, cache, if (pack.isInitialized()) pack.value else lastPack)
     }
 
     // Apps in the main profile keep the plain component as their key, so saved docks still match.
     private fun key(component: ComponentName, user: UserHandle): String =
         if (user == me) component.flattenToString() else "${component.flattenToString()}#${users.getSerialNumberForUser(user)}"
 
-    private fun iconOf(info: LauncherActivityInfo, density: Int): Drawable = shippedIcon(info, density) ?: info.getIcon(density)
+    // Drawables from one resource share their state. Icons render on several threads, so each gets its own copy.
+    private fun iconOf(info: LauncherActivityInfo, density: Int): Drawable = (shippedIcon(info, density) ?: info.getIcon(density)).mutate()
 
     // OEM icon themes (Samsung's, at least) replace what LauncherApps returns, not the app's own resources.
     private fun shippedIcon(info: LauncherActivityInfo, density: Int): Drawable? = runCatching {
@@ -262,11 +279,10 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private fun renderIcon(
         icon: Drawable,
         size: Int,
-        outside: AndroidPath,
         user: UserHandle,
-        badges: MutableMap<UserHandle, IconRenderer.Badge>,
+        badges: ConcurrentMap<UserHandle, IconRenderer.Badge>,
     ): ImageBitmap {
-        val bitmap = IconRenderer.render(icon, size, outside)
+        val bitmap = IconRenderer.render(icon, size)
         if (user != me) IconRenderer.drawNotched(bitmap, badges.getOrPut(user) { badge(user, size) })
         return bitmap.toGpu()
     }
@@ -343,11 +359,11 @@ fun Bitmap.toGpu(): ImageBitmap {
 object IconRenderer {
     private val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
 
-    fun outside(size: Int): AndroidPath =
+    private fun outside(size: Int): AndroidPath =
         Path().apply { addIconOutline(size.toFloat(), size.toFloat()) }.asAndroidPath()
             .apply { fillType = AndroidPath.FillType.INVERSE_WINDING }
 
-    fun render(icon: Drawable, size: Int, outside: AndroidPath): Bitmap {
+    fun render(icon: Drawable, size: Int): Bitmap {
         val bitmap = createBitmap(size, size)
         val canvas = Canvas(bitmap)
         if (icon is AdaptiveIconDrawable) {
@@ -363,7 +379,7 @@ object IconRenderer {
             canvas.drawBitmap(fitted, 0f, 0f, null)
             fitted.recycle()
         }
-        canvas.drawPath(outside, clear)
+        canvas.drawPath(outside(size), clear)
         return bitmap
     }
 

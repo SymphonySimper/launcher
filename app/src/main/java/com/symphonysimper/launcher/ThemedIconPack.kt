@@ -19,7 +19,7 @@ class ThemedIconPack private constructor(
     fun covers(packages: Set<String>) = glyphs.keys.containsAll(packages)
 
     fun glyph(pkg: String, density: Int): Drawable? = glyphs[pkg]?.takeIf { it != NO_GLYPH }?.let { id ->
-        runCatching { resources.getDrawableForDensity(id, density, null) }.getOrNull()
+        runCatching { resources.getDrawableForDensity(id, density, null)?.mutate() }.getOrNull()
     }
 
     companion object {
