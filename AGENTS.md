@@ -29,6 +29,10 @@ launcher fast, lean and idle when nothing is happening:
   or draw lambdas, never during composition.
 - **Bitmaps are GPU-only** (`Bitmap.Config.HARDWARE`) unless their pixels must be read, and decoded no
   larger than they're shown. (`SoftwareBitmap`)
+- **Icons render on several threads.** `AppRepository.load` draws each app's icon on a pool that it
+  closes when done, because threads keep native drawing caches until they exit. Code in that per-app
+  block must be thread-safe: `mutate()` drawables before drawing them, and share nothing mutable
+  except concurrent maps.
 - **Prove it on the dev build** (`just install`, optimized like release): compare `dumpsys meminfo`
   and `dumpsys gfxinfo` before and after anything that might cost memory or frames.
 - **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer and
