@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -188,6 +189,7 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
         val stopWatching = contactSearch.watch()
         onStopOrDispose { stopWatching() }
     }
+    ReportDrawnWhen { repo.all.isNotEmpty() }
     HomeBarIcons(drawer)
     BackHandler(drawer.open) { drawer.animateTo(false) }
     LaunchedEffect(drawer.open) {
