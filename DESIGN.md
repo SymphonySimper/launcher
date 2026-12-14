@@ -56,8 +56,9 @@ raw colors behind our roles, so one job can't drift to two colors. Where no role
 The same element has the same color on every page.
 
 - **The launcher search bar** sits on the wallpaper, so it takes `plateColors()` and fades to `raised`
-  as the drawer opens. With the drawer open, the highlighted result is the only tinted thing. Typed
-  text and the clear button are `onSurface` in every search bar.
+  as the drawer opens. Its icon fades from the plate's content color to `onSurfaceVariant` with it.
+  With the drawer open, the highlighted result is the only tinted thing. Typed text and the clear
+  button are `onSurface` in every search bar.
 - **The home clock and date** follow the wallpaper, not dark mode. They're near-black or near-white
   from `LocalTones`, each with a tight three-shadow contour (`WallpaperText`). `Wallpaper.kt` picks the
   tone once for the clock and both bars' icons: the system's dark-text hint, then its dark-theme hint,
@@ -73,8 +74,11 @@ The same element has the same color on every page.
 
 - Weights come from Material's type styles. Never set a `FontWeight` (`TextWeight`). For regular text
   where Material uses a label, pick a body style.
-- Row and result text is `bodyLarge`. App labels are `bodyMedium` with no letter spacing, so names like
-  "HDFC Bank App" fit. Section headers are `labelLarge` in `onSurfaceVariant`.
+- Row and result text is `bodyLarge`. App labels are `bodyMedium`. `LauncherTheme` drops the letter
+  spacing from both, so rows match the labels and names like "HDFC Bank App" fit. Section headers are
+  `labelLarge` in `onSurfaceVariant`.
+- An app label is one line. At 115% font or more, a name with a space can take two balanced lines.
+  A single long word ends in an ellipsis rather than breaking.
 - Settings row titles wrap, so they stay readable at large font sizes. A page title is one line.
 - The home clock is the one custom style. Don't add more.
 
@@ -96,9 +100,10 @@ missing.
 sized in pixels outside Compose must use the scaled size too.
 
 Spacing that keeps coming up: 12dp side padding for lists, groups and settings bottom bars, 16dp inside rows
-and beside page titles and the launcher search bar, `SplitGap` (2dp) between joined pieces, `ListItemDefaults.SegmentedGap` between
+and beside page titles and the launcher search bar (`BarSide`), `SplitGap` (2dp) between joined pieces, `ListItemDefaults.SegmentedGap` between
 settings rows. A row's lead and the section header share a 28dp keyline. The drawer is roomy on
-purpose: four columns, more only when each cell keeps 100dp.
+purpose: four columns, more only when each cell keeps 100dp. Its grid has 12dp sides, but full-width
+rows in the drawer and search line up with the search bar's 16dp.
 
 ## Shapes
 
@@ -132,8 +137,13 @@ extra parts like the menu's arrow into one path.
 - **One bottom gap.** Every control at the bottom sits at `bottomGap()`: 40dp above the gesture bar for
   thumb reach, 12dp above 3-button navigation or the keyboard. Never pad a screen's bottom by hand. A
   settings page uses `PageScaffold`'s `bottom` slot, and a sheet is a `PageSheet` (`RawBottomSheet`).
+- **The launcher sheet rides the keyboard.** Its bar, cut and results share one `BottomFloor`, read
+  every frame: the higher of 12dp above the keyboard and the bottom gap above the system bar. So
+  nothing dips or pops while the keyboard moves. It holds still while the launcher is paused, so an
+  opening app doesn't watch the results slide down.
 - **Lists end in a straight cut**, halfway down the bottom control: `barCut()` is the cut and
-  `barTop()` is where the last row ends (`ui/Bars.kt`). No fades or gradients over content.
+  `barTop()` is where the last row ends (`ui/Bars.kt`). The top is cut straight at the status bar.
+  No fades or gradients over content.
 - **System bar icons** follow what's behind them (`SystemBarIcons`).
 - **Orientation.** Upright by default ("Portrait only"), but Android ignores that on wide screens, so
   layouts must work sideways.
@@ -145,7 +155,8 @@ extra parts like the menu's arrow into one path.
 - Holding empty space on home opens `HomeMenu`: System settings and Launcher settings. Launcher settings
   sits nearest the finger, whichever side the menu opens on. It also opens from search, and from
   Android's App info page.
-- `AppMenu` is an icon's long-press menu, with App info alone. The dock and hidden apps are edited only
+- `AppMenu` is an icon's long-press menu, with App info alone. Its card hugs the item and centres on
+  the arrow. The dock and hidden apps are edited only
   in settings, so a stray tap can't make an app vanish.
 - Hidden apps never show in the drawer grid. With Show hidden apps on, search finds them, unmarked.
 - Work apps mix into the drawer and search with Android's badge. Private space apps never mix in: they
@@ -161,11 +172,16 @@ extra parts like the menu's arrow into one path.
 ## Search
 
 - **Order from the top:** Launcher settings, web search, contacts, apps, then a link or an answer
-  nearest the thumb. Best matches sit lowest. `topResult` picks the one result that's highlighted and
-  that Enter opens. With no other match, that's the web search.
+  nearest the thumb. Best matches sit lowest: results are a grid laid out from the bar up, so the
+  best app is bottom-left, beside the bar. When the best contact is Enter's pick, contacts move below
+  the apps. `topResult` picks the one result that's highlighted and that Enter opens: a link, a sum,
+  then the best app, unless the best contact matched more strongly. With no other match, that's the
+  web search.
 - **Apps and contacts rank by match, then by use** in the last 100 launches (`rankApps`,
   `bestNameMatches`): start of a word, initials, inside a word, then letters in order.
-- **Contacts** match names, not numbers. Up to four show. Starred ones break ties.
+- **Contacts** match names, not numbers, and only by the start of a word or initials. Up to four show.
+  Starred ones break ties.
+- Results are keyed items with `animateItem`, so tiles that stay slide to their new places as you type.
 - **A contact row is always contact | WhatsApp | Message | Call**, in that order, and pieces that are off
   or missing drop out. Its buttons are our outlined glyphs in `onSurface` with no tile.
 - **Settings are found by name**, as one Launcher settings row that Enter never opens. A new setting adds
@@ -224,14 +240,16 @@ Rules:
   timings by hand.
 - **Small things can overshoot** (icons, menus, dots). Surfaces as big as the screen never do.
 - **Home ↔ drawer is a sheet, not a crossfade.** It follows the finger 1:1, and home shrinks behind it
-  under a flat scrim. Never fade the sheet or home: the wallpaper shows through. Content can
-  crossfade on the opaque sheet, as the app grid and results do. The sheet's spring ends in the grid's
+  under a flat scrim. Never fade the sheet or home: the wallpaper shows through. On the opaque sheet,
+  the app grid and the results fade through: one is gone before the other shows, and results rise as
+  they come in. Never crossfade them, which draws both at once. The sheet's spring ends in the grid's
   overscroll stretch.
 - **Going home** with the drawer open closes it on losing window focus, while the finger still moves. The
   home intent arrives later, so it only snaps a drawer that's still open.
 - **Icons** squish to 90% when pressed (`rememberSquish`), with no ripple. A held icon lifts to 110% until
   its menu closes, because many people turn haptics off. Apps open with a clip reveal from the icon
-  (`rememberLaunchSource`, on the icon itself).
+  (`rememberLaunchSource`, on the icon itself). Enter opens the best app from its highlighted tile
+  (`EnterTile`).
 - A hold uses `combinedClickable` with `onLongClick`, which gives the system haptic and never opens the
   app on release. Home's empty space has nothing to tap, so it uses `detectTapGestures` and asks for the
   same haptic itself.
