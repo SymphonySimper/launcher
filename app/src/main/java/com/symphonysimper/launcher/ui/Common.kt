@@ -318,14 +318,18 @@ private val ClosingMenu = PopupProperties(focusable = false)
 
 private val ArrowSize = DpSize(22.dp, 10.dp)
 
-private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val top: Int) : PopupPositionProvider {
+private class MenuPosition(val inset: Int?, val gap: Int, val margin: Int, val top: Int) : PopupPositionProvider {
     var below by mutableStateOf(false)
     var arrowX by mutableIntStateOf(0)
 
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val cx = anchorBounds.center.x
         val w = popupContentSize.width
-        val left = if (cx - inset + w <= windowSize.width - margin) cx - inset else cx + inset - w
+        val left = when {
+            inset == null -> cx - w / 2
+            cx - inset + w <= windowSize.width - margin -> cx - inset
+            else -> cx + inset - w
+        }
         val x = left.coerceIn(margin, (windowSize.width - margin - w).coerceAtLeast(margin))
         val above = anchorBounds.top - gap - popupContentSize.height
         below = above < top
@@ -337,7 +341,7 @@ private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val to
 @Composable
 fun AppMenu(app: App, menu: IconMenu) {
     val context = LocalContext.current
-    MenuPopup(menu.open, gap = 2.dp, onDismiss = menu::dismiss) { position ->
+    MenuPopup(menu.open, gap = 2.dp, onDismiss = menu::dismiss, hug = true) { position ->
         val shape = remember(position.below, position.arrowX) { MenuShape(position.arrowX.toFloat(), arrowUp = position.below) }
         MenuCard(
             icon = Ic.info,
@@ -381,16 +385,16 @@ fun HomeMenu(open: Boolean, onDismiss: () -> Unit) {
 private val FingerGap = 32.dp
 
 @Composable
-private fun MenuPopup(open: Boolean, gap: Dp, onDismiss: () -> Unit, cards: @Composable (MenuPosition) -> Unit) {
+private fun MenuPopup(open: Boolean, gap: Dp, onDismiss: () -> Unit, hug: Boolean = false, cards: @Composable (MenuPosition) -> Unit) {
     val shown = remember { MutableTransitionState(false) }
     shown.targetState = open
     if (!shown.currentState && !shown.targetState) return
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
-    val position = remember(statusBar) {
+    val position = remember(statusBar, hug) {
         with(density) {
             MenuPosition(
-                inset = 40.dp.roundToPx(),
+                inset = if (hug) null else 40.dp.roundToPx(),
                 gap = gap.roundToPx(),
                 margin = 8.dp.roundToPx(),
                 top = statusBar + 8.dp.roundToPx(),
@@ -406,7 +410,7 @@ private fun MenuPopup(open: Boolean, gap: Dp, onDismiss: () -> Unit, cards: @Com
     Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = if (open) OpenMenu else ClosingMenu) {
         Column(
             Modifier
-                .widthIn(min = MenuMinWidth)
+                .widthIn(min = if (hug) 0.dp else MenuMinWidth)
                 .width(IntrinsicSize.Max)
                 .padding(vertical = 4.dp)
                 .graphicsLayer {
