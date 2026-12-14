@@ -17,7 +17,7 @@ screenshots before a visible change toward M3. Where we differ on purpose:
 
 | What | Material 3 | Ours |
 |---|---|---|
-| Long-press menu | Vertical menu | One card with an arrow (`AppMenu`) |
+| Long-press menu | Vertical menu | Cards: one with an arrow for an icon (`AppMenu`), two split ones for home (`HomeMenu`) |
 | Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page |
@@ -106,7 +106,7 @@ purpose: four columns, more only when each cell keeps 100dp.
 |---|---|
 | Pill (`CircleShape`) | Controls: buttons, the search field, toggles, round icon buttons, badges. |
 | `IconShape` (a squircle) | Things: app icons, `IconPlate`, `Lead`, contact photos and letters. To change it, change `addIconOutline`. |
-| `splitShape(…)` | Pieces of a split row: 16dp outside, 4dp where pieces meet. |
+| `splitShape(…)` | Pieces of a split row and home's menu: 16dp outside, 4dp where pieces meet. |
 | `ListItemDefaults.segmentedShapes(i, n)` | Settings rows. |
 | 16dp rounded rect | Text fields, the menu card, the shadow of a dragged row. |
 | 32dp rounded rect | Highlight behind a drawer cell, so its curve runs alongside the icon's. |
@@ -142,8 +142,9 @@ extra parts like the menu's arrow into one path.
 
 - Home holds the clock, the date, the dock and the search bar. The clock opens the clock app and the
   date opens the calendar. Swiping down opens the notification shade.
-- Holding empty space on home does nothing. Launcher settings opens from search, and from Android's
-  App info page.
+- Holding empty space on home opens `HomeMenu`: System settings and Launcher settings. Launcher settings
+  sits nearest the finger, whichever side the menu opens on. It also opens from search, and from
+  Android's App info page.
 - `AppMenu` is an icon's long-press menu, with App info alone. The dock and hidden apps are edited only
   in settings, so a stray tap can't make an app vanish.
 - Hidden apps never show in the drawer grid. With Show hidden apps on, search finds them, unmarked.
@@ -232,8 +233,9 @@ Rules:
   its menu closes, because many people turn haptics off. Apps open with a clip reveal from the icon
   (`rememberLaunchSource`, on the icon itself).
 - A hold uses `combinedClickable` with `onLongClick`, which gives the system haptic and never opens the
-  app on release.
-- Menus spring out of their arrow, and close without a bounce.
+  app on release. Home's empty space has nothing to tap, so it uses `detectTapGestures` and asks for the
+  same haptic itself.
+- Menus spring out of their arrow, or from the finger's side on home, and close without a bounce.
 - Rows and apps that join, leave or move use `animateItem`. On Hidden apps, a row that was just
   added glows (`settings/Arrival.kt`).
 - The launcher's own screens open with `startWithPlainSplash`, so no splash icon shows.

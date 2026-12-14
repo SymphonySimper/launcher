@@ -16,6 +16,16 @@ fun MacrobenchmarkScope.goHome() {
 fun MacrobenchmarkScope.useLauncher() {
     openAndScrollDrawer()
     search()
+    openHomeMenu()
+}
+
+fun MacrobenchmarkScope.openHomeMenu() {
+    val x = device.displayWidth / 2
+    val y = device.displayHeight / 2
+    device.swipe(x, y, x, y, 200)
+    device.waitForIdle()
+    device.pressBack()
+    device.waitForIdle()
 }
 
 fun MacrobenchmarkScope.openAndScrollDrawer() {

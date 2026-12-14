@@ -1,7 +1,13 @@
 package com.symphonysimper.launcher.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.ColorProducer
+import com.symphonysimper.launcher.openLauncherSettings
+import com.symphonysimper.launcher.openSystemSettings
 import com.symphonysimper.launcher.ui.theme.accent
 import com.symphonysimper.launcher.ui.theme.plateColors
 import com.symphonysimper.launcher.ui.theme.raised
@@ -326,17 +332,62 @@ private class MenuPosition(val inset: Int, val gap: Int, val margin: Int, val to
 
 @Composable
 fun AppMenu(app: App, menu: IconMenu) {
-    val shown = remember { MutableTransitionState(false) }
-    shown.targetState = menu.open
-    if (!shown.currentState && !shown.targetState) return
     val context = LocalContext.current
+    MenuPopup(menu.open, gap = 2.dp, onDismiss = menu::dismiss) { position ->
+        val shape = remember(position.below, position.arrowX) { MenuShape(position.arrowX.toFloat(), arrowUp = position.below) }
+        MenuCard(
+            icon = Ic.info,
+            label = stringResource(R.string.app_info),
+            shape = shape,
+            arrowRoom = if (position.below) PaddingValues(top = ArrowSize.height) else PaddingValues(bottom = ArrowSize.height),
+            enabled = menu.open,
+        ) {
+            menu.dismiss()
+            context.appInfo(app)
+        }
+    }
+}
+
+private class MenuEntry(val icon: ImageVector, @param:StringRes val label: Int, val onClick: () -> Unit)
+
+@Composable
+fun HomeMenu(open: Boolean, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    MenuPopup(open, gap = FingerGap, onDismiss = onDismiss) { position ->
+        val entries = listOf(
+            MenuEntry(Ic.settings, R.string.system_settings) { context.openSystemSettings() },
+            MenuEntry(Ic.tune, R.string.settings_label) { context.openLauncherSettings() },
+        )
+        val ordered = if (position.below) entries.asReversed() else entries
+        ordered.forEachIndexed { i, entry ->
+            MenuCard(
+                icon = entry.icon,
+                label = stringResource(entry.label),
+                shape = splitShape(top = i == 0, bottom = i == ordered.lastIndex),
+                arrowRoom = PaddingValues(),
+                enabled = open,
+            ) {
+                onDismiss()
+                entry.onClick()
+            }
+        }
+    }
+}
+
+private val FingerGap = 32.dp
+
+@Composable
+private fun MenuPopup(open: Boolean, gap: Dp, onDismiss: () -> Unit, cards: @Composable (MenuPosition) -> Unit) {
+    val shown = remember { MutableTransitionState(false) }
+    shown.targetState = open
+    if (!shown.currentState && !shown.targetState) return
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
     val position = remember(statusBar) {
         with(density) {
             MenuPosition(
                 inset = 40.dp.roundToPx(),
-                gap = 2.dp.roundToPx(),
+                gap = gap.roundToPx(),
                 margin = 8.dp.roundToPx(),
                 top = statusBar + 8.dp.roundToPx(),
             )
@@ -348,35 +399,43 @@ fun AppMenu(app: App, menu: IconMenu) {
         if (it) 1f else MenuFrom
     }
     val fade = transition.animateFloat({ motion.fastEffectsSpec() }, label = "fade") { if (it) 1f else 0f }
-    val colors = MaterialTheme.colorScheme
-    Popup(popupPositionProvider = position, onDismissRequest = menu::dismiss, properties = if (menu.open) OpenMenu else ClosingMenu) {
-        val shape = remember(position.below, position.arrowX) { MenuShape(position.arrowX.toFloat(), arrowUp = position.below) }
-        Row(
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = if (open) OpenMenu else ClosingMenu) {
+        Column(
             Modifier
+                .widthIn(min = MenuMinWidth)
+                .width(IntrinsicSize.Max)
                 .padding(vertical = 4.dp)
                 .graphicsLayer {
                     alpha = fade.value
                     scaleX = grow.value
                     scaleY = scaleX
                     transformOrigin = TransformOrigin(position.arrowX / size.width, if (position.below) 0f else 1f)
-                }
-                .shadow(Elevation.Level2, shape)
-                .background(colors.raised, shape)
-                .clip(shape)
-                .clickable(enabled = menu.open) {
-                    menu.dismiss()
-                    context.appInfo(app)
-                }
-                .padding(if (position.below) PaddingValues(top = ArrowSize.height) else PaddingValues(bottom = ArrowSize.height))
-                .widthIn(min = MenuMinWidth)
-                .height(Sizes.Control)
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                },
+            verticalArrangement = Arrangement.spacedBy(SplitGap),
         ) {
-            Icon(Ic.info, null, Modifier.size(Sizes.Icon), tint = colors.onSurface)
-            Text(stringResource(R.string.app_info), style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, softWrap = false)
+            cards(position)
         }
+    }
+}
+
+@Composable
+private fun MenuCard(icon: ImageVector, label: String, shape: Shape, arrowRoom: PaddingValues, enabled: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .shadow(Elevation.Level2, shape)
+            .background(colors.raised, shape)
+            .clip(shape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(arrowRoom)
+            .height(Sizes.Control)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(icon, null, Modifier.size(Sizes.Icon), tint = colors.onSurface)
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, maxLines = 1, softWrap = false)
     }
 }
 
