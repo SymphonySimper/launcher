@@ -100,8 +100,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -211,18 +209,15 @@ val AppLabelGap = 10.dp
 
 @Composable
 fun AppLabel(label: String, modifier: Modifier = Modifier) {
-    val wraps = ' ' in label && LocalDensity.current.fontScale >= LargeFont
     Text(
         label,
-        style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center, lineBreak = LineBreak.Heading),
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface,
-        maxLines = if (wraps) 2 else 1,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier.padding(horizontal = LabelInset),
     )
 }
-
-private const val LargeFont = 1.15f
 
 // Keeps a long label clear of a highlighted cell's rounded corners.
 private val LabelInset = 4.dp
