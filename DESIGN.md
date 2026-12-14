@@ -222,7 +222,9 @@ Rules:
   action asks first in a `ConfirmSheet`.
 - A feature with several settings gets its own page, with its switch first.
 - A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
-  Each row acts on its own: there's no multi-select.
+  Each row acts on its own: there's no multi-select. Its search ranks like the drawer's (`rankApps`),
+  and results rise from the bar (`ListPageScaffold(fromBottom)`) with the best one lowest,
+  highlighted. Enter picks it.
 - **Welcome** shows once, on a new install. It's a checklist of `SetupRow`s and Done.
 
 ## Icons

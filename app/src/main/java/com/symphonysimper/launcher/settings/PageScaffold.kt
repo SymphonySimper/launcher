@@ -84,14 +84,16 @@ internal fun ListPageScaffold(
     bottom: @Composable RowScope.() -> Unit,
     bottomShown: Boolean = true,
     state: LazyListState = rememberLazyListState(),
+    fromBottom: Boolean = false,
     list: LazyListScope.() -> Unit,
 ) {
     PageFrame(title, onBack, bottom, bottomShown) { end ->
         LazyColumn(
             Modifier.fillMaxSize(),
             state = state,
+            reverseLayout = fromBottom,
             contentPadding = end.padding(sides = PageSide),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap, if (fromBottom) Alignment.Bottom else Alignment.Top),
             content = list,
         )
     }
