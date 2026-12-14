@@ -248,7 +248,7 @@ Rules:
 - Messages say what happened in a few words: "Settings reset". No "successfully", no error codes.
 - Name things the way the system does (Quick Settings, Notification badges).
 
-## Settings
+## Stored settings
 
 - Settings stay on the phone. There's no backup to a file, and no Google account backup or device
   transfer.
