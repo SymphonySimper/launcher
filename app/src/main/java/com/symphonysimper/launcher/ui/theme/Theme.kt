@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 
 val ColorScheme.isDark: Boolean
     get() = surface.luminance() < 0.5f
@@ -44,6 +46,10 @@ private fun systemTones(context: Context) = Tones(
     neutralVariant30 = Color(context.getColor(android.R.color.system_neutral2_700)),
 )
 
+private val LauncherType = Typography().run {
+    copy(bodyLarge = bodyLarge.copy(letterSpacing = 0.sp), bodyMedium = bodyMedium.copy(letterSpacing = 0.sp))
+}
+
 @Composable
 fun LauncherTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -54,6 +60,7 @@ fun LauncherTheme(content: @Composable () -> Unit) {
         MaterialExpressiveTheme(
             colorScheme = scheme,
             motionScheme = LauncherMotion,
+            typography = LauncherType,
             content = content,
         )
     }
