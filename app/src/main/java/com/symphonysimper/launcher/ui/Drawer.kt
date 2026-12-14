@@ -242,7 +242,7 @@ private fun Results(
     val prefs = LauncherApp.instance.prefs
     val motion = MaterialTheme.motionScheme
     val fade = motion.fastEffectsSpec<Float>()
-    val place = motion.fastSpatialSpec<IntOffset>()
+    val place = motion.defaultSpatialSpec<IntOffset>()
     val wide = Modifier.padding(top = ResultGap)
     fun LazyGridScope.wideItem(key: Any, content: @Composable LazyGridItemScope.() -> Unit) =
         item(key = key, span = { GridItemSpan(maxLineSpan) }, content = content)

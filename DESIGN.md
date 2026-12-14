@@ -253,7 +253,8 @@ Rules:
   app on release. Home's empty space has nothing to tap, so it uses `detectTapGestures` and asks for the
   same haptic itself.
 - Menus spring out of their arrow, or from the finger's side on home, and close without a bounce.
-- Rows and apps that join, leave or move use `animateItem`. On Hidden apps, a row that was just
+- Rows and apps that join, leave or move use `animateItem` with the default spatial spring. The fast
+  one overshoots, so search results bounced on every keystroke. On Hidden apps, a row that was just
   added glows (`settings/Arrival.kt`).
 - The launcher's own screens open with `startWithPlainSplash`, so no splash icon shows.
 - Only animate what people see. During the home gesture the system fades the launcher out within about
