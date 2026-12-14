@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.ColorProducer
 import com.symphonysimper.launcher.openLauncherSettings
 import com.symphonysimper.launcher.openSystemSettings
 import com.symphonysimper.launcher.ui.theme.accent
@@ -57,6 +56,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -118,6 +121,7 @@ import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
 import com.symphonysimper.launcher.ui.theme.Elevation
+import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.ui.theme.Sizes
 
 class LaunchSource(private val view: View) {
@@ -234,12 +238,17 @@ fun SearchField(
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester = FocusRequester(),
     onSearch: () -> Unit = {},
-    color: ColorProducer? = null,
-    iconColor: ColorProducer? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val fill = colors.raised
-    val iconFill = colors.onSurfaceVariant
+    val (plate, onPlate) = plateColors()
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val active = focused || state.text.isNotEmpty()
+    val spec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val fill by animateColorAsState(if (active) colors.raised else plate, spec)
+    val content by animateColorAsState(if (active) colors.onSurfaceVariant else onPlate, spec)
+    val ring by animateDpAsState(if (active) SearchRing else 0.dp, MaterialTheme.motionScheme.fastEffectsSpec())
+    val page = colors.pageBackground
     val searchIcon = rememberVectorPainter(Ic.search)
     val label = stringResource(R.string.search)
     BasicTextField(
@@ -247,6 +256,7 @@ fun SearchField(
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.accent),
+        interactionSource = interactions,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
         onKeyboardAction = { onSearch() },
         modifier = modifier.semantics { contentDescription = label }.focusRequester(focusRequester),
@@ -254,14 +264,18 @@ fun SearchField(
             Row(
                 Modifier
                     .height(Sizes.Control)
+                    .drawBehind {
+                        val r = ring.toPx()
+                        if (r > 0f) drawRoundRect(page, Offset(-r, -r), Size(size.width + 2 * r, size.height + 2 * r), CornerRadius(size.height / 2 + r))
+                    }
                     .clip(CircleShape)
-                    .drawBehind { drawRect(color?.invoke() ?: fill) }
+                    .drawBehind { drawRect(fill) }
                     .padding(start = 18.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Spacer(
                     Modifier.size(Sizes.Icon).drawBehind {
-                        with(searchIcon) { draw(size, colorFilter = ColorFilter.tint(iconColor?.invoke() ?: iconFill)) }
+                        with(searchIcon) { draw(size, colorFilter = ColorFilter.tint(content)) }
                     },
                 )
                 Spacer(Modifier.width(14.dp))
@@ -275,6 +289,8 @@ fun SearchField(
         },
     )
 }
+
+private val SearchRing = 4.dp
 
 fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = true, end: Boolean = true): Shape {
     val big = 16.dp

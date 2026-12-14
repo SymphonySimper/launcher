@@ -21,7 +21,7 @@ screenshots before a visible change toward M3. Where we differ on purpose:
 | Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page |
-| Launcher search bar | `surfaceContainerHigh` | `plateColors()`, to suit the wallpaper |
+| Search bars | `surfaceContainerHigh` | `plateColors()` at rest, to suit the wallpaper; `raised` in a page-colored ring while in use |
 | Bottom sheets | `surfaceContainerLow` | `pageBackground` |
 | Notification dot | `error` red | `primary` |
 
@@ -46,19 +46,18 @@ raw colors behind our roles, so one job can't drift to two colors. Where no role
 | Role | Used for |
 |---|---|
 | `pageBackground` | The page behind everything: drawer, settings pages, sheets. |
-| `raised` | Anything sitting on the page: rows, settings search bar, menu, results, floating controls. In dark mode it sits between the page and the plate tone, so both edges show. |
+| `raised` | Anything sitting on the page: rows, a search bar in use, menu, results, floating controls. In dark mode it sits between the page and the plate tone, so both edges show. |
 | `highlight` / `onHighlight` | Selected: the result Enter opens, a row being dragged, a row that was just added, the chosen button in a `ChoiceRow`. |
 | `mainAction` / `onMainAction` | A page's wide main button. |
 | `accent` / `onAccent` | Small marks only: toggles that are on, the slider, badges, a done check, Unlock. Never a large surface. |
-| `plateColors()` | Every plate behind an icon or initial, themed app icons, the dock and the launcher search bar. Follows dark mode, never the wallpaper's brightness. On a highlighted row the plate steps to `raised`. |
+| `plateColors()` | Every plate behind an icon or initial, themed app icons, the dock and every search bar at rest. Follows dark mode, never the wallpaper's brightness. On a highlighted row the plate steps to `raised`. |
 | `onSurface` / `onSurfaceVariant` | Main text and icons / secondary ones: section headers, the search icon. |
 
 The same element has the same color on every page.
 
-- **The launcher search bar** sits on the wallpaper, so it takes `plateColors()` and fades to `raised`
-  as the drawer opens. Its icon fades from the plate's content color to `onSurfaceVariant` with it.
-  With the drawer open, the highlighted result is the only tinted thing. Typed text and the clear
-  button are `onSurface` in every search bar.
+- **Search bars** take `plateColors()` at rest, like the one on the wallpaper. In use (focused or
+  holding text) they turn `raised` inside a 4dp `pageBackground` ring, so rows behind them never touch
+  the bar. Typed text and the clear button are `onSurface`.
 - **The home clock and date** follow the wallpaper, not dark mode. They're near-black or near-white
   from `LocalTones`, each with a tight three-shadow contour (`WallpaperText`). `Wallpaper.kt` picks the
   tone once for the clock and both bars' icons: the system's dark-text hint, then its dark-theme hint,
@@ -288,6 +287,9 @@ Don't bring these back without a new reason.
 | `secondaryFixedDim` as `highlight`, a `primary` main button in dark | Too heavy; glared. |
 | The clock drawn outside an offscreen layer | Its glyphs were cached per scale, costing 1.4 MB. |
 | Fades at list edges | Nothing else fades, so they looked out of place. |
+| The drawer in a rounded card, or the search bar in a tinted tray | Boxed the page in. |
+| A shadow on the search bar | Too heavy at 6dp and wrong even at 1dp; the top edge stays bare. |
+| A tinted or grey search bar in use | `tertiaryContainer` brought in a new hue; greys looked disabled. |
 | FABs in settings | Hid the last row. |
 | Several entries, or hide and edit actions, in the icon menu | Rare, and easy to hit by accident. |
 | A row per setting in search results | So few settings that one row is clearer. |
