@@ -32,7 +32,13 @@ class ContactIndexTest {
     }
 
     @Test fun keepsAtMostFour() {
-        assertEquals(4, index.search("a").size)
+        val many = ContactIndex((1L..6L).associateWith { entry(it, "Ravi $it") })
+        assertEquals(4, many.search("ravi").size)
+    }
+
+    @Test fun skipsMatchesInsideWords() {
+        assertTrue(index.search("aj").isEmpty())
+        assertTrue(index.search("rjsh").isEmpty())
     }
 
     @Test fun patchReplacesAndRemoves() {

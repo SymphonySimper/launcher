@@ -95,12 +95,12 @@ class BestMatches<T>(private val limit: Int) {
     fun items(): List<T> = kept.map { it.item }
 }
 
-fun <T : SearchItem> bestNameMatches(items: List<T>, query: String, uses: UseCounts, limit: Int): List<T> {
+fun <T : SearchItem> bestNameMatches(items: List<T>, query: String, uses: UseCounts, limit: Int, loosest: Match = Match.Fuzzy): List<T> {
     val q = searchQuery(query)
     if (q.isEmpty()) return emptyList()
     val best = BestMatches<T>(limit)
     items.forEachIndexed { order, item ->
-        val hit = item.searchName.match(q) ?: return@forEachIndexed
+        val hit = item.searchName.match(q)?.takeIf { it.match <= loosest } ?: return@forEachIndexed
         if (best.canTake(hit.match)) best.offer(RankedMatch(item, hit.match, hit.at, uses[item], item.starred, order))
     }
     return best.items()
@@ -126,9 +126,14 @@ sealed interface TopResult {
     data object WebSearch : TopResult
 }
 
-fun topResult(query: String, apps: List<App>, contacts: List<Contact>): TopResult =
-    webUrl(query)?.let(TopResult::Link)
-        ?: calculate(query)?.let(TopResult::Answer)
-        ?: apps.firstOrNull()?.let(TopResult::BestApp)
-        ?: contacts.firstOrNull()?.let(TopResult::BestContact)
-        ?: TopResult.WebSearch
+fun topResult(query: String, apps: List<App>, contacts: List<Contact>): TopResult {
+    webUrl(query)?.let { return TopResult.Link(it) }
+    calculate(query)?.let { return TopResult.Answer(it) }
+    val app = apps.firstOrNull()
+    val contact = contacts.firstOrNull() ?: return app?.let(TopResult::BestApp) ?: TopResult.WebSearch
+    if (app == null) return TopResult.BestContact(contact)
+    val q = searchQuery(query)
+    val contactFits = contact.searchName.match(q)?.match ?: Match.Fuzzy
+    val appFits = app.searchName.match(q)?.match ?: Match.Fuzzy
+    return if (contactFits < appFits) TopResult.BestContact(contact) else TopResult.BestApp(app)
+}

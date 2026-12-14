@@ -63,8 +63,21 @@ class SearchTest {
         override val useKey = name
     }
 
-    private fun bestNames(names: List<String>, query: String, uses: Map<String, Int> = emptyMap(), limit: Int = 8, starred: Set<String> = emptySet()) =
-        bestNameMatches(names.map { Item(it, it in starred) }, query, UseCounts(uses), limit).map { it.useKey }
+    private fun bestNames(
+        names: List<String>,
+        query: String,
+        uses: Map<String, Int> = emptyMap(),
+        limit: Int = 8,
+        starred: Set<String> = emptySet(),
+        loosest: Match = Match.Fuzzy,
+    ) = bestNameMatches(names.map { Item(it, it in starred) }, query, UseCounts(uses), limit, loosest).map { it.useKey }
+
+    @Test fun loosestDropsWeakerMatches() {
+        val names = listOf("Amelia Brooks", "Maya Lopez", "Sam Carter")
+        assertEquals(listOf("Maya Lopez", "Amelia Brooks", "Sam Carter"), bestNames(names, "m"))
+        assertEquals(listOf("Maya Lopez"), bestNames(names, "m", loosest = Match.Initials))
+        assertEquals(listOf("Maya Lopez"), bestNames(names, "ml", loosest = Match.Initials))
+    }
 
     @Test fun betterMatchesComeFirst() {
         assertEquals(listOf("Maps", "Google Maps", "Gmail"), bestNames(listOf("Gmail", "Google Maps", "Maps"), "ma"))
