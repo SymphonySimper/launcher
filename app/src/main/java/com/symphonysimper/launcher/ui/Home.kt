@@ -18,12 +18,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -128,7 +132,7 @@ fun Home(
                 alpha = if (p < 1f) 1f else 0f
             },
         ) {
-            Column(Modifier.fillMaxSize().systemBarsPadding()) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
                 Clock(Modifier.padding(start = ClockStart - ClockTapPadding, top = 36.dp))
                 Spacer(Modifier.weight(1f))
                 Row(
@@ -137,7 +141,7 @@ fun Home(
                 ) {
                     dock.forEach { DockIcon(it, squish) }
                 }
-                Spacer(Modifier.height(barTop() + DockGap))
+                Spacer(Modifier.padding(top = DockGap).windowInsetsBottomHeight(barTop()))
             }
             Box(Modifier.offset { menuAt.round() }) {
                 HomeMenu(menuOpen, onDismiss = { menuOpen = false })

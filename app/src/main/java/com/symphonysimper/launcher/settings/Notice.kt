@@ -5,13 +5,9 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -36,12 +32,12 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ui.Ic
-import com.symphonysimper.launcher.ui.bottomGap
+import com.symphonysimper.launcher.ui.bottomFloor
 import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 internal class Notify(private val scope: CoroutineScope, private val state: SnackbarHostState, private val resources: Resources) {
     operator fun invoke(@StringRes message: Int, failed: Boolean = false) {
@@ -77,7 +73,7 @@ internal fun SnackbarAnchor(modifier: Modifier = Modifier, content: @Composable 
 @Composable
 internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier) {
     val place = if (lift == 0) {
-        Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)).padding(bottom = bottomGap())
+        Modifier.windowInsetsPadding(bottomFloor())
     } else {
         Modifier.padding(bottom = with(LocalDensity.current) { lift.toDp() } + NoticeGap)
     }

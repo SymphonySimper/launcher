@@ -36,12 +36,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -60,8 +57,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -116,7 +111,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
@@ -233,57 +227,6 @@ private const val DotRadius = 0.125f
 const val NotchGap = 0.045f
 
 private fun DrawScope.dotCenter() = Offset(size.width * (1 - DotRadius), size.height * DotRadius)
-
-@Composable
-fun keyboardOpen(): Boolean = hasBottom(WindowInsets.ime)
-
-// Gesture navigation has no tappable inset. Only the button bar has one.
-@Composable
-private fun navigationButtons(): Boolean = hasBottom(WindowInsets.tappableElement)
-
-@Composable
-private fun hasBottom(insets: WindowInsets): Boolean {
-    val density = LocalDensity.current
-    return remember(insets, density) { derivedStateOf { insets.getBottom(density) > 0 } }.value
-}
-
-@Composable
-fun bottomGap(): Dp = if (keyboardOpen() || navigationButtons()) BottomGapLow else ThumbLift
-
-@Stable
-class BottomFloor(private val bars: WindowInsets, private val ime: WindowInsets, private val lift: Dp) : WindowInsets {
-    var frozen by mutableStateOf(false)
-    private var last = 0
-
-    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = 0
-
-    override fun getTop(density: Density) = 0
-
-    override fun getRight(density: Density, layoutDirection: LayoutDirection) = 0
-
-    override fun getBottom(density: Density): Int {
-        if (frozen) return last
-        val aboveKeyboard = ime.getBottom(density) + with(density) { BottomGapLow.roundToPx() }
-        val aboveBar = bars.getBottom(density) + with(density) { lift.roundToPx() }
-        return maxOf(aboveKeyboard, aboveBar).also { last = it }
-    }
-}
-
-@Composable
-fun rememberBottomFloor(): BottomFloor {
-    val bars = WindowInsets.systemBars
-    val ime = WindowInsets.ime
-    val lift = if (navigationButtons()) BottomGapLow else ThumbLift
-    val floor = remember(bars, ime, lift) { BottomFloor(bars, ime, lift) }
-    LifecycleResumeEffect(floor) {
-        floor.frozen = false
-        onPauseOrDispose { floor.frozen = true }
-    }
-    return floor
-}
-
-private val BottomGapLow = 12.dp
-private val ThumbLift = 40.dp
 
 @Composable
 fun SearchField(

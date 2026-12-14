@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.PageSide
 import com.symphonysimper.launcher.ui.theme.accent
 import com.symphonysimper.launcher.ui.theme.highlight
 import com.symphonysimper.launcher.ui.theme.onHighlight
@@ -69,7 +70,7 @@ private fun SectionHeader(text: String, modifier: Modifier) =
 internal fun Group(header: String? = null, content: @Composable ColumnScope.() -> Unit) {
     if (header != null) SectionHeader(header, Modifier.padding(start = 28.dp, top = 18.dp, bottom = 8.dp))
     Column(
-        Modifier.padding(horizontal = 12.dp),
+        Modifier.padding(horizontal = PageSide),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         content = content,
     )

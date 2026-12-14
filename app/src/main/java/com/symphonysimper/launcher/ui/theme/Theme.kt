@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
+import com.symphonysimper.launcher.ui.ProvideBottomEdge
 
 val ColorScheme.isDark: Boolean
     get() = surface.luminance() < 0.5f
@@ -61,8 +62,9 @@ fun LauncherTheme(content: @Composable () -> Unit) {
             colorScheme = scheme,
             motionScheme = LauncherMotion,
             typography = LauncherType,
-            content = content,
-        )
+        ) {
+            ProvideBottomEdge(content)
+        }
     }
 }
 

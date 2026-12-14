@@ -2,6 +2,7 @@ package com.symphonysimper.launcher.settings
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,11 +16,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -37,7 +38,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -53,11 +53,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.ui.barCut
-import com.symphonysimper.launcher.ui.barTop
+import com.symphonysimper.launcher.ui.PageSide
+import com.symphonysimper.launcher.ui.BarRise
+import com.symphonysimper.launcher.ui.CutRise
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.InlineIconButton
-import com.symphonysimper.launcher.ui.bottomGap
+import com.symphonysimper.launcher.ui.bottomFloor
+import com.symphonysimper.launcher.ui.pageCut
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import kotlinx.coroutines.flow.first
 
@@ -88,7 +90,7 @@ internal fun ListPageScaffold(
         LazyColumn(
             Modifier.fillMaxSize(),
             state = state,
-            contentPadding = end.padding(sides = ListSides),
+            contentPadding = end.padding(sides = PageSide),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             content = list,
         )
@@ -116,13 +118,11 @@ private fun PageFrame(
     val background = MaterialTheme.colorScheme.pageBackground
     val barShown = bottom != null && bottomShown
     val end = animateDpAsState(
-        if (barShown) barTop() - barCut() + ListEndGap else PageEndGap,
+        if (barShown) BarRise - CutRise + ListEndGap else PageEndGap,
         MaterialTheme.motionScheme.fastEffectsSpec(),
     )
-    val cut by animateDpAsState(
-        if (barShown) barCut() else 0.dp,
-        MaterialTheme.motionScheme.fastEffectsSpec(),
-    )
+    val shown = animateFloatAsState(if (barShown) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
+    val cut = pageCut(shown)
     val pageEnd = remember(end) { PageEnd(end) }
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     ProvideTextStyle(Hyphenated) {
@@ -130,7 +130,7 @@ private fun PageFrame(
             Modifier
                 .fillMaxSize()
                 .background(background)
-                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
                 .nestedScroll(bar.nestedScrollConnection),
         ) {
             LargeFlexibleTopAppBar(
@@ -143,7 +143,7 @@ private fun PageFrame(
                 scrollBehavior = bar,
             )
             Box(Modifier.weight(1f)) {
-                Box(Modifier.padding(bottom = cut)) { body(pageEnd) }
+                Box(Modifier.windowInsetsPadding(cut)) { body(pageEnd) }
                 if (bottom != null) BottomBar(bottomShown, Modifier.align(Alignment.BottomCenter), bottom)
             }
         }
@@ -171,7 +171,7 @@ private fun BottomBar(shown: Boolean, modifier: Modifier, content: @Composable R
     ) {
         SnackbarAnchor {
             Row(
-                Modifier.padding(start = 12.dp, end = 12.dp, bottom = bottomGap()),
+                Modifier.padding(horizontal = PageSide).windowInsetsPadding(bottomFloor()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 content = content,
@@ -180,7 +180,6 @@ private fun BottomBar(shown: Boolean, modifier: Modifier, content: @Composable R
     }
 }
 
-private val ListSides = 12.dp
 private val ListEndGap = 4.dp
 private val PageEndGap = 12.dp
 private val Hyphenated = TextStyle(hyphens = Hyphens.Auto)

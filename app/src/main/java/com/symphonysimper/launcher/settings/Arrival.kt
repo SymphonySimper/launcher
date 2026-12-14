@@ -1,8 +1,6 @@
 package com.symphonysimper.launcher.settings
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -15,9 +13,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import kotlinx.coroutines.flow.first
+import com.symphonysimper.launcher.ui.rememberKeyboardOpen
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Stable
@@ -43,11 +41,10 @@ internal fun rememberArrival(arrivals: Arrivals, list: LazyListState, indexOf: (
     val motion = MaterialTheme.motionScheme
     val rise = motion.defaultEffectsSpec<Float>()
     val fall = motion.slowEffectsSpec<Float>()
-    val ime = WindowInsets.ime
-    val density = LocalDensity.current
+    val keyboard = rememberKeyboardOpen()
     LaunchedEffect(arrival) {
         val index = arrival.key?.let(find)?.takeIf { it >= 0 } ?: return@LaunchedEffect
-        snapshotFlow { ime.getBottom(density) }.first { it == 0 }
+        snapshotFlow { keyboard.value }.first { !it }
         val scroll = launch { list.reveal(index) }
         arrival.glow.animateTo(1f, rise)
         scroll.join()

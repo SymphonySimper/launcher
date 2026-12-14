@@ -32,12 +32,10 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -116,9 +114,7 @@ private val ResultsRise = 24.dp
 
 private const val FadeSplit = 0.35f
 
-private val GridSide = 12.dp
 
-private val RowInset = BarSide - GridSide
 
 private val ResultsTop = 12.dp
 
@@ -136,11 +132,10 @@ fun Drawer(
     contacts: List<Contact>,
     showSettings: Boolean,
     drawer: DrawerState,
-    floor: WindowInsets,
     enterTile: EnterTile,
 ) {
-    val bar = floor.add(WindowInsets(bottom = BarRise))
-    val cut = floor.add(WindowInsets(bottom = CutRise))
+    val bar = barTop()
+    val cut = barCut()
     val page = MaterialTheme.colorScheme.pageBackground
     val grid = rememberLazyGridState()
     val sheetHeight = LocalWindowInfo.current.containerSize.height
@@ -202,7 +197,7 @@ private fun AppGrid(apps: List<App>, grid: LazyGridState, drawer: DrawerState, b
         state = grid,
         modifier = modifier.fillMaxSize().nestedScroll(drawer.pullToClose),
         overscrollEffect = drawer.overscroll,
-        contentPadding = bar.add(WindowInsets(left = GridSide, top = 24.dp, right = GridSide)).asPaddingValues(),
+        contentPadding = bar.add(WindowInsets(left = PageSide, top = 24.dp, right = PageSide)).asPaddingValues(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(mainApps, key = { it.key }) { AppCell(it, Modifier.animateItem(fade, place, fade)) }
@@ -218,7 +213,7 @@ private const val PRIVATE_SPACE = "private space"
 @Composable
 private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    WideRow({ LauncherApp.instance.apps.setPrivateSpaceLocked(!space.locked) }, highlight = false, modifier.padding(start = RowInset, top = 12.dp, end = RowInset)) {
+    WideRow({ LauncherApp.instance.apps.setPrivateSpaceLocked(!space.locked) }, highlight = false, modifier.padding(top = 12.dp)) {
         Lead(if (space.locked) Ic.lockFilled else Ic.lockOpen)
         Text(stringResource(R.string.private_space), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(if (space.locked) R.string.unlock else R.string.lock), color = colors.accent, style = MaterialTheme.typography.labelLarge)
@@ -248,7 +243,7 @@ private fun Results(
     val motion = MaterialTheme.motionScheme
     val fade = motion.fastEffectsSpec<Float>()
     val place = motion.fastSpatialSpec<IntOffset>()
-    val wide = Modifier.padding(start = RowInset, top = ResultGap, end = RowInset)
+    val wide = Modifier.padding(top = ResultGap)
     fun LazyGridScope.wideItem(key: Any, content: @Composable LazyGridItemScope.() -> Unit) =
         item(key = key, span = { GridItemSpan(maxLineSpan) }, content = content)
     fun LazyGridScope.appItems() = items(apps, key = { it.key }) {
@@ -264,7 +259,7 @@ private fun Results(
         wideItem(contact.id) {
             ContactRow(
                 contact = contact,
-                modifier = Modifier.animateItem(fade, place, fade).padding(start = RowInset, top = if (topmost) ResultGap else SplitGap, end = RowInset),
+                modifier = Modifier.animateItem(fade, place, fade).padding(top = if (topmost) ResultGap else SplitGap),
                 showWhatsApp = prefs.contactWhatsApp,
                 showMessage = prefs.contactMessage,
                 showCall = prefs.contactCall,
@@ -282,7 +277,7 @@ private fun Results(
         columns = DrawerColumns,
         modifier = modifier.fillMaxSize().windowInsetsPadding(cut),
         reverseLayout = true,
-        contentPadding = PaddingValues(start = GridSide, top = ResultsTop, end = GridSide, bottom = BarRise - CutRise),
+        contentPadding = PaddingValues(start = PageSide, top = ResultsTop, end = PageSide, bottom = BarRise - CutRise),
     ) {
         if (top is TopResult.Link) wideItem(LINK) { UrlRow(query.trim(), Modifier.animateItem(fade, place, fade).then(wide)) { context.openUrl(top.url) } }
         if (top is TopResult.Answer) wideItem(ANSWER) { AnswerRow(top.text, Modifier.animateItem(fade, place, fade).then(wide)) { context.copy(top.text) } }

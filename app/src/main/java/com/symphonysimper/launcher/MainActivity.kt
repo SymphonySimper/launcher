@@ -15,12 +15,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,9 +58,9 @@ import com.symphonysimper.launcher.ui.Home
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.rememberContacts
 import com.symphonysimper.launcher.ui.rememberShowSettings
-import com.symphonysimper.launcher.ui.rememberBottomFloor
+import com.symphonysimper.launcher.ui.bottomFloor
 import com.symphonysimper.launcher.ui.EnterTile
-import com.symphonysimper.launcher.ui.BarSide
+import com.symphonysimper.launcher.ui.PageSide
 import com.symphonysimper.launcher.ui.DrawerState
 import com.symphonysimper.launcher.ui.rememberDrawerState
 import com.symphonysimper.launcher.ui.SystemBarIcons
@@ -174,7 +172,6 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     val search = rememberTextFieldState()
     val query by remember { derivedStateOf { search.text.toString() } }
     val searchFocus = remember { FocusRequester() }
-    val floor = rememberBottomFloor()
     val enterTile = remember { EnterTile() }
 
     LaunchedEffect(events) {
@@ -257,7 +254,6 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
                 contacts = contacts,
                 showSettings = showSettings,
                 drawer = drawer,
-                floor = floor,
                 enterTile = enterTile,
             )
         }
@@ -273,8 +269,8 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                .windowInsetsPadding(floor)
-                .padding(horizontal = BarSide)
+                .windowInsetsPadding(bottomFloor())
+                .padding(horizontal = PageSide)
                 .fillMaxWidth()
                 .focusProperties { canFocus = drawer.open }
                 // A screen reader's double tap only asks for focus, which the closed drawer refuses.
