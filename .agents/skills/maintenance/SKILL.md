@@ -1,6 +1,6 @@
 ---
 name: maintenance
-description: Periodic cleanup and performance pass over the whole launcher codebase. Finds repeated code, workarounds, deprecated APIs, dead code, AGENTS.md and DESIGN.md breaks and performance waste, then fixes them in small measured commits. Use when asked for maintenance, a cleanup or tidy-up pass, a code health check, or to go over the codebase.
+description: Periodic cleanup and performance pass over the whole launcher codebase. Finds repeated code, workarounds, deprecated APIs, dead code, AGENTS.md and DESIGN.md breaks, outdated docs (PRIVACY.md, README.md) and performance waste, then fixes them in small measured commits. Use when asked for maintenance, a cleanup or tidy-up pass, a code health check, or to go over the codebase.
 ---
 
 # Maintenance pass
@@ -22,8 +22,8 @@ shared helper exists, a copied block, or a listener that outlives the screen. `A
 
 ## 2. Read everything
 
-Read every file in `app/src/main` and `baselineprofile/`, and the Gradle files, `flake.nix`, `justfile`
-and `scripts/`, in full. Note each finding as `file:line`, the problem and the proper fix.
+Read every file in `app/src` (tests too, but not `release/generated`), `baselineprofile/` and `lint/`,
+and the Gradle files, `flake.nix`, `justfile` and `scripts/`, in full. Note each finding as `file:line`, the problem and the proper fix.
 
 **Performance**
 - Listeners, receivers or coroutines in `DisposableEffect` or `LaunchedEffect` that should stop off
@@ -58,12 +58,21 @@ and `scripts/`, in full. Note each finding as `file:line`, the problem and the p
   not from memory.
 - Before changing an odd line, check `git log -S`. Many are device quirks (Motorola, ColorOS, Samsung).
 
-**Dead code and drift**
+**Dead code**
 - Unused functions, parameters, resources, strings and dependencies. Defaults every caller overrides, and
   parameters every caller passes the same value.
   Branches that can't run.
 - Unused imports. The compiler doesn't flag them. `getValue` and `setValue` serve `by` delegates.
-- Comments that explain our own code. `DESIGN.md` text about components that moved or changed.
+- Comments that explain our own code.
+
+**Docs that no longer match the app**
+- `PRIVACY.md`: compare it with the manifest, `Prefs.kt`, and what the code reads, stores or hands to
+  other apps. `PrivacyPolicyTest` only checks that permissions are named. Bump the date with any fix.
+  If the app does more than the policy says, ask which of the two is wrong.
+- `DESIGN.md`: components, sizes, colors and motion that moved or changed.
+- `README.md` and `.github/store/listing/`: features that were added, changed or removed, and the
+  lowest Android version. Show new listing text before changing it. `store-listing` uploads it.
+- `AGENTS.md` and `CONTRIBUTING.md`: recipes, paths, tests and lint rules that no longer exist.
 
 **Build**
 - Dependency updates that lint reports go in one `deps:` commit. Fix new compiler errors or warnings
