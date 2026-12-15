@@ -27,8 +27,20 @@ rule doesn't hold, like a bitmap whose pixels are read.
 Speed, memory and battery come first, with no trade-offs on any of them. Every change keeps the
 launcher fast, lean and idle when nothing is happening:
 
-- **Build for the heaviest phones.** Assume 3,000 contacts and 300 apps, not the test phone's few. Measure
-  with that much data. Nothing waits for a whole list when its first part is enough.
+- **Build for the heaviest phones.** Assume 3,000 contacts and 300 apps, not the test phone's few.
+  Nothing waits for a whole list when its first part is enough.
+- **Measure on the heavy emulator.** `just bench` runs `LauncherBenchmarks` on an emulator with 300
+  made-up apps and 3,000 made-up contacts. Never judge speed on the user's phone or an empty emulator.
+  Both have too little on them to show slow code. Run it before and after any change to loading,
+  search, the drawer or the menus. It prints each number next to the last trusted run's. `just bench <test>`
+  runs one test.
+- **Bench on an idle computer that's plugged in.** Otherwise the same code can look three times slower.
+  `just bench` then prints "DON'T TRUST THESE NUMBERS" and saves nothing. Never report such a run as a
+  result. Ask the user to plug in and leave the computer alone, then run it again.
+- **Know which numbers to trust.** `timeToFullDisplay`, `contactsReady`, `iconsReady` and
+  `longestRecompose` stayed within about 10% on the same code. Frame times swing much more, because
+  the emulator draws without a graphics chip. Run twice before believing one. The times aren't a
+  phone's, so only compare them with each other.
 - **Nothing runs off screen.** Listeners, receivers and timers are tied to the lifecycle
   (`LifecycleStartEffect`), not just to composition, so they stop while another app is open. No
   polling; react to system events. (`ListenerInEffect`, `Polling`)
@@ -40,19 +52,19 @@ launcher fast, lean and idle when nothing is happening:
   closes when done, because threads keep native drawing caches until they exit. Code in that per-app
   block must be thread-safe: `mutate()` drawables before drawing them, and share nothing mutable
   except concurrent maps.
-- **Prove it on the dev build** (`just install`, optimized like release): compare `dumpsys meminfo`
-  and `dumpsys gfxinfo` before and after anything that might cost memory or frames.
+- **Check smoothness on a phone too**, after `just bench`. The dev build (`just install`) is optimized
+  like release. Compare its `dumpsys meminfo` and `dumpsys gfxinfo` before and after anything
+  that might cost memory or frames.
 - **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer and
   search run, so it's compiled ahead of time; the result is committed in `app/src/release/generated`.
   After adding a screen or reworking a main path, extend `Journeys.kt` and regenerate with
   `just profile`. It records the release build on an API 36 emulator that Gradle starts. Below API 34,
   Macrobenchmark resets the app by reinstalling it, which wipes its data. So never record on the
-  phone. `just bench` (`LauncherBenchmarks`) measures the gain on the phone and gives the dev build
-  back its permissions afterwards.
+  phone.
 - **Test on the dev build, not the phone's real launcher.** The dev build
   (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
   with Google's key, so a local release build can't install over a Play install.
-- **Never change the phone's home app by hand.** `just install` and `just bench` leave it as it was.
+- **Never change the phone's home app by hand.** `just install` leaves it as it was.
   Open the dev build with `adb shell am start -n com.symphonysimper.launcher.dev/com.symphonysimper.launcher.MainActivity`.
   Only a test of the home press or gesture needs dev as home. Run it as one command through
   `just dev-home <command>`, which puts the old home app back when the command ends.
@@ -72,7 +84,8 @@ launcher fast, lean and idle when nothing is happening:
   or a cleanup goes in `scripts/`, where shellcheck reads it. Run any Gradle task with
   `just gradle <task>`.
 - **Put device work in an instrumented test, not a shell script.** A test waits for the screen instead
-  of sleeping, and Gradle starts a clean emulator for it.
+  of sleeping, and Gradle starts a clean emulator for it. `just bench` starts its own instead. Gradle's
+  have two cores and start empty every time.
 
 ## Code
 
