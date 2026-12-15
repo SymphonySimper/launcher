@@ -1,5 +1,7 @@
 #!/bin/sh
 subject=$(grep -v '^#' "$1" | head -n 1)
+scope=${subject%%:*}
+scopes=$(sed -n '/^### Scopes$/,/^### Release notes$/s/^- .\([a-z]*\).: .*/\1/p' AGENTS.md)
 
 fail() {
     echo "commit-msg: $1 (see Commit messages in AGENTS.md)" >&2
@@ -8,8 +10,14 @@ fail() {
 }
 
 echo "$subject" | grep -Eq '^[a-z]+: [^A-Z ]' || fail "use '<scope>: <message>', both lowercase"
+echo "$scopes" | grep -Fqx "$scope" || fail "'$scope' is not a scope, use one of: $(echo "$scopes" | paste -sd ' ')"
 case $subject in
-    project:*) fail "use the 'repo' scope, not 'project'" ;;
     *.) fail "drop the trailing period" ;;
 esac
 [ ${#subject} -le 72 ] || fail "keep the subject at 72 characters or fewer"
+case $scope in
+    app | ui | search | settings | theme)
+        git interpret-trailers --parse "$1" | grep -Eq '^Release-note: .' ||
+            fail "end with 'Release-note: <what testers notice>' or 'Release-note: none', next to any Co-Authored-By"
+        ;;
+esac

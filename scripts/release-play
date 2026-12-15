@@ -35,10 +35,9 @@ def git(*args: str) -> list[str]:
 def release_notes(version: str, newest_on_play: int) -> str:
     notes = ""
     for tag in git("tag", "--list", f"v{newest_on_play}"):
-        for subject in git("log", "--format=%s", f"{tag}..v{version}"):
-            scope, _, message = subject.partition(": ")
-            line = f"• {message[:1].upper()}{message[1:]}\n"
-            if scope in ("app", "ui") and len(notes + line) <= MAX_NOTES:
+        for note in git("log", "--format=%(trailers:key=Release-note,valueonly,unfold)", f"{tag}..v{version}"):
+            line = f"• {note}\n"
+            if note not in ("", "none") and len(notes + line) <= MAX_NOTES:
                 notes += line
     return notes.strip() or "Small fixes and improvements."
 

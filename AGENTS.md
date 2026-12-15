@@ -17,10 +17,10 @@ don't read well (DESIGN.md, Color).
 ## Checks
 
 `just check` runs shellcheck, lint and the tests. A pre-push hook runs it, and a commit-msg hook
-checks the commit format. Gradle turns both hooks on. The lint rules in `lint/` enforce parts of
-this file and DESIGN.md. Each rule names its check. The checks catch common cases only. The written
-rule still applies where they're silent. Suppress one with `@SuppressLint("<id>")` only where the
-rule doesn't hold, like a bitmap whose pixels are read.
+checks the commit's format, scope and release note. Gradle turns both hooks on. The lint rules in
+`lint/` enforce parts of this file and DESIGN.md. Each rule names its check. The checks catch common
+cases only. The written rule still applies where they're silent. Suppress one with
+`@SuppressLint("<id>")` only where the rule doesn't hold, like a bitmap whose pixels are read.
 
 ## Performance
 
@@ -134,15 +134,42 @@ merging. Ask before rewriting a branch that's already pushed.
 
 Use the format `<scope>: <message>`.
 
-- `<scope>` is the area of the codebase the change touches, in lowercase (e.g. `app`, `ui`, `theme`, `build`, `deps`, `docs`, `repo`).
-- Use `repo` (not `project`) for repository-wide changes such as scaffolding, `.gitignore`, IDE or CI config; "project" is ambiguous with the Gradle project.
 - `<message>` is a short, imperative summary in lowercase (e.g. "add app drawer", not "Added app drawer.").
-- Keep the subject line under ~72 characters with no trailing period. Add a body after a blank line if the change needs explanation.
+- Keep the subject line at 72 characters or fewer with no trailing period. Add a body after a blank line if the change needs explanation.
 
-Examples:
+### Scopes
+
+Use only these. The commit-msg hook reads this list and refuses anything else. Never make one up or
+add one to get a commit through. Pick the closest, and ask the user if none fits.
+
+- `app`: what runs behind the screens, like loading apps, icons, contacts and badges
+- `ui`: home, the drawer, menus and shared components
+- `search`: matching, ranking and showing results
+- `settings`: the settings and welcome screens
+- `theme`: colors, sizes, type and motion
+- `build`: Gradle, versions and the baseline profile
+- `bench`: the benchmarks and their emulator
+- `lint`: our own lint rules
+- `deps`: dependency updates
+- `store`: the Play listing and its screenshots
+- `docs`: AGENTS.md, DESIGN.md, README.md and PRIVACY.md
+- `repo`: everything else around the code, like workflows, hooks, scripts, skills and the Nix flake
+
+When two fit, use the one the change is for. A new screenshot script is `store`, not `repo`.
+
+### Release notes
+
+Play shows testers the `Release-note` lines of every commit in a release, and nothing else. The hook
+requires one on `app`, `ui`, `search`, `settings` and `theme`. Other scopes can add one.
+
+- Write what someone using the launcher notices, as one short sentence in plain words.
+- Write `Release-note: none` when they wouldn't notice, like a cleanup.
+- Put it in the last paragraph, with any `Co-Authored-By`. Git doesn't find it anywhere else.
+
+Example:
 
 ```
-ui: add app drawer grid
-build: bump compose bom to latest
-docs: add commit convention to agents.md
+app: show the list before every icon is drawn
+
+Release-note: Apps show up sooner after a restart
 ```
