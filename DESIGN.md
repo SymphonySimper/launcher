@@ -95,8 +95,8 @@ missing.
 | `AppIcon` | 60dp | App icons in the dock and the drawer, the same in both so nothing jumps. |
 | `RowLead` | 40dp | What leads a list row: app icons, a `Lead` plate, a contact's avatar. |
 
-**Home & drawer size** (75–110%) scales home and the drawer through `Scaled`, never settings. Anything
-sized in pixels outside Compose must use the scaled size too.
+**Home & drawer size** (75–110%) scales home and the drawer through `Scaled`, never settings or menus.
+Anything sized in pixels outside Compose must use the scaled size too.
 
 Spacing that keeps coming up: one side gap, `PageSide` (12dp, `ui/Bars.kt`), for every list, group,
 sheet, the drawer grid, search results and every bottom bar, the launcher's included; 16dp inside rows
@@ -157,6 +157,9 @@ extra parts like the menu's arrow into one path.
 - `AppMenu` is an icon's long-press menu, with App info alone. Its card hugs the item and centres on
   the arrow. The dock and hidden apps are edited only
   in settings, so a stray tap can't make an app vanish.
+- **Menus draw inside the launcher's window** (`WithMenus`, `ui/Menus.kt`), never in a `Popup`. A popup is
+  a window of its own, and opening one costs several frames. It also takes focus from the search
+  field. One menu shows at a time, and back, a touch outside or going home closes it.
 - Hidden apps never show in the drawer grid. With Show hidden apps on, search finds them, unmarked.
 - Work apps mix into the drawer and search with Android's badge. Private space apps never mix in: they
   follow the `PrivateSpaceRow` at the drawer's end, and aren't loaded while it's locked.
@@ -301,7 +304,7 @@ Don't bring these back without a new reason.
 | Springing the drawer shut on the home intent | It arrives as the window fades back in, so it showed a ghost drawer and keyboard. |
 | The `checked` variant of list items | Tints the whole row. |
 | Editable rows from `SegmentedListItem` | Its padding made them taller and inset further. |
-| Hiding the keyboard when focus goes, to stop its 40 ms flash after the home gesture | It also dropped the keyboard behind menus and the shade. |
+| Hiding the keyboard when focus goes, to stop its 40 ms flash after the home gesture | It also dropped the keyboard behind the shade. |
 | A switch to use the phone's icon theme | Our own style already sets the look. |
 | Back up and restore settings to a file | Few settings, mostly tied to the phone, and quick to set again. |
 

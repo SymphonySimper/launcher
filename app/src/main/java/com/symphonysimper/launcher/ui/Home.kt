@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -54,7 +52,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
@@ -78,8 +75,7 @@ fun Home(
     val context = LocalContext.current
     var canPullShade by remember { mutableStateOf(false) }
     var shadePulled by remember { mutableStateOf(false) }
-    var menuAt by remember { mutableStateOf(Offset.Zero) }
-    var menuOpen by remember { mutableStateOf(false) }
+    val menu = rememberHomeMenu()
     val haptics = LocalHapticFeedback.current
     val windowInfo = LocalWindowInfo.current
     val squish = rememberSquish()
@@ -95,12 +91,11 @@ fun Home(
     Box(
         Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .pointerInput(menu) {
                 detectTapGestures(
                     onLongPress = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        menuAt = it
-                        menuOpen = true
+                        menu.show(it)
                     },
                 )
             }
@@ -143,9 +138,6 @@ fun Home(
                 }
                 Spacer(Modifier.padding(top = DockGap).windowInsetsBottomHeight(barTop()))
             }
-            Box(Modifier.offset { menuAt.round() }) {
-                HomeMenu(menuOpen, onDismiss = { menuOpen = false })
-            }
         }
     }
 }
@@ -153,15 +145,12 @@ fun Home(
 @Composable
 private fun DockIcon(app: App, squish: Squish) {
     val source = rememberLaunchSource()
-    val menu = rememberIconMenu()
-    Box {
-        AppIcon(
-            app, Sizes.AppIcon, source.modifier.indication(menu.press, squish),
-            iconModifier = Modifier.semantics { contentDescription = app.label }.launchOrShowMenu(menu) { source.launch(app) },
-            badge = true,
-        )
-        AppMenu(app, menu)
-    }
+    val menu = rememberAppMenu(app)
+    AppIcon(
+        app, Sizes.AppIcon, source.modifier.menuAnchor(menu).indication(menu.press, squish),
+        iconModifier = Modifier.semantics { contentDescription = app.label }.launchOrShowMenu(menu) { source.launch(app) },
+        badge = true,
+    )
 }
 
 private val ShadeOpenTimeout = 1.seconds

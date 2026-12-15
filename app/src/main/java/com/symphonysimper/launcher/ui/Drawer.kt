@@ -382,27 +382,25 @@ private val CellShape = RoundedCornerShape(32.dp)
 @Composable
 private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false, enterTile: EnterTile? = null) {
     val source = rememberLaunchSource()
-    val menu = rememberIconMenu()
+    val menu = rememberAppMenu(app)
     if (highlight && enterTile != null) {
         DisposableEffect(enterTile, source) {
             enterTile.source = source
             onDispose { if (enterTile.source === source) enterTile.source = null }
         }
     }
-    Box(modifier) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(if (highlight) MaterialTheme.colorScheme.highlight else Color.Transparent, CellShape)
-                .launchOrShowMenu(menu) { source.launch(app) }
-                .padding(top = 12.dp, bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            AppIcon(app, Sizes.AppIcon, source.modifier.indication(menu.press, rememberSquish()), badge = true, highlight = highlight)
-            Spacer(Modifier.height(AppLabelGap))
-            AppLabel(app.label)
-        }
-        AppMenu(app, menu)
+    Column(
+        modifier
+            .menuAnchor(menu)
+            .fillMaxWidth()
+            .background(if (highlight) MaterialTheme.colorScheme.highlight else Color.Transparent, CellShape)
+            .launchOrShowMenu(menu) { source.launch(app) }
+            .padding(top = 12.dp, bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        AppIcon(app, Sizes.AppIcon, source.modifier.indication(menu.press, rememberSquish()), badge = true, highlight = highlight)
+        Spacer(Modifier.height(AppLabelGap))
+        AppLabel(app.label)
     }
 }
 

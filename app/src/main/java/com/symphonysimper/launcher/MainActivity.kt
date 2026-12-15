@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +51,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.core.view.WindowInsetsCompat
 import com.symphonysimper.launcher.ui.Drawer
 import com.symphonysimper.launcher.ui.Home
+import com.symphonysimper.launcher.ui.LocalMenuHost
+import com.symphonysimper.launcher.ui.WithMenus
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.rememberContacts
 import com.symphonysimper.launcher.ui.rememberShowSettings
@@ -77,7 +78,7 @@ class MainActivity : ComponentActivity() {
         followPortraitOnly()
         setContent {
             LauncherTheme {
-                Scaled(LauncherApp.instance.prefs.layoutScale) { LauncherRoot(events) }
+                WithMenus { Scaled(LauncherApp.instance.prefs.layoutScale) { LauncherRoot(events) } }
             }
         }
     }
@@ -171,11 +172,22 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     val searchFocus = remember { FocusRequester() }
     val enterTile = remember { EnterTile() }
 
+    val menus = LocalMenuHost.current
+
     LaunchedEffect(events) {
         for (event in events) when (event) {
-            HomeEvent.Left -> drawer.snapTo(false)
-            HomeEvent.HomePressed -> if (drawer.open) drawer.snapTo(false)
-            HomeEvent.HomeGesture -> if (drawer.open) drawer.animateTo(false)
+            HomeEvent.Left -> {
+                menus.clear()
+                drawer.snapTo(false)
+            }
+            HomeEvent.HomePressed -> {
+                menus.dismiss()
+                if (drawer.open) drawer.snapTo(false)
+            }
+            HomeEvent.HomeGesture -> {
+                menus.dismiss()
+                if (drawer.open) drawer.animateTo(false)
+            }
         }
     }
     val wallpaper = LauncherApp.instance.wallpaper

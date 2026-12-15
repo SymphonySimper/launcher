@@ -40,7 +40,8 @@ def draw_wallpapers(screens: set[str]) -> None:
 
 
 def capture(screens: set[str]) -> None:
-    subprocess.run(["./gradlew", ":app:pixel6Api36DebugAndroidTest"], cwd=REPO, check=True)
+    only_screens = "-Pandroid.testInstrumentationRunnerArguments.class=com.symphonysimper.launcher.StoreScreens"
+    subprocess.run(["./gradlew", ":app:pixel6Api36DebugAndroidTest", only_screens], cwd=REPO, check=True)
     # Gradle reports success even when the test process crashes.
     missing = sorted(screen for screen in screens if not (CAPTURES / f"{screen}.png").exists())
     if missing:

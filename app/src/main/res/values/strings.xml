@@ -7,6 +7,7 @@
     <!-- Home and drawer -->
     <string name="app_info">App info</string>
     <string name="clear">Clear</string>
+    <string name="close_menu">Close menu</string>
     <string name="private_space">Private space</string>
     <string name="unlock">Unlock</string>
     <string name="lock">Lock</string>
