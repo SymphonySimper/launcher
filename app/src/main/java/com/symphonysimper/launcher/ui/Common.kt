@@ -195,7 +195,7 @@ private fun DrawScope.dotCenter() = Offset(size.width * (1 - DotRadius), size.he
 fun SearchField(
     state: TextFieldState,
     modifier: Modifier,
-    focusRequester: FocusRequester = FocusRequester(),
+    focusRequester: FocusRequester = remember { FocusRequester() },
     onSearch: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
