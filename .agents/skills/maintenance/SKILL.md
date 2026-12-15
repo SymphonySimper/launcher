@@ -102,14 +102,11 @@ and the Gradle files, `flake.nix`, `justfile` and `scripts/`, in full. Note each
 
 ## 5. Walk and measure on the heavy emulator
 
-Use the emulator `just bench` fills with 300 made-up apps and 3,000 made-up contacts, never the
-phone. Its snapshot is `build/bench/avd/heavy.avd/snapshots/filled-<hash>`. If there isn't one, or
-`scripts/fake-apps` or `HeavyPhone.kt` changed, run `just bench` once to make it.
+Use the emulator with 300 made-up apps and 3,000 made-up contacts, never the phone.
 
-1. Start it from the snapshot in the background, through `scripts/env` so NixOS finds its libraries:
-   `ANDROID_AVD_HOME=$PWD/build/bench/avd ~/Android/Sdk/emulator/emulator -avd heavy -port 5592
-   -no-window -no-audio -no-boot-anim -no-snapshot-save -gpu swiftshader_indirect -snapshot <name>`.
-   Set `ANDROID_SERIAL=emulator-5592` for every adb command, so a connected phone is never touched.
+1. Start it in the background with `just emulator`, and wait for "emulator-5592 is ready". It fills
+   itself first when it has to. Set `ANDROID_SERIAL=emulator-5592` for adb commands outside `just`,
+   so a connected phone is never touched.
 2. Build the before commit in a worktree (`git worktree add --detach`, copy `local.properties`).
    Set its `versionCode` to the commit count of `HEAD`, so the two APKs install over each other.
 3. Install the after APK (`app/build/outputs/apk/dev/app-dev.apk`), grant `READ_CONTACTS` and

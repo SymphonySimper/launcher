@@ -5,8 +5,9 @@ before changing anything visible.
 
 ## Building
 
-The [justfile](justfile) has the common tasks; run `just` to list them. `just install` puts the
-dev build on a connected phone. It's optimized like a release, but has its own package
+The [justfile](justfile) has the common tasks; run `just` to list them. `just emulator` starts an
+emulator with 300 made-up apps and 3,000 made-up contacts, and `just install` puts the dev build on
+it. Set `ANDROID_SERIAL` to use a phone instead. The dev build is optimized like a release, but has its own package
 (`com.symphonysimper.launcher.dev`, shown as "Launcher dev"), so it installs next to the Play or
 GitHub copy without touching it. `just bench` runs on the dev build too. `just test` runs the unit
 tests, and `just check` runs shellcheck and lint too, as the pre-push hook does. Any other Gradle

@@ -2,6 +2,7 @@ set shell := ["scripts/env"]
 set positional-arguments
 
 dev := "com.symphonysimper.launcher.dev"
+export ANDROID_SERIAL := env("ANDROID_SERIAL", "emulator-5592")
 
 [private]
 default:
@@ -20,11 +21,15 @@ test:
 gradle *args:
     ./gradlew "$@"
 
+# Start the emulator with 300 made-up apps and 3,000 made-up contacts that the adb recipes use
+emulator:
+    scripts/bench --emulator
+
 # Install the dev build next to the Play or GitHub copy (judge speed and smoothness on this one)
 install:
     scripts/keep-home ./gradlew :app:installDev
 
-# Run a command with the dev build as the phone's home app, then put the old home app back
+# Run a command with the dev build as the home app, then put the old home app back
 dev-home +command:
     scripts/keep-home --dev "$@"
 

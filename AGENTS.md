@@ -54,15 +54,19 @@ launcher fast, lean and idle when nothing is happening:
   block must be thread-safe: `mutate()` drawables before drawing them, and share nothing mutable
   except concurrent maps. `System.gc()` after each batch keeps 300 full-size icons from piling up in
   memory.
-- **Check smoothness on a phone too**, after `just bench`. The dev build (`just install`) is optimized
-  like release. Compare its `dumpsys meminfo` and `dumpsys gfxinfo` before and after anything
-  that might cost memory or frames.
+- **Check smoothness on the heavy emulator too**, after `just bench`. The dev build (`just install`)
+  is optimized like release. Compare its `just stats` before and after anything that might cost
+  memory or frames, alternating the old and new build for three rounds.
 - **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer and
   search run, so it's compiled ahead of time; the result is committed in `app/src/release/generated`.
   After adding a screen or reworking a main path, extend `Journeys.kt` and regenerate with
   `just profile`. It records the release build on an API 36 emulator that Gradle starts. Below API 34,
   Macrobenchmark resets the app by reinstalling it, which wipes its data. So never record on the
   phone.
+- **Try things on the heavy emulator, not the user's phone.** `just emulator` starts it from the
+  filled snapshot, and every adb recipe targets it (`ANDROID_SERIAL` defaults to `emulator-5592`).
+  Use the phone only when the user asks for it. Then set `ANDROID_SERIAL` to it and follow the next
+  three rules.
 - **Test on the dev build, not the phone's real launcher.** The dev build
   (`com.symphonysimper.launcher.dev`) is signed with the release key, while the Play copy is signed
   with Google's key, so a local release build can't install over a Play install.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs a command, then puts the phone's home app back if it changed.
+# Runs a command, then puts the device's home app back if it changed.
 # Usage: keep-home [--dev] <command>. With --dev, the dev build is the home app while it runs.
 set -euo pipefail
 

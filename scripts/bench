@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Measures the launcher on an emulator as full as a heavy user's phone. Run it with `just bench [test...]`.
+`just emulator` (`--emulator`) starts that emulator for trying things by hand and keeps it until it's stopped.
 
 The emulator is filled once and saved as a snapshot, so every run starts from the same phone. Gradle's own
 emulators have two cores, which hides how icons load side by side on a phone. So this starts its own.
@@ -80,7 +81,7 @@ def emulator(snapshot: str | None):
         )
     try:
         wait_until_booted(process)
-        yield process.pid
+        yield process
     finally:
         process.terminate()
         process.wait()
@@ -141,6 +142,7 @@ def filled_emulator() -> str:
     snapshot = "filled-" + hashlib.sha256(b"".join(file.read_bytes() for file in FILLERS)).hexdigest()[:8]
     if (AVDS / "heavy.avd/snapshots" / snapshot).exists():
         return snapshot
+    subprocess.run(["./gradlew", "--quiet", ":baselineprofile:assembleBenchmarkDev"], cwd=REPO, check=True)
     subprocess.run([FILLERS[0], APPS], check=True)
     (AVDS / "heavy.avd").mkdir(parents=True, exist_ok=True)
     (AVDS / "heavy.avd/config.ini").write_text(AVD)
@@ -162,12 +164,12 @@ def measure(names: list[str]) -> tuple[dict[str, float], list[str]]:
     subprocess.run(["./gradlew", "--quiet", ":app:assembleBenchmarkDev", ":baselineprofile:assembleBenchmarkDev"], cwd=REPO, check=True)
     results = WORK / "results"
     shutil.rmtree(results, ignore_errors=True)
-    with emulator(filled_emulator()) as emulator_pid:
+    with emulator(filled_emulator()) as process:
         install("app")
         install("baselineprofile")
         wait_until_quiet()
         doubts = ["the computer ran on battery"] if on_battery() else []
-        others = OtherPrograms(emulator_pid)
+        others = OtherPrograms(process.pid)
         benchmarks = f"{TESTS}.LauncherBenchmarks"
         run_tests(
             ",".join(f"{benchmarks}#{name}" for name in names) or benchmarks,
@@ -186,6 +188,13 @@ def measure(names: list[str]) -> tuple[dict[str, float], list[str]]:
     return medians, doubts
 
 
+def keep_running() -> None:
+    with emulator(filled_emulator()) as process:
+        wait_until_quiet()
+        print(f"{SERIAL} is ready. Stop it with `adb -s {SERIAL} emu kill` or Ctrl-C.", flush=True)
+        process.wait()
+
+
 def version() -> str:
     return subprocess.run(
         ["git", "describe", "--always", "--dirty", "--exclude=*"], cwd=REPO, check=True, capture_output=True, text=True,
@@ -194,6 +203,8 @@ def version() -> str:
 
 def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["--emulator"]:
+        return keep_running()
     medians, doubts = measure(sys.argv[1:])
     now = version()
     last = json.loads(LAST.read_text()) if LAST.exists() else {}
