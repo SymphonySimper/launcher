@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -68,11 +67,10 @@ internal fun PageScaffold(
     title: String,
     onBack: (() -> Unit)?,
     bottom: (@Composable RowScope.() -> Unit)? = null,
-    bottomShown: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
-    PageFrame(title, onBack, bottom, bottomShown) { end ->
+    PageFrame(title, onBack, bottom, bottomShown = true) { end ->
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(end.padding()), content = content)
     }
 }
@@ -83,7 +81,7 @@ internal fun ListPageScaffold(
     onBack: () -> Unit,
     bottom: @Composable RowScope.() -> Unit,
     bottomShown: Boolean = true,
-    state: LazyListState = rememberLazyListState(),
+    state: LazyListState,
     fromBottom: Boolean = false,
     list: LazyListScope.() -> Unit,
 ) {

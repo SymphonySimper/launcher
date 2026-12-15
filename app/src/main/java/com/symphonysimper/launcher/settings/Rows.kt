@@ -107,8 +107,8 @@ internal fun NavRow(
     n: Int,
     lead: @Composable () -> Unit,
     title: String,
-    description: String? = null,
-    trailing: ImageVector = Ic.chevron,
+    description: String?,
+    trailing: ImageVector,
     onClick: () -> Unit,
 ) {
     SegmentedListItem(
@@ -129,16 +129,6 @@ internal fun SwitchRow(
     title: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
-) = SwitchRow(i, n, { Lead(icon) }, title, checked, onChange)
-
-@Composable
-internal fun SwitchRow(
-    i: Int,
-    n: Int,
-    lead: @Composable () -> Unit,
-    title: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
 ) {
     // The checked variant tints the whole row when on. The plain one needs the switch's semantics added.
     SegmentedListItem(
@@ -149,7 +139,7 @@ internal fun SwitchRow(
             toggleableState = ToggleableState(checked)
         },
         colors = itemColors,
-        leadingContent = lead,
+        leadingContent = { Lead(icon) },
         trailingContent = { MonoSwitch(checked) },
     ) { Text(title) }
 }
@@ -160,7 +150,7 @@ internal fun RadioRow(
     n: Int,
     title: String,
     chosen: Boolean,
-    supporting: (@Composable () -> Unit)? = null,
+    supporting: (@Composable () -> Unit)?,
     onChoose: () -> Unit,
 ) {
     SegmentedListItem(

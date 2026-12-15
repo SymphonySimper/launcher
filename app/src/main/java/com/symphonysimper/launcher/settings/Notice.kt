@@ -58,12 +58,12 @@ internal val LocalNotify = staticCompositionLocalOf<Notify> { error("No Notify")
 internal val LocalSnackbarLift = staticCompositionLocalOf<MutableIntState> { error("No snackbar lift") }
 
 @Composable
-internal fun SnackbarAnchor(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun SnackbarAnchor(content: @Composable () -> Unit) {
     val lift = LocalSnackbarLift.current
     val mine = remember { mutableIntStateOf(0) }
     DisposableEffect(lift) { onDispose { if (lift.intValue == mine.intValue) lift.intValue = 0 } }
     Box(
-        modifier.onGloballyPositioned {
+        Modifier.onGloballyPositioned {
             mine.intValue = (it.findRootCoordinates().size.height - it.boundsInRoot().top).roundToInt()
             lift.intValue = mine.intValue
         },
