@@ -30,6 +30,15 @@ class SearchTest {
         assertNull(match("Calendar", "lndr"))
     }
 
+    @Test fun stopsAtTheLoosestMatchAllowed() {
+        fun match(query: String, loosest: Match) = SearchName("Play Store").match(query, loosest)?.match
+        assertEquals(Match.Initials, match("ps", Match.Initials))
+        assertNull(match("lay", Match.Initials))
+        assertEquals(Match.Inside, match("lay", Match.Inside))
+        assertNull(match("plst", Match.Inside))
+        assertEquals(Match.Fuzzy, match("plst", Match.Fuzzy))
+    }
+
     @Test fun ignoresAccentsAndCase() {
         assertEquals(Match.WordStart, match("Café", "CAFE"))
         assertEquals(Match.WordStart, match("Cafe", "café"))
