@@ -38,9 +38,10 @@ launcher fast, lean and idle when nothing is happening:
   `just bench` then prints "DON'T TRUST THESE NUMBERS" and saves nothing. Never report such a run as a
   result. Ask the user to plug in and leave the computer alone, then run it again.
 - **Know which numbers to trust.** `timeToFullDisplay`, `contactsReady`, `iconsReady` and
-  `longestRecompose` stayed within about 10% on the same code. Frame times swing much more, because
+  `longestRecompose` stayed within about 20% on the same code. Frame times swing much more, because
   the emulator draws without a graphics chip. Run twice before believing one. The times aren't a
-  phone's, so only compare them with each other.
+  phone's, so only compare them with each other. `memoryRssAnon` is read while memory from drawing icons
+  is still waiting to be freed. `dumpsys meminfo` can miss that peak.
 - **Nothing runs off screen.** Listeners, receivers and timers are tied to the lifecycle
   (`LifecycleStartEffect`), not just to composition, so they stop while another app is open. No
   polling; react to system events. (`ListenerInEffect`, `Polling`)
