@@ -4,8 +4,10 @@
 The emulator is filled once and saved as a snapshot, so every run starts from the same phone. Gradle's own
 emulators have two cores, which hides how icons load side by side on a phone. So this starts its own.
 
-Prints each median next to the one from the run before. Emulator times only mean something next to each other,
-so run it on the old code and then on the new code, with nothing else busy on the computer.
+Prints each median next to the one from the last run that can be trusted. Emulator times only mean something
+next to each other, so run it on the old code and then on the new code. The emulator draws with every processor
+core, so a busy browser or running on battery can make the same code look three times slower. Such a run is
+marked and never saved for comparing.
 """
 import hashlib
 import json
@@ -32,6 +34,7 @@ OUTPUT = f"/sdcard/Android/media/{TESTS}/output"
 INSTALL_AT_ONCE = 50
 IDLE = 0.9
 QUIET_TIMEOUT_S = 600
+OTHERS_LIMIT = 0.05
 
 AVD = """\
 abi.type = x86_64
@@ -77,7 +80,7 @@ def emulator(snapshot: str | None):
         )
     try:
         wait_until_booted(process)
-        yield
+        yield process.pid
     finally:
         process.terminate()
         process.wait()
@@ -98,6 +101,27 @@ def wait_until_quiet() -> None:
         time.sleep(5)
         idle_after, total_after = cpu()
         quiet = quiet + 1 if (idle_after - idle) / (total_after - total) >= IDLE else 0
+
+
+def on_battery() -> bool:
+    return any(status.read_text().strip() == "Discharging" for status in Path("/sys/class/power_supply").glob("BAT*/status"))
+
+
+class OtherPrograms:
+    """Measures how much of the computer everything except the emulator uses."""
+
+    def __init__(self, emulator_pid: int):
+        self.emulator_pid = emulator_pid
+        self.start = self.read()
+
+    def read(self) -> tuple[int, int, int]:
+        times = [int(n) for n in Path("/proc/stat").read_text().split("\n")[0].split()[1:9]]
+        emulator_times = Path(f"/proc/{self.emulator_pid}/stat").read_text().rpartition(")")[2].split()[11:13]
+        return sum(times), times[3] + times[4], sum(map(int, emulator_times))
+
+    def share(self) -> float:
+        total, idle, emulator_used = (now - then for now, then in zip(self.read(), self.start))
+        return (total - idle - emulator_used) / total
 
 
 def run_tests(tests: str, **arguments: str) -> None:
@@ -133,19 +157,24 @@ def filled_emulator() -> str:
     return snapshot
 
 
-def measure(names: list[str]) -> dict[str, float]:
+def measure(names: list[str]) -> tuple[dict[str, float], list[str]]:
+    """Returns the medians, and the reasons not to trust them."""
     subprocess.run(["./gradlew", "--quiet", ":app:assembleBenchmarkDev", ":baselineprofile:assembleBenchmarkDev"], cwd=REPO, check=True)
     results = WORK / "results"
     shutil.rmtree(results, ignore_errors=True)
-    with emulator(filled_emulator()):
+    with emulator(filled_emulator()) as emulator_pid:
         install("app")
         install("baselineprofile")
         wait_until_quiet()
+        doubts = ["the computer ran on battery"] if on_battery() else []
+        others = OtherPrograms(emulator_pid)
         benchmarks = f"{TESTS}.LauncherBenchmarks"
         run_tests(
             ",".join(f"{benchmarks}#{name}" for name in names) or benchmarks,
             targetAppId=APP, additionalTestOutputDir=OUTPUT, **{"androidx.benchmark.suppressErrors": "EMULATOR"},
         )
+        if (share := others.share()) > OTHERS_LIMIT:
+            doubts.append(f"other programs used {share:.0%} of the computer")
         adb("pull", OUTPUT, results)
     medians = {}
     for benchmark in json.loads(next(results.glob("*-benchmarkData.json")).read_text())["benchmarks"]:
@@ -154,7 +183,7 @@ def measure(names: list[str]) -> dict[str, float]:
         for name, metric in benchmark.get("sampledMetrics", {}).items():
             medians[f"{benchmark['name']} {name} P50"] = metric["P50"]
             medians[f"{benchmark['name']} {name} P99"] = metric["P99"]
-    return medians
+    return medians, doubts
 
 
 def version() -> str:
@@ -165,9 +194,11 @@ def version() -> str:
 
 def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
-    now = {"version": version(), "medians": measure(sys.argv[1:])}
+    medians, doubts = measure(sys.argv[1:])
+    now = {"version": version(), "medians": medians}
     before = json.loads(LAST.read_text()) if LAST.exists() else {"version": "", "medians": {}}
-    LAST.write_text(json.dumps(now, indent=1))
+    if not doubts:
+        LAST.write_text(json.dumps(now, indent=1))
 
     print(f"{'median':<52}{before['version']:>16}{now['version']:>16}{'change':>9}")
     for name, value in now["medians"].items():
@@ -175,6 +206,8 @@ def main() -> None:
         # A frame that finished early has a negative overrun, where a percentage means nothing.
         change = "" if old is None else f"{value / old - 1:+.0%}" if min(old, value) > 0 else f"{value - old:+.1f}"
         print(f"{name:<52}{'' if old is None else f'{old:.1f}':>16}{value:>16.1f}{change:>9}")
+    if doubts:
+        print(f"\nDON'T TRUST THESE NUMBERS: {' and '.join(doubts)}. They weren't saved for comparing.")
 
 
 if __name__ == "__main__":
