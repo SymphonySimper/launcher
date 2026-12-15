@@ -18,7 +18,7 @@ screenshots before a visible change toward M3. Where we differ on purpose:
 | What | Material 3 | Ours |
 |---|---|---|
 | Long-press menu | Vertical menu | Cards: one with an arrow for an icon (`AppMenu`), two split ones for home (`HomeMenu`) |
-| Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
+| Snackbar | Full-width bar, 4dp corners | Pill with a check mark |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page |
 | Search bars | `surfaceContainerHigh` | `plateColors()` at rest, to suit the wallpaper; `raised` in a page-colored ring while in use |

@@ -40,15 +40,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 internal class Notify(private val scope: CoroutineScope, private val state: SnackbarHostState, private val resources: Resources) {
-    operator fun invoke(@StringRes message: Int, failed: Boolean = false) {
+    operator fun invoke(@StringRes message: Int) {
         scope.launch {
             state.currentSnackbarData?.dismiss()
-            state.showSnackbar(Notice(resources.getString(message), failed))
+            state.showSnackbar(Notice(resources.getString(message)))
         }
     }
 }
 
-private class Notice(override val message: String, val failed: Boolean) : SnackbarVisuals {
+private class Notice(override val message: String) : SnackbarVisuals {
     override val actionLabel get() = null
     override val withDismissAction get() = false
     override val duration get() = SnackbarDuration.Short
@@ -78,7 +78,6 @@ internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier)
         Modifier.padding(bottom = with(LocalDensity.current) { lift.toDp() } + NoticeGap)
     }
     SnackbarHost(state, modifier.then(place)) { data ->
-        val failed = (data.visuals as? Notice)?.failed == true
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.inverseSurface,
@@ -91,7 +90,7 @@ internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier)
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(if (failed) Ic.error else Ic.check, null, Modifier.size(Sizes.Icon))
+                Icon(Ic.check, null, Modifier.size(Sizes.Icon))
                 Text(data.visuals.message, style = MaterialTheme.typography.bodyMedium)
             }
         }
