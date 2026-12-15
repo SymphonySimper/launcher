@@ -78,7 +78,7 @@ fun MacrobenchmarkScope.openSearch() {
     device.waitForIdle()
 }
 
-fun MacrobenchmarkScope.type(text: String) {
+fun MacrobenchmarkScope.enter(text: String) {
     searchField().text = text
     device.waitForIdle()
 }
@@ -86,8 +86,8 @@ fun MacrobenchmarkScope.type(text: String) {
 fun MacrobenchmarkScope.search() {
     openSearch()
     for (typed in listOf("cal", "2+2", "example.com")) {
-        for (end in 1..typed.length) type(typed.take(end))
-        type("")
+        for (end in 1..typed.length) enter(typed.take(end))
+        enter("")
     }
     val x = device.displayWidth / 2
     device.swipe(x, device.displayHeight / 2, x, device.displayHeight / 10, 4)

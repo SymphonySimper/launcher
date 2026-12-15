@@ -43,14 +43,14 @@ class LauncherBenchmarks {
     @Test fun firstLetterProfile() = frames(before = { openSearch(); findContacts(); clearSearch() }) { findContacts() }
 
     private fun MacrobenchmarkScope.findContacts() {
-        type("k")
+        enter("k")
         // waitForIdle returns at once when the screen was still before the letter, which is too early for results.
         SystemClock.sleep(SEARCHING)
         check(device.hasObject(By.desc("Call"))) { "The search found no contacts" }
     }
 
     private fun MacrobenchmarkScope.clearSearch() {
-        type("")
+        enter("")
         SystemClock.sleep(SEARCHING)
     }
 
