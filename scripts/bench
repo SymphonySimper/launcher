@@ -195,17 +195,18 @@ def version() -> str:
 def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     medians, doubts = measure(sys.argv[1:])
-    now = {"version": version(), "medians": medians}
-    before = json.loads(LAST.read_text()) if LAST.exists() else {"version": "", "medians": {}}
+    now = version()
+    last = json.loads(LAST.read_text()) if LAST.exists() else {}
     if not doubts:
-        LAST.write_text(json.dumps(now, indent=1))
+        LAST.write_text(json.dumps(last | {name: {"version": now, "median": value} for name, value in medians.items()}, indent=1))
 
-    print(f"{'median':<52}{before['version']:>16}{now['version']:>16}{'change':>9}")
-    for name, value in now["medians"].items():
-        old = before["medians"].get(name)
+    print(f"{'median':<52}{'last':>12}{'now':>12}{'change':>9}  now: {now}")
+    for name, value in medians.items():
+        old = last[name]["median"] if name in last else None
         # A frame that finished early has a negative overrun, where a percentage means nothing.
         change = "" if old is None else f"{value / old - 1:+.0%}" if min(old, value) > 0 else f"{value - old:+.1f}"
-        print(f"{name:<52}{'' if old is None else f'{old:.1f}':>16}{value:>16.1f}{change:>9}")
+        measured = f"  last: {last[name]['version']}" if name in last else ""
+        print(f"{name:<52}{'' if old is None else f'{old:.1f}':>12}{value:>12.1f}{change:>9}{measured}")
     if doubts:
         print(f"\nDON'T TRUST THESE NUMBERS: {' and '.join(doubts)}. They weren't saved for comparing.")
 

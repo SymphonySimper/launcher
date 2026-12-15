@@ -61,6 +61,7 @@ class LauncherBenchmarks {
             ReadyMetric("contacts", "contactsReady"),
             ReadyMetric("apps", "iconsReady"),
             MemoryUsageMetric(MemoryUsageMetric.Mode.Last),
+            MemoryUsageMetric(MemoryUsageMetric.Mode.Max, listOf(MemoryUsageMetric.SubMetric.RssAnon)),
         ),
         compilationMode = mode,
         startupMode = StartupMode.COLD,
