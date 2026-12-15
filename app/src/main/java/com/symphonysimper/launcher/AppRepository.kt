@@ -224,8 +224,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     // Drawing threads keep native caches until they exit, so the pool lives only as long as the load.
-    private suspend fun withWorkers(load: suspend (CoroutineDispatcher) -> Unit) =
+    private suspend fun withWorkers(load: suspend (CoroutineDispatcher) -> Unit) = traced("apps") {
         Executors.newFixedThreadPool(IconThreads).asCoroutineDispatcher().use { load(it) }
+    }
 
     private val density get() = context.resources.displayMetrics.densityDpi
     private val iconPx get() = (Sizes.AppIcon.value * context.resources.displayMetrics.density * prefs.layoutScale).toInt()

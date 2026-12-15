@@ -122,7 +122,7 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
         val started = System.currentTimeMillis()
         val current = index
         if (current == null) {
-            publish(ContactIndex(read(null).associateBy { it.id }))
+            traced("contacts") { publish(ContactIndex(read(null).associateBy { it.id })) }
         } else {
             val changed = ids(Contacts.CONTENT_URI, Contacts._ID, Contacts.CONTACT_LAST_UPDATED_TIMESTAMP)
             val deleted = ids(DeletedContacts.CONTENT_URI, DeletedContacts.CONTACT_ID, DeletedContacts.CONTACT_DELETED_TIMESTAMP)
