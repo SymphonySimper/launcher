@@ -27,6 +27,8 @@ rule doesn't hold, like a bitmap whose pixels are read.
 Speed, memory and battery come first, with no trade-offs on any of them. Every change keeps the
 launcher fast, lean and idle when nothing is happening:
 
+- **Build for the heaviest phones.** Assume 3,000 contacts and 300 apps, not the test phone's few. Measure
+  with that much data. Nothing waits for a whole list when its first part is enough.
 - **Nothing runs off screen.** Listeners, receivers and timers are tied to the lifecycle
   (`LifecycleStartEffect`), not just to composition, so they stop while another app is open. No
   polling; react to system events. (`ListenerInEffect`, `Polling`)
