@@ -1,6 +1,6 @@
 # Privacy policy
 
-Launcher, by SymphonySimper. Last updated 13 December 2026.
+Launcher, by SymphonySimper. Last updated 15 December 2026.
 
 Launcher doesn't collect or share any of your data. It has no internet permission, no accounts, no
 analytics and no ads, so nothing it sees can leave your phone through it. What it keeps, it keeps on
@@ -12,7 +12,7 @@ your phone, as described below.
   profile and private space apps (`ACCESS_HIDDEN_PROFILES`).
 - **Contacts** (optional, `READ_CONTACTS`): names, photos, phone numbers, starred contacts and
   WhatsApp numbers, so search can show matching contacts and let you call or message them. They're
-  held in memory while the launcher is on screen and never written to storage.
+  held in memory while the launcher runs and never written to storage.
 - **Phone calls** (optional, `CALL_PHONE`): to call a contact straight from search. It's asked for
   together with contacts.
 - **Notifications** (optional, notification access): only which apps have notifications, and whether

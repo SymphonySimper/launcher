@@ -21,8 +21,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -59,6 +63,8 @@ class ContactIndex(val entries: Map<Long, Contact>) {
         })
 }
 
+private data class Numbers(val phones: Map<Long, String>, val whatsApp: Map<Long, String>)
+
 class ContactSearch(private val context: Context, private val prefs: Prefs) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
@@ -84,8 +90,15 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
         }?.also { photos.put(photoId, it) }
     }
 
+    private val allowed get() = prefs.contacts && context.hasContactsPermission()
+
+    // Android can start the process long before home is opened, to connect the notification listener.
+    fun preload() {
+        if (allowed) scope.launch { sync() }
+    }
+
     fun watch(): () -> Unit {
-        if (!prefs.contacts || !context.hasContactsPermission()) {
+        if (!allowed) {
             index = null
             photos.evictAll()
             return {}
@@ -107,7 +120,7 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
 
     private suspend fun sync() = lock.withLock {
         val started = System.currentTimeMillis()
-        val current = withContext(Dispatchers.Main) { index }
+        val current = index
         if (current == null) {
             publish(ContactIndex(read(null).associateBy { it.id }))
         } else {
@@ -121,7 +134,10 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
         checkedAt = started
     }
 
-    private suspend fun publish(built: ContactIndex) = withContext(Dispatchers.Main) { index = built }
+    private suspend fun publish(built: ContactIndex) {
+        currentCoroutineContext().ensureActive()
+        index = built
+    }
 
     // Android reports only that contacts changed. These timestamps narrow it down to the contacts involved.
     private fun ids(uri: Uri, idColumn: String, timeColumn: String): Set<Long> =
@@ -129,9 +145,15 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
             buildSet { while (c.moveToNext()) add(c.getLong(0)) }
         } ?: emptySet()
 
-    private fun read(ids: Set<Long>?): List<Contact> {
+    private suspend fun read(ids: Set<Long>?): List<Contact> = coroutineScope {
         val only = ids?.joinToString(",", "(", ")")
-        val names = LinkedHashMap<Long, Contact>()
+        val numbers = async { readNumbers(only) }
+        val named = readNames(only)
+        val (phones, whatsApp) = numbers.await()
+        named.map { it.copy(phone = phones[it.id], whatsAppNumber = whatsApp[it.id]) }
+    }
+
+    private fun readNames(only: String?): List<Contact> = buildList {
         context.contentResolver.query(
             Contacts.CONTENT_URI,
             arrayOf(Contacts._ID, Contacts.LOOKUP_KEY, Contacts.DISPLAY_NAME_PRIMARY, Contacts.STARRED, Contacts.PHOTO_ID),
@@ -142,9 +164,12 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
             while (c.moveToNext()) {
                 val id = c.getLong(0)
                 val photoId = if (c.isNull(4)) null else c.getLong(4)
-                names[id] = Contact(id, c.getString(1) ?: continue, c.getString(2) ?: continue, null, null, c.getInt(3) != 0, photoId)
+                add(Contact(id, c.getString(1) ?: continue, c.getString(2) ?: continue, null, null, c.getInt(3) != 0, photoId))
             }
         }
+    }
+
+    private fun readNumbers(only: String?): Numbers {
         val phones = HashMap<Long, String>()
         val primaries = HashSet<Long>()
         val whatsApp = HashMap<Long, String>()
@@ -167,6 +192,6 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
                 }
             }
         }
-        return names.map { (id, contact) -> contact.copy(phone = phones[id], whatsAppNumber = whatsApp[id]) }
+        return Numbers(phones, whatsApp)
     }
 }

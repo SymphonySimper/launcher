@@ -21,6 +21,7 @@ class LauncherApp : Application() {
         apps = AppRepository(this, prefs)
         apps.start()
         contacts = ContactSearch(this, prefs)
+        contacts.preload()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
