@@ -40,8 +40,8 @@ launcher fast, lean and idle when nothing is happening:
 - **Know which numbers to trust.** `timeToFullDisplay`, `contactsReady`, `iconsReady` and
   `longestRecompose` stayed within about 20% on the same code. Frame times swing much more, because
   the emulator draws without a graphics chip. Run twice before believing one. The times aren't a
-  phone's, so only compare them with each other. `memoryRssAnon` is read while memory from drawing icons
-  is still waiting to be freed. `dumpsys meminfo` can miss that peak.
+  phone's, so only compare them with each other. Watch `memoryRssAnonMax` for the peak.
+  `dumpsys meminfo` can miss it.
 - **Nothing runs off screen.** Listeners, receivers and timers are tied to the lifecycle
   (`LifecycleStartEffect`), not just to composition, so they stop while another app is open. No
   polling; react to system events. (`ListenerInEffect`, `Polling`)
@@ -52,7 +52,8 @@ launcher fast, lean and idle when nothing is happening:
 - **Icons render on several threads.** `AppRepository.load` draws each app's icon on a pool that it
   closes when done, because threads keep native drawing caches until they exit. Code in that per-app
   block must be thread-safe: `mutate()` drawables before drawing them, and share nothing mutable
-  except concurrent maps.
+  except concurrent maps. `System.gc()` after each batch keeps 300 full-size icons from piling up in
+  memory.
 - **Check smoothness on a phone too**, after `just bench`. The dev build (`just install`) is optimized
   like release. Compare its `dumpsys meminfo` and `dumpsys gfxinfo` before and after anything
   that might cost memory or frames.
