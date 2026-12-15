@@ -116,6 +116,9 @@ private data class IconLook(val px: Int, val dark: Boolean)
 // The main thread and the render thread draw the first frame while icons load.
 private val IconThreads = maxOf(1, Runtime.getRuntime().availableProcessors() - 2)
 
+// Each drawn icon leaves its full-size pictures in native memory. Android can take a minute to free them.
+private const val IconsPerCleanup = 50
+
 private class Listed(val info: LauncherActivityInfo, val app: App)
 
 private class PackSource(val version: String?, load: () -> ThemedIconPack?) {
@@ -215,7 +218,10 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
                 val (docked, others) = listed.filter { it.app.picture == null }.partition { it.app.key in dock }
                 drawAll(docked)
                 if (unfinished) show(apps)
-                drawAll(others)
+                others.chunked(IconsPerCleanup).forEach {
+                    drawAll(it)
+                    launch { System.gc() }
+                }
                 cache.keepOnly(apps, themed)
                 if (!unfinished) show(apps)
                 withContext(Dispatchers.Main) { loadedPack = pack.loaded ?: lastPack }
