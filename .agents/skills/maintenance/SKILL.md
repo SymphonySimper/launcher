@@ -95,31 +95,48 @@ and the Gradle files, `flake.nix`, `justfile` and `scripts/`, in full. Note each
 
 ## 4. Fix
 
-- The phone walk and step 5 need the phone unlocked. If `dumpsys window` shows
-  `isKeyguardShowing=true`, ask the user to unlock it before starting the fixes.
 - One concern per commit. After each, run `just gradle :app:assembleDev` and `just test`.
-- If home, the drawer or search changed, run `just install` and walk them on the phone: open the
-  drawer, search an app, a contact and a sum, press Enter, clear, long-press an icon, open settings.
-  Reach settings by searching "launcher" in the drawer.
-- If functions on those paths moved or were added, or libraries changed, run `just profile` last
-  and commit `build: regenerate the baseline profile`. A stale profile costs janky frames.
+- If functions behind home, the drawer or search moved or were added, or libraries changed, run
+  `just profile` last and commit `build: regenerate the baseline profile`. A stale profile costs
+  janky frames.
 
-## 5. Measure
+## 5. Walk and measure on the heavy emulator
 
-Single runs are noise. PSS swung from 26 to 76 MB between identical runs. Compare back to back:
+Use the emulator `just bench` fills with 300 made-up apps and 3,000 made-up contacts, never the
+phone. Its snapshot is `build/bench/avd/heavy.avd/snapshots/filled-<hash>`. If there isn't one, or
+`scripts/fake-apps` or `HeavyPhone.kt` changed, run `just bench` once to make it.
 
-1. Build the before commit in a worktree (`git worktree add --detach`, copy `local.properties`).
-   Set its `versionCode` to the commit count of `HEAD`, never higher. A higher one blocks later
-   installs as a downgrade.
-2. Script each run and start the script with `just dev-home`, which puts the old home app back
-   afterwards: install, press home and wait 10 s for the profile installer,
+1. Start it from the snapshot in the background, through `scripts/env` so NixOS finds its libraries:
+   `ANDROID_AVD_HOME=$PWD/build/bench/avd ~/Android/Sdk/emulator/emulator -avd heavy -port 5592
+   -no-window -no-audio -no-boot-anim -no-snapshot-save -gpu swiftshader_indirect -snapshot <name>`.
+   Set `ANDROID_SERIAL=emulator-5592` for every adb command, so a connected phone is never touched.
+2. Build the before commit in a worktree (`git worktree add --detach`, copy `local.properties`).
+   Set its `versionCode` to the commit count of `HEAD`, so the two APKs install over each other.
+3. Install the after APK (`app/build/outputs/apk/dev/app-dev.apk`), grant `READ_CONTACTS` and
+   `CALL_PHONE`, and make it home with `cmd package set-home-activity`. Open it, turn on "Contacts
+   in search" on the welcome page, and press Done.
+4. If home, the drawer or search changed, walk them with screenshots: open the drawer, long-press
+   an icon, search an app, a contact and a sum, press Enter, clear, then open settings by searching
+   "launcher". When something looks wrong, repeat it on the before APK before calling it a
+   regression.
+5. Script each run: install, press home and wait 10 s for the profile installer,
    `cmd package compile -m speed-profile -f`, force-stop, home, reset `gfxinfo`, open and close
    the drawer 6 times, search and clear, then print `dumpsys meminfo` and `dumpsys gfxinfo`.
-3. Alternate before and after for 3 rounds. Compare medians.
-4. Run `just install` and remove the worktree. A regression blocks the push until it's explained.
+6. Alternate before and after for 3 rounds, or 5 when a number moves. Compare medians row by row.
+7. Stop the emulator (`adb emu kill`) and remove the worktree. A regression blocks the push until
+   it's explained.
+
+Emulator quirks:
+- Single runs are noise. PSS swings by several MB between identical runs.
+- The first swipe after an install often misses while 300 icons load. Wait and swipe again.
+- It draws without a graphics chip, so frame times only mean something next to each other.
+- RSS in the Code row counts shared pages. A bigger baseline profile raises it while PSS stays
+  flat, so judge memory by PSS.
+- Screenshots are 1080×2400. Take tap coordinates from `uiautomator dump`, not from a scaled
+  picture.
 
 ## 6. Push and report
 
 Push to `origin main`. Report the fixes by kind with hashes, the before and after numbers, the Ask
-list, and anything not tried on the phone. If the pass found a kind of problem this file doesn't
+list, and anything not tried on the emulator. If the pass found a kind of problem this file doesn't
 name, add it. Cut checks that never find anything.
