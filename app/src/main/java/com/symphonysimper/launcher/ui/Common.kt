@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.Picture
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.launch
 import com.symphonysimper.launcher.open
@@ -136,16 +137,17 @@ fun AppIcon(
                 val s = dotScale.value
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
-        if (app.mono != null) {
-            val (background, foreground) = plateColors(highlight)
-            Image(
-                app.mono,
+        val picture = app.picture
+        val (background, foreground) = plateColors(highlight)
+        when (picture?.kind) {
+            Picture.Kind.FullColor -> Image(picture.image, contentDescription = null, modifier = notched)
+            Picture.Kind.Monochrome -> Image(
+                picture.image,
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(foreground),
                 modifier = notched.background(background, IconShape),
             )
-        } else if (app.icon != null) {
-            Image(app.icon, contentDescription = null, modifier = notched)
+            null -> Spacer(notched.background(background, IconShape))
         }
     }
 }
