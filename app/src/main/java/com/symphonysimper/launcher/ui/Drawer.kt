@@ -114,8 +114,6 @@ private val ResultsRise = 24.dp
 
 private const val FadeSplit = 0.35f
 
-
-
 private val ResultsTop = 12.dp
 
 @Stable
