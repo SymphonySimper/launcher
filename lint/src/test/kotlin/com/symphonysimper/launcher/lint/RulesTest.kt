@@ -33,6 +33,24 @@ class RulesTest {
         )
     }
 
+    @Test fun toast() {
+        val toast = kotlin("package android.widget\nclass Toast { companion object { fun makeText(text: String) = Toast() } }")
+        val source = "import android.widget.Toast\nfun tell() = Toast.makeText(\"hi\")"
+        expect(Toast, 1, source, stubs = STUBS + toast)
+        expect(Toast, 0, source, "Actions.kt", STUBS + toast)
+    }
+
+    @Test fun activityEdgeToEdge() {
+        val activity = kotlin("package androidx.activity\nfun enableEdgeToEdge() = Unit")
+        expect(ActivityEdgeToEdge, 1, "import androidx.activity.enableEdgeToEdge\nfun start() = enableEdgeToEdge()", stubs = STUBS + activity)
+    }
+
+    @Test fun softwareBitmap() {
+        val bitmap = kotlin("package android.graphics\nclass Bitmap { enum class Config { HARDWARE, ARGB_8888 } }")
+        val source = "import android.graphics.Bitmap\nval bad = Bitmap.Config.ARGB_8888\nval good = Bitmap.Config.HARDWARE"
+        expect(SoftwareBitmap, 1, source, stubs = STUBS + bitmap)
+    }
+
     @Test fun rawBottomSheet() {
         val source = "import androidx.compose.material3.ModalBottomSheet\nfun sheet() = ModalBottomSheet {}"
         expect(RawBottomSheet, 1, source)
@@ -191,8 +209,6 @@ private val STUBS: Array<TestFile> = arrayOf(
         package androidx.compose.foundation
         import androidx.compose.ui.Modifier
         fun Modifier.clickable(onClick: () -> Unit) = this
-        fun Modifier.verticalScroll(state: Int) = this
         """,
     ),
-    kotlin("package androidx.compose.foundation.lazy\nimport androidx.compose.ui.Modifier\nfun LazyColumn(modifier: Modifier = Modifier, content: () -> Unit) = Unit"),
 )
