@@ -27,7 +27,7 @@ fun WallpaperText(
     text: String,
     tone: Tone,
     style: TextStyle,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
 ) {
     val color = toneColor(tone)
     val density = LocalDensity.current

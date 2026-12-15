@@ -340,7 +340,7 @@ private fun IconSegment(shape: Shape, onClick: () -> Unit, highlight: Boolean, g
 }
 
 @Composable
-private fun WideRow(onClick: () -> Unit, highlight: Boolean, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) =
+private fun WideRow(onClick: () -> Unit, highlight: Boolean, modifier: Modifier, content: @Composable RowScope.() -> Unit) =
     Segment(splitShape(), onClick, modifier.fillMaxWidth().height(Sizes.ControlLarge), highlight, content)
 
 @Composable

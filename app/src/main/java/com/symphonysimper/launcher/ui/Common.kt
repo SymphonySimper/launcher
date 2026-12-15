@@ -152,7 +152,7 @@ fun AppIcon(
 }
 
 @Composable
-fun IconPlate(highlight: Boolean = false, content: @Composable BoxScope.() -> Unit) {
+fun IconPlate(highlight: Boolean, content: @Composable BoxScope.() -> Unit) {
     val (background, foreground) = plateColors(highlight)
     CompositionLocalProvider(LocalContentColor provides foreground) {
         Box(Modifier.size(Sizes.RowLead).background(background, IconShape), contentAlignment = Alignment.Center, content = content)
@@ -172,14 +172,14 @@ fun InlineIconButton(icon: ImageVector, label: String, onClick: () -> Unit, tint
 val AppLabelGap = 10.dp
 
 @Composable
-fun AppLabel(label: String, modifier: Modifier = Modifier) {
+fun AppLabel(label: String) {
     Text(
         label,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier.padding(horizontal = LabelInset),
+        modifier = Modifier.padding(horizontal = LabelInset),
     )
 }
 
@@ -194,9 +194,9 @@ private fun DrawScope.dotCenter() = Offset(size.width * (1 - DotRadius), size.he
 @Composable
 fun SearchField(
     state: TextFieldState,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
     focusRequester: FocusRequester = FocusRequester(),
-    onSearch: () -> Unit = {},
+    onSearch: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val (plate, onPlate) = plateColors()
