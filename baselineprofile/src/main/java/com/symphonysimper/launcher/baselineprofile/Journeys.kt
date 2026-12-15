@@ -14,7 +14,11 @@ fun MacrobenchmarkScope.goHome() {
 }
 
 fun MacrobenchmarkScope.useLauncher() {
-    openAndScrollDrawer()
+    openDrawer()
+    openAndCloseAppMenu()
+    scrollDrawer()
+    device.pressBack()
+    device.waitForIdle()
     search()
     openHomeMenu()
 }
@@ -28,14 +32,21 @@ fun MacrobenchmarkScope.openHomeMenu() {
     device.waitForIdle()
 }
 
-fun MacrobenchmarkScope.openAndScrollDrawer() {
+fun MacrobenchmarkScope.openDrawer() {
     val x = device.displayWidth / 2
     device.swipe(x, device.displayHeight * 3 / 4, x, device.displayHeight / 6, 30)
     device.waitForIdle()
+}
+
+fun MacrobenchmarkScope.openAndCloseAppMenu() {
     device.findObjects(By.longClickable(true)).first { it.visibleCenter.y < device.displayHeight / 2 }.longClick()
     device.waitForIdle()
     device.pressBack()
     device.waitForIdle()
+}
+
+fun MacrobenchmarkScope.scrollDrawer() {
+    val x = device.displayWidth / 2
     repeat(2) {
         device.swipe(x, device.displayHeight * 3 / 4, x, device.displayHeight / 4, 8)
         device.waitForIdle()
@@ -44,21 +55,23 @@ fun MacrobenchmarkScope.openAndScrollDrawer() {
         device.swipe(x, device.displayHeight / 4, x, device.displayHeight * 3 / 4, 8)
         device.waitForIdle()
     }
-    device.pressBack()
+}
+
+fun MacrobenchmarkScope.openSearch() {
+    device.wait(Until.findObject(SearchField), 2_000)?.click()
+    device.waitForIdle()
+}
+
+fun MacrobenchmarkScope.type(text: String) {
+    device.findObject(SearchField)?.text = text
     device.waitForIdle()
 }
 
 fun MacrobenchmarkScope.search() {
-    val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 2_000) ?: return
-    field.click()
-    device.waitForIdle()
+    openSearch()
     for (typed in listOf("cal", "2+2", "example.com")) {
-        for (end in 1..typed.length) {
-            device.findObject(By.clazz("android.widget.EditText"))?.text = typed.take(end)
-            device.waitForIdle()
-        }
-        device.findObject(By.clazz("android.widget.EditText"))?.text = ""
-        device.waitForIdle()
+        for (end in 1..typed.length) type(typed.take(end))
+        type("")
     }
     val x = device.displayWidth / 2
     device.swipe(x, device.displayHeight / 2, x, device.displayHeight / 10, 4)
@@ -67,3 +80,5 @@ fun MacrobenchmarkScope.search() {
     device.pressBack()
     device.waitForIdle()
 }
+
+private val SearchField = By.clazz("android.widget.EditText")
