@@ -1,8 +1,10 @@
 package com.symphonysimper.launcher.baselineprofile
 
 import androidx.benchmark.macro.MacrobenchmarkScope
-import androidx.test.uiautomator.By
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 
 val PACKAGE: String = InstrumentationRegistry.getArguments().getString("targetAppId")!!
@@ -11,6 +13,20 @@ val PACKAGE: String = InstrumentationRegistry.getArguments().getString("targetAp
 fun MacrobenchmarkScope.goHome() {
     device.executeShellCommand("cmd package set-home-activity $PACKAGE/com.symphonysimper.launcher.MainActivity")
     pressHome()
+}
+
+/** Goes through the welcome page, which opens the first time the launcher runs. */
+fun turnOnContactSearch() {
+    val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    device.executeShellCommand("pm grant $PACKAGE android.permission.READ_CONTACTS")
+    device.executeShellCommand("pm grant $PACKAGE android.permission.CALL_PHONE")
+    device.executeShellCommand("am start -W -n $PACKAGE/com.symphonysimper.launcher.MainActivity")
+    fun find(selector: BySelector) =
+        checkNotNull(device.wait(Until.findObject(selector), 30_000)) { "$selector isn't on the welcome page" }
+    find(By.pkg(PACKAGE).text("Contacts in search")).click()
+    find(By.pkg(PACKAGE).desc("Done"))
+    find(By.pkg(PACKAGE).text("Done")).click()
+    device.waitForIdle()
 }
 
 fun MacrobenchmarkScope.useLauncher() {
@@ -58,12 +74,12 @@ fun MacrobenchmarkScope.scrollDrawer() {
 }
 
 fun MacrobenchmarkScope.openSearch() {
-    device.wait(Until.findObject(SearchField), 2_000)?.click()
+    searchField().click()
     device.waitForIdle()
 }
 
 fun MacrobenchmarkScope.type(text: String) {
-    device.findObject(SearchField)?.text = text
+    searchField().text = text
     device.waitForIdle()
 }
 
@@ -81,4 +97,5 @@ fun MacrobenchmarkScope.search() {
     device.waitForIdle()
 }
 
-private val SearchField = By.clazz("android.widget.EditText")
+private fun MacrobenchmarkScope.searchField() =
+    checkNotNull(device.wait(Until.findObject(By.clazz("android.widget.EditText")), 10_000)) { "There's no search field" }

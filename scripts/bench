@@ -1,16 +1,181 @@
-#!/usr/bin/env bash
-# Runs the benchmarks on the phone's dev build.
-set -euo pipefail
-package=com.symphonysimper.launcher
+#!/usr/bin/env python3
+"""Measures the launcher on an emulator as full as a heavy user's phone. Run it with `just bench [test...]`.
 
-# Below API 34, Macrobenchmark resets the app by reinstalling it, which drops its permissions.
-grant() {
-    adb shell pm grant "$package.dev" android.permission.READ_CONTACTS
-    adb shell pm grant "$package.dev" android.permission.CALL_PHONE
-    adb shell cmd notification allow_listener "$package.dev/$package.BadgeService"
-}
-trap grant EXIT
+The emulator is filled once and saved as a snapshot, so every run starts from the same phone. Gradle's own
+emulators have two cores, which hides how icons load side by side on a phone. So this starts its own.
 
-"$(dirname "$0")/keep-home" ./gradlew :baselineprofile:connectedBenchmarkDevAndroidTest \
-    -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
-    -Pandroid.testInstrumentationRunnerArguments.class="$package.baselineprofile.LauncherBenchmarks"
+Prints each median next to the one from the run before. Emulator times only mean something next to each other,
+so run it on the old code and then on the new code, with nothing else busy on the computer.
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+FILLERS = [REPO / "scripts/fake-apps", REPO / "baselineprofile/src/main/java/com/symphonysimper/launcher/baselineprofile/HeavyPhone.kt"]
+WORK = REPO / "build" / "bench"
+APPS = WORK / "apps"
+AVDS = WORK / "avd"
+LAST = WORK / "last.json"
+PORT = 5592
+SERIAL = f"emulator-{PORT}"
+TESTS = "com.symphonysimper.launcher.baselineprofile"
+APP = "com.symphonysimper.launcher.dev"
+OUTPUT = f"/sdcard/Android/media/{TESTS}/output"
+INSTALL_AT_ONCE = 50
+IDLE = 0.9
+QUIET_TIMEOUT_S = 600
+
+AVD = """\
+abi.type = x86_64
+disk.dataPartition.size = 8G
+hw.cpu.arch = x86_64
+hw.cpu.ncore = 4
+hw.gpu.enabled = yes
+hw.keyboard = no
+hw.lcd.density = 420
+hw.lcd.height = 2400
+hw.lcd.width = 1080
+hw.ramSize = 3072
+image.sysdir.1 = system-images/android-36/google_apis_playstore/x86_64/
+tag.id = google_apis_playstore
+"""
+
+
+def adb(*args) -> str:
+    return subprocess.run(["adb", "-s", SERIAL, *args], check=True, stdout=subprocess.PIPE, text=True).stdout
+
+
+def sdk() -> Path:
+    return Path(re.search(r"^sdk\.dir=(.+)$", (REPO / "local.properties").read_text(), re.M)[1])
+
+
+def wait_until_booted(process: subprocess.Popen) -> None:
+    # The connection drops while Android boots, so a single command can't wait for it.
+    asked = ["adb", "-s", SERIAL, "shell", "getprop sys.boot_completed"]
+    while subprocess.run(asked, capture_output=True, text=True).stdout.strip() != "1":
+        if process.poll() is not None:
+            sys.exit(f"The emulator stopped. See {WORK / 'emulator.log'}")
+        time.sleep(1)
+
+
+@contextmanager
+def emulator(snapshot: str | None):
+    start = ["-snapshot", snapshot] if snapshot else ["-no-snapshot-load", "-wipe-data"]
+    with (WORK / "emulator.log").open("w") as log:
+        process = subprocess.Popen(
+            [sdk() / "emulator/emulator", "-avd", "heavy", "-port", str(PORT), "-no-window", "-no-audio", "-no-boot-anim",
+             "-no-snapshot-save", "-gpu", "swiftshader_indirect", *start],
+            env={**os.environ, "ANDROID_AVD_HOME": str(AVDS)}, stdout=log, stderr=log,
+        )
+    try:
+        wait_until_booted(process)
+        yield
+    finally:
+        process.terminate()
+        process.wait()
+
+
+def wait_until_quiet() -> None:
+    """Waits until Android has finished its own work, which would slow the first measurements down."""
+    def cpu() -> tuple[int, int]:
+        times = [int(n) for n in adb("shell", "head -1 /proc/stat").split()[1:]]
+        return times[3] + times[4], sum(times)
+
+    deadline = time.monotonic() + QUIET_TIMEOUT_S
+    quiet = 0
+    while quiet < 3:
+        if time.monotonic() > deadline:
+            sys.exit("The emulator never became quiet")
+        idle, total = cpu()
+        time.sleep(5)
+        idle_after, total_after = cpu()
+        quiet = quiet + 1 if (idle_after - idle) / (total_after - total) >= IDLE else 0
+
+
+def run_tests(tests: str, **arguments: str) -> None:
+    options = [word for name, value in {"class": tests, **arguments}.items() for word in ("-e", name, value)]
+    report = adb("shell", "am", "instrument", "-w", *options, f"{TESTS}/androidx.test.runner.AndroidJUnitRunner")
+    if not re.search(r"^OK \(", report, re.M):
+        sys.exit(report)
+
+
+def install(module: str) -> None:
+    [apk] = (REPO / module / "build/outputs/apk/benchmarkDev").glob("*.apk")
+    adb("install", "-r", apk)
+
+
+def filled_emulator() -> str:
+    """Returns the snapshot of the filled emulator, and makes it first when what fills it has changed."""
+    snapshot = "filled-" + hashlib.sha256(b"".join(file.read_bytes() for file in FILLERS)).hexdigest()[:8]
+    if (AVDS / "heavy.avd/snapshots" / snapshot).exists():
+        return snapshot
+    subprocess.run([FILLERS[0], APPS], check=True)
+    (AVDS / "heavy.avd").mkdir(parents=True, exist_ok=True)
+    (AVDS / "heavy.avd/config.ini").write_text(AVD)
+    (AVDS / "heavy.ini").write_text(f"path={AVDS / 'heavy.avd'}\ntarget=android-36\n")
+    with emulator(snapshot=None):
+        adb("shell", "settings put global verifier_verify_adb_installs 0; svc power stayon true; pm disable-user com.android.vending")
+        apks = sorted(APPS.glob("*.apk"))
+        for first in range(0, len(apks), INSTALL_AT_ONCE):
+            adb("install-multi-package", *apks[first:first + INSTALL_AT_ONCE])
+        install("baselineprofile")
+        run_tests(f"{TESTS}.HeavyPhone")
+        wait_until_quiet()
+        adb("emu", "avd", "snapshot", "save", snapshot)
+    return snapshot
+
+
+def measure(names: list[str]) -> dict[str, float]:
+    subprocess.run(["./gradlew", "--quiet", ":app:assembleBenchmarkDev", ":baselineprofile:assembleBenchmarkDev"], cwd=REPO, check=True)
+    results = WORK / "results"
+    shutil.rmtree(results, ignore_errors=True)
+    with emulator(filled_emulator()):
+        install("app")
+        install("baselineprofile")
+        wait_until_quiet()
+        benchmarks = f"{TESTS}.LauncherBenchmarks"
+        run_tests(
+            ",".join(f"{benchmarks}#{name}" for name in names) or benchmarks,
+            targetAppId=APP, additionalTestOutputDir=OUTPUT, **{"androidx.benchmark.suppressErrors": "EMULATOR"},
+        )
+        adb("pull", OUTPUT, results)
+    medians = {}
+    for benchmark in json.loads(next(results.glob("*-benchmarkData.json")).read_text())["benchmarks"]:
+        for name, metric in benchmark["metrics"].items():
+            medians[f"{benchmark['name']} {name}"] = metric["median"]
+        for name, metric in benchmark.get("sampledMetrics", {}).items():
+            medians[f"{benchmark['name']} {name} P50"] = metric["P50"]
+            medians[f"{benchmark['name']} {name} P99"] = metric["P99"]
+    return medians
+
+
+def version() -> str:
+    return subprocess.run(
+        ["git", "describe", "--always", "--dirty", "--exclude=*"], cwd=REPO, check=True, capture_output=True, text=True,
+    ).stdout.strip()
+
+
+def main() -> None:
+    WORK.mkdir(parents=True, exist_ok=True)
+    now = {"version": version(), "medians": measure(sys.argv[1:])}
+    before = json.loads(LAST.read_text()) if LAST.exists() else {"version": "", "medians": {}}
+    LAST.write_text(json.dumps(now, indent=1))
+
+    print(f"{'median':<52}{before['version']:>16}{now['version']:>16}{'change':>9}")
+    for name, value in now["medians"].items():
+        old = before["medians"].get(name)
+        # A frame that finished early has a negative overrun, where a percentage means nothing.
+        change = "" if old is None else f"{value / old - 1:+.0%}" if min(old, value) > 0 else f"{value - old:+.1f}"
+        print(f"{name:<52}{'' if old is None else f'{old:.1f}':>16}{value:>16.1f}{change:>9}")
+
+
+if __name__ == "__main__":
+    main()

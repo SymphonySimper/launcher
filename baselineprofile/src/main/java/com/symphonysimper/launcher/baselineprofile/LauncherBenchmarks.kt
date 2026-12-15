@@ -1,23 +1,37 @@
 package com.symphonysimper.launcher.baselineprofile
 
+import android.os.SystemClock
 import androidx.benchmark.macro.BaselineProfileMode
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.ExperimentalMetricApi
 import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.MacrobenchmarkScope
+import androidx.benchmark.macro.MemoryUsageMetric
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.TraceSectionMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+private const val LOADING = 4_000L
+private const val SEARCHING = 1_500L
+
+@OptIn(ExperimentalMetricApi::class)
 @RunWith(AndroidJUnit4::class)
 class LauncherBenchmarks {
     @get:Rule
     val rule = MacrobenchmarkRule()
+
+    companion object {
+        @BeforeClass
+        @JvmStatic
+        fun setUp() = turnOnContactSearch()
+    }
 
     @Test fun startupNoProfile() = startup(CompilationMode.None())
     @Test fun startupProfile() = startup(CompilationMode.Partial(BaselineProfileMode.Require))
@@ -26,11 +40,28 @@ class LauncherBenchmarks {
     @Test fun scrollDrawerProfile() = frames(before = { openDrawer() }) { scrollDrawer() }
     @Test fun appMenuProfile() = frames(before = { openDrawer(); openAndCloseAppMenu() }) { openAndCloseAppMenu() }
     @Test fun homeMenuProfile() = frames(before = { openHomeMenu() }) { openHomeMenu() }
-    @Test fun firstLetterProfile() = frames(before = { openSearch() }) { type("c") }
+    @Test fun firstLetterProfile() = frames(before = { openSearch(); findContacts(); clearSearch() }) { findContacts() }
+
+    private fun MacrobenchmarkScope.findContacts() {
+        type("k")
+        // waitForIdle returns at once when the screen was still before the letter, which is too early for results.
+        SystemClock.sleep(SEARCHING)
+        check(device.hasObject(By.desc("Call"))) { "The search found no contacts" }
+    }
+
+    private fun MacrobenchmarkScope.clearSearch() {
+        type("")
+        SystemClock.sleep(SEARCHING)
+    }
 
     private fun startup(mode: CompilationMode) = rule.measureRepeated(
         packageName = PACKAGE,
-        metrics = listOf(StartupTimingMetric()),
+        metrics = listOf(
+            StartupTimingMetric(),
+            ReadyMetric("contacts", "contactsReady"),
+            ReadyMetric("apps", "iconsReady"),
+            MemoryUsageMetric(MemoryUsageMetric.Mode.Last),
+        ),
         compilationMode = mode,
         startupMode = StartupMode.COLD,
         iterations = 8,
@@ -38,9 +69,10 @@ class LauncherBenchmarks {
         setupBlock = { device.executeShellCommand("am start -W -a android.settings.SETTINGS") },
     ) {
         startActivityAndWait()
+        // Contacts and the last icons finish loading after the first frame.
+        SystemClock.sleep(LOADING)
     }
 
-    @OptIn(ExperimentalMetricApi::class)
     private fun frames(
         mode: CompilationMode = CompilationMode.Partial(BaselineProfileMode.Require),
         before: MacrobenchmarkScope.() -> Unit = {},
@@ -48,12 +80,17 @@ class LauncherBenchmarks {
     ) = rule.measureRepeated(
         packageName = PACKAGE,
         // One long frame disappears in the percentiles, so the longest one on the main thread is measured too.
-        metrics = listOf(FrameTimingMetric(), TraceSectionMetric("Choreographer#doFrame%", TraceSectionMetric.Mode.Max, "longestFrame")),
+        // It also waits for the emulator's slow graphics. Recomposing runs only our code, including the search.
+        metrics = listOf(
+            FrameTimingMetric(),
+            TraceSectionMetric("Choreographer#doFrame%", TraceSectionMetric.Mode.Max, "longestFrame"),
+            TraceSectionMetric("Recomposer:recompose", TraceSectionMetric.Mode.Max, "longestRecompose"),
+        ),
         compilationMode = mode,
         iterations = 8,
         // Start a fresh process each time, while uncompiled code is still interpreted. StartupMode.COLD
         // would kill it after this block. An emulator also compiles shaders again in each process, which
-        // hides everything else, so the menus are opened once before they're measured.
+        // hides everything else, so the menus and search are used once before they're measured.
         setupBlock = {
             killProcess()
             goHome()

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Builds the made-up apps that fill the emulator for `just bench`. Usage: fake-apps <folder>"""
+import math
+import os
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+COUNT = 300
+ICON_PX = 324
+FIRST = "Super Photo Smart Daily Quick My Easy Pro Mega Happy City Cloud Magic Pixel Turbo Green Blue Royal Star Swift".split()
+SECOND = ("Bank Pay Music Player Notes Camera Editor Travel Food Shop Taxi Fitness Scanner Reader Games Chat Mail Maps News "
+          "Wallet Cricket Temple Puzzle Radio Recipes").split()
+WAVE = [int(127 + 127 * math.sin(i * math.tau / 256)) for i in range(256)]
+
+MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.fake{i}">
+<uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36"/>
+<application android:label="@string/name" android:icon="@mipmap/icon" android:hasCode="false">
+<activity android:name="com.example.Main" android:exported="true"><intent-filter>
+<action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/>
+</intent-filter></activity></application></manifest>"""
+ICON = """<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+<background android:drawable="@mipmap/background"/><foreground android:drawable="@mipmap/foreground"/>{mono}</adaptive-icon>"""
+MONO = '<monochrome android:drawable="@mipmap/foreground"/>'
+
+
+def sdk() -> Path:
+    declared = re.search(r"^sdk\.dir=(.+)$", (REPO / "local.properties").read_text(), re.M)
+    return Path(declared[1])
+
+
+def png(pixel) -> bytes:
+    rows = b"".join(b"\0" + bytes(v for x in range(ICON_PX) for v in pixel(x, y)) for y in range(ICON_PX))
+    chunks = [(b"IHDR", struct.pack(">IIBBBBB", ICON_PX, ICON_PX, 8, 6, 0, 0, 0)), (b"IDAT", zlib.compress(rows)), (b"IEND", b"")]
+    return b"\x89PNG\r\n\x1a\n" + b"".join(
+        struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data)) for kind, data in chunks
+    )
+
+
+def background(i: int) -> bytes:
+    return png(lambda x, y: (WAVE[(x + i * 37) % 256], WAVE[(y + i * 91) % 256], WAVE[(x + y + i * 53) % 256], 255))
+
+
+def foreground(i: int) -> bytes:
+    middle, radius = ICON_PX // 2, ICON_PX // 8 + i % 5 * 6
+    return png(lambda x, y: (255, 255, 255, 255) if math.hypot(x - middle, y - middle) < radius else (0, 0, 0, 0))
+
+
+def build(i: int, out: Path, key: Path) -> None:
+    tools = max((sdk() / "build-tools").iterdir(), key=lambda d: [int(n) for n in d.name.split(".")])
+    platform = max((sdk() / "platforms").glob("android-*/android.jar"), key=lambda jar: float(jar.parent.name.split("-")[1]))
+    number = f" {i}" if i % 3 == 0 else ""
+    name = f"{FIRST[i % len(FIRST)]} {SECOND[i * 7 % len(SECOND)]}{number}"
+    with tempfile.TemporaryDirectory() as folder:
+        work = Path(folder)
+        files = {
+            "AndroidManifest.xml": MANIFEST.format(i=i).encode(),
+            "res/values/strings.xml": f'<resources><string name="name">{name}</string></resources>'.encode(),
+            "res/mipmap-anydpi-v26/icon.xml": ICON.format(mono=MONO if i % 2 else "").encode(),
+            "res/mipmap-xxhdpi/background.png": background(i),
+            "res/mipmap-xxhdpi/foreground.png": foreground(i),
+        }
+        for path, data in files.items():
+            (work / path).parent.mkdir(parents=True, exist_ok=True)
+            (work / path).write_bytes(data)
+        java = Path(os.environ["JAVA_HOME"]) / "bin" / "java"
+        for command in (
+            [tools / "aapt2", "compile", "--dir", "res", "-o", "res.zip"],
+            [tools / "aapt2", "link", "-I", platform, "--manifest", "AndroidManifest.xml", "-o", "linked.apk", "res.zip"],
+            [tools / "zipalign", "4", "linked.apk", "aligned.apk"],
+            [java, "--enable-native-access=ALL-UNNAMED", "-jar", tools / "lib" / "apksigner.jar", "sign", "--ks", key, "--ks-pass", "pass:android",
+             "--v4-signing-enabled", "false", "--out", "signed.apk", "aligned.apk"],
+        ):
+            subprocess.run(command, cwd=work, check=True)
+        (out / f"fake{i}.apk").write_bytes((work / "signed.apk").read_bytes())
+
+
+def main() -> None:
+    out = Path(sys.argv[1]).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as folder:
+        key = Path(folder) / "key.p12"
+        subprocess.run(
+            [Path(os.environ["JAVA_HOME"]) / "bin" / "keytool", "-genkeypair", "-keystore", key, "-storepass", "android",
+             "-alias", "fake", "-keyalg", "EC", "-dname", "CN=Fake", "-validity", "10000"],
+            check=True, capture_output=True,
+        )
+        with ProcessPoolExecutor() as pool:
+            list(pool.map(build, range(COUNT), [out] * COUNT, [key] * COUNT))
+
+
+if __name__ == "__main__":
+    main()

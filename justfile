@@ -41,9 +41,9 @@ log:
 profile:
     ./gradlew :app:generateReleaseBaselineProfile
 
-# Run the startup and scrolling benchmarks on the phone's dev build, keeping its permissions
-bench:
-    scripts/bench
+# Measure speed and memory on an emulator with 300 made-up apps and 3,000 made-up contacts, next to the last run
+bench *tests:
+    scripts/bench "$@"
 
 # Remake the Play listing's images from the current app
 store-images:
