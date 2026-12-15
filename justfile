@@ -39,7 +39,7 @@ log:
 
 # Regenerate the baseline profile on an emulator Gradle starts
 profile:
-    ./gradlew :app:generateReleaseBaselineProfile
+    ./gradlew :app:generateReleaseBaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=com.symphonysimper.launcher.baselineprofile.BaselineProfileGenerator
 
 # Measure speed and memory on an emulator with 300 made-up apps and 3,000 made-up contacts, next to the last run
 bench *tests:
