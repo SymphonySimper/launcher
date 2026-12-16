@@ -187,6 +187,8 @@ fun Context.whatsApp(contact: Contact) {
 
 fun Context.openSystemSettings() = start(Intent(Settings.ACTION_SETTINGS))
 
+fun Context.openWallpaperPicker() = start(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null))
+
 const val GITHUB_URL = "https://github.com/SymphonySimper/launcher"
 const val LAWNICONS_URL = "https://play.google.com/store/apps/details?id=app.lawnchair.lawnicons.play"
 

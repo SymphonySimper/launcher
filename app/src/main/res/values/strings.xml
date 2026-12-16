@@ -2,6 +2,7 @@
     <string name="app_name">Launcher</string>
     <string name="settings_label">Launcher settings</string>
     <string name="system_settings">System settings</string>
+    <string name="change_wallpaper">Change wallpaper</string>
     <string name="badges_label">Launcher notification badges</string>
 
     <!-- Home and drawer -->

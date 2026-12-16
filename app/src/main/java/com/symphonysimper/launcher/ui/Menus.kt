@@ -84,6 +84,7 @@ import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.appInfo
 import com.symphonysimper.launcher.openLauncherSettings
 import com.symphonysimper.launcher.openSystemSettings
+import com.symphonysimper.launcher.openWallpaperPicker
 import com.symphonysimper.launcher.ui.theme.Elevation
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.raised
@@ -217,6 +218,7 @@ private fun HomeCards(menu: HomeMenu, position: MenuPosition) {
     val entries = listOf(
         MenuEntry(Ic.settings, R.string.system_settings) { context.openSystemSettings() },
         MenuEntry(Ic.tune, R.string.settings_label) { context.openLauncherSettings() },
+        MenuEntry(Ic.wallpaper, R.string.change_wallpaper) { context.openWallpaperPicker() },
     )
     val ordered = if (position.below) entries.asReversed() else entries
     ordered.forEachIndexed { i, entry ->

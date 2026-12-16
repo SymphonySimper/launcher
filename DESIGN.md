@@ -17,7 +17,7 @@ screenshots before a visible change toward M3. Where we differ on purpose:
 
 | What | Material 3 | Ours |
 |---|---|---|
-| Long-press menu | Vertical menu | Cards: one with an arrow for an icon (`AppMenu`), two split ones for home (`HomeMenu`) |
+| Long-press menu | Vertical menu | Cards: one with an arrow for an icon (`AppMenu`), three split ones for home (`HomeMenu`) |
 | Snackbar | Full-width bar, 4dp corners | Pill with a check mark |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page |
@@ -151,9 +151,9 @@ extra parts like the menu's arrow into one path.
 
 - Home holds the clock, the date, the dock and the search bar. The clock opens the clock app and the
   date opens the calendar. Swiping down opens the notification shade.
-- Holding empty space on home opens `HomeMenu`: System settings and Launcher settings. Launcher settings
-  sits nearest the finger, whichever side the menu opens on. It also opens from search, and from
-  Android's App info page.
+- Holding empty space on home opens `HomeMenu`: System settings, Launcher settings and Change
+  wallpaper. Change wallpaper, likely the most used, sits nearest the finger, whichever side the menu
+  opens on. Launcher settings also opens from search, and from Android's App info page.
 - `AppMenu` is an icon's long-press menu, with App info alone. Its card hugs the item and centres on
   the arrow. The dock and hidden apps are edited only
   in settings, so a stray tap can't make an app vanish.
