@@ -113,8 +113,8 @@ Use the emulator with 300 made-up apps and 3,000 made-up contacts, never the pho
    `CALL_PHONE`, and make it home with `cmd package set-home-activity`. Open it, turn on "Contacts
    in search" on the welcome page, and press Done.
 4. If home, the drawer or search changed, walk them with screenshots: open the drawer, long-press
-   an icon, search an app, a contact and a sum, press Enter, clear, then open settings by searching
-   "launcher". When something looks wrong, repeat it on the before APK before calling it a
+   an icon, search an app, a contact and a sum, press Enter, clear, then hold
+   home and open Launcher settings. When something looks wrong, repeat it on the before APK before calling it a
    regression.
 5. Script each run: install, press home and wait 10 s for the profile installer,
    `cmd package compile -m speed-profile -f`, force-stop, home, reset `gfxinfo`, open and close

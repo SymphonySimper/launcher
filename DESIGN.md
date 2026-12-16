@@ -153,7 +153,7 @@ extra parts like the menu's arrow into one path.
   date opens the calendar. Swiping down opens the notification shade.
 - Holding empty space on home opens `HomeMenu`: System settings, Launcher settings and Change
   wallpaper. Change wallpaper, likely the most used, sits nearest the finger, whichever side the menu
-  opens on. Launcher settings also opens from search, and from Android's App info page.
+  opens on. Launcher settings also opens from Android's App info page.
 - `AppMenu` is an icon's long-press menu, with App info alone. Its card hugs the item and centres on
   the arrow. The dock and hidden apps are edited only
   in settings, so a stray tap can't make an app vanish.
@@ -175,10 +175,9 @@ extra parts like the menu's arrow into one path.
 
 ## Search
 
-- **Order from the top:** Launcher settings, web search, contacts, apps, then a link or an answer
-  nearest the thumb. Best matches sit lowest: results are a grid laid out from the bar up, so the
-  best app is bottom-left, beside the bar. When the best contact is Enter's pick, contacts move below
-  the apps. `topResult` picks the one result that's highlighted and that Enter opens: a link, a sum,
+- **Order from the top:** web search, contacts, apps, then a link or an answer nearest the thumb. Best
+  matches sit lowest: results are a grid laid out from the bar up, so the best app is bottom-left,
+  beside the bar. When the best contact is Enter's pick, contacts move below the apps. `topResult` picks the one result that's highlighted and that Enter opens: a link, a sum,
   then the best app, unless the best contact matched more strongly. With no other match, that's the
   web search.
 - **Apps and contacts rank by match, then by use** in the last 100 launches (`rankApps`,
@@ -188,8 +187,6 @@ extra parts like the menu's arrow into one path.
 - Results are keyed items with `animateItem`, so tiles that stay slide to their new places as you type.
 - **A contact row is always contact | WhatsApp | Message | Call**, in that order, and pieces that are off
   or missing drop out. Its buttons are our outlined glyphs in `onSurface` with no tile.
-- **Settings are found by name**, as one Launcher settings row that Enter never opens. A new setting adds
-  its name to `SettingNames` (`settings/Searchable.kt`).
 - **Sums show an answer.** Enter or a tap copies it, and the drawer stays open. Phone calculators can't
   take an expression, so nothing opens one.
 - Actions lead with an `Ic` symbol in a `Lead`, not the icon of the app that handles them.
@@ -300,7 +297,7 @@ Don't bring these back without a new reason.
 | A tinted or grey search bar in use | `tertiaryContainer` brought in a new hue; greys looked disabled. |
 | FABs in settings | Hid the last row. |
 | Several entries, or hide and edit actions, in the icon menu | Rare, and easy to hit by accident. |
-| A row per setting in search results | So few settings that one row is clearer. |
+| Launcher settings in search results, as one row or one per setting | Home's long-press menu already opens them. |
 | A placeholder in the search bar | Noise. |
 | Contact buttons with the phone and messaging apps' own icons | Often solid, so they clash with our outlined glyphs. |
 | Springing the drawer shut on the home intent | It arrives as the window fades back in, so it showed a ghost drawer and keyboard. |

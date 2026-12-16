@@ -54,7 +54,6 @@ import com.symphonysimper.launcher.ui.LocalMenuHost
 import com.symphonysimper.launcher.ui.WithMenus
 import com.symphonysimper.launcher.ui.SearchField
 import com.symphonysimper.launcher.ui.rememberContacts
-import com.symphonysimper.launcher.ui.rememberShowSettings
 import com.symphonysimper.launcher.ui.bottomFloor
 import com.symphonysimper.launcher.ui.EnterTile
 import com.symphonysimper.launcher.ui.PageSide
@@ -215,7 +214,6 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
     val uses = prefs.appUses.counts
     val appResults = remember(searchable, query, uses) { rankApps(searchable, query, uses) }
     val contacts = rememberContacts(query)
-    val showSettings = rememberShowSettings(query)
     val top = remember(query, appResults, contacts) { topResult(query, appResults, contacts) }
 
     fun openSearch() {
@@ -260,7 +258,6 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
                 top = top,
                 appResults = appResults,
                 contacts = contacts,
-                showSettings = showSettings,
                 drawer = drawer,
                 enterTile = enterTile,
             )

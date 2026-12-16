@@ -67,10 +67,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -84,16 +82,12 @@ import com.symphonysimper.launcher.ENGINES
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
-import com.symphonysimper.launcher.SearchName
 import com.symphonysimper.launcher.TopResult
 import com.symphonysimper.launcher.call
-import com.symphonysimper.launcher.anyNameMatches
 import com.symphonysimper.launcher.copy
 import com.symphonysimper.launcher.message
 import com.symphonysimper.launcher.openContact
-import com.symphonysimper.launcher.openLauncherSettings
 import com.symphonysimper.launcher.openUrl
-import com.symphonysimper.launcher.settings.SettingNames
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
 import com.symphonysimper.launcher.webSearch
@@ -128,7 +122,6 @@ fun Drawer(
     top: TopResult,
     appResults: List<App>,
     contacts: List<Contact>,
-    showSettings: Boolean,
     drawer: DrawerState,
     enterTile: EnterTile,
 ) {
@@ -156,7 +149,7 @@ fun Drawer(
                     if (!blank && entering) translationY = lift.value * rise
                 }
                 if (blank) AppGrid(apps, grid, drawer, bar, through)
-                else Results(query, top, appResults, contacts, showSettings, cut, enterTile, through)
+                else Results(query, top, appResults, contacts, cut, enterTile, through)
             }
         }
         BarBacking(
@@ -218,7 +211,6 @@ private fun PrivateSpaceRow(space: PrivateSpace, modifier: Modifier) {
     }
 }
 
-private const val SETTINGS = "settings"
 private const val WEB = "web"
 private const val LINK = "link"
 private const val ANSWER = "answer"
@@ -231,7 +223,6 @@ private fun Results(
     top: TopResult,
     apps: List<App>,
     contacts: List<Contact>,
-    showSettings: Boolean,
     cut: WindowInsets,
     enterTile: EnterTile,
     modifier: Modifier,
@@ -287,23 +278,6 @@ private fun Results(
             contactItems()
         }
         wideItem(WEB) { WebRow(query, highlight = top is TopResult.WebSearch, Modifier.animateItem(fade, place, fade).then(wide)) }
-        if (showSettings) wideItem(SETTINGS) { SettingsRow(Modifier.animateItem(fade, place, fade).then(wide)) { context.openLauncherSettings() } }
-    }
-}
-
-@Composable
-fun rememberShowSettings(query: String): Boolean {
-    val resources = LocalResources.current
-    val configuration = LocalConfiguration.current
-    val names = remember(resources, configuration) { SettingNames.map { SearchName(resources.getString(it)) } }
-    return remember(names, query) { anyNameMatches(names, query) }
-}
-
-@Composable
-private fun SettingsRow(modifier: Modifier, onClick: () -> Unit) {
-    WideRow(onClick, highlight = false, modifier) {
-        Lead(Ic.tune)
-        RowLabel(stringResource(R.string.settings_label))
     }
 }
 

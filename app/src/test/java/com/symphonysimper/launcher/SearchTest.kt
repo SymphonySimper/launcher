@@ -1,9 +1,7 @@
 package com.symphonysimper.launcher
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SearchTest {
@@ -51,20 +49,6 @@ class SearchTest {
 
     @Test fun firstWordStartWins() {
         assertEquals(5, SearchName("Play Store").match("s")?.at)
-    }
-
-    private fun settings(query: String) =
-        anyNameMatches(listOf("Launcher settings", "Haptics", "Hidden apps").map(::SearchName), query)
-
-    @Test fun settingsNeedTwoLetters() {
-        assertFalse(settings("h"))
-        assertTrue(settings("hap"))
-    }
-
-    @Test fun settingsMatchWordStartsAndInitials() {
-        assertTrue(settings("settings"))
-        assertTrue(settings("ha"))
-        assertFalse(settings("aptic"))
     }
 
     private class Item(name: String, override val starred: Boolean = false) : SearchItem {

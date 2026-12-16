@@ -5,7 +5,6 @@ import java.text.Collator
 import java.text.Normalizer
 
 private const val MAX_APPS = 8
-private const val MIN_SETTINGS_QUERY = 2
 private const val MIN_FUZZY = 3
 
 private const val FIRST_NON_ASCII = 0x80
@@ -115,11 +114,6 @@ fun rankApps(apps: List<App>, query: String, uses: UseCounts) = bestNameMatches(
 fun <T> Iterable<T>.sortedByName(name: (T) -> String): List<T> {
     val collator = Collator.getInstance()
     return sortedWith { a, b -> collator.compare(name(a), name(b)) }
-}
-
-fun anyNameMatches(names: List<SearchName>, query: String): Boolean {
-    val q = searchQuery(query)
-    return q.length >= MIN_SETTINGS_QUERY && names.any { it.match(q, loosest = Match.Initials) != null }
 }
 
 sealed interface TopResult {
