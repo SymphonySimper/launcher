@@ -9,6 +9,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.MotionEvent.PointerCoords
 import android.view.MotionEvent.PointerProperties
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.platform.io.PlatformTestStorageRegistry
@@ -104,6 +105,20 @@ class MenusTest {
         screenshot("home-menu")
         device.pressHome()
         assertGone(launcherSettings)
+    }
+
+    @Test
+    fun screenReadersOpenLauncherSettingsFromTheClock() {
+        val label = context.getString(R.string.settings_label)
+        val (node, action) = nodes(instrumentation.uiAutomation.rootInActiveWindow)
+            .firstNotNullOf { node -> node.actionList.find { it.label == label }?.let { node to it } }
+        assertTrue(node.performAction(action.id))
+        find(text(R.string.style))
+    }
+
+    private fun nodes(node: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
+        yield(node)
+        for (i in 0 until node.childCount) node.getChild(i)?.let { yieldAll(nodes(it)) }
     }
 
     @Test

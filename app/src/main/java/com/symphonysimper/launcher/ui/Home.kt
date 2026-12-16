@@ -221,6 +221,7 @@ private fun Clock(modifier: Modifier) {
                 .then(clockSource.modifier)
                 .clip(ClockTapShape)
                 .clickable { clockSource.open(context.clockIntents()) }
+                .homeMenuActions()
                 .padding(horizontal = ClockTapPadding),
         )
         WallpaperText(

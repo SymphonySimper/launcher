@@ -154,6 +154,7 @@ extra parts like the menu's arrow into one path.
 - Holding empty space on home opens `HomeMenu`: System settings, Launcher settings and Change
   wallpaper. Change wallpaper, likely the most used, sits nearest the finger, whichever side the menu
   opens on. Launcher settings also opens from Android's App info page.
+  Screen readers can't hold empty space, so the clock offers the same entries as actions.
 - `AppMenu` is an icon's long-press menu, with App info alone. Its card hugs the item and centres on
   the arrow. The dock and hidden apps are edited only
   in settings, so a stray tap can't make an app vanish.

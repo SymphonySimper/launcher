@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.ui
 
+import android.content.Context
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import androidx.activity.compose.LocalActivity
@@ -65,7 +66,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -210,27 +213,40 @@ private fun AppCard(menu: AppMenu, position: MenuPosition) {
     }
 }
 
-private class MenuEntry(val icon: ImageVector, @param:StringRes val label: Int, val onClick: () -> Unit)
+private class MenuEntry(val icon: () -> ImageVector, @param:StringRes val label: Int, val open: Context.() -> Unit)
+
+private val HomeEntries = listOf(
+    MenuEntry(Ic::settings, R.string.system_settings) { openSystemSettings() },
+    MenuEntry(Ic::tune, R.string.settings_label) { openLauncherSettings() },
+    MenuEntry(Ic::wallpaper, R.string.change_wallpaper) { openWallpaperPicker() },
+)
+
+@Composable
+fun Modifier.homeMenuActions(): Modifier {
+    val context = LocalContext.current
+    val actions = HomeEntries.map { entry ->
+        CustomAccessibilityAction(stringResource(entry.label)) {
+            entry.open(context)
+            true
+        }
+    }
+    return semantics { customActions = actions }
+}
 
 @Composable
 private fun HomeCards(menu: HomeMenu, position: MenuPosition) {
     val context = LocalContext.current
-    val entries = listOf(
-        MenuEntry(Ic.settings, R.string.system_settings) { context.openSystemSettings() },
-        MenuEntry(Ic.tune, R.string.settings_label) { context.openLauncherSettings() },
-        MenuEntry(Ic.wallpaper, R.string.change_wallpaper) { context.openWallpaperPicker() },
-    )
-    val ordered = if (position.below) entries.asReversed() else entries
+    val ordered = if (position.below) HomeEntries.asReversed() else HomeEntries
     ordered.forEachIndexed { i, entry ->
         MenuCard(
-            icon = entry.icon,
+            icon = entry.icon(),
             label = stringResource(entry.label),
             shape = splitShape(top = i == 0, bottom = i == ordered.lastIndex),
             arrowRoom = PaddingValues(),
             enabled = menu.open,
         ) {
             menu.dismiss()
-            entry.onClick()
+            entry.open(context)
         }
     }
 }
