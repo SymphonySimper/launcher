@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rolls a version out to Play's closed test: scripts/release-play <version> <app bundle>.
+"""Rolls a version out to Play's open test: scripts/release-play <version> <app bundle>.
 
 Does nothing when Play already has the version. TOKEN is a Google access token for the Play Developer API.
 """
@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 PACKAGE = "com.symphonysimper.launcher"
-TRACK = "alpha"
+TRACK = "beta"
 API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}/edits"
 UPLOAD = f"https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{PACKAGE}/edits"
 MAX_NOTES = 500

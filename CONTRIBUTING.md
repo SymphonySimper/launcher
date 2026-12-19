@@ -36,7 +36,7 @@ over the one before it. The count needs the full history, so the build fails on 
 [release.yml](.github/workflows/release.yml).
 
 The workflow then runs [scripts/release-play](scripts/release-play), which uploads the app bundle to
-Play's closed test (the `alpha` track) and rolls it out to testers. Its release notes are the
+Play's open test (the `beta` track) and rolls it out to anyone who joined it. Its release notes are the
 `Release-note` lines of the commits since the newest build on Play (see Release notes in
 [AGENTS.md](AGENTS.md)). Play signs in through Workload Identity Federation, so no Google
 key lives in the repository. Google only trusts release.yml running from the `main` branch, and
