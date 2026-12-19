@@ -28,9 +28,9 @@ val Toast = issue<BannedApiDetector>(
     "Use `LocalNotify` (a snackbar), not a toast, outside `Actions.kt`",
     "DESIGN.md, Settings",
 )
-val ActivityEdgeToEdge = issue<BannedApiDetector>(
-    "ActivityEdgeToEdge",
-    "Use `WindowCompat.enableEdgeToEdge(window)`, which keeps the navigation bar transparent",
+val EnableEdgeToEdge = issue<BannedApiDetector>(
+    "EnableEdgeToEdge",
+    "Use the theme and `WindowCompat.setDecorFitsSystemWindows(window, false)`, not bar colors set in code",
     "DESIGN.md, Layout",
 )
 val RawBottomSheet = issue<BannedApiDetector>(

@@ -10,7 +10,7 @@ class Registry : IssueRegistry() {
         TextWeight,
         SoftwareBitmap,
         Toast,
-        ActivityEdgeToEdge,
+        EnableEdgeToEdge,
         RawBottomSheet,
         RawBottomInset,
         RawAppIcon,

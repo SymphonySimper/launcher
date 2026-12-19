@@ -97,7 +97,8 @@ private val ALLOWED_IN = mapOf(
 private val CALLS = listOf(
     Ban(HardcodedColor, "androidx.compose.ui.graphics", listOf("Color")),
     Ban(Toast, "android.widget", listOf("makeText")),
-    Ban(ActivityEdgeToEdge, "androidx.activity", listOf("enableEdgeToEdge")),
+    Ban(EnableEdgeToEdge, "androidx.activity", listOf("enableEdgeToEdge")),
+    Ban(EnableEdgeToEdge, "androidx.core.view", listOf("enableEdgeToEdge")),
     Ban(RawBottomSheet, "androidx.compose.material3", listOf("ModalBottomSheet")),
     Ban(
         RawBottomInset,

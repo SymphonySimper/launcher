@@ -131,8 +131,10 @@ extra parts like the menu's arrow into one path.
 ## Layout
 
 - **Edge to edge.** Every screen draws behind the system bars and pads with insets. Call
-  `WindowCompat.enableEdgeToEdge(window)`, never androidx.activity's, which puts a scrim behind
-  3-button navigation (`ActivityEdgeToEdge`).
+  `WindowCompat.setDecorFitsSystemWindows(window, false)`. `Theme.Launcher` makes the bars transparent
+  without a contrast scrim and lets content into the display cutout. Never call either
+  `enableEdgeToEdge`. Both set bar colors in code, which Android 15 deprecated and Play flags.
+  androidx.activity's also puts a scrim behind 3-button navigation (`EnableEdgeToEdge`).
 - **One bottom edge.** Every control at the bottom, on every screen, sits on `bottomFloor()`
   (`ui/Bars.kt`): the higher of 12dp above the keyboard and the gap above the system bar, 40dp over
   the gesture bar for thumb reach or 12dp over 3-button navigation. It's read every frame, so bars

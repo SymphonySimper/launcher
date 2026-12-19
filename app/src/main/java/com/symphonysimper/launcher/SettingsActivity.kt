@@ -17,7 +17,7 @@ import com.symphonysimper.launcher.ui.theme.LauncherTheme
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.enableEdgeToEdge(window)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         followPortraitOnly()
         val start = intent.getStringExtra(StartPage).let { name -> Page.entries.find { it.name == name } } ?: Page.Main
         setContent {

@@ -40,9 +40,11 @@ class RulesTest {
         expect(Toast, 0, source, "Actions.kt", STUBS + toast)
     }
 
-    @Test fun activityEdgeToEdge() {
+    @Test fun enableEdgeToEdge() {
         val activity = kotlin("package androidx.activity\nfun enableEdgeToEdge() = Unit")
-        expect(ActivityEdgeToEdge, 1, "import androidx.activity.enableEdgeToEdge\nfun start() = enableEdgeToEdge()", stubs = STUBS + activity)
+        expect(EnableEdgeToEdge, 1, "import androidx.activity.enableEdgeToEdge\nfun start() = enableEdgeToEdge()", stubs = STUBS + activity)
+        val core = kotlin("package androidx.core.view\nobject WindowCompat { fun enableEdgeToEdge(window: Any) = Unit }")
+        expect(EnableEdgeToEdge, 1, "import androidx.core.view.WindowCompat\nfun start(w: Any) = WindowCompat.enableEdgeToEdge(w)", stubs = STUBS + core)
     }
 
     @Test fun softwareBitmap() {
