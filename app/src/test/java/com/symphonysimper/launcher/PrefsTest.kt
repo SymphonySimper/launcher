@@ -42,6 +42,56 @@ class PrefsTest {
         assertEquals(0.85f, prefs.layoutScale)
     }
 
+    @Test fun storedSettingsKeepTheirKeysAndFormat() {
+        val stored = FakePreferences()
+        Prefs(stored).apply {
+            initialized = true
+            welcomed = true
+            dock = listOf("dock app")
+            hidden = setOf("hidden app")
+            hiddenInSearch = true
+            badges = false
+            contacts = true
+            contactWhatsApp = false
+            contactMessage = true
+            contactCall = false
+            engine = "duckduckgo"
+            customUrl = "custom url"
+            portraitOnly = false
+            clockColor = ClockColor.Light
+            themedIcons = true
+            appUses.record("used app")
+            contactUses.record("used contact")
+            layoutScale = 0.85f
+        }
+        assertEquals(
+            "Phones keep settings from older versions. Keep reading them, or add a migration.",
+            mapOf(
+                "initialized" to true,
+                "welcomed" to true,
+                "dock" to """["dock app"]""",
+                "hidden" to setOf("hidden app"),
+                "hidden_in_search" to true,
+                "badges" to false,
+                "contacts" to true,
+                "contact_whatsapp" to false,
+                "contact_message" to true,
+                "contact_call" to false,
+                "engine" to "duckduckgo",
+                "custom_url" to "custom url",
+                "portrait_only" to false,
+                "clock_color" to "Light",
+                "themed_icons" to true,
+                "app_uses" to """["used app"]""",
+                "contact_uses" to """["used contact"]""",
+                "layout_scale" to 0.85f,
+            ),
+            stored.all,
+        )
+        assertEquals(true, ENGINES.keys.containsAll(listOf("google", "brave", "duckduckgo")))
+        assertEquals(true, ClockColor.entries.map { it.name }.containsAll(listOf("Auto", "Light", "Dark")))
+    }
+
     @Test fun turningContactsOffForgetsContactUses() {
         val prefs = prefs()
         prefs.contacts = true
