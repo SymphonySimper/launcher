@@ -6,10 +6,9 @@
 # started on another branch than main. Rerun the failed jobs of a run to finish that release. A new
 # run releases main as it is by then.
 #
-# The play job uploads each release to Play's open test. It signs in through Workload Identity
-# Federation, so no Google key is stored here. Google only trusts this workflow file, run from the
-# main branch of this repository. Its service account can release to testing tracks, never to
-# production. Promote a release to production in Play Console.
+# The play job releases each version to everyone on Play, after Google's review. It signs in through
+# Workload Identity Federation, so no Google key is stored here. Google only trusts this workflow
+# file, run from the main branch of this repository.
 name: Release
 
 on:
@@ -115,7 +114,7 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
 
-      - name: Upload to the open test
+      - name: Release on Play
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
         run: scripts/release-play "$VERSION" "launcher-$VERSION.aab"

@@ -36,12 +36,11 @@ over the one before it. The count needs the full history, so the build fails on 
 [release.yml](.github/workflows/release.yml).
 
 The workflow then runs [scripts/release-play](scripts/release-play), which uploads the app bundle to
-Play's open test (the `beta` track) and rolls it out to anyone who joined it. Its release notes are the
+Play's production track and rolls it out to everyone once Google has reviewed it. There is no test
+track in between, so a bad build is fixed by releasing a new one. Its release notes are the
 `Release-note` lines of the commits since the newest build on Play (see Release notes in
 [AGENTS.md](AGENTS.md)). Play signs in through Workload Identity Federation, so no Google
-key lives in the repository. Google only trusts release.yml running from the `main` branch, and
-its service account can't release to production. Production stays a manual promotion in Play
-Console.
+key lives in the repository. Google only trusts release.yml running from the `main` branch.
 
 If a job fails, rerun it with `gh run rerun <run id> --failed`. That finishes the same release. A new
 run would release main as it is by then.
