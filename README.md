@@ -51,6 +51,8 @@ These are left out on purpose, to keep the launcher fast, light and simple:
 ## Install
 
 Get it on [Google Play](https://play.google.com/store/apps/details?id=com.symphonysimper.launcher).
+To get each version before everyone else,
+[join the open test](https://play.google.com/apps/testing/com.symphonysimper.launcher).
 
 Or download the APK from the [latest release](https://github.com/SymphonySimper/launcher/releases/latest),
 install it, then choose Launcher as your home app. Each release installs over the last one.

@@ -18,6 +18,6 @@ esac
 case $scope in
     app | ui | search | settings | theme)
         git interpret-trailers --parse "$1" | grep -Eq '^Release-note: .' ||
-            fail "end with 'Release-note: <what testers notice>' or 'Release-note: none', next to any Co-Authored-By"
+            fail "end with 'Release-note: <what people notice>' or 'Release-note: none', next to any Co-Authored-By"
         ;;
 esac

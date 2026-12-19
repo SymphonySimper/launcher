@@ -100,9 +100,9 @@ launcher fast, lean and idle when nothing is happening:
   Android or a library that the code can't show.
 - **Write comments in short, plain sentences**: one fact per sentence, about 20 words at most. Split
   a long sentence instead of chaining clauses with commas, semicolons or colons.
-- **No compatibility code until the app is published.** It's in closed testing, so stored settings and
-  data formats can break. Don't write migrations. This ends with the first production release on
-  Play. From then on, updates must keep people's settings working. Delete this rule then.
+- **Updates keep people's settings.** Phones keep what older versions stored. Never rename a stored
+  key or change its type or format, including the app keys in the dock and hidden lists. `PrefsTest`
+  pins them. When a change needs a new form, read the old one too, or add a migration.
 - **No dead code.** Remove unused parameters, defaults every caller overrides, and branches that can't
   run, rather than keeping them for later. (`UnusedParameter`)
 
@@ -163,8 +163,9 @@ When two fit, use the one the change is for. A new screenshot script is `store`,
 
 ### Release notes
 
-Play shows testers the `Release-note` lines of every commit in a release, and nothing else. The hook
-requires one on `app`, `ui`, `search`, `settings` and `theme`. Other scopes can add one.
+Play shows people the `Release-note` lines of every commit in a release as its "What's new", and
+nothing else. The hook requires one on `app`, `ui`, `search`, `settings` and `theme`. Other scopes
+can add one.
 
 - Write what someone using the launcher notices, as one short sentence in plain words.
 - Write `Release-note: none` when they wouldn't notice, like a cleanup.
