@@ -422,7 +422,7 @@ private fun ContactRow(
 private fun ContactAvatar(contact: Contact, highlight: Boolean) {
     val contacts = LauncherApp.instance.contacts
     val size = with(LocalDensity.current) { Sizes.RowLead.roundToPx() }
-    val photo by produceState(contacts.cachedPhoto(contact), contact.photoId, size) { value = contacts.photo(contact, size) }
+    val photo by produceState(contacts.cachedPhoto(contact, size), contact.photoId, size) { value = contacts.photo(contact, size) }
     photo?.let {
         Image(it, null, Modifier.size(Sizes.RowLead).clip(IconShape), contentScale = ContentScale.Crop)
         return

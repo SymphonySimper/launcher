@@ -63,6 +63,10 @@ class ContactIndex(val entries: Map<Long, Contact>) {
         })
 }
 
+private class Named(val id: Long, val lookupKey: String, val name: String, val starred: Boolean, val photoId: Long?)
+
+private data class PhotoKey(val id: Long, val size: Int)
+
 private data class Numbers(val phones: Map<Long, String>, val whatsApp: Map<Long, String>)
 
 class ContactSearch(private val context: Context, private val prefs: Prefs) {
@@ -73,13 +77,13 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
     var index by mutableStateOf<ContactIndex?>(null)
         private set
 
-    private val photos = LruCache<Long, ImageBitmap>(CACHED_PHOTOS)
+    private val photos = LruCache<PhotoKey, ImageBitmap>(CACHED_PHOTOS)
 
-    fun cachedPhoto(contact: Contact): ImageBitmap? = contact.photoId?.let(photos::get)
+    fun cachedPhoto(contact: Contact, size: Int): ImageBitmap? = contact.photoId?.let { photos[PhotoKey(it, size)] }
 
     suspend fun photo(contact: Contact, size: Int): ImageBitmap? {
-        val photoId = contact.photoId ?: return null
-        photos[photoId]?.let { return it }
+        val key = PhotoKey(contact.photoId ?: return null, size)
+        photos[key]?.let { return it }
         val uri = Uri.withAppendedPath(ContentUris.withAppendedId(Contacts.CONTENT_URI, contact.id), Contacts.Photo.CONTENT_DIRECTORY)
         return withContext(Dispatchers.IO) {
             runCatching {
@@ -87,7 +91,7 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
                     if (info.size.width > size) decoder.setTargetSize(size, size * info.size.height / info.size.width)
                 }.asImageBitmap()
             }.getOrNull()
-        }?.also { photos.put(photoId, it) }
+        }?.also { photos.put(key, it) }
     }
 
     private val allowed get() = prefs.contacts && context.hasContactsPermission()
@@ -150,10 +154,10 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
         val numbers = async { readNumbers(only) }
         val named = readNames(only)
         val (phones, whatsApp) = numbers.await()
-        named.map { it.copy(phone = phones[it.id], whatsAppNumber = whatsApp[it.id]) }
+        named.map { Contact(it.id, it.lookupKey, it.name, phones[it.id], whatsApp[it.id], it.starred, it.photoId) }
     }
 
-    private fun readNames(only: String?): List<Contact> = buildList {
+    private fun readNames(only: String?): List<Named> = buildList {
         context.contentResolver.query(
             Contacts.CONTENT_URI,
             arrayOf(Contacts._ID, Contacts.LOOKUP_KEY, Contacts.DISPLAY_NAME_PRIMARY, Contacts.STARRED, Contacts.PHOTO_ID),
@@ -164,7 +168,7 @@ class ContactSearch(private val context: Context, private val prefs: Prefs) {
             while (c.moveToNext()) {
                 val id = c.getLong(0)
                 val photoId = if (c.isNull(4)) null else c.getLong(4)
-                add(Contact(id, c.getString(1) ?: continue, c.getString(2) ?: continue, null, null, c.getInt(3) != 0, photoId))
+                add(Named(id, c.getString(1) ?: continue, c.getString(2) ?: continue, c.getInt(3) != 0, photoId))
             }
         }
     }
