@@ -5,20 +5,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+val ColorScheme.pageBackground: Color get() = if (isDark) surfaceContainerLowest else surfaceContainer
+
 val ColorScheme.accent: Color get() = primary
 val ColorScheme.onAccent: Color get() = onPrimary
 
-// A page's main button is a wide bar, so in dark it takes the calmer container tone.
 val ColorScheme.mainAction: Color get() = if (isDark) primaryContainer else primary
 val ColorScheme.onMainAction: Color get() = if (isDark) onPrimaryContainer else onPrimary
 
 val ColorScheme.highlight: Color get() = secondaryContainer
 val ColorScheme.onHighlight: Color get() = onSecondaryContainer
 
-// In dark, rows sit between the page and the plate tone so both edges show.
 val ColorScheme.raised: Color get() = if (isDark) surfaceContainer else surfaceBright
 
-// A highlighted row is the highlight color too, so the plate steps to raised to stay visible.
 @Composable
 fun plateColors(highlight: Boolean = false): Pair<Color, Color> {
     val colors = MaterialTheme.colorScheme

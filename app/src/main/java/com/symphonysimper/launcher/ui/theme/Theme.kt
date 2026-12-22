@@ -23,9 +23,6 @@ import com.symphonysimper.launcher.ui.ProvideBottomEdge
 val ColorScheme.isDark: Boolean
     get() = surface.luminance() < 0.5f
 
-val ColorScheme.pageBackground: Color
-    get() = if (isDark) surfaceContainerLowest else surfaceContainer
-
 @Immutable
 class Tones(
     val neutral10: Color,
