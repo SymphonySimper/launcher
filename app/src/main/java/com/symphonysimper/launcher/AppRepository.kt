@@ -56,6 +56,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
@@ -74,7 +76,7 @@ class App(
     override val useKey get() = key
 }
 
-class Picture(val image: ImageBitmap, val kind: Kind) {
+data class Picture(val image: ImageBitmap, val kind: Kind) {
     enum class Kind { FullColor, Monochrome }
 }
 
@@ -103,11 +105,11 @@ private class IconCache(
         return IconCache(labels.others(), icons.others(), monos.others(), badges)
     }
 
-    fun keepOnly(apps: List<App>, themed: Boolean) {
-        val keys = apps.mapTo(HashSet()) { it.key }
+    fun keepOnly(apps: List<Listed>, themed: Boolean) {
+        val keys = apps.mapTo(HashSet()) { it.app.key }
         labels.keys.retainAll(keys)
         monos.keys.retainAll(if (themed) keys else emptySet())
-        icons.keys.retainAll(apps.filter { it.picture?.kind == Picture.Kind.FullColor }.mapTo(HashSet()) { it.key })
+        icons.keys.retainAll(apps.filter { it.picture?.kind == Picture.Kind.FullColor }.mapTo(HashSet()) { it.app.key })
     }
 }
 
@@ -119,7 +121,9 @@ private val IconThreads = maxOf(1, Runtime.getRuntime().availableProcessors() - 
 // Each drawn icon leaves its full-size pictures in native memory. Android can take a minute to free them.
 private const val IconsPerCleanup = 50
 
-private class Listed(val info: LauncherActivityInfo, val app: App)
+private class Listed(val info: LauncherActivityInfo, val app: App) {
+    var picture: Picture? = null
+}
 
 private class PackSource(val version: String?, load: () -> ThemedIconPack?) {
     private val pack = lazy(load)
@@ -135,6 +139,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var cache = IconCache()
     private var loadedPack: ThemedIconPack? = null
+    private val loading = Mutex()
     private var loadJob: Job? = null
     private var shownLook = iconLook
     private var shownLocales = context.resources.configuration.locales
@@ -192,40 +197,50 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         val lastPack = loadedPack
         val themed = prefs.themedIcons
         val dock = prefs.dock.toSet()
-        val unfinished = all.isEmpty() || all.any { it.picture == null }
-        loadJob = scope.launch {
-            val space = findPrivateSpace()
-            val packName = ThemedIconPack.find(context)
-            val dialerPkg = defaultDialer()
-            val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
-            fun show(apps: List<App>) = Snapshot.withMutableSnapshot {
+        loadJob = scope.launch { loading.withLock { load(cache, lastPack, themed, dock) } }
+    }
+
+    private suspend fun load(cache: IconCache, lastPack: ThemedIconPack?, themed: Boolean, dock: Set<String>) = coroutineScope {
+        val shown = all
+        val unfinished = shown.isEmpty() || shown.any { it.picture == null }
+        val space = findPrivateSpace()
+        val packName = ThemedIconPack.find(context)
+        val dialerPkg = defaultDialer()
+        val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
+        withWorkers { workers ->
+            val listed = list(space, cache, shown.associateBy { it.key }, workers)
+            val apps = listed.map { it.app }
+            val pack = packSource(packName, apps, lastPack)
+            listed.forEach { it.picture = cache.picture(it.app.key, themed, pack.version) }
+            val (docked, others) = listed.filter { it.picture == null }.partition { it.app.key in dock }
+            fun show() = Snapshot.withMutableSnapshot {
                 ensureActive()
                 iconPack = packName
                 dialer = dialerPkg
                 messaging = messagingPkg
+                listed.forEach { row -> row.picture?.let { row.app.picture = it } }
                 all = apps
                 privateSpace = space
                 if (!prefs.initialized) applyDefaults(apps)
             }
-            withWorkers { workers ->
-                val listed = list(space, cache, workers)
-                val apps = listed.map { it.app }
-                val pack = packSource(packName, apps, lastPack)
-                apps.forEach { it.picture = cache.picture(it.key, themed, pack.version) }
-                suspend fun drawAll(some: List<Listed>) = coroutineScope {
-                    some.map { async(workers) { it.app.picture = draw(it, cache, themed, pack) } }.awaitAll()
-                }
-                val (docked, others) = listed.filter { it.app.picture == null }.partition { it.app.key in dock }
-                drawAll(docked)
-                if (unfinished) show(apps)
-                others.chunked(IconsPerCleanup).forEach {
-                    drawAll(it)
-                    launch { System.gc() }
-                }
-                cache.keepOnly(apps, themed)
-                if (!unfinished) show(apps)
-                withContext(Dispatchers.Main) { loadedPack = pack.loaded ?: lastPack }
+            suspend fun drawAll(some: List<Listed>) = coroutineScope {
+                some.map {
+                    async(workers) {
+                        val picture = draw(it, cache, themed, pack)
+                        it.picture = picture
+                        if (unfinished) it.app.picture = picture
+                    }
+                }.awaitAll()
             }
+            drawAll(docked)
+            if (unfinished) show()
+            others.chunked(IconsPerCleanup).forEach {
+                drawAll(it)
+                launch { System.gc() }
+            }
+            cache.keepOnly(listed, themed)
+            if (!unfinished) show()
+            withContext(Dispatchers.Main) { loadedPack = pack.loaded ?: lastPack }
         }
     }
 
@@ -251,7 +266,12 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         return PrivateSpace(user, users.isQuietModeEnabled(user))
     }
 
-    private suspend fun list(space: PrivateSpace?, cache: IconCache, workers: CoroutineDispatcher): List<Listed> = coroutineScope {
+    private suspend fun list(
+        space: PrivateSpace?,
+        cache: IconCache,
+        shown: Map<String, App>,
+        workers: CoroutineDispatcher,
+    ): List<Listed> = coroutineScope {
         val lockedUser = space?.takeIf { it.locked }?.user
         launcherApps.profiles
             .filter { it != lockedUser }
@@ -260,7 +280,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
                 async(workers) {
                     val key = key(info.componentName, info.user)
                     val label = cache.labels.getOrPut(key) { info.label.toString() }
-                    Listed(info, App(key, info.componentName, info.user, label, info.user == space?.user))
+                    val inPrivateSpace = info.user == space?.user
+                    val same = shown[key]?.takeIf { it.label == label && it.inPrivateSpace == inPrivateSpace }
+                    Listed(info, same ?: App(key, info.componentName, info.user, label, inPrivateSpace))
                 }
             }
             .awaitAll()

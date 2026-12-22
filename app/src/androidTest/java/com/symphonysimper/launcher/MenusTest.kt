@@ -19,6 +19,7 @@ import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -146,6 +147,18 @@ class MenusTest {
         device.pressBack()
         assertGone(appInfo)
         find(chrome)
+    }
+
+    @Test
+    fun anAppThatChangesLeavesTheOthersAlone() {
+        val before = LauncherApp.instance.apps.all
+        try {
+            reloadAppsWith("pm disable-user $OTHER_APP")
+            val after = LauncherApp.instance.apps.all
+            assertEquals(before.filter { it.pkg != OTHER_APP }, after)
+        } finally {
+            reloadAppsWith("pm enable $OTHER_APP")
+        }
     }
 
     @Test
