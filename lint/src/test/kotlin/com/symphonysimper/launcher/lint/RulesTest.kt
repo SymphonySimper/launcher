@@ -74,10 +74,10 @@ class RulesTest {
     }
 
     @Test fun rawAppIcon() {
-        val app = kotlin("package com.symphonysimper.launcher\nclass App(val icon: Int, val label: String)")
-        val source = "import com.symphonysimper.launcher.App\nfun icon(app: App) = app.icon\nfun label(app: App) = app.label"
-        expect(RawAppIcon, 1, source, stubs = STUBS + app)
-        expect(RawAppIcon, 0, source, "ui/Common.kt", STUBS + app)
+        val picture = kotlin("package com.symphonysimper.launcher\nclass Picture(val image: Int, val kind: Int)")
+        val source = "import com.symphonysimper.launcher.Picture\nfun image(p: Picture) = p.image\nfun kind(p: Picture) = p.kind"
+        expect(RawAppIcon, 1, source, stubs = STUBS + picture)
+        expect(RawAppIcon, 0, source, "ui/Common.kt", STUBS + picture)
     }
 
     @Test fun rawColorRole() {

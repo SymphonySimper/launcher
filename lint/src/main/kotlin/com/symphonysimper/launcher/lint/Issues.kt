@@ -50,7 +50,7 @@ val RawAppIcon = issue<BannedApiDetector>(
 )
 val RawColorRole = issue<BannedApiDetector>(
     "RawColorRole",
-    "Use a role from `ui/theme/Roles.kt` (`accent`, `highlight`, `raised`, `plateColors`), so the same job always gets the same color",
+    "Use a role from `ui/theme/Roles.kt` (`pageBackground`, `accent`, `highlight`, `raised`, `plateColors`), so the same job always gets the same color",
     "DESIGN.md, Color",
 )
 val ListenerInEffect = issue<LifecycleDetector>(

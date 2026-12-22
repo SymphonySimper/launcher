@@ -41,13 +41,13 @@ class BannedApiDetector : Detector(), SourceCodeScanner {
     }
 
     // Compose's named colors use value classes. UAST can't resolve their mangled names, so this matches the receiver.
-    // A Kotlin property read doesn't reach visitReference either, so App.icon is matched by its receiver's type too.
+    // A Kotlin property read doesn't reach visitReference either, so Picture.image is matched by its receiver's type too.
     override fun createUastHandler(context: JavaContext) = object : UElementHandler() {
         override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression) {
             val name = (node.selector as? USimpleNameReferenceExpression)?.identifier
             if (node.receiver.companionOf() == COLOR && name in NAMED_COLORS) report(context, HardcodedColor, node)
             if (name in KEYBOARD_INSETS && node.receiver.companionOf() == WINDOW_INSETS) report(context, RawBottomInset, node)
-            if (name == "icon" && node.receiver.getExpressionType()?.canonicalText == APP) report(context, RawAppIcon, node)
+            if (name == "image" && node.receiver.getExpressionType()?.canonicalText == PICTURE) report(context, RawAppIcon, node)
             if (name in ROLE_COLORS && node.receiver.getExpressionType()?.canonicalText == COLOR_SCHEME) report(context, RawColorRole, node)
         }
     }
@@ -73,11 +73,12 @@ private class Ban(val issue: Issue, val pkg: String, val names: List<String>)
 private const val COLOR = "androidx.compose.ui.graphics.Color"
 private const val WINDOW_INSETS = "androidx.compose.foundation.layout.WindowInsets"
 private val KEYBOARD_INSETS = setOf("ime", "imeAnimationSource", "imeAnimationTarget")
-private const val APP = "com.symphonysimper.launcher.App"
+private const val PICTURE = "com.symphonysimper.launcher.Picture"
 private const val COLOR_SCHEME = "androidx.compose.material3.ColorScheme"
 private val ROLE_COLORS = setOf(
     "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
     "secondaryContainer", "onSecondaryContainer", "secondaryFixedDim", "onSecondaryFixed", "surfaceBright",
+    "surfaceContainer", "surfaceContainerLowest",
 )
 
 private fun UExpression.companionOf() = ((this as? UResolvable)?.resolve() as? PsiClass)?.qualifiedName?.removeSuffix(".Companion")
