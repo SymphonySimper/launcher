@@ -3,7 +3,7 @@ package com.symphonysimper.launcher.settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -20,15 +20,13 @@ import com.symphonysimper.launcher.welcomeWaitsForHome
 
 @Composable
 private fun SetupRow(
-    i: Int,
-    n: Int,
+    shapes: ListItemShapes,
     icon: ImageVector,
     title: String,
     description: String,
     done: Boolean,
     onClick: () -> Unit,
 ) {
-    val shapes = ListItemDefaults.segmentedShapes(i, n)
     val doneLabel = stringResource(R.string.done)
     val lead = @Composable { BadgeLead(icon, Ic.check.takeIf { done }, doneLabel.takeIf { done }) }
     val support = @Composable { Text(description) }
@@ -72,22 +70,28 @@ internal fun WelcomePage(resumes: Int) {
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
         )
         Group {
-            SetupRow(0, 3, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
-                welcomeWaitsForHome = true
-                access.askHome()
+            row {
+                SetupRow(it, Ic.home, stringResource(R.string.set_default), stringResource(R.string.press_home), access.isDefault) {
+                    welcomeWaitsForHome = true
+                    access.askHome()
+                }
             }
-            SetupRow(
-                1, 3, Ic.person, stringResource(R.string.contacts_in_search),
-                stringResource(R.string.contacts_about),
-                access.contactsOn, onClick = access.askContacts,
-            )
-            SetupRow(
-                2, 3, Ic.bell, stringResource(R.string.notification_badges),
-                stringResource(R.string.badges_about),
-                access.badgesOn,
-            ) {
-                prefs.badges = true
-                access.askBadges()
+            row {
+                SetupRow(
+                    it, Ic.person, stringResource(R.string.contacts_in_search),
+                    stringResource(R.string.contacts_about),
+                    access.contactsOn, onClick = access.askContacts,
+                )
+            }
+            row {
+                SetupRow(
+                    it, Ic.bell, stringResource(R.string.notification_badges),
+                    stringResource(R.string.badges_about),
+                    access.badgesOn,
+                ) {
+                    prefs.badges = true
+                    access.askBadges()
+                }
             }
         }
     }

@@ -28,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
@@ -67,7 +68,7 @@ private fun SectionHeader(text: String, modifier: Modifier) =
     Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 
 @Composable
-internal fun Group(header: String? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun Section(header: String?, content: @Composable ColumnScope.() -> Unit) {
     if (header != null) SectionHeader(header, Modifier.padding(start = 28.dp, top = 18.dp, bottom = 8.dp))
     Column(
         Modifier.padding(horizontal = PageSide),
@@ -75,6 +76,25 @@ internal fun Group(header: String? = null, content: @Composable ColumnScope.() -
         content = content,
     )
 }
+
+internal class RowList {
+    val rows = mutableListOf<@Composable (ListItemShapes) -> Unit>()
+
+    fun row(content: @Composable (ListItemShapes) -> Unit) {
+        rows += content
+    }
+}
+
+@Composable
+internal fun SegmentedRows(list: RowList.() -> Unit) {
+    val rows = RowList().apply(list).rows
+    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        rows.forEachIndexed { i, row -> row(ListItemDefaults.segmentedShapes(i, rows.size)) }
+    }
+}
+
+@Composable
+internal fun Group(header: String? = null, rows: RowList.() -> Unit) = Section(header) { SegmentedRows(rows) }
 
 @Composable
 internal fun BadgeLead(icon: ImageVector, badge: ImageVector?, label: String?) = Box {
@@ -92,19 +112,17 @@ internal fun BadgeLead(icon: ImageVector, badge: ImageVector?, label: String?) =
 
 @Composable
 internal fun NavRow(
-    i: Int,
-    n: Int,
+    shapes: ListItemShapes,
     icon: ImageVector,
     title: String,
     description: String? = null,
     trailing: ImageVector = Ic.chevron,
     onClick: () -> Unit,
-) = NavRow(i, n, { Lead(icon) }, title, description, trailing, onClick)
+) = NavRow(shapes, { Lead(icon) }, title, description, trailing, onClick)
 
 @Composable
 internal fun NavRow(
-    i: Int,
-    n: Int,
+    shapes: ListItemShapes,
     lead: @Composable () -> Unit,
     title: String,
     description: String?,
@@ -113,7 +131,7 @@ internal fun NavRow(
 ) {
     SegmentedListItem(
         onClick = onClick,
-        shapes = ListItemDefaults.segmentedShapes(i, n),
+        shapes = shapes,
         colors = itemColors,
         leadingContent = lead,
         supportingContent = description?.let { { Text(it) } },
@@ -123,8 +141,7 @@ internal fun NavRow(
 
 @Composable
 internal fun SwitchRow(
-    i: Int,
-    n: Int,
+    shapes: ListItemShapes,
     icon: ImageVector,
     title: String,
     checked: Boolean,
@@ -133,7 +150,7 @@ internal fun SwitchRow(
     // The checked variant tints the whole row when on. The plain one needs the switch's semantics added.
     SegmentedListItem(
         onClick = { onChange(!checked) },
-        shapes = ListItemDefaults.segmentedShapes(i, n),
+        shapes = shapes,
         modifier = Modifier.semantics {
             role = Role.Switch
             toggleableState = ToggleableState(checked)
@@ -146,8 +163,7 @@ internal fun SwitchRow(
 
 @Composable
 internal fun RadioRow(
-    i: Int,
-    n: Int,
+    shapes: ListItemShapes,
     title: String,
     chosen: Boolean,
     supporting: (@Composable () -> Unit)?,
@@ -155,7 +171,7 @@ internal fun RadioRow(
 ) {
     SegmentedListItem(
         onClick = onChoose,
-        shapes = ListItemDefaults.segmentedShapes(i, n),
+        shapes = shapes,
         modifier = Modifier.semantics {
             role = Role.RadioButton
             selected = chosen

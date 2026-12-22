@@ -21,32 +21,38 @@ internal fun EnginePage(onBack: () -> Unit) {
     val options = ENGINES.map { (key, value) -> key to value.first } + (CUSTOM_ENGINE to stringResource(R.string.custom_engine))
     PageScaffold(stringResource(R.string.search_engine), onBack) {
         Group {
-            options.forEachIndexed { i, (key, name) ->
-                RadioRow(
-                    i,
-                    options.size,
-                    name,
-                    chosen = prefs.engine == key,
-                    supporting = if (key == CUSTOM_ENGINE) {
-                        {
-                            val problem = prefs.customUrl.takeIf { it.isNotBlank() }?.let(::searchUrlProblem)
-                            OutlinedTextField(
-                                value = prefs.customUrl,
-                                onValueChange = {
-                                    prefs.customUrl = it.trim()
-                                    if (it.isNotBlank()) prefs.engine = CUSTOM_ENGINE
-                                },
-                                placeholder = { Text("https://…?q=%s") },
-                                isError = problem != null,
-                                supportingText = problem?.let { { Text(stringResource(it.message)) } },
-                                singleLine = true,
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                            )
-                        }
-                    } else null,
-                ) { prefs.engine = key }
+            options.forEach { (key, name) ->
+                row { shapes ->
+                    val chosen = prefs.engine == key
+                    RadioRow(
+                        shapes,
+                        name,
+                        chosen,
+                        supporting = if (key == CUSTOM_ENGINE) {
+                            { CustomAddress() }
+                        } else null,
+                    ) { prefs.engine = key }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun CustomAddress() {
+    val prefs = LauncherApp.instance.prefs
+    val problem = prefs.customUrl.takeIf { it.isNotBlank() }?.let(::searchUrlProblem)
+    OutlinedTextField(
+        value = prefs.customUrl,
+        onValueChange = {
+            prefs.customUrl = it.trim()
+            if (it.isNotBlank()) prefs.engine = CUSTOM_ENGINE
+        },
+        placeholder = { Text("https://…?q=%s") },
+        isError = problem != null,
+        supportingText = problem?.let { { Text(stringResource(it.message)) } },
+        singleLine = true,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    )
 }

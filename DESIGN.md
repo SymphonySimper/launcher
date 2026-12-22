@@ -202,7 +202,8 @@ Reuse these before building anything new.
 - `PageScaffold` / `ListPageScaffold`: every page's frame, with the collapsing title, the back button and
   an optional bottom bar. Pages never add their own scroll or title. A new page is a `Page` entry with
   its parent and a case in `SettingsRoot`.
-- `Group(header)`, `NavRow`, `SwitchRow`, `RadioRow`, `AppRow`: list rows. `EditRow`: a row in an editable app list,
+- `Group(header) { row { … } }` gives each `NavRow`, `SwitchRow`, `RadioRow` or `SetupRow` its shape from its
+  place. Never number rows by hand. `Section(header)` holds anything that isn't rows. `AppRow`: an app to pick. `EditRow`: a row in an editable app list,
   with the remove button leading. `SetupRow`: asks Android for something, and gets a check badge on its
   lead once done.
 - `ChoiceRow`: connected toggle buttons for two or three short choices, like Clock color. Longer or

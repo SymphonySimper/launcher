@@ -31,33 +31,37 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     PageScaffold(stringResource(R.string.app_name), onBack = null) {
         if (!access.isDefault) {
             Group {
-                NavRow(0, 1, Ic.home, stringResource(R.string.set_default), onClick = access.askHome)
+                row { NavRow(it, Ic.home, stringResource(R.string.set_default), onClick = access.askHome) }
             }
             Spacer(Modifier.height(12.dp))
         }
         Group(stringResource(R.string.home_drawer)) {
-            NavRow(0, 5, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) }
-            NavRow(1, 5, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) }
-            NavRow(2, 5, Ic.apps, stringResource(R.string.style)) { open(Page.Style) }
-            SwitchRow(3, 5, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
-                prefs.badges = on
-                if (on && !access.badges) access.askBadges()
-            })
-            SwitchRow(4, 5, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { prefs.portraitOnly = it })
+            row { NavRow(it, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) } }
+            row { NavRow(it, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) } }
+            row { NavRow(it, Ic.apps, stringResource(R.string.style)) { open(Page.Style) } }
+            row {
+                SwitchRow(it, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
+                    prefs.badges = on
+                    if (on && !access.badges) access.askBadges()
+                })
+            }
+            row { SwitchRow(it, Ic.portrait, stringResource(R.string.portrait_only), prefs.portraitOnly, { on -> prefs.portraitOnly = on }) }
         }
         Group(stringResource(R.string.search)) {
-            NavRow(0, 3, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) }
-            NavRow(1, 3, Ic.person, stringResource(R.string.contacts)) { open(Page.Contacts) }
-            SwitchRow(2, 3, Ic.unhide, stringResource(R.string.show_hidden_apps), prefs.hiddenInSearch, { prefs.hiddenInSearch = it })
+            row { NavRow(it, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) } }
+            row { NavRow(it, Ic.person, stringResource(R.string.contacts)) { open(Page.Contacts) } }
+            row { SwitchRow(it, Ic.unhide, stringResource(R.string.show_hidden_apps), prefs.hiddenInSearch, { on -> prefs.hiddenInSearch = on }) }
         }
         Spacer(Modifier.height(24.dp))
         Group {
-            NavRow(0, 1, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true }
+            row { NavRow(it, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true } }
         }
         Spacer(Modifier.height(12.dp))
         Group {
-            NavRow(0, 2, Ic.info, stringResource(R.string.version), BuildConfig.VERSION_NAME, trailing = Ic.copy) { context.copy(BuildConfig.VERSION_NAME) }
-            NavRow(1, 2, Ic.code, stringResource(R.string.source_code), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) }
+            row {
+                NavRow(it, Ic.info, stringResource(R.string.version), BuildConfig.VERSION_NAME, trailing = Ic.copy) { context.copy(BuildConfig.VERSION_NAME) }
+            }
+            row { NavRow(it, Ic.code, stringResource(R.string.source_code), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) } }
         }
     }
     if (confirmReset) {

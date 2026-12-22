@@ -54,7 +54,7 @@ internal fun SizeGroup() {
     val shown = animateFloatAsState(state.value, MaterialTheme.motionScheme.fastSpatialSpec())
     val apps = remember(repo.all, prefs.dock) { prefs.dock.mapNotNull(repo::find).ifEmpty { repo.all }.take(PreviewApps) }
     val name = stringResource(R.string.layout_size)
-    Group(name) {
+    Section(name) {
         Column(
             Modifier
                 .background(MaterialTheme.colorScheme.raised, ListItemDefaults.segmentedShapes(0, 1).shape)

@@ -12,15 +12,17 @@ internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
     val access = rememberAccess(resumes)
     PageScaffold(stringResource(R.string.contacts), onBack) {
         Group {
-            SwitchRow(0, 1, Ic.person, stringResource(R.string.contacts_in_search), access.contactsOn, { on ->
-                if (on && !access.contacts) access.askContacts() else prefs.contacts = on
-            })
+            row {
+                SwitchRow(it, Ic.person, stringResource(R.string.contacts_in_search), access.contactsOn, { on ->
+                    if (on && !access.contacts) access.askContacts() else prefs.contacts = on
+                })
+            }
         }
         if (access.contactsOn) {
             Group(stringResource(R.string.contact_buttons)) {
-                SwitchRow(0, 3, Ic.whatsApp, "WhatsApp", prefs.contactWhatsApp, { prefs.contactWhatsApp = it })
-                SwitchRow(1, 3, Ic.sms, stringResource(R.string.message), prefs.contactMessage, { prefs.contactMessage = it })
-                SwitchRow(2, 3, Ic.phone, stringResource(R.string.call), prefs.contactCall, { prefs.contactCall = it })
+                row { SwitchRow(it, Ic.whatsApp, "WhatsApp", prefs.contactWhatsApp, { on -> prefs.contactWhatsApp = on }) }
+                row { SwitchRow(it, Ic.sms, stringResource(R.string.message), prefs.contactMessage, { on -> prefs.contactMessage = on }) }
+                row { SwitchRow(it, Ic.phone, stringResource(R.string.call), prefs.contactCall, { on -> prefs.contactCall = on }) }
             }
         }
     }

@@ -1,13 +1,12 @@
 package com.symphonysimper.launcher.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -40,9 +39,9 @@ internal fun ConfirmSheet(
         scope.launch { state.hide() }.invokeOnCompletion { then() }
     }
     PageSheet(title, onDismiss, state) {
-        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-            InfoRow(0, 2, Ic.restore, changes, changesAbout)
-            InfoRow(1, 2, Ic.check, stringResource(R.string.stays), staysAbout)
+        SegmentedRows {
+            row { InfoRow(it, Ic.restore, changes, changesAbout) }
+            row { InfoRow(it, Ic.check, stringResource(R.string.stays), staysAbout) }
         }
         Spacer(Modifier.height(24.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -57,8 +56,8 @@ internal fun ConfirmSheet(
 }
 
 @Composable
-private fun InfoRow(i: Int, n: Int, icon: ImageVector, title: String, about: String) = SegmentedListItem(
-    shapes = ListItemDefaults.segmentedShapes(i, n),
+private fun InfoRow(shapes: ListItemShapes, icon: ImageVector, title: String, about: String) = SegmentedListItem(
+    shapes = shapes,
     colors = itemColors,
     leadingContent = { Lead(icon) },
     supportingContent = { Text(about) },

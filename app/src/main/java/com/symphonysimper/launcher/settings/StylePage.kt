@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -17,10 +18,10 @@ internal fun StylePage(onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
     PageScaffold(stringResource(R.string.style), onBack) {
         Group(stringResource(R.string.icons)) {
-            SwitchRow(0, 2, Ic.apps, stringResource(R.string.themed_icons), prefs.themedIcons, { prefs.themedIcons = it })
-            Lawnicons(1, 2)
+            row { SwitchRow(it, Ic.apps, stringResource(R.string.themed_icons), prefs.themedIcons, { on -> prefs.themedIcons = on }) }
+            row { Lawnicons(it) }
         }
-        Group(stringResource(R.string.clock_color)) {
+        Section(stringResource(R.string.clock_color)) {
             ChoiceRow(ClockColors.map { (color, name) -> color to stringResource(name) }, prefs.clockColor) { prefs.clockColor = it }
         }
         SizeGroup()
@@ -34,11 +35,11 @@ private val ClockColors = listOf(
 )
 
 @Composable
-private fun Lawnicons(i: Int, n: Int) {
+private fun Lawnicons(shapes: ListItemShapes) {
     val context = LocalContext.current
     val apps = LauncherApp.instance.apps
     val installed = apps.iconPack != null
-    NavRow(i, n, { BadgeLead(Ic.lawnicons, Ic.check.takeIf { installed }, stringResource(R.string.installed)) }, stringResource(R.string.lawnicons), stringResource(R.string.lawnicons_about), Ic.openInNew) {
+    NavRow(shapes, { BadgeLead(Ic.lawnicons, Ic.check.takeIf { installed }, stringResource(R.string.installed)) }, stringResource(R.string.lawnicons), stringResource(R.string.lawnicons_about), Ic.openInNew) {
         apps.ofPackage(apps.iconPack)?.let { context.launch(it) } ?: context.openUrl(LAWNICONS_URL.toUri())
     }
 }
