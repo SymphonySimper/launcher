@@ -33,8 +33,8 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.symphonysimper.launcher.ui.BottomInset
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.bottomFloor
 import com.symphonysimper.launcher.ui.theme.Elevation
@@ -101,13 +101,7 @@ internal fun NoticeHost(state: SnackbarHostState, lift: IntState, modifier: Modi
 private val NoticeGap = 12.dp
 
 @Stable
-private class NoticeFloor(private val floor: WindowInsets, private val lift: IntState) : WindowInsets {
-    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = 0
-
-    override fun getTop(density: Density) = 0
-
-    override fun getRight(density: Density, layoutDirection: LayoutDirection) = 0
-
+private class NoticeFloor(private val floor: WindowInsets, private val lift: IntState) : BottomInset() {
     override fun getBottom(density: Density) =
         if (lift.intValue == 0) floor.getBottom(density) else lift.intValue + with(density) { NoticeGap.roundToPx() }
 }

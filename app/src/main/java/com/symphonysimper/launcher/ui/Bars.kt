@@ -46,15 +46,18 @@ private val GapLow = 12.dp
 private val ThumbLift = 40.dp
 
 @Stable
-private class Floor(private val bars: WindowInsets, private val ime: WindowInsets, private val lift: Dp) : WindowInsets {
+abstract class BottomInset : WindowInsets {
+    final override fun getLeft(density: Density, layoutDirection: LayoutDirection) = 0
+
+    final override fun getTop(density: Density) = 0
+
+    final override fun getRight(density: Density, layoutDirection: LayoutDirection) = 0
+}
+
+@Stable
+private class Floor(private val bars: WindowInsets, private val ime: WindowInsets, private val lift: Dp) : BottomInset() {
     var frozen by mutableStateOf(false)
     private var last = 0
-
-    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = 0
-
-    override fun getTop(density: Density) = 0
-
-    override fun getRight(density: Density, layoutDirection: LayoutDirection) = 0
 
     override fun getBottom(density: Density): Int {
         if (frozen) return last
@@ -65,13 +68,7 @@ private class Floor(private val bars: WindowInsets, private val ime: WindowInset
 }
 
 @Stable
-private class Blend(private val from: WindowInsets, private val to: WindowInsets, private val amount: State<Float>) : WindowInsets {
-    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = 0
-
-    override fun getTop(density: Density) = 0
-
-    override fun getRight(density: Density, layoutDirection: LayoutDirection) = 0
-
+private class Blend(private val from: WindowInsets, private val to: WindowInsets, private val amount: State<Float>) : BottomInset() {
     override fun getBottom(density: Density) = lerp(from.getBottom(density), to.getBottom(density), amount.value)
 }
 
