@@ -242,6 +242,8 @@ Rules:
   `symbol()`. Don't add an icon library.
 - Outlined by default, brand marks too. Filled only for a chosen or on state. If an outlined symbol still
   looks solid, pick an outlined sibling.
+- Icons that point somewhere (`back`, `chevron`, `openInNew`) pass `autoMirror = true`, so they flip in
+  right-to-left languages.
 - Icon-only buttons need a content description. Icons next to text get `null`.
 
 ## Motion
