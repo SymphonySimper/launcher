@@ -25,6 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.symphonysimper.launcher.LauncherApp
@@ -65,9 +69,29 @@ private class DockReorder(initial: List<String>, private val list: LazyListState
         save(order.toList())
     }
 
+    fun step(key: String, by: Int): Boolean {
+        val to = order.indexOf(key) + by
+        if (to !in order.indices) return false
+        order.remove(key)
+        order.add(to, key)
+        save(order.toList())
+        return true
+    }
+
     fun remove(key: String) {
         order.remove(key)
         save(order.toList())
+    }
+}
+
+@Composable
+private fun Modifier.movable(at: Int, count: Int, move: (Int) -> Boolean): Modifier {
+    val place = stringResource(R.string.dock_position, at + 1, count)
+    val up = CustomAccessibilityAction(stringResource(R.string.move_up)) { move(-1) }
+    val down = CustomAccessibilityAction(stringResource(R.string.move_down)) { move(1) }
+    return semantics(mergeDescendants = true) {
+        stateDescription = place
+        customActions = listOfNotNull(up.takeIf { at > 0 }, down.takeIf { at < count - 1 })
     }
 }
 
@@ -95,11 +119,12 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
             val lift by animateFloatAsState(if (isDragged) 1f else 0f, motion.fastSpatialSpec(), label = "lift")
             EditRow(
                 app,
-                stringResource(R.string.remove),
+                stringResource(R.string.remove_app, app.label),
                 { drag.remove(key) },
                 ListItemDefaults.segmentedShapes(i, order.size).shape,
                 MaterialTheme.colorScheme.run { if (isDragged) highlight else raised },
                 Modifier
+                    .movable(i, order.size) { drag.step(key, it) }
                     .animateItem(placementSpec = if (isDragged) null else motion.defaultSpatialSpec())
                     .zIndex(if (isDragged) 1f else 0f)
                     .graphicsLayer {
@@ -119,7 +144,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                     },
             ) {
                 Icon(
-                    Ic.drag, stringResource(R.string.drag_to_reorder),
+                    Ic.drag, null,
                     Modifier.size(Sizes.MinTouch).wrapContentSize().pointerInput(key) {
                         detectVerticalDragGestures(
                             onDragStart = { drag.start(key) },

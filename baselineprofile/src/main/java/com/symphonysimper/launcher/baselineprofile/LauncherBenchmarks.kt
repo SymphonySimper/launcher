@@ -62,7 +62,7 @@ class LauncherBenchmarks {
         enter("k")
         // waitForIdle returns at once when the screen was still before the letter, which is too early for results.
         SystemClock.sleep(SEARCHING)
-        check(device.hasObject(By.desc("Call"))) { "The search found no contacts" }
+        check(device.hasObject(By.descStartsWith("Call "))) { "The search found no contacts" }
     }
 
     private fun MacrobenchmarkScope.clearSearch() {

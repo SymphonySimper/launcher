@@ -117,11 +117,6 @@ class MenusTest {
         find(text(R.string.style))
     }
 
-    private fun nodes(node: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
-        yield(node)
-        for (i in 0 until node.childCount) node.getChild(i)?.let { yieldAll(nodes(it)) }
-    }
-
     @Test
     fun theMenuIsGoneAfterOpeningAppInfo() {
         openDrawer()
@@ -268,4 +263,9 @@ class MenusTest {
     }
 
     private fun shell(command: String) = device.executeShellCommand(command)
+}
+
+internal fun nodes(node: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
+    yield(node)
+    for (i in 0 until node.childCount) node.getChild(i)?.let { yieldAll(nodes(it)) }
 }

@@ -35,7 +35,9 @@ screenshots before a visible change toward M3. Where we differ on purpose:
 4. **Calm surfaces.** Flat by default, told apart by color.
 5. **Fast.** Values that change every frame are read while drawing, not during composition.
 6. **For everyone.** Screen readers get what the eye gets. A control drawn by hand, or a row that acts
-   as a switch or a choice, sets its role, state and name with `semantics`. Check with TalkBack.
+   as a switch or a choice, sets its role, state and name with `semantics`. A button that repeats on
+  every row names its row ("Remove Chrome"). Anything dragged also moves by custom actions. Section
+  headers are headings. Check with TalkBack.
 
 ## Color
 

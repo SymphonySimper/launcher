@@ -50,7 +50,7 @@ private fun HiddenRow(app: App, shape: Shape, arrival: Arrival, modifier: Modifi
     val colors = MaterialTheme.colorScheme
     EditRow(
         app,
-        stringResource(R.string.unhide),
+        stringResource(R.string.unhide_app, app.label),
         onUnhide,
         shape,
         colors.raised,

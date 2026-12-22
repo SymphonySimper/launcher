@@ -402,17 +402,17 @@ private fun ContactRow(
         }
         if (hasWhatsApp) {
             IconSegment(splitShape(top, bottom, start = false, end = !hasMessage && !hasCall), onWhatsApp, highlight) {
-                Icon(Ic.whatsApp, "WhatsApp")
+                Icon(Ic.whatsApp, stringResource(R.string.whatsapp_someone, contact.name))
             }
         }
         if (hasMessage) {
             IconSegment(splitShape(top, bottom, start = false, end = !hasCall), onMessage, highlight) {
-                Icon(Ic.sms, stringResource(R.string.message))
+                Icon(Ic.sms, stringResource(R.string.message_someone, contact.name))
             }
         }
         if (hasCall) {
             IconSegment(splitShape(top, bottom, start = false), onCall, highlight) {
-                Icon(Ic.phone, stringResource(R.string.call))
+                Icon(Ic.phone, stringResource(R.string.call_someone, contact.name))
             }
         }
     }

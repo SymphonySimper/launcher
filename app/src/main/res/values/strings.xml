@@ -16,7 +16,10 @@
     <string name="search_with">Search %1$s</string>
     <string name="search_web">Search the web</string>
     <string name="call">Call</string>
+    <string name="call_someone">Call %1$s</string>
     <string name="message">Message</string>
+    <string name="message_someone">Message %1$s</string>
+    <string name="whatsapp_someone">WhatsApp %1$s</string>
     <string name="contact_buttons">Buttons on each contact</string>
 
     <!-- Messages -->
@@ -70,10 +73,12 @@
     <string name="badges_about">A dot on apps with something new</string>
 
     <!-- Dock and hidden apps -->
-    <string name="remove">Remove</string>
-    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="remove_app">Remove %1$s</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="dock_position">%1$d of %2$d</string>
     <string name="add_app">Add app</string>
-    <string name="unhide">Unhide</string>
+    <string name="unhide_app">Unhide %1$s</string>
     <string name="show_hidden_apps">Show hidden apps</string>
 
     <!-- Search engine -->
