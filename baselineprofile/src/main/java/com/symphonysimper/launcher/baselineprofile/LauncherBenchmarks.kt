@@ -7,6 +7,7 @@ import androidx.benchmark.macro.ExperimentalMetricApi
 import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.MemoryUsageMetric
+import androidx.benchmark.macro.Metric
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.TraceSectionMetric
@@ -20,6 +21,8 @@ import org.junit.runner.RunWith
 
 private const val LOADING = 4_000L
 private const val SEARCHING = 1_500L
+private const val UPDATING = 2_000L
+private const val MADE_UP_APP = "com.example.fake0"
 
 @OptIn(ExperimentalMetricApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -41,6 +44,19 @@ class LauncherBenchmarks {
     @Test fun appMenuProfile() = frames(before = { openDrawer(); openAndCloseAppMenu() }) { openAndCloseAppMenu() }
     @Test fun homeMenuProfile() = frames(before = { openHomeMenu() }) { openHomeMenu() }
     @Test fun firstLetterProfile() = frames(before = { openSearch(); findContacts(); clearSearch() }) { findContacts() }
+
+    // An update that changes nothing on the screen draws no frame, and FrameTimingMetric fails without one.
+    @Test fun appUpdateProfile() = afterStart(
+        listOf(TraceSectionMetric("Recomposer:recompose", TraceSectionMetric.Mode.Sum, "recompose")),
+        before = { openDrawer(); updateAnApp() },
+    ) { updateAnApp() }
+
+    private fun MacrobenchmarkScope.updateAnApp() {
+        val apk = device.executeShellCommand("pm path $MADE_UP_APP").trim().removePrefix("package:")
+        val installed = device.executeShellCommand("pm install -r $apk")
+        check("Success" in installed) { "The app didn't update: $installed" }
+        SystemClock.sleep(UPDATING)
+    }
 
     private fun MacrobenchmarkScope.findContacts() {
         enter("k")
@@ -78,15 +94,27 @@ class LauncherBenchmarks {
         mode: CompilationMode = CompilationMode.Partial(BaselineProfileMode.Require),
         before: MacrobenchmarkScope.() -> Unit = {},
         action: MacrobenchmarkScope.() -> Unit,
-    ) = rule.measureRepeated(
-        packageName = PACKAGE,
+    ) = afterStart(
         // One long frame disappears in the percentiles, so the longest one on the main thread is measured too.
         // It also waits for the emulator's slow graphics. Recomposing runs only our code, including the search.
-        metrics = listOf(
+        listOf(
             FrameTimingMetric(),
             TraceSectionMetric("Choreographer#doFrame%", TraceSectionMetric.Mode.Max, "longestFrame"),
             TraceSectionMetric("Recomposer:recompose", TraceSectionMetric.Mode.Max, "longestRecompose"),
         ),
+        mode,
+        before,
+        action,
+    )
+
+    private fun afterStart(
+        metrics: List<Metric>,
+        mode: CompilationMode = CompilationMode.Partial(BaselineProfileMode.Require),
+        before: MacrobenchmarkScope.() -> Unit,
+        action: MacrobenchmarkScope.() -> Unit,
+    ) = rule.measureRepeated(
+        packageName = PACKAGE,
+        metrics = metrics,
         compilationMode = mode,
         iterations = 8,
         // Start a fresh process each time, while uncompiled code is still interpreted. StartupMode.COLD
