@@ -1,6 +1,7 @@
 package com.symphonysimper.launcher
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val TIMEOUT = 10_000L
+private const val OTHER_APP = "com.google.android.youtube"
 
 @RunWith(AndroidJUnit4::class)
 class SettingsTest {
@@ -55,6 +57,26 @@ class SettingsTest {
     }
 
     @Test
+    fun draggingTheDockWorksAfterTheAppsChange() {
+        val (first, second) = LauncherApp.instance.apps.all
+        val installed = LauncherApp.instance.apps.all.map { it.pkg }
+        assertTrue("$OTHER_APP isn't in $installed", OTHER_APP in installed)
+        instrumentation.runOnMainSync { prefs.dock = listOf(first.key, second.key) }
+        open("Dock")
+        drag(first, rows = 1)
+        waitFor("the first drag") { movesOf(first) == listOf(up) }
+        try {
+            shell("pm disable-user $OTHER_APP")
+            waitFor("the apps to change") { LauncherApp.instance.apps.all.none { it.pkg == OTHER_APP } }
+            device.waitForIdle()
+            drag(first, rows = -1)
+            waitFor("the second drag") { movesOf(first) == listOf(down) }
+        } finally {
+            shell("pm enable $OTHER_APP")
+        }
+    }
+
+    @Test
     fun screenReadersFindTheSections() {
         open("Main")
         val headings = nodes(instrumentation.uiAutomation.rootInActiveWindow).filter { it.isHeading }.map { it.text.toString() }.toList()
@@ -79,10 +101,18 @@ class SettingsTest {
 
     private fun movesOf(app: App) = moves(app).map { (_, action) -> action.label }
 
+    private fun drag(app: App, rows: Int) {
+        val row = Rect().also { checkNotNull(rowOf(app)).getBoundsInScreen(it) }
+        val handle = row.right - row.height() / 2
+        device.swipe(handle, row.centerY(), handle, row.centerY() + rows * row.height(), 30)
+    }
+
+    private fun rowOf(app: App): AccessibilityNodeInfo? = nodes(instrumentation.uiAutomation.rootInActiveWindow).firstOrNull { node ->
+        node.stateDescription != null && nodes(node).any { it.text?.toString() == app.label }
+    }
+
     private fun moves(app: App): List<Pair<AccessibilityNodeInfo, AccessibilityNodeInfo.AccessibilityAction>> {
-        val row = nodes(instrumentation.uiAutomation.rootInActiveWindow).first { node ->
-            node.stateDescription != null && nodes(node).any { it.text?.toString() == app.label }
-        }
+        val row = rowOf(app) ?: return emptyList()
         return row.actionList.filter { it.label == up || it.label == down }.map { row to it }
     }
 

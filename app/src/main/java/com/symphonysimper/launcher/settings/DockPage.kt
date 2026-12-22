@@ -134,7 +134,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                         shadowElevation = Elevation.Level4.toPx() * lift
                         shape = LiftedShape
                     }
-                    .pointerInput(key) {
+                    .pointerInput(drag, key) {
                         detectDragGesturesAfterLongPress(
                             onDragStart = { drag.start(key) },
                             onDrag = { change, amount -> change.consume(); drag.move(amount.y) },
@@ -145,7 +145,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
             ) {
                 Icon(
                     Ic.drag, null,
-                    Modifier.size(Sizes.MinTouch).wrapContentSize().pointerInput(key) {
+                    Modifier.size(Sizes.MinTouch).wrapContentSize().pointerInput(drag, key) {
                         detectVerticalDragGestures(
                             onDragStart = { drag.start(key) },
                             onVerticalDrag = { change, dy -> change.consume(); drag.move(dy) },
