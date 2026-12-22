@@ -39,9 +39,12 @@ and the Gradle files, `flake.nix`, `justfile` and `scripts/`, in full. Note each
   are easy to miss.
 - Content built while hidden, like menu or sheet items composed while closed. Pass them as a lambda.
 - State wider than its readers need, like a count map read only for membership.
+- `pointerInput` blocks that use a remembered object missing from their keys. After the first touch the
+  block keeps the old object.
 - A composable parameter whose default builds an object (`= FocusRequester()`), which makes a new one
   on every recomposition. Wrap it in `remember`.
-- The same service call, query or prefs read in several places.
+- The same service call, query or prefs read in several places, or on every load for a result only a
+  rare path uses.
 
 **Repetition**
 - Near-identical modifier chains, rows, intents, or color and inset math. Extract one helper beside
@@ -67,7 +70,9 @@ and the Gradle files, `flake.nix`, `justfile` and `scripts/`, in full. Note each
   Branches that can't run.
 - Unused imports. The compiler doesn't flag them. `getValue` and `setValue` serve `by` delegates.
 - Comments that explain our own code.
-- Lint test stubs for APIs no rule checks any more, and rules in `lint/` with no test.
+- Lint test stubs for APIs no rule checks any more, and rules in `lint/` with no test. A rule that
+  matches one of our own names stops working when that name changes, and its test still passes. Try
+  each such rule on a line in `app/` that breaks it.
 
 **Docs that no longer match the app**
 - `PRIVACY.md`: compare it with the manifest, `Prefs.kt`, and what the code reads, stores or hands to
