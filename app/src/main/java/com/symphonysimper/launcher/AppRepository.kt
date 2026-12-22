@@ -269,10 +269,13 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         val lockedUser = space?.takeIf { it.locked }?.user
         launcherApps.profiles
             .filter { it != lockedUser }
-            .flatMap { launcherApps.getActivityList(null, it) }
-            .map { info ->
+            .flatMap { user ->
+                val suffix = keySuffix(user)
+                launcherApps.getActivityList(null, user).map { it to suffix }
+            }
+            .map { (info, suffix) ->
                 async(workers) {
-                    val key = key(info.componentName, info.user)
+                    val key = info.componentName.flattenToString() + suffix
                     val label = cache.labels.getOrPut(key) { info.label.toString() }
                     val inPrivateSpace = info.user == space?.user
                     val same = shown[key]?.takeIf { it.label == label && it.inPrivateSpace == inPrivateSpace }
@@ -304,8 +307,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     // Apps in the main profile keep the plain component as their key, so saved docks still match.
-    private fun key(component: ComponentName, user: UserHandle): String =
-        if (user == me) component.flattenToString() else "${component.flattenToString()}#${users.getSerialNumberForUser(user)}"
+    private fun keySuffix(user: UserHandle) = if (user == me) "" else "#${users.getSerialNumberForUser(user)}"
 
     // Drawables from one resource share their state. Icons render on several threads, so each gets its own copy.
     private fun iconOf(info: LauncherActivityInfo, density: Int): Drawable = (shippedIcon(info, density) ?: info.getIcon(density)).mutate()
