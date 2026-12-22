@@ -18,6 +18,8 @@ your phone, as described below.
 - **Notifications** (optional, notification access): only which apps have notifications, and whether
   Android allows a dot for them, to show dots on their icons. It doesn't read what the notifications
   say. Turning the dots off in the launcher's settings disconnects it from notifications.
+- **Wallpaper colors**: the main colors Android picks from your wallpaper, so the launcher can match
+  them and choose a light or dark clock. It doesn't see the picture, and it doesn't store the colors.
 - **Notification shade** (`EXPAND_STATUS_BAR`): to pull it down when you swipe down on the home
   screen.
 
