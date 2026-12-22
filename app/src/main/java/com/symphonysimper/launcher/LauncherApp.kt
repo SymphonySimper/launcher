@@ -2,6 +2,8 @@ package com.symphonysimper.launcher
 
 import android.app.Application
 import android.content.res.Configuration
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 class LauncherApp : Application() {
     lateinit var prefs: Prefs
@@ -22,6 +24,7 @@ class LauncherApp : Application() {
         apps.start()
         contacts = ContactSearch(this, prefs)
         contacts.preload()
+        MainScope().launch { reconnectWhenBadgesTurnOn(prefs) }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

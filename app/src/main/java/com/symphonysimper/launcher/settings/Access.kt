@@ -2,7 +2,6 @@ package com.symphonysimper.launcher.settings
 
 import android.Manifest
 import android.app.role.RoleManager
-import android.content.ComponentName
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -10,8 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import com.symphonysimper.launcher.BadgeService
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.badgeService
 import com.symphonysimper.launcher.hasBadgeAccess
 import com.symphonysimper.launcher.hasContactsPermission
 import com.symphonysimper.launcher.isHome
@@ -41,11 +40,10 @@ internal fun rememberAccess(resumes: Int): Access {
     val home = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (!context.isHome()) context.startInTask(Intent(Settings.ACTION_HOME_SETTINGS))
     }
-    val badgeService = ComponentName(context, BadgeService::class.java)
     fun askBadges() {
         context.startInTask(
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, badgeService.flattenToString()),
+                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, context.badgeService().flattenToString()),
         )
     }
     val contacts = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
