@@ -32,6 +32,7 @@ internal fun ConfirmSheet(
     confirm: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    notes: RowList.() -> Unit = {},
 ) {
     val state = rememberSheetState()
     val scope = rememberCoroutineScope()
@@ -40,6 +41,7 @@ internal fun ConfirmSheet(
     }
     PageSheet(title, onDismiss, state) {
         SegmentedRows {
+            notes()
             row { InfoRow(it, Ic.restore, changes, changesAbout) }
             row { InfoRow(it, Ic.check, stringResource(R.string.stays), staysAbout) }
         }
@@ -56,7 +58,7 @@ internal fun ConfirmSheet(
 }
 
 @Composable
-private fun InfoRow(shapes: ListItemShapes, icon: ImageVector, title: String, about: String) = SegmentedListItem(
+internal fun InfoRow(shapes: ListItemShapes, icon: ImageVector, title: String, about: String) = SegmentedListItem(
     shapes = shapes,
     colors = itemColors,
     leadingContent = { Lead(icon) },

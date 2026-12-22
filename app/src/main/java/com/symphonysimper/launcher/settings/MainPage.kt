@@ -3,10 +3,6 @@ package com.symphonysimper.launcher.settings
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,8 +21,6 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     val access = rememberAccess(resumes)
-    val notify = LocalNotify.current
-    var confirmReset by rememberSaveable { mutableStateOf(false) }
 
     PageScaffold(stringResource(R.string.app_name), onBack = null) {
         if (!access.isDefault) {
@@ -53,9 +47,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             row { SwitchRow(it, Ic.unhide, stringResource(R.string.show_hidden_apps), prefs.hiddenInSearch, { on -> prefs.hiddenInSearch = on }) }
         }
         Spacer(Modifier.height(24.dp))
-        Group {
-            row { NavRow(it, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true } }
-        }
+        BackupGroup(access)
         Spacer(Modifier.height(12.dp))
         Group {
             row {
@@ -63,20 +55,5 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             }
             row { NavRow(it, Ic.code, stringResource(R.string.source_code), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) } }
         }
-    }
-    if (confirmReset) {
-        ConfirmSheet(
-            stringResource(R.string.reset_settings_title),
-            stringResource(R.string.reset_goes_back),
-            stringResource(R.string.reset_goes_back_about),
-            stringResource(R.string.stays_about),
-            stringResource(R.string.reset),
-            onConfirm = {
-                confirmReset = false
-                LauncherApp.instance.apps.resetSettings()
-                notify(R.string.settings_reset)
-            },
-            onDismiss = { confirmReset = false },
-        )
     }
 }

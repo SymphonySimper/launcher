@@ -2,6 +2,7 @@ package com.symphonysimper.launcher
 
 import android.content.Intent
 import android.graphics.Rect
+import android.net.Uri
 import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.view.accessibility.AccessibilityNodeInfo
@@ -11,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,6 +103,27 @@ class SettingsTest {
         }
         waitFor("the default dock") { prefs.dock.size > 1 && first.key !in prefs.dock }
         assertFalse(prefs.themedIcons)
+    }
+
+    @Test
+    fun backupsReplaceAnOlderFile() {
+        val file = File(context.cacheDir, "backup.json").apply { writeText("x".repeat(100_000)) }
+        try {
+            val first = LauncherApp.instance.apps.all.first().key
+            instrumentation.runOnMainSync { prefs.dock = listOf(first) }
+            val backup = runBlocking {
+                context.saveBackup(Uri.fromFile(file), Backup(thisPhone, prefs.toJson(badgesOn = true)))
+                context.readBackup(Uri.fromFile(file))
+            }
+            instrumentation.runOnMainSync {
+                prefs.dock = emptyList()
+                prefs.restore(backup.settings)
+            }
+            assertEquals(thisPhone, backup.phone)
+            assertEquals(listOf(first), prefs.dock)
+        } finally {
+            file.delete()
+        }
     }
 
     @Test

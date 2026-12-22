@@ -74,8 +74,8 @@ launcher fast, lean and idle when nothing is happening:
   Open the dev build with `adb shell am start -n com.symphonysimper.launcher.dev/com.symphonysimper.launcher.MainActivity`.
   Only a test of the home press or gesture needs dev as home. Run it as one command through
   `just dev-home <command>`, which puts the old home app back when the command ends.
-- **Never reinstall or reset the real launcher** (`com.symphonysimper.launcher`). Its settings can't be
-  saved and brought back.
+- **Never reinstall or reset the real launcher** (`com.symphonysimper.launcher`). Only the user can
+  save its settings, with Back up settings, and permissions aren't in that file.
 - An uninstall drops notification access for badges. Give it back with
   `adb shell cmd notification allow_listener <package>/com.symphonysimper.launcher.BadgeService`.
 
@@ -101,8 +101,9 @@ launcher fast, lean and idle when nothing is happening:
 - **Write comments in short, plain sentences**: one fact per sentence, about 20 words at most. Split
   a long sentence instead of chaining clauses with commas, semicolons or colons.
 - **Updates keep people's settings.** Phones keep what older versions stored. Never rename a stored
-  key or change its type or format, including the app keys in the dock and hidden lists. `PrefsTest`
-  pins them. When a change needs a new form, read the old one too, or add a migration.
+  key or change its type or format, including the app keys in the dock and hidden lists. Backup files
+  use the same keys. `PrefsTest` pins both. When a change needs a new form, read the old one too, or
+  add a migration.
 - **No dead code.** Remove unused parameters, defaults every caller overrides, and branches that can't
   run, rather than keeping them for later. (`UnusedParameter`)
 

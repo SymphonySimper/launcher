@@ -3,7 +3,7 @@
 Launcher, by SymphonySimper. Last updated 22 December 2026.
 
 Launcher doesn't collect or share any of your data. It has no internet permission, no accounts, no
-analytics and no ads, so nothing it sees can leave your phone through it. What it keeps, it keeps on
+analytics and no ads, so it can't send anything it sees off your phone. What it keeps, it keeps on
 your phone, as described below.
 
 ## What it uses, and why
@@ -38,8 +38,11 @@ these in Android's settings, at any time.
   apps and which Lawnicons icon each one uses, so themed icons load quickly. It's deleted when you turn
   Themed icons off, remove Lawnicons or reset settings.
 
-Launcher opts out of Android's Google account backup, and it has no backup to a file. Nothing it
-keeps is copied off your phone.
+Launcher opts out of Android's Google account backup. Nothing it keeps is copied anywhere unless you
+use **Back up settings**. That saves one file where you choose, which can be a cloud folder. The file
+holds your settings and recent use as described above, and your phone's maker, brand and model, so
+Restore settings can tell you which phone it came from. It isn't encrypted, so anyone who opens it can
+read which apps you hide and use most. Restoring asks for permissions again, and you can say no.
 
 ## Other apps
 

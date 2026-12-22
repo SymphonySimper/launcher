@@ -18,7 +18,7 @@ screenshots before a visible change toward M3. Where we differ on purpose:
 | What | Material 3 | Ours |
 |---|---|---|
 | Long-press menu | Vertical menu | Cards: one with an arrow for an icon (`AppMenu`), three split ones for home (`HomeMenu`) |
-| Snackbar | Full-width bar, 4dp corners | Pill with a check mark |
+| Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page |
 | Search bars | `surfaceContainerHigh` | `plateColors()` at rest, to suit the wallpaper; `raised` in a page-colored ring while in use |
@@ -214,7 +214,8 @@ Reuse these before building anything new.
 - `BottomButton`: a page's main action, always in the bottom bar, never the last item of a list. There
   are no FABs.
 - `PageSheet`: every bottom sheet. `ConfirmSheet`: asks before a destructive action that can't be undone,
-  listing what changes and what stays, with Cancel and an `error` button side by side.
+  listing what changes and what stays, with Cancel and an `error` button side by side. `notes` puts
+  warnings first, like a backup from another phone.
 - `LocalNotify`: messages, as a snackbar that never covers a button. Toasts are only for failures in
   `Actions.kt` (`Toast`). Where Android confirms by itself, like a copy, add nothing.
 
@@ -226,9 +227,9 @@ Rules:
   inside a page or sum up its state. Version's number is the one exception.
 - **Rows lead with** an `Ic` symbol in a `Lead`. A brand gets an outlined mark, like `Ic.whatsApp`.
 - **The main page groups by what a setting changes:** Home & drawer, then Search. Set as default launcher
-  stands at the top while it isn't. Reset settings stands alone after them, then Version and Source
-  code close the page. No "More" or "General" group, and no two rows with the same title. A destructive
-  action asks first in a `ConfirmSheet`.
+  stands at the top while it isn't. Back up, Restore and Reset settings form one group after them,
+  then Version and Source code close the page. No "More" or "General" group, and no two rows with the
+  same title. A destructive action asks first in a `ConfirmSheet`.
 - A feature with several settings gets its own page, with its switch first.
 - A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
   Each row acts on its own: there's no multi-select. Its search ranks like the drawer's (`rankApps`),
@@ -283,10 +284,16 @@ Rules:
 
 ## Stored settings
 
-- Settings stay on the phone. There's no backup to a file, and no Google account backup or device
-  transfer.
-- Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in Reset settings.
-  Launch history is in it too. Only permissions stay.
+- A backup is one JSON file, saved only when the user asks. There's no Google account backup or device
+  transfer, for privacy: it's always clear when a copy is made and where it is.
+- Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in backups and in Reset
+  settings. Launch history is in both too. Only permissions stay out, and Restore asks for them again.
+- **A backup holds everything, even what may not suit another phone.** The restore sheet says so
+  instead: which phone it came from when that's another one, and how many apps are missing.
+- Old backups must keep opening. `PrefsTest` pins one. Raise `VERSION` only when an old file would be
+  misread, and convert the old one. A missing or bad value goes back to its default.
+- Missing apps stay in the dock and hidden lists, so they return once installed. They give up their dock
+  place when a new app needs it. Change the dock through `AppRepository.dock`.
 
 ## Tried and dropped
 
@@ -314,7 +321,6 @@ Don't bring these back without a new reason.
 | Editable rows from `SegmentedListItem` | Its padding made them taller and inset further. |
 | Hiding the keyboard when focus goes, to stop its 40 ms flash after the home gesture | It also dropped the keyboard behind the shade. |
 | A switch to use the phone's icon theme | Our own style already sets the look. |
-| Back up and restore settings to a file | Few settings, mostly tied to the phone, and quick to set again. |
 
 ## Checking UI work
 

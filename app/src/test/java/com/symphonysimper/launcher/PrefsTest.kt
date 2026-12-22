@@ -1,7 +1,10 @@
 package com.symphonysimper.launcher
 
 import android.content.SharedPreferences
+import org.json.JSONException
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class PrefsTest {
@@ -128,6 +131,94 @@ class PrefsTest {
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
     }
 
+    @Test fun restoringBringsEverythingBack() {
+        val stored = FakePreferences()
+        val from = Prefs(stored).apply {
+            dock = listOf("a/.A", "b/.B#10")
+            hidden = setOf("c/.C", "d/.D")
+            hiddenInSearch = true
+            badges = false
+            contacts = true
+            contactWhatsApp = false
+            contactMessage = true
+            contactCall = false
+            engine = CUSTOM_ENGINE
+            customUrl = "https://example.com/?q=%s"
+            portraitOnly = false
+            clockColor = ClockColor.Dark
+            themedIcons = true
+            appUses.record("a/.A")
+            appUses.record("a/.A")
+            contactUses.record("lookup")
+            layoutScale = 0.9f
+        }
+        val text = Backup("Google Pixel 8", from.toJson(badgesOn = false)).toString()
+        assertEquals(true, "\"a/.A\"" in text)
+        val backup = Backup.parse(text)
+        assertEquals("Google Pixel 8", backup.phone)
+        assertEquals(setOf("a/.A", "b/.B#10", "c/.C", "d/.D"), backup.apps)
+        val restored = FakePreferences()
+        Prefs(restored).restore(backup.settings)
+        assertEquals(stored.all + ("initialized" to true), restored.all)
+    }
+
+    @Test fun backupsKeepOpening() {
+        val prefs = prefs().apply { restore(Backup.parse(SAVED_BACKUP).settings) }
+        assertEquals(listOf("com.android.dialer/.Main"), prefs.dock)
+        assertEquals(setOf("com.android.stk/.Stk"), prefs.hidden)
+        assertEquals(true, prefs.hiddenInSearch)
+        assertEquals(false, prefs.badges)
+        assertEquals(true, prefs.contacts)
+        assertEquals(false, prefs.contactWhatsApp)
+        assertEquals(true, prefs.contactMessage)
+        assertEquals(false, prefs.contactCall)
+        assertEquals("duckduckgo", prefs.engine)
+        assertEquals("https://example.com/?q=%s", prefs.customUrl)
+        assertEquals(false, prefs.portraitOnly)
+        assertEquals(ClockColor.Dark, prefs.clockColor)
+        assertEquals(true, prefs.themedIcons)
+        assertEquals(listOf("com.whatsapp/.Main"), prefs.appUses.keys)
+        assertEquals(listOf("0r1-2A3B"), prefs.contactUses.keys)
+        assertEquals(0.9f, prefs.layoutScale)
+    }
+
+    @Test fun backupsNoteBadgesOnlyWhenTheyShow() {
+        assertEquals(false, prefs().toJson(badgesOn = false).getBoolean("badges"))
+    }
+
+    @Test fun restoringResetsWhatTheFileLacks() {
+        val prefs = prefs().apply {
+            dock = listOf("a/.A")
+            themedIcons = true
+            restore(JSONObject())
+        }
+        assertEquals(emptyList<String>(), prefs.dock)
+        assertEquals(false, prefs.themedIcons)
+    }
+
+    @Test fun restoringFixesBadValues() {
+        val json = """{"engine": "bing", "badges": "no", "layout_scale": 9, "clock_color": "Pink", "dock": ["a", "a", "b", "c", "d", "e"], "hidden": 1}"""
+        val prefs = prefs().apply { restore(JSONObject(json)) }
+        assertEquals(DEFAULT_ENGINE, prefs.engine)
+        assertEquals(true, prefs.badges)
+        assertEquals(MAX_SCALE, prefs.layoutScale)
+        assertEquals(ClockColor.Auto, prefs.clockColor)
+        assertEquals(listOf("a", "b", "c", "d"), prefs.dock)
+        assertEquals(emptySet<String>(), prefs.hidden)
+    }
+
+    @Test fun otherFilesAreNotBackups() {
+        assertThrows(IllegalArgumentException::class.java) { Backup.parse("""{"version": 6, "engine": "google"}""") }
+        assertThrows(IllegalArgumentException::class.java) { Backup.parse("{}") }
+        assertThrows(JSONException::class.java) { Backup.parse("""{"version": 7}""") }
+        assertThrows(JSONException::class.java) { Backup.parse("PK") }
+    }
+
+    @Test fun phonesNameTheirBrandOnlyWhenItDiffers() {
+        assertEquals("Google Pixel 8", phoneName("Google", "google", "Pixel 8"))
+        assertEquals("Xiaomi POCO 2201117PG", phoneName("Xiaomi", "POCO", "2201117PG"))
+    }
+
     @Test fun recentUsesKeepTheNewestFirstAndCount() {
         val uses = prefs().appUses
         uses.record("a")
@@ -143,6 +234,31 @@ class PrefsTest {
         override val useKey = key
     }
 }
+
+private const val SAVED_BACKUP = """
+{
+  "version": 7,
+  "phone": "Google Pixel 8",
+  "settings": {
+    "dock": ["com.android.dialer/.Main"],
+    "hidden": ["com.android.stk/.Stk"],
+    "hidden_in_search": true,
+    "badges": false,
+    "contacts": true,
+    "contact_whatsapp": false,
+    "contact_message": true,
+    "contact_call": false,
+    "engine": "duckduckgo",
+    "custom_url": "https://example.com/?q=%s",
+    "portrait_only": false,
+    "clock_color": "Dark",
+    "themed_icons": true,
+    "app_uses": ["com.whatsapp/.Main"],
+    "contact_uses": ["0r1-2A3B"],
+    "layout_scale": 0.9
+  }
+}
+"""
 
 private class FakePreferences : SharedPreferences {
     private val values = mutableMapOf<String, Any?>()

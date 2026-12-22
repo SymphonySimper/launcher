@@ -8,7 +8,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.badgeService
@@ -25,6 +29,7 @@ internal class Access(
     val askHome: () -> Unit,
     val askBadges: () -> Unit,
     val askContacts: () -> Unit,
+    val askRestored: () -> Unit,
 ) {
     private val prefs get() = LauncherApp.instance.prefs
     val badgesOn get() = prefs.badges && badges
@@ -51,8 +56,16 @@ internal fun rememberAccess(resumes: Int): Access {
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, context.badgeService().flattenToString()),
         )
     }
+    fun askBadgesIfOn() {
+        if (prefs.badges && !context.hasBadgeAccess()) askBadges()
+    }
+    var badgesNext by rememberSaveable { mutableStateOf(false) }
     val contacts = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         prefs.contacts = it[Manifest.permission.READ_CONTACTS] == true
+        if (badgesNext) {
+            badgesNext = false
+            askBadgesIfOn()
+        }
     }
     val contactPermissions = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
     return remember(resumes) {
@@ -63,6 +76,14 @@ internal fun rememberAccess(resumes: Int): Access {
             askHome = { home.launch(context.getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_HOME)) },
             askBadges = ::askBadges,
             askContacts = { contacts.launch(contactPermissions) },
+            askRestored = {
+                if (prefs.contacts && !context.hasContactsPermission()) {
+                    badgesNext = true
+                    contacts.launch(contactPermissions)
+                } else {
+                    askBadgesIfOn()
+                }
+            },
         )
     }
 }
