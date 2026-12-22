@@ -185,6 +185,13 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
 
     fun find(key: String): App? = all.firstOrNull { it.key == key }
 
+    var dock: List<String>
+        get() = prefs.dock.filter { find(it) != null }
+        set(shown) {
+            val missing = prefs.dock.filter { find(it) == null }
+            prefs.dock = (shown + missing).take(MAX_DOCK)
+        }
+
     fun ofPackage(pkg: String?): App? = all.mine(pkg)
 
     private fun List<App>.mine(pkg: String?) = firstOrNull { it.pkg == pkg && it.user == me }

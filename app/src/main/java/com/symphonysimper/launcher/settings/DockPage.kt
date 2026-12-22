@@ -99,10 +99,9 @@ private val LiftedShape = RoundedCornerShape(16.dp)
 
 @Composable
 internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
-    val prefs = LauncherApp.instance.prefs
     val repo = LauncherApp.instance.apps
     val list = rememberLazyListState()
-    val drag = remember(repo.all) { DockReorder(prefs.dock.filter { repo.find(it) != null }, list) { prefs.dock = it } }
+    val drag = remember(repo.all) { DockReorder(repo.dock, list) { repo.dock = it } }
     val order = drag.order
     val motion = MaterialTheme.motionScheme
 

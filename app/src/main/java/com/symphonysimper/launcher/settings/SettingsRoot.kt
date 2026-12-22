@@ -24,13 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import com.symphonysimper.launcher.LauncherApp
-import com.symphonysimper.launcher.MAX_DOCK
 
 internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main) }
 
 @Composable
 internal fun SettingsRoot(resumes: Int, start: Page) {
     val prefs = LauncherApp.instance.prefs
+    val repo = LauncherApp.instance.apps
     var trail by rememberSaveable { mutableStateOf(listOf(start)) }
     val held = rememberSaveableStateHolder()
     val go = { next: List<Page> ->
@@ -57,7 +57,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                         Page.Welcome -> WelcomePage(resumes)
                         Page.Dock -> DockPage(back) { open(Page.AddApp) }
                         Page.AddApp -> AddAppPage(back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
-                            prefs.dock = (prefs.dock + it.key).take(MAX_DOCK)
+                            repo.dock += it.key
                         }
                         Page.Hidden -> HiddenPage(back, arrivals) { open(Page.HideApp) }
                         Page.HideApp -> AddAppPage(back, offer = { it.key !in prefs.hidden }) {

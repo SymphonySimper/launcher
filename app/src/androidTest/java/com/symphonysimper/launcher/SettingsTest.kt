@@ -81,6 +81,17 @@ class SettingsTest {
     }
 
     @Test
+    fun missingDockAppsMakeRoomForNewOnes() {
+        val (first, second) = LauncherApp.instance.apps.all
+        instrumentation.runOnMainSync {
+            prefs.dock = listOf("gone/.A", first.key, "gone/.B", "gone/.C")
+            LauncherApp.instance.apps.dock += second.key
+        }
+        assertEquals(listOf(first.key, second.key, "gone/.A", "gone/.B"), prefs.dock)
+        assertEquals(listOf(first.key, second.key), LauncherApp.instance.apps.dock)
+    }
+
+    @Test
     fun resettingBringsTheDefaultDockBack() {
         val first = LauncherApp.instance.apps.all.first()
         instrumentation.runOnMainSync {
