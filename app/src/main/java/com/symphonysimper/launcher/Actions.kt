@@ -70,12 +70,23 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
         val origin = IntArray(2).also(view::getLocationOnScreen)
         source = Rect(bounds).apply { offset(origin[0], origin[1]) }
     }
-    // startMainActivity runs in the system server, which OEMs change. It can throw types the SDK doesn't list.
-    try {
-        getSystemService(LauncherApps::class.java).startMainActivity(app.component, app.user, source, options)
+    if (openWithLauncherApps(app) { startMainActivity(app.component, app.user, source, options) }) {
         LauncherApp.instance.prefs.appUses.record(app.useKey)
+    }
+}
+
+fun Context.appInfo(app: App) {
+    openWithLauncherApps(app) { startAppDetailsActivity(app.component, app.user, null, null) }
+}
+
+// LauncherApps runs in the system server, which OEMs change. It can throw types the SDK doesn't list.
+private fun Context.openWithLauncherApps(app: App, open: LauncherApps.() -> Unit): Boolean {
+    try {
+        getSystemService(LauncherApps::class.java).open()
+        return true
     } catch (_: Exception) {
         toast(R.string.cant_open, app.label)
+        return false
     }
 }
 
@@ -113,9 +124,6 @@ private fun Context.appsFor(vararg probes: Intent): Sequence<Intent> {
 
 fun Context.copy(text: String) =
     getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(text, text))
-
-fun Context.appInfo(app: App) =
-    getSystemService(LauncherApps::class.java).startAppDetailsActivity(app.component, app.user, null, null)
 
 private fun encode(query: String) = URLEncoder.encode(query.trim(), "UTF-8")
 
