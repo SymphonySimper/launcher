@@ -6,7 +6,6 @@ import com.symphonysimper.launcher.ui.theme.plateColors
 import com.symphonysimper.launcher.ui.theme.raised
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.Rect
 import android.view.View
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.RowScope
@@ -63,6 +62,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toAndroidRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -78,6 +78,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.roundToIntRect
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Picture
@@ -92,7 +93,7 @@ class LaunchSource(private val view: View) {
 
     val modifier = Modifier.onPlaced { icon = it }
 
-    private val bounds get() = icon?.takeIf { it.isAttached }?.boundsInRoot()?.run { Rect(left.toInt(), top.toInt(), right.toInt(), bottom.toInt()) }
+    private val bounds get() = icon?.takeIf { it.isAttached }?.boundsInRoot()?.roundToIntRect()?.toAndroidRect()
 
     fun launch(app: App) = view.context.launch(app, view, bounds)
 
