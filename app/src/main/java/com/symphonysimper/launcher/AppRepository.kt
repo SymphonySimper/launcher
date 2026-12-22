@@ -143,8 +143,6 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private var loadJob: Job? = null
     private var shownLook = iconLook
     private var shownLocales = context.resources.configuration.locales
-    private var dialer: String? = null
-    private var messaging: String? = null
 
     var all by mutableStateOf<List<App>>(emptyList())
         private set
@@ -205,8 +203,6 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         val unfinished = shown.isEmpty() || shown.any { it.picture == null }
         val space = findPrivateSpace()
         val packName = ThemedIconPack.find(context)
-        val dialerPkg = defaultDialer()
-        val messagingPkg = Telephony.Sms.getDefaultSmsPackage(context)
         withWorkers { workers ->
             val listed = list(space, cache, shown.associateBy { it.key }, workers)
             val apps = listed.map { it.app }
@@ -216,12 +212,10 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             fun show() = Snapshot.withMutableSnapshot {
                 ensureActive()
                 iconPack = packName
-                dialer = dialerPkg
-                messaging = messagingPkg
                 listed.forEach { row -> row.picture?.let { row.app.picture = it } }
                 all = apps
                 privateSpace = space
-                if (!prefs.initialized) applyDefaults(apps)
+                if (!prefs.initialized) applyDefaults(apps, defaultDockPackages())
             }
             suspend fun drawAll(some: List<Listed>) = coroutineScope {
                 some.map {
@@ -346,27 +340,30 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     fun resetSettings() {
-        prefs.resetToDefaults()
-        applyDefaults(all)
+        scope.launch {
+            val dockPackages = defaultDockPackages()
+            withContext(Dispatchers.Main) {
+                prefs.resetToDefaults()
+                applyDefaults(all, dockPackages)
+            }
+        }
     }
 
-    private fun applyDefaults(list: List<App>) {
+    private fun applyDefaults(list: List<App>, dockPackages: List<String>) {
         val hide = setOf(context.packageName, "com.android.stk")
         prefs.hidden = list.filter { it.pkg in hide }.map { it.key }.toSet()
-        prefs.dock = defaultDockPackages().mapNotNull { pkg -> list.mine(pkg)?.key }
+        prefs.dock = dockPackages.mapNotNull { pkg -> list.mine(pkg)?.key }
             .distinct().take(MAX_DOCK)
         prefs.initialized = true
     }
-
-    private fun defaultDialer(): String? = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
 
     private fun defaultDockPackages(): List<String> {
         val camera = context.packageManager
             .resolveActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA), PackageManager.MATCH_DEFAULT_ONLY)
             ?.activityInfo?.packageName
         return listOfNotNull(
-            dialer,
-            messaging,
+            context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage,
+            Telephony.Sms.getDefaultSmsPackage(context),
             camera,
         )
     }

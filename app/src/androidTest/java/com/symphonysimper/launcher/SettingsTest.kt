@@ -11,6 +11,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -74,6 +75,18 @@ class SettingsTest {
         } finally {
             shell("pm enable $OTHER_APP")
         }
+    }
+
+    @Test
+    fun resettingBringsTheDefaultDockBack() {
+        val first = LauncherApp.instance.apps.all.first()
+        instrumentation.runOnMainSync {
+            prefs.dock = listOf(first.key)
+            prefs.themedIcons = true
+            LauncherApp.instance.apps.resetSettings()
+        }
+        waitFor("the default dock") { prefs.dock.size > 1 && first.key !in prefs.dock }
+        assertFalse(prefs.themedIcons)
     }
 
     @Test
