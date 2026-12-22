@@ -7,6 +7,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.symphonysimper.launcher.LauncherApp
@@ -14,8 +15,8 @@ import com.symphonysimper.launcher.badgeService
 import com.symphonysimper.launcher.hasBadgeAccess
 import com.symphonysimper.launcher.hasContactsPermission
 import com.symphonysimper.launcher.isHome
+import com.symphonysimper.launcher.reconnectBadges
 import com.symphonysimper.launcher.startInTask
-import kotlinx.coroutines.launch
 
 internal class Access(
     val isDefault: Boolean,
@@ -34,6 +35,10 @@ internal class Access(
 internal fun rememberAccess(resumes: Int): Access {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
+
+    LaunchedEffect(resumes, prefs.badges) {
+        if (prefs.badges && context.hasBadgeAccess()) context.reconnectBadges()
+    }
 
     // The role dialog needs to know who is asking. It only learns that when started for a result.
     // If it's dismissed, or Android won't show it after two refusals, open the system's home app picker.

@@ -3,8 +3,10 @@ package com.symphonysimper.launcher
 import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
+import android.service.notification.NotificationListenerService
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -116,6 +118,26 @@ class SettingsTest {
         instrumentation.runOnMainSync { prefs.badges = false }
         waitFor("the listener to disconnect") { !connected() }
         instrumentation.runOnMainSync { prefs.badges = true }
+        waitFor("the listener to connect again") { connected() }
+    }
+
+    // Android remembers that a listener disconnected, even after an uninstall.
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    fun allowingNotificationsConnectsAfterAnOldDisconnect() {
+        open("Main")
+        instrumentation.runOnMainSync { prefs.badges = true }
+        shell("cmd notification allow_listener $listener")
+        waitFor("the listener to connect") { connected() }
+        NotificationListenerService.requestUnbind(context.badgeService())
+        waitFor("the listener to disconnect") { !connected() }
+        shell("cmd notification disallow_listener $listener")
+
+        open("Main")
+        device.findObject(By.pkg(app).text(context.getString(R.string.notification_badges))).click()
+        assertTrue("Android's settings didn't open", device.wait(Until.gone(By.pkg(app)), TIMEOUT))
+        shell("cmd notification allow_listener $listener")
+        device.pressBack()
         waitFor("the listener to connect again") { connected() }
     }
 

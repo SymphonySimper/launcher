@@ -12,8 +12,6 @@ import com.symphonysimper.launcher.ui.Badges
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -78,5 +76,5 @@ fun Context.badgeService() = ComponentName(this, BadgeService::class.java)
 fun Context.hasBadgeAccess() =
     getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(badgeService())
 
-suspend fun Context.reconnectWhenBadgesTurnOn(prefs: Prefs) =
-    snapshotFlow { prefs.badges }.drop(1).filter { it }.collect { NotificationListenerService.requestRebind(badgeService()) }
+// Android remembers a disconnect until it restarts, even after an uninstall, so allowing access isn't enough.
+fun Context.reconnectBadges() = NotificationListenerService.requestRebind(badgeService())
