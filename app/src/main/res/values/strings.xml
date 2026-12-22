@@ -78,6 +78,7 @@
 
     <!-- Search engine -->
     <string name="custom_engine">Custom</string>
+    <string name="url_missing">Add an address. Google is used until then</string>
     <string name="url_needs_placeholder" formatted="false">Put %s where the search words go</string>
     <string name="url_needs_https">Start with https://</string>
 

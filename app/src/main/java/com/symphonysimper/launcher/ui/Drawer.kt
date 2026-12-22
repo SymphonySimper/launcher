@@ -78,7 +78,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.Contact
-import com.symphonysimper.launcher.ENGINES
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.PrivateSpace
 import com.symphonysimper.launcher.R
@@ -90,6 +89,7 @@ import com.symphonysimper.launcher.openContact
 import com.symphonysimper.launcher.openUrl
 import com.symphonysimper.launcher.ui.theme.Sizes
 import com.symphonysimper.launcher.ui.theme.pageBackground
+import com.symphonysimper.launcher.knownEngine
 import com.symphonysimper.launcher.webSearch
 import com.symphonysimper.launcher.whatsApp
 import kotlinx.coroutines.flow.filter
@@ -342,10 +342,10 @@ private fun AnswerRow(answer: String, modifier: Modifier, onClick: () -> Unit) {
 @Composable
 private fun WebRow(query: String, highlight: Boolean, modifier: Modifier) {
     val context = LocalContext.current
-    val prefs = LauncherApp.instance.prefs
+    val engine = LauncherApp.instance.prefs.knownEngine()?.name
     WideRow({ context.webSearch(query) }, highlight, modifier) {
         Lead(Ic.travelExplore, highlight)
-        RowLabel(ENGINES[prefs.engine]?.first?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web))
+        RowLabel(engine?.let { stringResource(R.string.search_with, it) } ?: stringResource(R.string.search_web))
     }
 }
 

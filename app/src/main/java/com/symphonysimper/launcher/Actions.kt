@@ -30,10 +30,12 @@ import androidx.lifecycle.lifecycleScope
 import java.net.URLEncoder
 import kotlinx.coroutines.launch
 
+class SearchEngine(val name: String, val template: String)
+
 val ENGINES = linkedMapOf(
-    "google" to ("Google" to "https://www.google.com/search?q=%s"),
-    "brave" to ("Brave" to "https://search.brave.com/search?q=%s"),
-    "duckduckgo" to ("DuckDuckGo" to "https://duckduckgo.com/?q=%s"),
+    "google" to SearchEngine("Google", "https://www.google.com/search?q=%s"),
+    "brave" to SearchEngine("Brave", "https://search.brave.com/search?q=%s"),
+    "duckduckgo" to SearchEngine("DuckDuckGo", "https://duckduckgo.com/?q=%s"),
 )
 
 const val WHATSAPP = "com.whatsapp"
@@ -128,6 +130,7 @@ fun Context.copy(text: String) =
 private fun encode(query: String) = URLEncoder.encode(query.trim(), "UTF-8")
 
 enum class SearchUrlProblem(@StringRes val message: Int) {
+    Missing(R.string.url_missing),
     NoPlaceholder(R.string.url_needs_placeholder),
     NotWeb(R.string.url_needs_https),
 }
@@ -135,16 +138,21 @@ enum class SearchUrlProblem(@StringRes val message: Int) {
 fun searchUrlProblem(template: String): SearchUrlProblem? {
     val uri = template.toUri()
     return when {
+        template.isBlank() -> SearchUrlProblem.Missing
         "%s" !in template -> SearchUrlProblem.NoPlaceholder
         uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank() -> SearchUrlProblem.NotWeb
         else -> null
     }
 }
 
+fun Prefs.knownEngine(): SearchEngine? {
+    if (engine == CUSTOM_ENGINE && searchUrlProblem(customUrl) == null) return null
+    return ENGINES[engine] ?: ENGINES.getValue(DEFAULT_ENGINE)
+}
+
 fun Context.webSearch(query: String) {
     val prefs = LauncherApp.instance.prefs
-    val custom = prefs.customUrl.takeIf { prefs.engine == CUSTOM_ENGINE && searchUrlProblem(it) == null }
-    val template = custom ?: (ENGINES[prefs.engine] ?: ENGINES.getValue(DEFAULT_ENGINE)).second
+    val template = prefs.knownEngine()?.template ?: prefs.customUrl
     openUrl(template.replace("%s", encode(query)).toUri())
 }
 

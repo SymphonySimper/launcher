@@ -18,7 +18,7 @@ import com.symphonysimper.launcher.searchUrlProblem
 @Composable
 internal fun EnginePage(onBack: () -> Unit) {
     val prefs = LauncherApp.instance.prefs
-    val options = ENGINES.map { (key, value) -> key to value.first } + (CUSTOM_ENGINE to stringResource(R.string.custom_engine))
+    val options = ENGINES.map { (key, value) -> key to value.name } + (CUSTOM_ENGINE to stringResource(R.string.custom_engine))
     PageScaffold(stringResource(R.string.search_engine), onBack) {
         Group {
             options.forEach { (key, name) ->
@@ -29,7 +29,7 @@ internal fun EnginePage(onBack: () -> Unit) {
                         name,
                         chosen,
                         supporting = if (key == CUSTOM_ENGINE) {
-                            { CustomAddress() }
+                            { CustomAddress(chosen) }
                         } else null,
                     ) { prefs.engine = key }
                 }
@@ -39,9 +39,9 @@ internal fun EnginePage(onBack: () -> Unit) {
 }
 
 @Composable
-private fun CustomAddress() {
+private fun CustomAddress(chosen: Boolean) {
     val prefs = LauncherApp.instance.prefs
-    val problem = prefs.customUrl.takeIf { it.isNotBlank() }?.let(::searchUrlProblem)
+    val problem = prefs.customUrl.takeIf { chosen || it.isNotBlank() }?.let(::searchUrlProblem)
     OutlinedTextField(
         value = prefs.customUrl,
         onValueChange = {
