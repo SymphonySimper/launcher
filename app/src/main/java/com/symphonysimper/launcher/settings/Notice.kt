@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,7 +21,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.IntState
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -29,7 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.ui.Ic
 import com.symphonysimper.launcher.ui.bottomFloor
@@ -71,13 +75,10 @@ internal fun SnackbarAnchor(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier) {
-    val place = if (lift == 0) {
-        Modifier.windowInsetsPadding(bottomFloor())
-    } else {
-        Modifier.padding(bottom = with(LocalDensity.current) { lift.toDp() } + NoticeGap)
-    }
-    SnackbarHost(state, modifier.then(place)) { data ->
+internal fun NoticeHost(state: SnackbarHostState, lift: IntState, modifier: Modifier) {
+    val floor = bottomFloor()
+    val place = remember(floor, lift) { NoticeFloor(floor, lift) }
+    SnackbarHost(state, modifier.windowInsetsPadding(place)) { data ->
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.inverseSurface,
@@ -98,3 +99,15 @@ internal fun NoticeHost(state: SnackbarHostState, lift: Int, modifier: Modifier)
 }
 
 private val NoticeGap = 12.dp
+
+@Stable
+private class NoticeFloor(private val floor: WindowInsets, private val lift: IntState) : WindowInsets {
+    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = 0
+
+    override fun getTop(density: Density) = 0
+
+    override fun getRight(density: Density, layoutDirection: LayoutDirection) = 0
+
+    override fun getBottom(density: Density) =
+        if (lift.intValue == 0) floor.getBottom(density) else lift.intValue + with(density) { NoticeGap.roundToPx() }
+}

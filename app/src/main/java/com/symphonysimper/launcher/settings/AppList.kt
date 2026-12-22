@@ -39,8 +39,9 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
     val search = rememberTextFieldState()
     val query by remember { derivedStateOf { search.text.toString() } }
     val browsing = query.isBlank()
-    val offered = all.filter(offer)
-    val apps = if (browsing) offered else rankApps(offered, query, prefs.appUses.counts)
+    val uses = prefs.appUses.counts
+    val offered by remember(all, offer) { derivedStateOf { all.filter(offer) } }
+    val apps = remember(offered, query, uses) { if (query.isBlank()) offered else rankApps(offered, query, uses) }
     val browse = rememberLazyListState()
     val results = rememberLazyListState()
     LaunchedEffect(query) { results.requestScrollToItem(0) }

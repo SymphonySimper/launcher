@@ -70,7 +70,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     }
                 }
             }
-            NoticeHost(snackbar, lift.intValue, Modifier.align(Alignment.BottomCenter))
+            NoticeHost(snackbar, lift, Modifier.align(Alignment.BottomCenter))
         }
     }
 }
