@@ -109,6 +109,7 @@ class SettingsTest {
 
     @Test
     fun turningBadgesOffDisconnectsFromNotifications() {
+        open("Main")
         instrumentation.runOnMainSync { prefs.badges = true }
         shell("cmd notification allow_listener $listener")
         waitFor("the listener to connect") { connected() }
