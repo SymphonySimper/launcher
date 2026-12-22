@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -278,7 +279,7 @@ val SplitGap = 2.dp
 fun RowScope.ControlButton(label: String, colors: ButtonColors, icon: ImageVector? = null, border: BorderStroke? = null, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        modifier = Modifier.weight(1f).height(Sizes.Control),
+        modifier = Modifier.weight(1f).heightIn(min = Sizes.Control),
         shapes = ButtonDefaults.shapesFor(Sizes.Control),
         colors = colors,
         elevation = null,
