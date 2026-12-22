@@ -234,7 +234,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             }
             cache.keepOnly(listed, themed)
             if (!unfinished) show()
-            withContext(Dispatchers.Main) { loadedPack = pack.loaded ?: lastPack }
+            val usesPack = themed && packName != null
+            if (!usesPack) ThemedIconPack.forget(context)
+            withContext(Dispatchers.Main) { loadedPack = if (usesPack) pack.loaded ?: lastPack else null }
         }
     }
 

@@ -33,7 +33,8 @@ these in Android's settings, at any time.
   names or numbers. Turning contacts off in the launcher's settings clears the contact history, and
   Reset settings clears both.
 - **Themed icon list** (only with Themed icons on and Lawnicons installed): the package names of your
-  apps and which Lawnicons icon each one uses, so themed icons load quickly.
+  apps and which Lawnicons icon each one uses, so themed icons load quickly. It's deleted when you turn
+  Themed icons off, remove Lawnicons or reset settings.
 
 Launcher opts out of Android's Google account backup, and it has no backup to a file. Nothing it
 keeps is copied off your phone.

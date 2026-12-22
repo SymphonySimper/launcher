@@ -25,7 +25,7 @@ class ThemedIconPack private constructor(
     companion object {
         private const val ACTION = "app.lawnchair.icons.THEMED_ICON"
         private val LAWNICONS = listOf("app.lawnchair.lawnicons.play", "app.lawnchair.lawnicons")
-        private const val CACHE = "themed_icon_pack"
+        const val CACHE = "themed_icon_pack"
         private const val NO_GLYPH = 0
 
         fun find(context: Context): String? {
@@ -39,13 +39,17 @@ class ThemedIconPack private constructor(
         fun load(context: Context, pack: String, packages: Set<String>): ThemedIconPack? {
             val resources = runCatching { context.packageManager.getResourcesForApplication(pack) }.getOrNull() ?: return null
             val version = version(context, pack)
-            val cache = AtomicFile(File(context.noBackupFilesDir, CACHE))
+            val cache = cacheFile(context)
             val cached = read(cache, version)
             if (cached != null && cached.keys.containsAll(packages)) return ThemedIconPack(version, resources, cached)
             val glyphs = parse(resources, pack, packages)
             write(cache, version, glyphs)
             return ThemedIconPack(version, resources, glyphs)
         }
+
+        fun forget(context: Context) = cacheFile(context).delete()
+
+        private fun cacheFile(context: Context) = AtomicFile(File(context.noBackupFilesDir, CACHE))
 
         private fun parse(resources: Resources, pack: String, packages: Set<String>): Map<String, Int> {
             @SuppressLint("DiscouragedApi")

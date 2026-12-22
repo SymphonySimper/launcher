@@ -16,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 private const val TIMEOUT = 10_000L
 private const val OTHER_APP = "com.google.android.youtube"
@@ -87,6 +88,16 @@ class SettingsTest {
         }
         waitFor("the default dock") { prefs.dock.size > 1 && first.key !in prefs.dock }
         assertFalse(prefs.themedIcons)
+    }
+
+    @Test
+    fun turningThemedIconsOffDeletesTheirList() {
+        open("Main")
+        instrumentation.runOnMainSync { prefs.themedIcons = true }
+        waitFor("themed icons") { LauncherApp.instance.apps.all.any { it.picture?.kind == Picture.Kind.Monochrome } }
+        val list = File(context.noBackupFilesDir, ThemedIconPack.CACHE).apply { writeText("") }
+        instrumentation.runOnMainSync { prefs.themedIcons = false }
+        waitFor("the list to go") { !list.exists() }
     }
 
     @Test
