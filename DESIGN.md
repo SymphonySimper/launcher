@@ -280,7 +280,7 @@ Rules:
 - Settings stay on the phone. There's no backup to a file, and no Google account backup or device
   transfer.
 - Each setting is declared once in `Prefs.kt`. Marking it `.setting()` puts it in Reset settings.
-  Launch history and permissions stay out.
+  Launch history is in it too. Only permissions stay.
 
 ## Tried and dropped
 

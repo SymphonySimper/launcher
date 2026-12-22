@@ -42,7 +42,7 @@ class Prefs(private val sp: SharedPreferences) {
     fun resetToDefaults() = settings.forEach { it.reset() }
 
     inner class RecentUses(prefKey: String) {
-        var keys by stringList(prefKey)
+        var keys by stringList(prefKey).setting()
             private set
         val counts by derivedStateOf { UseCounts(keys.groupingBy { it }.eachCount()) }
 

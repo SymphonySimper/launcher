@@ -111,6 +111,7 @@ class PrefsTest {
             badges = false
             contacts = true
             contactUses.record("lookup")
+            appUses.record("a/.A")
             dock = listOf("a/.A")
             hidden = setOf("b/.B")
         }
@@ -118,6 +119,7 @@ class PrefsTest {
         assertEquals(true, prefs.badges)
         assertEquals(false, prefs.contacts)
         assertEquals(emptyList<String>(), prefs.contactUses.keys)
+        assertEquals(emptyList<String>(), prefs.appUses.keys)
         assertEquals(emptyList<String>(), prefs.dock)
         assertEquals(emptySet<String>(), prefs.hidden)
         assertEquals(false, prefs.hiddenInSearch)

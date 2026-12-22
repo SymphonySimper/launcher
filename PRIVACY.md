@@ -1,6 +1,6 @@
 # Privacy policy
 
-Launcher, by SymphonySimper. Last updated 15 December 2026.
+Launcher, by SymphonySimper. Last updated 22 December 2026.
 
 Launcher doesn't collect or share any of your data. It has no internet permission, no accounts, no
 analytics and no ads, so nothing it sees can leave your phone through it. What it keeps, it keeps on
@@ -30,7 +30,8 @@ these in Android's settings, at any time.
   options.
 - **Recent use**: which apps and contacts you opened from the launcher, the last 100 of each, so the
   ones you use most rank first in search. For contacts it keeps only Android's contact reference, not
-  names or numbers. Turning contacts off in the launcher's settings clears the contact history.
+  names or numbers. Turning contacts off in the launcher's settings clears the contact history, and
+  Reset settings clears both.
 
 Launcher opts out of Android's Google account backup, and it has no backup to a file. Nothing it
 keeps is copied off your phone.
