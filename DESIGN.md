@@ -78,7 +78,7 @@ The same element has the same color on every page.
 - Row and result text is `bodyLarge`. App labels are `bodyMedium`. `LauncherTheme` drops the letter
   spacing from both, so rows match the labels and names like "HDFC Bank App" fit. Section headers are
   `labelLarge` in `onSurfaceVariant`.
-- An app label is one line. At 115% font or more, a name with a space can take two balanced lines.
+- An app label is one line. At 130% font or more, a name with a space can take two lines.
   A single long word ends in an ellipsis rather than breaking.
 - Settings row titles wrap, so they stay readable at large font sizes. A page title is one line.
 - The home clock is the one custom style. Don't add more.
