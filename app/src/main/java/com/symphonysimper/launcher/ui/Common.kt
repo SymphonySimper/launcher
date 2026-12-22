@@ -162,6 +162,8 @@ fun IconPlate(highlight: Boolean, content: @Composable BoxScope.() -> Unit) {
 @Composable
 fun Lead(icon: ImageVector, highlight: Boolean = false) = IconPlate(highlight) { Icon(icon, null) }
 
+val LeadGap = 12.dp
+
 @Composable
 fun InlineIconButton(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = LocalContentColor.current) {
     IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(Sizes.MinTouch)) {

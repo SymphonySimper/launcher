@@ -90,7 +90,7 @@ missing.
 |---|---|---|
 | `MinTouch` | 48dp | Smallest anything tappable can be; `InlineIconButton`. |
 | `Control` | 56dp | Buttons, toggles, menu rows, the search field. |
-| `ControlLarge` | 64dp | Result rows, editable rows. |
+| `ControlLarge` | 64dp | Result rows and every row that holds an app. |
 | `Icon` | 24dp | Icons. |
 | `AppIcon` | 60dp | App icons in the dock and the drawer, the same in both so nothing jumps. |
 | `RowLead` | 40dp | What leads a list row: app icons, a `Lead` plate, a contact's avatar. |
@@ -101,7 +101,8 @@ Anything sized in pixels outside Compose must use the scaled size too.
 Spacing that keeps coming up: one side gap, `PageSide` (12dp, `ui/Bars.kt`), for every list, group,
 sheet, the drawer grid, search results and every bottom bar, the launcher's included; 16dp inside rows
 and beside page titles, `SplitGap` (2dp) between joined pieces, `ListItemDefaults.SegmentedGap` between
-settings rows. A row's lead and the section header share a 28dp keyline. The drawer is roomy on
+settings rows, and `LeadGap` (12dp) between a row's lead and its text. A row's lead and the section
+header share a 28dp keyline. The dock's icons stand over the drawer's columns. The drawer is roomy on
 purpose: four columns, more only when each cell keeps 100dp.
 
 ## Shapes

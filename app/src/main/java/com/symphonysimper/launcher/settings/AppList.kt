@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import androidx.compose.foundation.layout.heightIn
 import com.symphonysimper.launcher.ui.theme.highlight
 import com.symphonysimper.launcher.ui.theme.onHighlight
 import com.symphonysimper.launcher.ui.theme.onMainAction
@@ -73,7 +74,7 @@ private fun AppRow(app: App, shapes: ListItemShapes, best: Boolean, modifier: Mo
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = Sizes.ControlLarge),
         colors = if (best) MaterialTheme.colorScheme.run { ListItemDefaults.segmentedColors(containerColor = highlight, contentColor = onHighlight) } else itemColors,
         leadingContent = { AppIcon(app, Sizes.RowLead, highlight = best) },
     ) { Text(app.label) }

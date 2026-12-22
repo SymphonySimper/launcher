@@ -131,7 +131,7 @@ fun Home(
                 Clock(Modifier.padding(start = ClockStart - ClockTapPadding, top = 36.dp))
                 Spacer(Modifier.weight(1f))
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = PageSide),
                     horizontalArrangement = Arrangement.SpaceAround,
                 ) {
                     dock.forEach { DockIcon(it, squish) }

@@ -301,7 +301,7 @@ private fun Segment(
     Row(
         modifier.segment(shape, highlight, onClick).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(LeadGap),
         content = content,
     )
 }

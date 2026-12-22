@@ -1,5 +1,6 @@
 package com.symphonysimper.launcher.settings
 
+import com.symphonysimper.launcher.ui.LeadGap
 import com.symphonysimper.launcher.ui.PageSide
 import com.symphonysimper.launcher.ui.theme.accent
 import com.symphonysimper.launcher.ui.theme.highlight
@@ -242,7 +243,7 @@ internal fun EditRow(
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
             InlineIconButton(Ic.remove, removeLabel, onRemove)
             AppIcon(app, Sizes.RowLead)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(LeadGap))
             Text(app.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             trailing()
         }
