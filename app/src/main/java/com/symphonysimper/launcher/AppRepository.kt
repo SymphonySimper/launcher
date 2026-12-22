@@ -401,13 +401,13 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 }
 
-fun Bitmap.toGpu(): ImageBitmap {
+private fun Bitmap.toGpu(): ImageBitmap {
     val hardware = copy(Bitmap.Config.HARDWARE, false) ?: return asImageBitmap().also { prepareToDraw() }
     recycle()
     return hardware.asImageBitmap()
 }
 
-object IconRenderer {
+private object IconRenderer {
     private val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
 
     private fun outside(size: Int): AndroidPath =

@@ -38,7 +38,7 @@ val ENGINES = linkedMapOf(
     "duckduckgo" to SearchEngine("DuckDuckGo", "https://duckduckgo.com/?q=%s"),
 )
 
-const val WHATSAPP = "com.whatsapp"
+private const val WHATSAPP = "com.whatsapp"
 const val WHATSAPP_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.profile"
 
 fun Context.toast(@StringRes text: Int, vararg args: Any) = Toast.makeText(this, getString(text, *args), Toast.LENGTH_SHORT).show()

@@ -34,7 +34,7 @@ import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.symphonysimper.launcher.ui.theme.Sizes
 
-val BarPadding = 16.dp
+private val BarPadding = 16.dp
 
 val PageSide = 12.dp
 

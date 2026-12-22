@@ -186,14 +186,13 @@ fun AppLabel(label: String) {
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = if (wraps) 2 else 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(horizontal = LabelInset),
+        modifier = Modifier.padding(horizontal = CellCornerInset),
     )
 }
 
 private const val LargeFont = 1.3f
 
-// Keeps a long label clear of a highlighted cell's rounded corners.
-private val LabelInset = 4.dp
+private val CellCornerInset = 4.dp
 
 private const val DotRadius = 0.125f
 const val NotchGap = 0.045f
@@ -271,7 +270,7 @@ fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = tru
     )
 }
 
-val SplitJoint = 4.dp
+private val SplitJoint = 4.dp
 
 val SplitGap = 2.dp
 
