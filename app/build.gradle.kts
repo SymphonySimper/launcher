@@ -120,5 +120,5 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.uiautomator)
-    androidTestUtil(files(providers.environmentVariable("LAWNICONS")))
+    androidTestUtil(files(providers.environmentVariable("LAWNICONS").map(::listOf).orElse(emptyList())))
 }
