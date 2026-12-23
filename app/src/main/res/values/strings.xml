@@ -58,7 +58,7 @@
     <string name="reset_settings">Reset settings</string>
     <string name="reset_settings_title">Reset settings?</string>
     <string name="reset_goes_back">Goes back to default</string>
-    <string name="reset_goes_back_about">Dock, hidden apps, clock color, size, search, switches and launch history</string>
+    <string name="reset_goes_back_about">All settings and launch history</string>
     <string name="stays">Stays as it is</string>
     <string name="stays_about">Permissions</string>
     <string name="reset">Reset</string>
