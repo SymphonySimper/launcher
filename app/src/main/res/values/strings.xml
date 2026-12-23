@@ -50,7 +50,10 @@
     <string name="search">Search</string>
     <string name="search_engine">Search engine</string>
     <string name="contacts">Contacts</string>
+    <string name="backup_reset">Backup &amp; reset</string>
+    <string name="about">About</string>
     <string name="version">Version</string>
+    <string name="google_play">Google Play</string>
     <string name="source_code">Source code</string>
     <string name="reset_settings">Reset settings</string>
     <string name="reset_settings_title">Reset settings?</string>
@@ -62,7 +65,10 @@
     <string name="cancel">Cancel</string>
     <string name="settings_reset">Settings reset</string>
     <string name="back_up_settings">Back up settings</string>
-    <string name="back_up_settings_about">Anyone with the file can see your hidden and most used apps</string>
+    <string name="back_up_settings_title">Back up settings?</string>
+    <string name="keep_private">Keep this file private</string>
+    <string name="keep_private_about">It shows your hidden and most used apps</string>
+    <string name="back_up">Back up</string>
     <string name="backup_saved">Backup saved</string>
     <string name="backup_not_saved">Couldn\'t save the backup</string>
     <string name="restore_settings">Restore settings</string>
@@ -73,7 +79,7 @@
         <item quantity="one">%d app not found</item>
         <item quantity="other">%d apps not found</item>
     </plurals>
-    <string name="apps_missing_about">They return to the dock or Hidden apps once they\'re on this phone</string>
+    <string name="apps_missing_about">They come back once installed</string>
     <string name="restore_replaces">Replaced</string>
     <string name="restore_replaces_about">All settings and launch history</string>
     <string name="restore">Restore</string>

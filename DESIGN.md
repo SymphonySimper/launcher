@@ -213,9 +213,10 @@ Reuse these before building anything new.
   more choices are `RadioRow`s.
 - `BottomButton`: a page's main action, always in the bottom bar, never the last item of a list. There
   are no FABs.
-- `PageSheet`: every bottom sheet. `ConfirmSheet`: asks before a destructive action that can't be undone,
-  listing what changes and what stays, with Cancel and an `error` button side by side. `notes` puts
-  warnings first, like a backup from another phone.
+- `PageSheet`: every bottom sheet. `ActionSheet`: rows with what to know first, then Cancel and the action
+  side by side, like Back up settings. `ConfirmSheet`: an `ActionSheet` with an `error` button, before a
+  destructive action that can't be undone. It lists what changes and what stays. `notes` puts warnings
+  first, like a backup from another phone.
 - `LocalNotify`: messages, as a snackbar that never covers a button. Toasts are only for failures in
   `Actions.kt` (`Toast`). Where Android confirms by itself, like a copy, add nothing.
 
@@ -224,12 +225,13 @@ Rules:
 - **Rows end in** a switch, a chevron, open-in-new (it leaves the launcher), copy, or nothing. Never a
   bare check, add or download icon. Dock rows end in a drag handle.
 - **A row gets a description only when its title doesn't say what it does or why.** Never to list what's
-  inside a page or sum up its state. Version's number is the one exception.
+  inside a page, sum up its state or warn. Keep it to a few words. A warning goes in a sheet, like Back up
+  settings has. Version's number is the one exception.
 - **Rows lead with** an `Ic` symbol in a `Lead`. A brand gets an outlined mark, like `Ic.whatsApp`.
 - **The main page groups by what a setting changes:** Home & drawer, then Search. Set as default launcher
-  stands at the top while it isn't. Back up, Restore and Reset settings form one group after them,
-  then Version and Source code close the page. No "More" or "General" group, and no two rows with the
-  same title. A destructive action asks first in a `ConfirmSheet`.
+  stands at the top while it isn't. Backup & reset and About, two pages, close it as a pair with no
+  header, set apart by 24dp. No "More" or "General" group, and no two rows with the same title. A
+  destructive action asks first in a `ConfirmSheet`.
 - A feature with several settings gets its own page, with its switch first.
 - A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
   Each row acts on its own: there's no multi-select. Its search ranks like the drawer's (`rankApps`),

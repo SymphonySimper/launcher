@@ -23,12 +23,14 @@ import com.symphonysimper.launcher.ui.Ic
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun BackupGroup(access: Access) {
+internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = LauncherApp.instance.prefs
     val repo = LauncherApp.instance.apps
+    val access = rememberAccess(resumes)
     val notify = LocalNotify.current
     val scope = rememberCoroutineScope()
+    var confirmBackup by rememberSaveable { mutableStateOf(false) }
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     var chosen by rememberSaveable { mutableStateOf<Uri?>(null) }
     val backup by produceState<Backup?>(null, chosen) {
@@ -49,10 +51,26 @@ internal fun BackupGroup(access: Access) {
     }
     val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { chosen = it }
 
-    Group {
-        row { NavRow(it, Ic.download, stringResource(R.string.back_up_settings), stringResource(R.string.back_up_settings_about)) { save.launch("launcher-backup.json") } }
-        row { NavRow(it, Ic.upload, stringResource(R.string.restore_settings)) { choose.launch(arrayOf("*/*")) } }
-        row { NavRow(it, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true } }
+    PageScaffold(stringResource(R.string.backup_reset), onBack) {
+        Group {
+            row { NavRow(it, Ic.download, stringResource(R.string.back_up_settings)) { confirmBackup = true } }
+            row { NavRow(it, Ic.upload, stringResource(R.string.restore_settings)) { choose.launch(arrayOf("*/*")) } }
+            row { NavRow(it, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true } }
+        }
+    }
+    if (confirmBackup) {
+        ActionSheet(
+            stringResource(R.string.back_up_settings_title),
+            stringResource(R.string.back_up),
+            mainButtonColors,
+            onConfirm = {
+                confirmBackup = false
+                save.launch("launcher-backup.json")
+            },
+            onDismiss = { confirmBackup = false },
+        ) {
+            row { InfoRow(it, Ic.hide, stringResource(R.string.keep_private), stringResource(R.string.keep_private_about)) }
+        }
     }
     if (confirmReset) {
         ConfirmSheet(

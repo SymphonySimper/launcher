@@ -57,8 +57,8 @@ Or download the APK from the [latest release](https://github.com/SymphonySimper/
 install it, then choose Launcher as your home app. Each release installs over the last one.
 
 Google Play and GitHub builds are signed with different keys, so one can't install over the other.
-To switch, use Back up settings in the launcher's settings, uninstall it, install the other build, then
-use Restore settings.
+To switch, open Backup & reset in the launcher's settings and use Back up settings. Uninstall it,
+install the other build, then use Restore settings.
 
 To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -69,6 +69,7 @@ This launcher borrows ideas from these open-source apps:
 - [Lawnchair](https://github.com/LawnchairLauncher/lawnchair): the home screen and long-press menus
 - [KISS](https://github.com/Neamar/KISS): search as the main way to open apps and contacts
 - [Lawnicons](https://github.com/LawnchairLauncher/lawnicons): themed icons for apps that have none, and its logo in settings
+- [Tabler Icons](https://github.com/tabler/tabler-icons): the outlined Google Play mark
 
 ## License
 

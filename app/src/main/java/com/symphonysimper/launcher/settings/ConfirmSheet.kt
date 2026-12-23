@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItemShapes
@@ -24,6 +25,34 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+internal fun ActionSheet(
+    title: String,
+    action: String,
+    colors: ButtonColors,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    rows: RowList.() -> Unit,
+) {
+    val state = rememberSheetState()
+    val scope = rememberCoroutineScope()
+    fun closeThen(then: () -> Unit) {
+        scope.launch { state.hide() }.invokeOnCompletion { then() }
+    }
+    PageSheet(title, onDismiss, state) {
+        SegmentedRows(rows)
+        Spacer(Modifier.height(24.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ControlButton(
+                stringResource(R.string.cancel),
+                ButtonDefaults.outlinedButtonColors(),
+                border = ButtonDefaults.outlinedButtonBorder(),
+            ) { closeThen(onDismiss) }
+            ControlButton(action, colors) { closeThen(onConfirm) }
+        }
+    }
+}
+
+@Composable
 internal fun ConfirmSheet(
     title: String,
     changes: String,
@@ -33,28 +62,10 @@ internal fun ConfirmSheet(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     notes: RowList.() -> Unit = {},
-) {
-    val state = rememberSheetState()
-    val scope = rememberCoroutineScope()
-    fun closeThen(then: () -> Unit) {
-        scope.launch { state.hide() }.invokeOnCompletion { then() }
-    }
-    PageSheet(title, onDismiss, state) {
-        SegmentedRows {
-            notes()
-            row { InfoRow(it, Ic.restore, changes, changesAbout) }
-            row { InfoRow(it, Ic.check, stringResource(R.string.stays), staysAbout) }
-        }
-        Spacer(Modifier.height(24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ControlButton(
-                stringResource(R.string.cancel),
-                ButtonDefaults.outlinedButtonColors(),
-                border = ButtonDefaults.outlinedButtonBorder(),
-            ) { closeThen(onDismiss) }
-            ControlButton(confirm, MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(error, onError) }) { closeThen(onConfirm) }
-        }
-    }
+) = ActionSheet(title, confirm, MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(error, onError) }, onConfirm, onDismiss) {
+    notes()
+    row { InfoRow(it, Ic.restore, changes, changesAbout) }
+    row { InfoRow(it, Ic.check, stringResource(R.string.stays), staysAbout) }
 }
 
 @Composable

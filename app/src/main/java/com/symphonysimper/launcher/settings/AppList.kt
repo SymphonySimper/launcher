@@ -66,9 +66,11 @@ internal fun AddAppPage(onBack: () -> Unit, offer: (App) -> Boolean, onPick: (Ap
     }
 }
 
+internal val mainButtonColors @Composable get() = MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(mainAction, onMainAction) }
+
 @Composable
 internal fun RowScope.BottomButton(icon: ImageVector?, label: String, onClick: () -> Unit) =
-    ControlButton(label, MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(mainAction, onMainAction) }, icon, onClick = onClick)
+    ControlButton(label, mainButtonColors, icon, onClick = onClick)
 
 @Composable
 private fun AppRow(app: App, shapes: ListItemShapes, best: Boolean, modifier: Modifier, onClick: () -> Unit) {
