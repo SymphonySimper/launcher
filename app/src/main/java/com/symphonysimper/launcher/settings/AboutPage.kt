@@ -20,13 +20,13 @@ internal fun AboutPage(onBack: () -> Unit) {
     val hasPlayStore = LauncherApp.instance.apps.ofPackage(PLAY_STORE) != null
     PageScaffold(stringResource(R.string.about), onBack) {
         Group {
-            row {
-                NavRow(it, Ic.info, stringResource(R.string.version), BuildConfig.VERSION_NAME, trailing = Ic.copy) { context.copy(BuildConfig.VERSION_NAME) }
-            }
             if (hasPlayStore) {
                 row { NavRow(it, Ic.googlePlay, stringResource(R.string.google_play), trailing = Ic.openInNew) { context.openUrl(PLAY_URL.toUri()) } }
             }
             row { NavRow(it, Ic.code, stringResource(R.string.source_code), trailing = Ic.openInNew) { context.openUrl(GITHUB_URL.toUri()) } }
+            row {
+                NavRow(it, Ic.info, stringResource(R.string.version), BuildConfig.VERSION_NAME, trailing = Ic.copy) { context.copy(BuildConfig.VERSION_NAME) }
+            }
         }
     }
 }
