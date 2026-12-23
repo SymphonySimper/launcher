@@ -3,6 +3,9 @@ package com.symphonysimper.launcher.settings
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -10,9 +13,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.Backup
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
@@ -31,6 +36,8 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
     val notify = LocalNotify.current
     val scope = rememberCoroutineScope()
     var confirmBackup by rememberSaveable { mutableStateOf(false) }
+    var withApps by rememberSaveable { mutableStateOf(true) }
+    var withContacts by rememberSaveable { mutableStateOf(true) }
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     var chosen by rememberSaveable { mutableStateOf<Uri?>(null) }
     val backup by produceState<Backup?>(null, chosen) {
@@ -44,7 +51,8 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
     }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { file ->
         if (file != null) scope.launch {
-            runCatching { context.saveBackup(file, Backup(thisPhone, prefs.toJson(access.badgesOn))) }
+            val leaveOut = listOfNotNull(prefs.appUses.takeIf { !withApps }, prefs.contactUses.takeIf { !withContacts })
+            runCatching { context.saveBackup(file, Backup(thisPhone, prefs.toJson(access.badgesOn, leaveOut))) }
                 .onSuccess { notify(R.string.backup_saved) }
                 .onFailure { notify(R.string.backup_not_saved, failed = true) }
         }
@@ -53,7 +61,13 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
 
     PageScaffold(stringResource(R.string.backup_reset), onBack) {
         Group {
-            row { NavRow(it, Ic.download, stringResource(R.string.back_up_settings)) { confirmBackup = true } }
+            row {
+                NavRow(it, Ic.download, stringResource(R.string.back_up_settings)) {
+                    withApps = true
+                    withContacts = true
+                    confirmBackup = true
+                }
+            }
             row { NavRow(it, Ic.upload, stringResource(R.string.restore_settings)) { choose.launch(arrayOf("*/*")) } }
             row { NavRow(it, Ic.restore, stringResource(R.string.reset_settings)) { confirmReset = true } }
         }
@@ -69,7 +83,14 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
             },
             onDismiss = { confirmBackup = false },
         ) {
-            row { InfoRow(it, Ic.hide, stringResource(R.string.keep_private), stringResource(R.string.keep_private_about)) }
+            SegmentedRows { row { InfoRow(it, Ic.info, stringResource(R.string.keep_private)) } }
+            Spacer(Modifier.height(12.dp))
+            SegmentedRows {
+                row { SwitchRow(it, Ic.apps, stringResource(R.string.most_used_apps), withApps, { on -> withApps = on }) }
+                if (prefs.contacts) {
+                    row { SwitchRow(it, Ic.person, stringResource(R.string.most_used_contacts), withContacts, { on -> withContacts = on }) }
+                }
+            }
         }
     }
     if (confirmReset) {
@@ -104,11 +125,14 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
 @Composable
 private fun RestoreSheet(backup: Backup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val missing = backup.apps.count { LauncherApp.instance.apps.find(it) == null }
+    val prefs = LauncherApp.instance.prefs
+    val (held, leftOut) = listOf(prefs.appUses to R.string.most_used_apps, prefs.contactUses to R.string.most_used_contacts)
+        .partition { (uses, _) -> backup.holds(uses) }
     ConfirmSheet(
         stringResource(R.string.restore_title),
         stringResource(R.string.restore_replaces),
-        stringResource(R.string.restore_replaces_about),
-        stringResource(R.string.stays_about),
+        lines(R.string.all_settings, held.map { it.second }),
+        lines(R.string.stays_about, leftOut.map { it.second }),
         stringResource(R.string.restore),
         onConfirm,
         onDismiss,
@@ -121,3 +145,6 @@ private fun RestoreSheet(backup: Backup, onConfirm: () -> Unit, onDismiss: () ->
         }
     }
 }
+
+@Composable
+private fun lines(@StringRes first: Int, more: List<Int>) = (listOf(first) + more).map { stringResource(it) }.joinToString("\n")

@@ -1,6 +1,7 @@
 package com.symphonysimper.launcher.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -31,7 +32,7 @@ internal fun ActionSheet(
     colors: ButtonColors,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    rows: RowList.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val state = rememberSheetState()
     val scope = rememberCoroutineScope()
@@ -39,7 +40,7 @@ internal fun ActionSheet(
         scope.launch { state.hide() }.invokeOnCompletion { then() }
     }
     PageSheet(title, onDismiss, state) {
-        SegmentedRows(rows)
+        content()
         Spacer(Modifier.height(24.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ControlButton(
@@ -63,15 +64,17 @@ internal fun ConfirmSheet(
     onDismiss: () -> Unit,
     notes: RowList.() -> Unit = {},
 ) = ActionSheet(title, confirm, MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(error, onError) }, onConfirm, onDismiss) {
-    notes()
-    row { InfoRow(it, Ic.restore, changes, changesAbout) }
-    row { InfoRow(it, Ic.check, stringResource(R.string.stays), staysAbout) }
+    SegmentedRows {
+        notes()
+        row { InfoRow(it, Ic.restore, changes, changesAbout) }
+        row { InfoRow(it, Ic.check, stringResource(R.string.stays), staysAbout) }
+    }
 }
 
 @Composable
-internal fun InfoRow(shapes: ListItemShapes, icon: ImageVector, title: String, about: String) = SegmentedListItem(
+internal fun InfoRow(shapes: ListItemShapes, icon: ImageVector, title: String, about: String? = null) = SegmentedListItem(
     shapes = shapes,
     colors = itemColors,
     leadingContent = { Lead(icon) },
-    supportingContent = { Text(about) },
+    supportingContent = about?.let { { Text(it) } },
 ) { Text(title) }

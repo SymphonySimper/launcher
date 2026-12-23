@@ -213,7 +213,7 @@ Reuse these before building anything new.
   more choices are `RadioRow`s.
 - `BottomButton`: a page's main action, always in the bottom bar, never the last item of a list. There
   are no FABs.
-- `PageSheet`: every bottom sheet. `ActionSheet`: rows with what to know first, then Cancel and the action
+- `PageSheet`: every bottom sheet. `ActionSheet`: what to know or choose first, then Cancel and the action
   side by side, like Back up settings. `ConfirmSheet`: an `ActionSheet` with an `error` button, before a
   destructive action that can't be undone. It lists what changes and what stays. `notes` puts warnings
   first, like a backup from another phone.
@@ -292,6 +292,8 @@ Rules:
   settings. Launch history is in both too. Only permissions stay out, and Restore asks for them again.
 - **A backup holds everything, even what may not suit another phone.** The restore sheet says so
   instead: which phone it came from when that's another one, and how many apps are missing.
+- Most used apps and Most used contacts are in it by default, and the backup sheet can leave each one out.
+  Restoring keeps this phone's own when the file has none.
 - Old backups must keep opening. `PrefsTest` pins one. Raise `VERSION` only when an old file would be
   misread, and convert the old one. A missing or bad value goes back to its default.
 - Missing apps stay in the dock and hidden lists, so they return once installed. They give up their dock

@@ -46,18 +46,20 @@ class Prefs(private val sp: SharedPreferences) {
     fun resetToDefaults() = settings.forEach { it.pref.reset() }
 
     // Badges start switched on, but show nothing until Android allows them.
-    fun toJson(badgesOn: Boolean) = JSONObject().also { json ->
+    fun toJson(badgesOn: Boolean, leaveOut: List<RecentUses>) = JSONObject().also { json ->
         settings.forEach { it.save(json) }
         json.put(BADGES, badgesOn)
+        leaveOut.forEach { json.remove(it.key) }
     }
 
     fun restore(json: JSONObject) {
-        settings.forEach { it.restore(json) }
+        val leftOut = listOf(appUses, contactUses).map { it.key }.filterNot(json::has)
+        settings.filter { it.pref.key !in leftOut }.forEach { it.restore(json) }
         initialized = true
     }
 
-    inner class RecentUses(prefKey: String) {
-        var keys by stringList(prefKey).setting { it.take(MAX_RECENT_USES) }
+    inner class RecentUses(val key: String) {
+        var keys by stringList(key).setting { it.take(MAX_RECENT_USES) }
             private set
         val counts by derivedStateOf { UseCounts(keys.groupingBy { it }.eachCount()) }
 

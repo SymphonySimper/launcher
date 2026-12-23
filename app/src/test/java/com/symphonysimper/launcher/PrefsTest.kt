@@ -152,7 +152,7 @@ class PrefsTest {
             contactUses.record("lookup")
             layoutScale = 0.9f
         }
-        val text = Backup("Google Pixel 8", from.toJson(badgesOn = false)).toString()
+        val text = Backup("Google Pixel 8", from.toJson(badgesOn = false, leaveOut = emptyList())).toString()
         assertEquals(true, "\"a/.A\"" in text)
         val backup = Backup.parse(text)
         assertEquals("Google Pixel 8", backup.phone)
@@ -183,7 +183,7 @@ class PrefsTest {
     }
 
     @Test fun backupsNoteBadgesOnlyWhenTheyShow() {
-        assertEquals(false, prefs().toJson(badgesOn = false).getBoolean("badges"))
+        assertEquals(false, prefs().toJson(badgesOn = false, leaveOut = emptyList()).getBoolean("badges"))
     }
 
     @Test fun restoringResetsWhatTheFileLacks() {
@@ -194,6 +194,23 @@ class PrefsTest {
         }
         assertEquals(emptyList<String>(), prefs.dock)
         assertEquals(false, prefs.themedIcons)
+    }
+
+    @Test fun restoringKeepsTheRecentUsesTheFileLeavesOut() {
+        val from = prefs().apply {
+            contacts = true
+            appUses.record("a/.A")
+            contactUses.record("lookup")
+        }
+        val json = from.toJson(badgesOn = true, leaveOut = listOf(from.contactUses))
+        val prefs = prefs().apply {
+            contacts = true
+            appUses.record("b/.B")
+            contactUses.record("mine")
+            restore(json)
+        }
+        assertEquals(listOf("a/.A"), prefs.appUses.keys)
+        assertEquals(listOf("mine"), prefs.contactUses.keys)
     }
 
     @Test fun restoringFixesBadValues() {

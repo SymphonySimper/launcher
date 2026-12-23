@@ -1,6 +1,6 @@
 # Privacy policy
 
-Launcher, by SymphonySimper. Last updated 22 December 2026.
+Launcher, by SymphonySimper. Last updated 23 December 2026.
 
 Launcher doesn't collect or share any of your data. It has no internet permission, no accounts, no
 analytics and no ads, so it can't send anything it sees off your phone. What it keeps, it keeps on
@@ -31,8 +31,9 @@ these in Android's settings, at any time.
 - **Settings**: the dock, hidden apps, search options, and icon, clock color and size
   options.
 - **Recent use**: which apps and contacts you opened from the launcher, the last 100 of each, so the
-  ones you use most rank first in search. For contacts it keeps only Android's contact reference, not
-  names or numbers. Turning contacts off in the launcher's settings clears the contact history, and
+  ones you use most rank first in search. For contacts it keeps only Android's contact reference, never
+  numbers. For a contact that isn't synced with an account, Android puts a coded form of the name in
+  that reference. Turning contacts off in the launcher's settings clears the contact history, and
   Reset settings clears both.
 - **Themed icon list** (only with Themed icons on and Lawnicons installed): the package names of your
   apps and which Lawnicons icon each one uses, so themed icons load quickly. It's deleted when you turn
@@ -42,7 +43,8 @@ Launcher opts out of Android's Google account backup. Nothing it keeps is copied
 use **Back up settings**. That saves one file where you choose, which can be a cloud folder. The file
 holds your settings and recent use as described above, and your phone's maker, brand and model, so
 Restore settings can tell you which phone it came from. It isn't encrypted, so anyone who opens it can
-read which apps you hide and use most. Restoring asks for permissions again, and you can say no.
+see your settings and which apps and contacts you use most. You can leave your most used apps and
+contacts out before you save. Restoring asks for permissions again, and you can say no.
 
 ## Other apps
 

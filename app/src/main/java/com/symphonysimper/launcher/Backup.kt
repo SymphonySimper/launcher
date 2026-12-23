@@ -18,6 +18,8 @@ fun phoneName(maker: String, brand: String, model: String) =
 class Backup(val phone: String, val settings: JSONObject) {
     val apps get() = listOf("dock", "hidden").flatMapTo(mutableSetOf()) { settings.optJSONArray(it)?.strings().orEmpty() }
 
+    fun holds(uses: Prefs.RecentUses) = settings.has(uses.key)
+
     // org.json escapes every slash, which makes app names hard to read.
     override fun toString(): String =
         JSONObject().put("version", VERSION).put("phone", phone).put("settings", settings).toString(2).replace("\\/", "/")

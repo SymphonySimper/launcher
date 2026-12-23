@@ -112,7 +112,7 @@ class SettingsTest {
             val first = LauncherApp.instance.apps.all.first().key
             instrumentation.runOnMainSync { prefs.dock = listOf(first) }
             val backup = runBlocking {
-                context.saveBackup(Uri.fromFile(file), Backup(thisPhone, prefs.toJson(badgesOn = true)))
+                context.saveBackup(Uri.fromFile(file), Backup(thisPhone, prefs.toJson(badgesOn = true, leaveOut = emptyList())))
                 context.readBackup(Uri.fromFile(file))
             }
             instrumentation.runOnMainSync {
