@@ -213,8 +213,9 @@ Reuse these before building anything new.
   more choices are `RadioRow`s.
 - `BottomButton`: a page's main action, always in the bottom bar, never the last item of a list. There
   are no FABs.
-- `PageSheet`: every bottom sheet. `ActionSheet`: what to know or choose first, then Cancel and the action
-  side by side, like Back up settings. `ConfirmSheet`: an `ActionSheet` with an `error` button, before a
+- `PageSheet`: every bottom sheet. `ActionSheet`: a `note` under the title for what to know, rows for what
+  to choose, then Cancel and the action side by side, like Back up settings. Never put the note in a card.
+  Next to switches it looks tappable. `ConfirmSheet`: an `ActionSheet` with an `error` button, before a
   destructive action that can't be undone. It lists what changes and what stays. `notes` puts warnings
   first, like a backup from another phone.
 - `LocalNotify`: messages, as a snackbar that never covers a button. Toasts are only for failures in

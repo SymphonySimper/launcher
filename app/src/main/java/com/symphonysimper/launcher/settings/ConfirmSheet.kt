@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ActionSheet(
     title: String,
+    note: String?,
     action: String,
     colors: ButtonColors,
     onConfirm: () -> Unit,
@@ -39,7 +40,7 @@ internal fun ActionSheet(
     fun closeThen(then: () -> Unit) {
         scope.launch { state.hide() }.invokeOnCompletion { then() }
     }
-    PageSheet(title, onDismiss, state) {
+    PageSheet(title, note, onDismiss, state) {
         content()
         Spacer(Modifier.height(24.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -63,7 +64,7 @@ internal fun ConfirmSheet(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     notes: RowList.() -> Unit = {},
-) = ActionSheet(title, confirm, MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(error, onError) }, onConfirm, onDismiss) {
+) = ActionSheet(title, note = null, confirm, MaterialTheme.colorScheme.run { ButtonDefaults.buttonColors(error, onError) }, onConfirm, onDismiss) {
     SegmentedRows {
         notes()
         row { InfoRow(it, Ic.restore, changes, changesAbout) }
@@ -72,9 +73,9 @@ internal fun ConfirmSheet(
 }
 
 @Composable
-internal fun InfoRow(shapes: ListItemShapes, icon: ImageVector, title: String, about: String? = null) = SegmentedListItem(
+internal fun InfoRow(shapes: ListItemShapes, icon: ImageVector, title: String, about: String) = SegmentedListItem(
     shapes = shapes,
     colors = itemColors,
     leadingContent = { Lead(icon) },
-    supportingContent = about?.let { { Text(it) } },
+    supportingContent = { Text(about) },
 ) { Text(title) }

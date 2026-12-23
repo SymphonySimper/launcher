@@ -2,6 +2,8 @@ package com.symphonysimper.launcher.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +30,7 @@ internal fun rememberSheetState(): SheetState = rememberBottomSheetState(SheetVa
 @Composable
 internal fun PageSheet(
     title: String,
+    note: String?,
     onDismiss: () -> Unit,
     state: SheetState,
     content: @Composable ColumnScope.() -> Unit,
@@ -36,7 +39,16 @@ internal fun PageSheet(
     val scroll = rememberScrollState()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = background) {
         Column(Modifier.verticalScroll(scroll).padding(horizontal = PageSide).windowInsetsPadding(bottomFloor())) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 16.dp, bottom = 20.dp))
+            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 16.dp))
+            if (note != null) {
+                Text(
+                    note,
+                    Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Spacer(Modifier.height(20.dp))
             content()
         }
     }

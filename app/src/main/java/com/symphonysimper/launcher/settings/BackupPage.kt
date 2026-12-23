@@ -4,8 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,11 +11,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.Backup
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
@@ -75,6 +71,7 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
     if (confirmBackup) {
         ActionSheet(
             stringResource(R.string.back_up_settings_title),
+            stringResource(R.string.keep_private),
             stringResource(R.string.back_up),
             mainButtonColors,
             onConfirm = {
@@ -83,8 +80,6 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
             },
             onDismiss = { confirmBackup = false },
         ) {
-            SegmentedRows { row { InfoRow(it, Ic.info, stringResource(R.string.keep_private)) } }
-            Spacer(Modifier.height(12.dp))
             SegmentedRows {
                 row { SwitchRow(it, Ic.apps, stringResource(R.string.most_used_apps), withApps, { on -> withApps = on }) }
                 if (prefs.contacts) {

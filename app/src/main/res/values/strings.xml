@@ -66,7 +66,7 @@
     <string name="settings_reset">Settings reset</string>
     <string name="back_up_settings">Back up settings</string>
     <string name="back_up_settings_title">Back up settings?</string>
-    <string name="keep_private">Keep this file private</string>
+    <string name="keep_private">Keep the file private. It shows what you use most.</string>
     <string name="most_used_apps">Most used apps</string>
     <string name="most_used_contacts">Most used contacts</string>
     <string name="back_up">Back up</string>
