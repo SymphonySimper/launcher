@@ -72,7 +72,7 @@ fun Context.launch(app: App, view: View? = null, bounds: Rect? = null) {
         val origin = IntArray(2).also(view::getLocationOnScreen)
         source = Rect(bounds).apply { offset(origin[0], origin[1]) }
     }
-    if (openWithLauncherApps(app) { startMainActivity(app.component, app.user, source, options) }) {
+    if (openWithLauncherApps(app) { app.start(this, source, options) }) {
         LauncherApp.instance.prefs.appUses.record(app.useKey)
     }
 }

@@ -22,6 +22,8 @@
 - **Pick a search engine** for web searches, or set your own.
 - **A quiet home screen.** A clock, the date and a dock of up to four apps.
 - **App drawer.** Swipe up anywhere to open it.
+- **Pinned shortcuts.** "Add to home screen" in a browser or another app puts the shortcut in the
+  drawer and search, and it can go in the dock.
 - **Notification dots** on apps with notifications.
 - **Themed icons,** Pixel style. [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) fills in
   apps that have none.
@@ -43,9 +45,7 @@ These are left out on purpose, to keep the launcher fast, light and simple:
 - More than one home page
 - Icon packs (Lawnicons can fill in themed icons for apps that have none)
 - A news feed or a Google Discover page
-- App shortcuts, in the long-press menu or in search
-- Shortcuts pinned with "Add to home screen" (tried in
-  [archive/app-shortcuts](https://github.com/SymphonySimper/launcher/tree/archive/app-shortcuts) and left out)
+- An app's own list of shortcuts, in the long-press menu or in search
 - Notification counts on icons
 
 ## Install

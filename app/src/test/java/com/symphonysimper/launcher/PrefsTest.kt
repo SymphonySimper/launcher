@@ -27,6 +27,7 @@ class PrefsTest {
             clockColor = ClockColor.Dark
             themedIcons = true
             layoutScale = 0.85f
+            shortcutNames = mapOf("a/shortcut:1" to "News")
         }
         val prefs = Prefs(stored)
         assertEquals(listOf("a/.A", "b/.B"), prefs.dock)
@@ -43,6 +44,7 @@ class PrefsTest {
         assertEquals(ClockColor.Dark, prefs.clockColor)
         assertEquals(true, prefs.themedIcons)
         assertEquals(0.85f, prefs.layoutScale)
+        assertEquals(mapOf("a/shortcut:1" to "News"), prefs.shortcutNames)
     }
 
     @Test fun storedSettingsKeepTheirKeysAndFormat() {
@@ -66,6 +68,7 @@ class PrefsTest {
             appUses.record("used app")
             contactUses.record("used contact")
             layoutScale = 0.85f
+            shortcutNames = mapOf("shortcut" to "Name")
         }
         assertEquals(
             "Phones keep settings from older versions. Keep reading them, or add a migration.",
@@ -88,6 +91,7 @@ class PrefsTest {
                 "app_uses" to """["used app"]""",
                 "contact_uses" to """["used contact"]""",
                 "layout_scale" to 0.85f,
+                "shortcut_names" to """{"shortcut":"Name"}""",
             ),
             stored.all,
         )
@@ -129,6 +133,14 @@ class PrefsTest {
         assertEquals(false, prefs.themedIcons)
         assertEquals(ClockColor.Auto, prefs.clockColor)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
+    }
+
+    @Test fun shortcutNamesStayWithTheirShortcuts() {
+        val prefs = prefs().apply { shortcutNames = mapOf("a/shortcut:1" to "News") }
+        assertEquals(false, prefs.toJson(badgesOn = true, leaveOut = emptyList()).has("shortcut_names"))
+        prefs.restore(JSONObject())
+        prefs.resetToDefaults()
+        assertEquals(mapOf("a/shortcut:1" to "News"), prefs.shortcutNames)
     }
 
     @Test fun restoringBringsEverythingBack() {

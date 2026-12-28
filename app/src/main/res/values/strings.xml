@@ -46,6 +46,7 @@
     <string name="home_drawer">Home &amp; drawer</string>
     <string name="dock">Dock</string>
     <string name="hidden_apps">Hidden apps</string>
+    <string name="shortcuts">Shortcuts</string>
     <string name="portrait_only">Portrait only</string>
     <string name="search">Search</string>
     <string name="search_engine">Search engine</string>
@@ -60,7 +61,7 @@
     <string name="reset_goes_back">Goes back to default</string>
     <string name="reset_goes_back_about">All settings and launch history</string>
     <string name="stays">Stays as it is</string>
-    <string name="stays_about">Permissions</string>
+    <string name="stays_about">Permissions and shortcuts</string>
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="settings_reset">Settings reset</string>
@@ -77,10 +78,10 @@
     <string name="other_phone">From %1$s</string>
     <string name="other_phone_about">Size and clock color may not suit this phone</string>
     <plurals name="apps_missing">
-        <item quantity="one">%d app not found</item>
-        <item quantity="other">%d apps not found</item>
+        <item quantity="one">%d app or shortcut not found</item>
+        <item quantity="other">%d apps or shortcuts not found</item>
     </plurals>
-    <string name="apps_missing_about">They come back once installed</string>
+    <string name="apps_missing_about">They come back once installed or added again</string>
     <string name="restore_replaces">Replaced</string>
     <string name="all_settings">All settings</string>
     <string name="restore">Restore</string>
@@ -105,6 +106,14 @@
     <string name="add_app">Add app</string>
     <string name="unhide_app">Unhide %1$s</string>
     <string name="show_hidden_apps">Show hidden apps</string>
+
+    <!-- Shortcuts -->
+    <string name="shortcuts_empty">To add one, look for Add to home screen in another app, like your browser</string>
+    <string name="add_shortcut_title">Add this shortcut?</string>
+    <string name="add_shortcut_about">You\'ll find it in the drawer and search</string>
+    <string name="shortcut_name">Name</string>
+    <string name="add">Add</string>
+    <string name="cant_add_shortcut">Couldn\'t add the shortcut</string>
 
     <!-- Search engine -->
     <string name="custom_engine">Custom</string>

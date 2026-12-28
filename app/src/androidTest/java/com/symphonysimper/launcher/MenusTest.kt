@@ -1,9 +1,6 @@
 package com.symphonysimper.launcher
 
-import android.graphics.Bitmap
 import android.graphics.Point
-import android.graphics.Rect
-import android.os.Build
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -11,14 +8,8 @@ import android.view.MotionEvent.PointerCoords
 import android.view.MotionEvent.PointerProperties
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.platform.io.PlatformTestStorageRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.StaleObjectException
-import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiObject2
-import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -27,16 +18,10 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-private const val TIMEOUT = 10_000L
 private const val OTHER_APP = "com.google.android.youtube"
 
 @RunWith(AndroidJUnit4::class)
-class MenusTest {
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val device = UiDevice.getInstance(instrumentation)
-    private val context = instrumentation.targetContext
-    private val app = context.packageName
-    private val searchField = By.pkg(app).clazz("android.widget.EditText")
+class MenusTest : HomeTest() {
     private val appInfo = text(R.string.app_info)
     private val launcherSettings = text(R.string.settings_label)
     private val chrome = By.pkg(app).longClickable(true).hasDescendant(By.text("Chrome"))
@@ -44,20 +29,9 @@ class MenusTest {
     private val chromeInDock = By.pkg(app).desc("Chrome")
 
     @Before
-    fun openHome() {
-        check(Build.HARDWARE == "ranchu") { "This test changes the home app, so it only runs on an emulator" }
-        shell("cmd package set-home-activity $app/${MainActivity::class.java.name}")
-        instrumentation.runOnMainSync {
-            LauncherApp.instance.prefs.apply {
-                initialized = true
-                welcomed = true
-                dock = listOf("com.android.chrome/com.google.android.apps.chrome.Main")
-            }
-        }
-        device.wakeUp()
-        shell("wm dismiss-keyguard")
-        device.pressHome()
-        find(searchField)
+    fun putChromeInTheDock() {
+        instrumentation.runOnMainSync { LauncherApp.instance.prefs.dock = listOf("com.android.chrome/com.google.android.apps.chrome.Main") }
+        find(chromeInDock)
     }
 
     @Test
@@ -122,7 +96,7 @@ class MenusTest {
         openDrawer()
         longPress(chrome)
         find(appInfo).click()
-        assertTrue("App info didn't open", device.wait(Until.hasObject(By.pkg("com.android.settings")), TIMEOUT))
+        waitForApp("com.android.settings")
         device.pressHome()
         find(searchField)
         assertFalse("The menu is still open", device.hasObject(appInfo))
@@ -201,13 +175,12 @@ class MenusTest {
     private fun reloadAppsWith(command: String) {
         val before = LauncherApp.instance.apps.all
         shell(command)
-        assertTrue("The apps didn't reload", device.wait({ LauncherApp.instance.apps.all !== before }, TIMEOUT))
+        waitFor("the apps to reload") { LauncherApp.instance.apps.all !== before }
         device.waitForIdle()
     }
 
     private fun openDrawer() {
-        val x = device.displayWidth / 2
-        device.swipe(x, device.displayHeight * 3 / 4, x, device.displayHeight / 6, 30)
+        swipeUp()
         find(chrome)
     }
 
@@ -218,21 +191,6 @@ class MenusTest {
         device.waitForIdle()
     }
 
-    private fun waitUntilStill(selector: BySelector) {
-        var last: Rect? = null
-        val still = device.wait({
-            val now = boundsOf(selector)
-            (now != null && now == last).also { last = now }
-        }, TIMEOUT)
-        assertTrue("$selector is missing or still moving", still)
-    }
-
-    private fun boundsOf(selector: BySelector): Rect? = try {
-        device.findObject(selector)?.visibleBounds
-    } catch (_: StaleObjectException) {
-        null
-    }
-
     private fun longPressHome() {
         val x = device.displayWidth / 2
         val y = device.displayHeight / 2
@@ -240,29 +198,6 @@ class MenusTest {
         find(launcherSettings)
         device.waitForIdle()
     }
-
-    private fun waitForKeyboard() {
-        assertTrue("The keyboard didn't open", device.wait({ keyboardShown() }, TIMEOUT))
-        device.waitForIdle()
-    }
-
-    private fun keyboardShown() = "mInputShown=true" in shell("dumpsys input_method")
-
-    private fun assertGone(selector: BySelector) =
-        assertTrue("$selector is still on the screen", device.wait(Until.gone(selector), TIMEOUT))
-
-    private fun find(selector: BySelector): UiObject2 =
-        checkNotNull(device.wait(Until.findObject(selector), TIMEOUT)) { "$selector isn't on the screen" }
-
-    private fun text(id: Int): BySelector = By.pkg(app).text(context.getString(id))
-
-    private fun screenshot(name: String) {
-        PlatformTestStorageRegistry.getInstance().openOutputFile("$name.png").use {
-            instrumentation.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-    }
-
-    private fun shell(command: String) = device.executeShellCommand(command)
 }
 
 internal fun nodes(node: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {

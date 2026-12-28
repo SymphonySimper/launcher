@@ -23,9 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import com.symphonysimper.launcher.InstalledApp
 import com.symphonysimper.launcher.LauncherApp
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Engine(Main), Contacts(Main), Style(Main), Backup(Main), About(Main) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Shortcuts(Main), Engine(Main), Contacts(Main), Style(Main), Backup(Main), About(Main) }
 
 @Composable
 internal fun SettingsRoot(resumes: Int, start: Page) {
@@ -60,10 +61,11 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                             repo.dock += it.key
                         }
                         Page.Hidden -> HiddenPage(back, arrivals) { open(Page.HideApp) }
-                        Page.HideApp -> AddAppPage(back, offer = { it.key !in prefs.hidden }) {
+                        Page.HideApp -> AddAppPage(back, offer = { it is InstalledApp && it.key !in prefs.hidden }) {
                             prefs.hidden += it.key
                             arrivals.land(it.key)
                         }
+                        Page.Shortcuts -> ShortcutsPage(back)
                         Page.Engine -> EnginePage(back)
                         Page.Contacts -> ContactsPage(resumes, back)
                         Page.Style -> StylePage(back)

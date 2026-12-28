@@ -169,12 +169,27 @@ extra parts like the menu's arrow into one path.
 - Hidden apps never show in the drawer grid. With Show hidden apps on, search finds them, unmarked.
 - Work apps mix into the drawer and search with Android's badge. Private space apps never mix in: they
   follow the `PrivateSpaceRow` at the drawer's end, and aren't loaded while it's locked.
+- **A pinned shortcut is an app** to every screen. `App` is either an `InstalledApp` or a `Shortcut`,
+  both in `AppRepository.all`, so the drawer, dock, search and pickers show it with no code of their
+  own. What differs lives in the class, or in the `Art` that says how to draw its icon. Never add a
+  second list for shortcuts.
+- A shortcut shows its own picture. With Themed icons on that picture is redrawn in the theme's two
+  colors (`inkOf`). A plain background becomes the plate, and so does a
+  filled square behind a logo. The rule reads only the picture. Never add a list of apps or sites. A photo keeps its light and shade. Its app's
+  icon (`App.owner`) sits in a notch as a badge and is that app's own live picture. It shows no
+  notification dot. Its menu is App info, for the app it came from. It can't be hidden, only removed, on the Shortcuts page. Hiding its app leaves it.
+  A work shortcut is gone while work apps are paused, and gets its dock place back after.
+- `PinShortcutActivity` asks before adding one, in an `ActionSheet`. The name can be changed there and nowhere
+  else. Its icon sits left of the field, centred on the box. The field keeps its Name label, because without one
+  it looks like a button. The name stays with the shortcut: Reset leaves it, backups skip it, and removing the shortcut drops it.
 - **`AppIcon` is the only way to draw an app icon** (`RawAppIcon`), so every icon follows Themed icons by
   itself. The icon comes from the app's own resources, not the phone's icon theme, and follows dark
   mode when the app has a dark one. Themed icons is one switch, off by default. Without a monochrome
   layer an app uses its Lawnicons glyph, then its normal icon. No app gets special sizes. After a cold
   start the dock's icons load first, then the drawer's from the top. One that isn't drawn yet shows its
   empty plate, so names and search never wait for icons.
+- Work apps keep Android's badge in both looks. Themed, its disc is the plate and its symbol the ink. The
+  notch around any corner badge comes from `IconRenderer.Badge`, never from the screen drawing it.
 - The notification dot is an `accent` dot in a notch at the icon's corner. No counts, no red. It follows
   Android's own dot setting for each app. Put clips
   and clicks in `iconModifier` so they never clip it.
@@ -234,6 +249,8 @@ Rules:
   header, set apart by 24dp. No "More" or "General" group, and no two rows with the same title. A
   destructive action asks first in a `ConfirmSheet`.
 - A feature with several settings gets its own page, with its switch first.
+- **Shortcuts** lists every pinned shortcut as an `EditRow` with Remove. It has no bottom button, since
+  only other apps can add one. When empty, it says how.
 - A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
   Each row acts on its own: there's no multi-select. Its search ranks like the drawer's (`rankApps`),
   and results rise from the bar (`ListPageScaffold(fromBottom)`) with the best one lowest,

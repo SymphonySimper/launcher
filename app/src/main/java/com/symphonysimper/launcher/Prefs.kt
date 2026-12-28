@@ -21,6 +21,8 @@ private const val BADGES = "badges"
 
 fun JSONArray.strings() = List(length()) { optString(it) }.filter { it.isNotEmpty() }
 
+private fun JSONObject.stringValues() = keys().asSequence().mapNotNull { key -> (opt(key) as? String)?.let { key to it } }.toMap()
+
 class Prefs(private val sp: SharedPreferences) {
     private val settings = mutableListOf<Setting<*>>()
 
@@ -36,6 +38,7 @@ class Prefs(private val sp: SharedPreferences) {
     var contactCall by bool("contact_call", true).setting()
     var engine by string("engine", DEFAULT_ENGINE).setting { if (it in ENGINES || it == CUSTOM_ENGINE) it else DEFAULT_ENGINE }
     var customUrl by string("custom_url", "").setting()
+    var shortcutNames by stringMap("shortcut_names")
     var portraitOnly by bool("portrait_only", true).setting()
     var clockColor by enum("clock_color", ClockColor.Auto).setting()
     var themedIcons by bool("themed_icons", false).setting()
@@ -100,6 +103,14 @@ class Prefs(private val sp: SharedPreferences) {
         toJson = ::JSONArray,
         fromJson = { (it as? JSONArray)?.strings() },
     ) { putString(key, JSONArray(it).toString()) }
+
+    private fun stringMap(key: String) = Pref(
+        key,
+        sp.getString(key, null)?.let { JSONObject(it).stringValues() } ?: emptyMap(),
+        emptyMap(),
+        toJson = { JSONObject(it) },
+        fromJson = { (it as? JSONObject)?.stringValues() },
+    ) { putString(key, JSONObject(it).toString()) }
 
     private fun <T : Any> Pref<T>.setting(valid: (T) -> T = { it }) = also { settings += Setting(it, valid) }
 

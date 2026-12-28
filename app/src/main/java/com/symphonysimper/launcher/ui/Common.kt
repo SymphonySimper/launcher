@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -59,6 +60,8 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -80,6 +83,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntRect
+import androidx.compose.ui.unit.toIntSize
 import com.symphonysimper.launcher.App
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.Picture
@@ -117,7 +121,7 @@ fun AppIcon(
     highlight: Boolean = false,
 ) {
     val prefs = LauncherApp.instance.prefs
-    val dot = badge && prefs.badges && BadgedApp(app.pkg, app.user) in Badges.apps
+    val dot = badge && app.showsBadge && prefs.badges && BadgedApp(app.pkg, app.user) in Badges.apps
     val motion = MaterialTheme.motionScheme
     val dotScale = animateFloatAsState(if (dot) 1f else 0f, if (dot) motion.fastSpatialSpec() else motion.fastEffectsSpec())
     val color = MaterialTheme.colorScheme.accent
@@ -140,18 +144,38 @@ fun AppIcon(
                 val s = dotScale.value
                 if (s > 0f) drawCircle(Color.Black, (DotRadius + NotchGap) * this.size.width * s, dotCenter(), blendMode = BlendMode.Clear)
             }
-        val picture = app.picture
-        val (background, foreground) = plateColors(highlight)
-        when (picture?.kind) {
-            Picture.Kind.FullColor -> Image(picture.image, contentDescription = null, modifier = notched)
-            Picture.Kind.Monochrome -> Image(
-                picture.image,
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(foreground),
-                modifier = notched.background(background, IconShape),
-            )
-            null -> Spacer(notched.background(background, IconShape))
+        val owner = app.owner
+        if (owner == null) {
+            Face(app, notched, highlight)
+        } else {
+            Box(notched) {
+                Face(app, Modifier.fillMaxSize(), highlight)
+                Face(owner, Modifier.fillMaxSize(AppBadgeSpan).align(Alignment.BottomEnd), highlight)
+            }
         }
+    }
+}
+
+private fun Modifier.plate(cut: ImageBitmap?, color: Color) =
+    if (cut == null) {
+        background(color, IconShape)
+    } else {
+        drawBehind { drawImage(cut, dstSize = size.toIntSize(), colorFilter = ColorFilter.tint(color), filterQuality = FilterQuality.Medium) }
+    }
+
+@Composable
+private fun Face(app: App, modifier: Modifier, highlight: Boolean) {
+    val picture = app.picture
+    val (background, foreground) = plateColors(highlight)
+    when (picture?.kind) {
+        Picture.Kind.FullColor -> Image(picture.image, contentDescription = null, modifier = modifier)
+        Picture.Kind.Monochrome -> Image(
+            picture.image,
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(foreground),
+            modifier = modifier.plate(picture.cutPlate, background),
+        )
+        null -> Spacer(modifier.background(background, IconShape))
     }
 }
 
@@ -197,6 +221,7 @@ private val CellCornerInset = 4.dp
 
 private const val DotRadius = 0.125f
 const val NotchGap = 0.045f
+const val AppBadgeSpan = 0.4f
 
 private fun DrawScope.dotCenter() = Offset(size.width * (1 - DotRadius), size.height * DotRadius)
 

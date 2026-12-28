@@ -1,6 +1,6 @@
 # Privacy policy
 
-Launcher, by SymphonySimper. Last updated 23 December 2026.
+Launcher, by SymphonySimper. Last updated 28 December 2026.
 
 Launcher doesn't collect or share any of your data. It has no internet permission, no accounts, no
 analytics and no ads, so it can't send anything it sees off your phone. What it keeps, it keeps on
@@ -10,6 +10,8 @@ your phone, as described below.
 
 - **Installed apps**: to show them in the app drawer, the dock and search. This includes your work
   profile and private space apps (`ACCESS_HIDDEN_PROFILES`).
+- **Shortcuts you add**: when another app offers a shortcut ("Add to home screen") and you accept it,
+  Android keeps it. The launcher reads its name and icon to show it.
 - **Contacts** (optional, `READ_CONTACTS`): names, photos, phone numbers, starred contacts and
   WhatsApp numbers, so search can show matching contacts and let you call or message them. They're
   held in memory while the launcher runs and never written to storage.
@@ -28,13 +30,15 @@ these in Android's settings, at any time.
 
 ## What it keeps on your phone
 
-- **Settings**: the dock, hidden apps, search options, and icon, clock color and size
-  options.
-- **Recent use**: which apps and contacts you opened from the launcher, the last 100 of each, so the
-  ones you use most rank first in search. For contacts it keeps only Android's contact reference, never
-  numbers. For a contact that isn't synced with an account, Android puts a coded form of the name in
-  that reference. Turning contacts off in the launcher's settings clears the contact history, and
-  Reset settings clears both.
+- **Settings**: the dock (including shortcuts in it, by the ID their app gave them), hidden apps,
+  search options, and icon, clock color and size options.
+- **Shortcut names**: a name you type when adding a shortcut, until you remove the shortcut. Backups
+  leave it out.
+- **Recent use**: which apps, shortcuts and contacts you opened from the launcher, the last 100 of
+  apps and shortcuts together and the last 100 contacts, so the ones you use most rank first in search.
+  For contacts it keeps only Android's contact reference, never numbers. For a contact that isn't
+  synced with an account, Android puts a coded form of the name in that reference. Turning contacts
+  off in the launcher's settings clears the contact history, and Reset settings clears both.
 - **Themed icon list** (only with Themed icons on and Lawnicons installed): the package names of your
   apps and which Lawnicons icon each one uses, so themed icons load quickly. It's deleted when you turn
   Themed icons off, remove Lawnicons or reset settings.

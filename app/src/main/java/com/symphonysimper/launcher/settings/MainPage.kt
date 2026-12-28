@@ -25,6 +25,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         Group(stringResource(R.string.home_drawer)) {
             row { NavRow(it, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) } }
             row { NavRow(it, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) } }
+            row { NavRow(it, Ic.shortcut, stringResource(R.string.shortcuts)) { open(Page.Shortcuts) } }
             row { NavRow(it, Ic.palette, stringResource(R.string.style)) { open(Page.Style) } }
             row {
                 SwitchRow(it, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->

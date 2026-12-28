@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -41,6 +42,7 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
+import com.symphonysimper.launcher.ui.AppBadgeSpan
 import com.symphonysimper.launcher.ui.NotchGap
 import com.symphonysimper.launcher.ui.addIconOutline
 import com.symphonysimper.launcher.ui.theme.Sizes
@@ -55,6 +57,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -63,26 +66,9 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
 import java.util.concurrent.Executors
 
-class App(
-    val key: String,
-    val component: ComponentName,
-    val user: UserHandle,
-    val label: String,
-    val inPrivateSpace: Boolean,
-) : SearchItem {
-    var picture by mutableStateOf<Picture?>(null)
-    val pkg: String get() = component.packageName
-    override val searchName = SearchName(label)
-    override val useKey get() = key
-}
-
-data class Picture(val image: ImageBitmap, val kind: Kind) {
-    enum class Kind { FullColor, Monochrome }
-}
-
 class PrivateSpace(val user: UserHandle, val locked: Boolean)
 
-private class Mono(val image: ImageBitmap?, val fromApp: Boolean, val packVersion: String?) {
+private class Mono(val picture: Picture?, val fromApp: Boolean, val packVersion: String?) {
     fun validFor(version: String?) = fromApp || packVersion == version
 }
 
@@ -90,18 +76,18 @@ private class IconCache(
     val labels: ConcurrentMap<String, String> = ConcurrentHashMap(),
     val icons: ConcurrentMap<String, ImageBitmap> = ConcurrentHashMap(),
     val monos: ConcurrentMap<String, Mono> = ConcurrentHashMap(),
-    val badges: ConcurrentMap<UserHandle, IconRenderer.Badge> = ConcurrentHashMap(),
+    val badges: ConcurrentMap<String, IconRenderer.Badge> = ConcurrentHashMap(),
 ) {
     fun picture(key: String, themed: Boolean, packVersion: String?): Picture? {
         if (themed) {
             val mono = monos[key]?.takeIf { it.validFor(packVersion) } ?: return null
-            if (mono.image != null) return Picture(mono.image, Picture.Kind.Monochrome)
+            if (mono.picture != null) return mono.picture
         }
         return icons[key]?.let { Picture(it, Picture.Kind.FullColor) }
     }
 
-    fun withoutPackage(pkg: String): IconCache {
-        fun <T : Any> ConcurrentMap<String, T>.others() = ConcurrentHashMap(filterKeys { !it.startsWith("$pkg/") })
+    fun without(gone: (String) -> Boolean): IconCache {
+        fun <T : Any> ConcurrentMap<String, T>.others() = ConcurrentHashMap(filterKeys { !gone(it) })
         return IconCache(labels.others(), icons.others(), monos.others(), badges)
     }
 
@@ -113,6 +99,8 @@ private class IconCache(
     }
 }
 
+private const val APP_BADGE = "app"
+
 private data class IconLook(val px: Int, val dark: Boolean)
 
 // The main thread and the render thread draw the first frame while icons load.
@@ -121,7 +109,11 @@ private val IconThreads = maxOf(1, Runtime.getRuntime().availableProcessors() - 
 // Each drawn icon leaves its full-size pictures in native memory. Android can take a minute to free them.
 private const val IconsPerCleanup = 50
 
-private class Listed(val info: LauncherActivityInfo, val app: App) {
+private class Ink(val bitmap: Bitmap?, val fromApp: Boolean)
+
+private class Art(val icon: () -> Drawable, val ink: (Drawable, PackSource) -> Ink, val badge: () -> IconRenderer.Badge?)
+
+private class Listed(val app: App, val art: Art) {
     var picture: Picture? = null
 }
 
@@ -134,6 +126,7 @@ private class PackSource(val version: String?, load: () -> ThemedIconPack?) {
 
 class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
+    private val pinnedShortcuts = PinnedShortcuts(launcherApps)
     private val users = context.getSystemService(UserManager::class.java)
     private val me = Process.myUserHandle()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -141,6 +134,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private var loadedPack: ThemedIconPack? = null
     private val loading = Mutex()
     private var loadJob: Job? = null
+    private var shortcutCheck: Job? = null
+    private var watchingShortcuts = false
+    private var shortcutTimes = emptyMap<String, Long>()
     private var shownLook = iconLook
     private var shownLocales = context.resources.configuration.locales
 
@@ -194,7 +190,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
 
     fun ofPackage(pkg: String?): App? = all.mine(pkg)
 
-    private fun List<App>.mine(pkg: String?) = firstOrNull { it.pkg == pkg && it.user == me }
+    private fun List<App>.mine(pkg: String?) = firstOrNull { it is InstalledApp && it.pkg == pkg && it.user == me }
 
     private fun reload() {
         loadJob?.cancel()
@@ -215,7 +211,8 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val apps = listed.map { it.app }
             val pack = packSource(packName, apps, lastPack)
             listed.forEach { it.picture = cache.picture(it.app.key, themed, pack.version) }
-            val (docked, others) = listed.filter { it.picture == null }.partition { it.app.key in dock }
+            val inDock = listed.map { it.app }.filter { it.key in dock }.flatMapTo(HashSet()) { listOfNotNull(it, it.owner) }
+            val (docked, others) = listed.filter { it.picture == null }.partition { it.app in inDock }
             fun show() = Snapshot.withMutableSnapshot {
                 ensureActive()
                 iconPack = packName
@@ -275,24 +272,120 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         shown: Map<String, App>,
         workers: CoroutineDispatcher,
     ): List<Listed> = coroutineScope {
-        val lockedUser = space?.takeIf { it.locked }?.user
-        launcherApps.profiles
-            .filter { it != lockedUser }
-            .flatMap { user ->
-                val suffix = keySuffix(user)
-                launcherApps.getActivityList(null, user).map { it to suffix }
+        val profiles = openProfiles(space)
+        val pinned = async(workers) { shortcutsIn(profiles) }
+        val activities = profiles.flatMap { user ->
+            val suffix = keySuffix(user)
+            launcherApps.getActivityList(null, user).map { it to suffix }
+        }
+        val installed = activities.map { (info, suffix) -> async(workers) { installedApp(info, suffix, space, cache, shown) } }.awaitAll()
+        shortcutTimes = pinned.await().times()
+        val owners = installed.map { it.app }
+        val shortcuts = pinned.await().map { shortcut(it, ownerOf(it, owners), space, cache, shown) }
+        (installed + shortcuts).sortedByName { it.app.label }
+    }
+
+    private fun openProfiles(space: PrivateSpace?): List<UserHandle> =
+        launcherApps.profiles.filterNot { space?.locked == true && it == space.user }
+
+    // Android can still list a paused profile's shortcuts for a moment, but refuses to open them.
+    private fun shortcutsIn(profiles: List<UserHandle>) = pinnedShortcuts.of(profiles.filterNot(users::isQuietModeEnabled))
+
+    private fun installedApp(info: LauncherActivityInfo, suffix: String, space: PrivateSpace?, cache: IconCache, shown: Map<String, App>): Listed {
+        val key = info.componentName.flattenToString() + suffix
+        val label = cache.labels.getOrPut(key) { info.label.toString() }
+        val inPrivateSpace = info.user == space?.user
+        return Listed(
+            shown.same(key, label, inPrivateSpace, owner = null) ?: InstalledApp(key, info.componentName, info.user, label, inPrivateSpace),
+            Art(
+                icon = { iconOf(info, density) },
+                ink = { icon, pack -> appInk(icon, info.componentName.packageName, pack, iconPx, density) },
+                badge = { profileBadge(info.user, cache) },
+            ),
+        )
+    }
+
+    private fun shortcut(info: ShortcutInfo, owner: App?, space: PrivateSpace?, cache: IconCache, shown: Map<String, App>): Listed {
+        val key = keyOf(info)
+        val label = prefs.shortcutNames[key] ?: ownName(info)
+        val user = info.userHandle
+        val inPrivateSpace = user == space?.user
+        val component = owner?.component ?: ComponentName(info.`package`, "")
+        return Listed(
+            shown.same(key, label, inPrivateSpace, owner) ?: Shortcut(key, info.id, owner, component, user, label, inPrivateSpace),
+            Art(
+                icon = { shortcutIcon(info) },
+                ink = { icon, _ -> shortcutInk(icon, iconPx) },
+                badge = { owner?.let { cache.badges.getOrPut(APP_BADGE) { IconRenderer.roomForAppBadge(iconPx) } } },
+            ),
+        )
+    }
+
+    private fun Map<String, App>.same(key: String, label: String, inPrivateSpace: Boolean, owner: App?) =
+        get(key)?.takeIf { it.label == label && it.inPrivateSpace == inPrivateSpace && it.owner === owner }
+
+    private fun ownerOf(info: ShortcutInfo, apps: List<App>): App? {
+        val own = apps.filter { it is InstalledApp && it.pkg == info.`package` && it.user == info.userHandle }
+        return own.firstOrNull { it.component == info.activity } ?: own.firstOrNull()
+    }
+
+    private fun shortcutIcon(info: ShortcutInfo): Drawable =
+        runCatching { launcherApps.getShortcutIconDrawable(info, density) }.getOrNull()
+            ?: runCatching { context.packageManager.getApplicationIcon(info.`package`) }.getOrNull()
+            ?: context.packageManager.defaultActivityIcon
+
+    private fun ownName(info: ShortcutInfo) = (info.longLabel?.ifBlank { null } ?: info.shortLabel)?.toString().orEmpty()
+
+    private fun keyOf(info: ShortcutInfo) = "${info.`package`}/shortcut:${info.id}" + keySuffix(info.userHandle)
+
+    private fun List<ShortcutInfo>.times() = associate { keyOf(it) to it.lastChangedTimestamp }
+
+    suspend fun preview(info: ShortcutInfo): App {
+        val apps = snapshotFlow { all }.first { it.isNotEmpty() }
+        return withContext(Dispatchers.Default) {
+            val cache = IconCache()
+            val listed = shortcut(info, ownerOf(info, apps), space = null, cache, shown = emptyMap())
+            listed.app.also { it.picture = draw(listed, cache, prefs.themedIcons, PackSource(null) { null }) }
+        }
+    }
+
+    fun added(info: ShortcutInfo, name: String) {
+        val key = keyOf(info)
+        val given = name.trim()
+        prefs.shortcutNames = if (given.isEmpty() || given == ownName(info)) prefs.shortcutNames - key else prefs.shortcutNames + (key to given)
+        cache = cache.without { it == key }
+        reload()
+    }
+
+    fun remove(shortcut: Shortcut) {
+        all = all - shortcut
+        prefs.dock -= shortcut.key
+        prefs.shortcutNames -= shortcut.key
+        scope.launch {
+            if (!pinnedShortcuts.remove(shortcut)) withContext(Dispatchers.Main) { reload() }
+        }
+    }
+
+    fun watchShortcuts(): () -> Unit {
+        watchingShortcuts = true
+        checkShortcuts()
+        return { watchingShortcuts = false }
+    }
+
+    // Chat apps update their shortcuts with every message, so only a change to a pinned one reloads.
+    private fun checkShortcuts() {
+        shortcutCheck?.cancel()
+        shortcutCheck = scope.launch {
+            val changed = loading.withLock {
+                val now = shortcutsIn(openProfiles(findPrivateSpace())).times()
+                (now.keys + shortcutTimes.keys).filterTo(HashSet()) { now[it] != shortcutTimes[it] }
             }
-            .map { (info, suffix) ->
-                async(workers) {
-                    val key = info.componentName.flattenToString() + suffix
-                    val label = cache.labels.getOrPut(key) { info.label.toString() }
-                    val inPrivateSpace = info.user == space?.user
-                    val same = shown[key]?.takeIf { it.label == label && it.inPrivateSpace == inPrivateSpace }
-                    Listed(info, same ?: App(key, info.componentName, info.user, label, inPrivateSpace))
-                }
+            if (changed.isEmpty()) return@launch
+            withContext(Dispatchers.Main) {
+                cache = cache.without { it in changed }
+                reload()
             }
-            .awaitAll()
-            .sortedByName { it.app.label }
+        }
     }
 
     private fun packSource(name: String?, apps: List<App>, last: ThemedIconPack?): PackSource {
@@ -306,13 +399,14 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     private fun draw(listed: Listed, cache: IconCache, themed: Boolean, pack: PackSource): Picture {
         val key = listed.app.key
         val px = iconPx
-        val drawable by lazy { iconOf(listed.info, density) }
+        val drawable by lazy(listed.art.icon)
+        val badge by lazy(listed.art.badge)
         if (themed) {
             val mono = cache.monos[key]?.takeIf { it.validFor(pack.version) }
-                ?: monoOf(drawable, listed.app.pkg, pack, px, density).also { cache.monos[key] = it }
-            if (mono.image != null) return Picture(mono.image, Picture.Kind.Monochrome)
+                ?: monoOf(listed.art.ink(drawable, pack), badge, pack).also { cache.monos[key] = it }
+            if (mono.picture != null) return mono.picture
         }
-        return Picture(cache.icons.getOrPut(key) { renderIcon(drawable, px, listed.app.user, cache.badges) }, Picture.Kind.FullColor)
+        return Picture(cache.icons.getOrPut(key) { renderIcon(drawable, px, badge) }, Picture.Kind.FullColor)
     }
 
     // Apps in the main profile keep the plain component as their key, so saved docks still match.
@@ -327,27 +421,34 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             .getDrawableForDensity(info.activityInfo.iconResource, density, null)
     }.getOrNull()
 
-    private fun monoOf(icon: Drawable, pkg: String, pack: PackSource, size: Int, density: Int): Mono {
-        IconRenderer.renderMonochrome(icon, size)?.let { return Mono(it, fromApp = true, packVersion = null) }
-        val glyph = pack.glyph(pkg, density)?.let { IconRenderer.renderGlyph(it, size) }
-        return Mono(glyph, fromApp = false, packVersion = pack.version)
+    private fun appInk(icon: Drawable, pkg: String, pack: PackSource, size: Int, density: Int): Ink =
+        IconRenderer.monochromeInk(icon, size)?.let { Ink(it, fromApp = true) }
+            ?: Ink(pack.glyph(pkg, density)?.let { IconRenderer.glyphInk(it, size) }, fromApp = false)
+
+    private fun shortcutInk(icon: Drawable, size: Int) =
+        Ink(IconRenderer.monochromeInk(icon, size) ?: IconRenderer.pictureInk(icon, size, context.isDarkMode()), fromApp = true)
+
+    private fun monoOf(ink: Ink, badge: IconRenderer.Badge?, pack: PackSource): Mono {
+        val picture = ink.bitmap?.let {
+            badge?.drawInkOn(it)
+            Picture(it.toTintable(), Picture.Kind.Monochrome, badge?.plate)
+        }
+        return Mono(picture, ink.fromApp, pack.version)
     }
 
-    private fun renderIcon(
-        icon: Drawable,
-        size: Int,
-        user: UserHandle,
-        badges: ConcurrentMap<UserHandle, IconRenderer.Badge>,
-    ): ImageBitmap {
+    private fun renderIcon(icon: Drawable, size: Int, badge: IconRenderer.Badge?): ImageBitmap {
         val bitmap = IconRenderer.render(icon, size)
-        if (user != me) IconRenderer.drawNotched(bitmap, badges.getOrPut(user) { badge(user, size) })
+        badge?.drawOn(bitmap)
         return bitmap.toGpu()
     }
 
-    private fun badge(user: UserHandle, size: Int): IconRenderer.Badge {
+    private fun profileBadge(user: UserHandle, cache: IconCache): IconRenderer.Badge? =
+        if (user == me) null else cache.badges.getOrPut(user.toString()) { drawProfileBadge(user, iconPx) }
+
+    private fun drawProfileBadge(user: UserHandle, size: Int): IconRenderer.Badge {
         val blank = createBitmap(size, size)
         val badged = context.packageManager.getUserBadgedIcon(blank.toDrawable(context.resources), user)
-        return IconRenderer.badge(badged, size).also { blank.recycle() }
+        return IconRenderer.profileBadge(badged, size).also { blank.recycle() }
     }
 
     fun resetSettings() {
@@ -380,7 +481,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     private fun changed(packageName: String) {
-        cache = cache.withoutPackage(packageName)
+        cache = cache.without { it.startsWith("$packageName/") }
         reload()
     }
 
@@ -393,6 +494,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         addAction(Intent.ACTION_MANAGED_PROFILE_REMOVED)
         addAction(Intent.ACTION_MANAGED_PROFILE_AVAILABLE)
         addAction(Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE)
+        addAction(Intent.ACTION_MANAGED_PROFILE_UNLOCKED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             addAction(Intent.ACTION_PROFILE_ADDED)
             addAction(Intent.ACTION_PROFILE_REMOVED)
@@ -407,6 +509,9 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName)
         override fun onPackagesAvailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = reload()
         override fun onPackagesUnavailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = reload()
+        override fun onShortcutsChanged(packageName: String, shortcuts: List<ShortcutInfo>, user: UserHandle) {
+            if (watchingShortcuts) checkShortcuts()
+        }
     }
 }
 
@@ -416,12 +521,26 @@ private fun Bitmap.toGpu(): ImageBitmap {
     return hardware.asImageBitmap()
 }
 
+private fun Bitmap.toTintable(): ImageBitmap {
+    val alpha = extractAlpha()
+    // Some GPUs can't hold an 8-bit hardware bitmap. The copy returns null there.
+    val mask = alpha.copy(Bitmap.Config.HARDWARE, false)
+    alpha.recycle()
+    if (mask != null) {
+        recycle()
+        return mask.asImageBitmap()
+    }
+    Canvas(this).drawColor(Color.WHITE, PorterDuff.Mode.SRC_IN)
+    return toGpu()
+}
+
 private object IconRenderer {
+    private val solid = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
 
-    private fun outside(size: Int): AndroidPath =
-        Path().apply { addIconOutline(size.toFloat(), size.toFloat()) }.asAndroidPath()
-            .apply { fillType = AndroidPath.FillType.INVERSE_WINDING }
+    private fun outline(size: Int): AndroidPath = Path().apply { addIconOutline(size.toFloat(), size.toFloat()) }.asAndroidPath()
+
+    private fun outside(size: Int): AndroidPath = outline(size).apply { fillType = AndroidPath.FillType.INVERSE_WINDING }
 
     fun render(icon: Drawable, size: Int): Bitmap {
         val bitmap = createBitmap(size, size)
@@ -443,24 +562,62 @@ private object IconRenderer {
         return bitmap
     }
 
-    class Badge(val paint: Paint, val disc: RectF?)
+    class Badge(private val size: Int, private val outline: AndroidPath, private val color: Bitmap?, private val ink: Bitmap?) {
+        private val gap = AndroidPath().also {
+            val grow = Paint().apply {
+                style = Paint.Style.FILL_AND_STROKE
+                strokeWidth = 2 * NotchGap * size
+            }
+            grow.getFillPath(outline, it)
+        }
 
-    fun badge(badged: Drawable, size: Int): Badge {
-        val bitmap = createBitmap(size, size)
-        badged.setBounds(0, 0, size, size)
-        badged.draw(Canvas(bitmap))
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
-        return Badge(paint, bitmap.visibleBounds())
+        // The GPU draws a cut outline with rough edges, so the plate is a picture too.
+        val plate: ImageBitmap by lazy {
+            val bitmap = createBitmap(size, size)
+            val canvas = Canvas(bitmap)
+            canvas.drawPath(outline(size), solid)
+            canvas.drawPath(gap, clear)
+            if (ink != null) canvas.drawPath(outline, solid)
+            bitmap.toTintable()
+        }
+
+        fun drawOn(icon: Bitmap) = draw(icon, color)
+
+        fun drawInkOn(icon: Bitmap) = draw(icon, ink)
+
+        private fun draw(icon: Bitmap, art: Bitmap?) {
+            val canvas = Canvas(icon)
+            canvas.drawPath(gap, clear)
+            art ?: return
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+            canvas.drawPath(outline, paint)
+        }
+    }
+
+    // The app's icon is drawn over this gap on screen, so it follows themed icons and dark mode.
+    fun roomForAppBadge(size: Int): Badge {
+        val span = (size * AppBadgeSpan).toInt()
+        val at = (size - span).toFloat()
+        return Badge(size, outline(span).apply { offset(at, at) }, color = null, ink = null)
     }
 
     // Android's badge is a disc with a soft shadow. Only the disc is drawn, so the notch stays crisp.
-    fun drawNotched(icon: Bitmap, badge: Badge) {
-        val disc = badge.disc ?: return
-        val canvas = Canvas(icon)
-        val gap = NotchGap * icon.width
-        val notch = RectF(disc).apply { inset(-gap, -gap) }
-        canvas.drawOval(notch, clear)
-        canvas.drawOval(disc, badge.paint)
+    fun profileBadge(badged: Drawable, size: Int): Badge {
+        val bitmap = createBitmap(size, size)
+        badged.setBounds(0, 0, size, size)
+        badged.draw(Canvas(bitmap))
+        val disc = AndroidPath().apply { bitmap.visibleBounds()?.let { addOval(it, AndroidPath.Direction.CW) } }
+        return Badge(size, disc, bitmap, bitmap.ink(dark = false) ?: createBitmap(size, size))
+    }
+
+    private fun Bitmap.ink(dark: Boolean): Bitmap? {
+        val pixels = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
+        return inkOf(pixels, width, dark)?.let { ink -> createBitmap(width, height).also { it.setPixels(ink, 0, width, 0, 0, width, height) } }
+    }
+
+    fun pictureInk(icon: Drawable, size: Int, dark: Boolean): Bitmap? {
+        val picture = render(icon, size)
+        return picture.ink(dark).also { picture.recycle() }
     }
 
     private fun Bitmap.visibleBounds(): RectF? {
@@ -482,27 +639,17 @@ private object IconRenderer {
         return if (right < 0) null else RectF(left.toFloat(), top.toFloat(), right + 1f, bottom + 1f)
     }
 
-    fun renderMonochrome(icon: Drawable, size: Int): ImageBitmap? {
+    fun monochromeInk(icon: Drawable, size: Int): Bitmap? {
         val mono = (icon as? AdaptiveIconDrawable)?.monochrome ?: return null
         val outset = (size * AdaptiveIconDrawable.getExtraInsetFraction()).toInt()
-        return tinted(mono, size, -outset)
+        return glyph(mono, size, -outset)
     }
 
-    fun renderGlyph(glyph: Drawable, size: Int): ImageBitmap = tinted(glyph, size, (size * GLYPH_INSET).toInt())
+    fun glyphInk(glyph: Drawable, size: Int): Bitmap = glyph(glyph, size, (size * GLYPH_INSET).toInt())
 
-    private fun tinted(drawable: Drawable, size: Int, inset: Int): ImageBitmap {
+    private fun glyph(drawable: Drawable, size: Int, inset: Int): Bitmap {
         drawable.setBounds(inset, inset, size - inset, size - inset)
-        val bitmap = drawable.fitted(size, GLYPH_SPAN)
-        val alpha = bitmap.extractAlpha()
-        // Some GPUs can't hold an 8-bit hardware bitmap. The copy returns null there.
-        val mask = alpha.copy(Bitmap.Config.HARDWARE, false)
-        alpha.recycle()
-        if (mask != null) {
-            bitmap.recycle()
-            return mask.asImageBitmap()
-        }
-        Canvas(bitmap).drawColor(Color.WHITE, PorterDuff.Mode.SRC_IN)
-        return bitmap.toGpu()
+        return drawable.fitted(size, GLYPH_SPAN)
     }
 
     private fun Drawable.fitted(size: Int, span: Float): Bitmap {

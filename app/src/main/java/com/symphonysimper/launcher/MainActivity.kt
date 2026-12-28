@@ -198,6 +198,10 @@ private fun LauncherRoot(events: ReceiveChannel<HomeEvent>) {
         val stopWatching = contactSearch.watch()
         onStopOrDispose { stopWatching() }
     }
+    LifecycleStartEffect(repo) {
+        val stopWatching = repo.watchShortcuts()
+        onStopOrDispose { stopWatching() }
+    }
     ReportDrawnWhen { repo.all.isNotEmpty() }
     HomeBarIcons(drawer)
     BackHandler(drawer.open) { drawer.animateTo(false) }
