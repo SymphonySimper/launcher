@@ -20,9 +20,10 @@ class SettingsActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         followPortraitOnly()
         val start = intent.getStringExtra(StartPage).let { name -> Page.entries.find { it.name == name } } ?: Page.Main
+        val held = intent.getStringExtra(HeldApp).takeIf { savedInstanceState == null }
         setContent {
             LauncherTheme {
-                SettingsRoot(resumes, start)
+                SettingsRoot(resumes, start, held)
             }
         }
     }
@@ -36,12 +37,21 @@ class SettingsActivity : ComponentActivity() {
 }
 
 private const val StartPage = "page"
+private const val HeldApp = "app"
 
-private fun Context.openSettings(page: Page) = startWithPlainSplash(
-    Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra(StartPage, page.name),
+private fun Context.openSettings(page: Page, held: App? = null) = startWithPlainSplash(
+    Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra(StartPage, page.name).putExtra(HeldApp, held?.key),
 )
 
 fun Context.openLauncherSettings() = openSettings(Page.Main)
+
+fun Context.openClockSettings() = openSettings(Page.Clock)
+
+fun Context.openDockSettings(app: App) = openSettings(Page.Dock, app)
+
+fun Context.openShortcutSettings(app: App) = openSettings(Page.Shortcuts, app)
+
+fun Context.openHiddenSettings(app: App) = openSettings(Page.Hidden, app)
 
 fun Context.openWelcome() = openSettings(Page.Welcome)
 

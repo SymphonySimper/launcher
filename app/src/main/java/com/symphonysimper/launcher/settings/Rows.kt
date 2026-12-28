@@ -28,6 +28,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -66,7 +67,7 @@ import com.symphonysimper.launcher.ui.theme.Sizes
 internal val itemColors @Composable get() = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.raised)
 
 @Composable
-private fun SectionHeader(text: String, modifier: Modifier) =
+internal fun SectionHeader(text: String, modifier: Modifier) =
     Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.semantics { heading() })
 
 @Composable
@@ -148,18 +149,30 @@ internal fun SwitchRow(
     title: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
+) = SwitchRow(shapes, { Lead(icon) }, title, checked, onChange, Modifier, itemColors, highlight = false)
+
+@Composable
+internal fun SwitchRow(
+    shapes: ListItemShapes,
+    lead: @Composable () -> Unit,
+    title: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier,
+    colors: ListItemColors,
+    highlight: Boolean,
 ) {
     // The checked variant tints the whole row when on. The plain one needs the switch's semantics added.
     SegmentedListItem(
         onClick = { onChange(!checked) },
         shapes = shapes,
-        modifier = Modifier.semantics {
+        modifier = modifier.semantics {
             role = Role.Switch
             toggleableState = ToggleableState(checked)
         },
-        colors = itemColors,
-        leadingContent = { Lead(icon) },
-        trailingContent = { MonoSwitch(checked) },
+        colors = colors,
+        leadingContent = lead,
+        trailingContent = { MonoSwitch(checked, highlight) },
     ) { Text(title) }
 }
 
@@ -211,10 +224,10 @@ internal fun <T> ChoiceRow(options: List<Pair<T, String>>, chosen: T, onChoose: 
 }
 
 @Composable
-private fun MonoSwitch(checked: Boolean) = Switch(
+private fun MonoSwitch(checked: Boolean, highlight: Boolean) = Switch(
     checked = checked,
     onCheckedChange = null,
-    colors = SwitchDefaults.colors(uncheckedTrackColor = plateColors().first),
+    colors = SwitchDefaults.colors(uncheckedTrackColor = plateColors(highlight).first),
     thumbContent = if (checked) {
         { Icon(Ic.check, null, Modifier.size(SwitchDefaults.IconSize)) }
     } else null,
@@ -228,7 +241,7 @@ internal fun EditRow(
     shape: Shape,
     color: Color,
     modifier: Modifier,
-    inner: Modifier = Modifier,
+    inner: Modifier,
     trailing: @Composable RowScope.() -> Unit,
 ) {
     Row(

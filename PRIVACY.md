@@ -31,7 +31,7 @@ these in Android's settings, at any time.
 ## What it keeps on your phone
 
 - **Settings**: the dock (including shortcuts in it, by the ID their app gave them), hidden apps,
-  search options, and icon, clock color and size options.
+  the apps the clock and date open, search options, and icon, clock color and size options.
 - **Shortcut names**: a name you type when adding a shortcut, until you remove the shortcut. Backups
   leave it out.
 - **Recent use**: which apps, shortcuts and contacts you opened from the launcher, the last 100 of

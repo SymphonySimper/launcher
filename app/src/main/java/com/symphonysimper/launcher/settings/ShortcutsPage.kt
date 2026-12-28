@@ -16,13 +16,16 @@ import androidx.compose.ui.unit.dp
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
 import com.symphonysimper.launcher.Shortcut
+import com.symphonysimper.launcher.ui.theme.highlight
 import com.symphonysimper.launcher.ui.theme.raised
 
 @Composable
-internal fun ShortcutsPage(onBack: () -> Unit) {
+internal fun ShortcutsPage(onBack: () -> Unit, arrivals: Arrivals) {
     val repo = LauncherApp.instance.apps
     val shortcuts = remember(repo.all) { repo.all.filterIsInstance<Shortcut>() }
-    ListPageScaffold(stringResource(R.string.shortcuts), onBack, bottom = null, state = rememberLazyListState()) {
+    val list = rememberLazyListState()
+    val arrival = rememberArrival(arrivals, list) { key -> shortcuts.indexOfFirst { it.key == key } }
+    ListPageScaffold(stringResource(R.string.shortcuts), onBack, bottom = null, state = list) {
         if (shortcuts.isEmpty()) {
             item {
                 Text(
@@ -41,6 +44,7 @@ internal fun ShortcutsPage(onBack: () -> Unit) {
                 ListItemDefaults.segmentedShapes(i, shortcuts.size).shape,
                 MaterialTheme.colorScheme.raised,
                 Modifier.animateItem(placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                inner = Modifier.arrivalGlow(arrival, shortcut.key, MaterialTheme.colorScheme.highlight),
             ) { Spacer(Modifier.width(12.dp)) }
         }
     }

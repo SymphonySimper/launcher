@@ -354,7 +354,7 @@ private val CellShape = RoundedCornerShape(32.dp)
 @Composable
 private fun AppCell(app: App, modifier: Modifier, highlight: Boolean = false, enterTile: EnterTile? = null) {
     val source = rememberLaunchSource()
-    val menu = rememberAppMenu(app)
+    val menu = rememberAppMenu(app, AppPlace.Drawer)
     if (highlight && enterTile != null) {
         DisposableEffect(enterTile, source) {
             enterTile.source = source

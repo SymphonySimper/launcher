@@ -17,7 +17,7 @@ screenshots before a visible change toward M3. Where we differ on purpose:
 
 | What | Material 3 | Ours |
 |---|---|---|
-| Long-press menu | Vertical menu | Cards: one with an arrow for an icon (`AppMenu`), three split ones for home (`HomeMenu`) |
+| Long-press menu | Vertical menu | Split cards: with an arrow for an icon or the clock (`ItemMenu`), without one for home (`HomeMenu`) |
 | Snackbar | Full-width bar, 4dp corners | Pill with a check or error mark |
 | Text fields | 4dp corners | 16dp |
 | Settings rows in dark mode | Darker than the page | Lighter than the page |
@@ -65,7 +65,7 @@ The same element has the same color on every page.
   tone once for the clock and both bars' icons: the system's dark-text hint, then its dark-theme hint,
   then the mean luminance of the wallpaper's main colors. The 0.38 cut was tuned on real photos:
   sunflowers get dark text, a red shrine gets light.
-- **Clock color** (Auto, Light, Dark) on Style overrides that guess. Apps can't read the wallpaper's
+- **Clock color** (Auto, Light, Dark) on Clock & date overrides that guess. Apps can't read the wallpaper's
   pixels, so no rule gets every picture right. It also sets the status bar icons, which share the
   clock's backdrop. The navigation bar keeps the guess. The choice stays when the wallpaper changes.
 - **Never change or cover the wallpaper** to make the clock readable. Some pictures will read poorly,
@@ -155,18 +155,20 @@ extra parts like the menu's arrow into one path.
 ## Home and the drawer
 
 - Home holds the clock, the date, the dock and the search bar. The clock opens the clock app and the
-  date opens the calendar. Swiping down opens the notification shade.
+  date opens the calendar: the system's, or the ones chosen on Clock & date. Swiping down opens the notification shade.
 - Holding empty space on home opens `HomeMenu`: System settings, Launcher settings and Change
   wallpaper. Change wallpaper, likely the most used, sits nearest the finger, whichever side the menu
   opens on. Launcher settings also opens from Android's App info page.
   Screen readers can't hold empty space, so the clock offers the same entries as actions.
-- `AppMenu` is an icon's long-press menu, with App info alone. Its card hugs the item and centres on
-  the arrow. The dock and hidden apps are edited only
-  in settings, so a stray tap can't make an app vanish.
+- `AppMenu` is an icon's long-press menu: App info nearest the finger, then one other entry. In the dock
+  that's Edit dock, on a shortcut Remove shortcut, on any other app Hide app or Unhide app. The clock and the
+  date share one `ClockMenu` below them both, with Clock settings alone. These menus hug their items and centre on the arrow.
+- **A menu entry never changes anything itself**, so a stray tap can't make an app vanish. The entry
+  opens the settings page, scrolled to the app, whose row glows, and the change is made there. All of them work this way. Never make one act directly.
 - **Menus draw inside the launcher's window** (`WithMenus`, `ui/Menus.kt`), never in a `Popup`. A popup is
   a window of its own, and opening one costs several frames. It also takes focus from the search
   field. One menu shows at a time, and back, a touch outside or going home closes it.
-- Hidden apps never show in the drawer grid. With Show hidden apps on, search finds them, unmarked.
+- Hidden apps never show in the drawer grid. With Hidden apps in search on, search finds them, unmarked.
 - Work apps mix into the drawer and search with Android's badge. Private space apps never mix in: they
   follow the `PrivateSpaceRow` at the drawer's end, and aren't loaded while it's locked.
 - **A pinned shortcut is an app** to every screen. `App` is either an `InstalledApp` or a `Shortcut`,
@@ -177,7 +179,7 @@ extra parts like the menu's arrow into one path.
   colors (`inkOf`). A plain background becomes the plate, and so does a
   filled square behind a logo. The rule reads only the picture. Never add a list of apps or sites. A photo keeps its light and shade. Its app's
   icon (`App.owner`) sits in a notch as a badge and is that app's own live picture. It shows no
-  notification dot. Its menu is App info, for the app it came from. It can't be hidden, only removed, on the Shortcuts page. Hiding its app leaves it.
+  notification dot. Its App info is for the app it came from. It can't be hidden, only removed, on the Shortcuts page. Hiding its app leaves it.
   A work shortcut is gone while work apps are paused, and gets its dock place back after.
 - `PinShortcutActivity` asks before adding one, in an `ActionSheet`. The name can be changed there and nowhere
   else. Its icon sits left of the field, centred on the box. The field keeps its Name label, because without one
@@ -221,11 +223,15 @@ Reuse these before building anything new.
   an optional bottom bar. Pages never add their own scroll or title. A new page is a `Page` entry with
   its parent and a case in `SettingsRoot`.
 - `Group(header) { row { … } }` gives each `NavRow`, `SwitchRow`, `RadioRow` or `SetupRow` its shape from its
-  place. Never number rows by hand. `Section(header)` holds anything that isn't rows. `AppRow`: an app to pick. `EditRow`: a row in an editable app list,
+  place. Never number rows by hand. `Section(header)` holds anything that isn't rows. `AppListPage`: apps in
+  groups with search, for picking (`PickAppPage`) or switching (`HiddenPage`). `EditRow`: a row in an editable app list,
   with the remove button leading. `SetupRow`: asks Android for something, and gets a check badge on its
   lead once done.
 - `ChoiceRow`: connected toggle buttons for two or three short choices, like Clock color. Longer or
   more choices are `RadioRow`s.
+- `IconSwitch`: a sliding switch for two or three icon choices in a title bar, like the view on Hidden apps.
+  A `highlight` circle slides behind the chosen icon on a `raised` pill. It has no ripple: the slide is
+  the feedback.
 - `BottomButton`: a page's main action, always in the bottom bar, never the last item of a list. There
   are no FABs.
 - `PageSheet`: every bottom sheet. `ActionSheet`: a `note` under the title for what to know, rows for what
@@ -251,10 +257,15 @@ Rules:
 - A feature with several settings gets its own page, with its switch first.
 - **Shortcuts** lists every pinned shortcut as an `EditRow` with Remove. It has no bottom button, since
   only other apps can add one. When empty, it says how.
-- A page that collects apps lists only those it holds. Add app opens `AddAppPage`, the picker.
+- **Hidden apps** lists every app with a switch, on when hidden, in one A to Z list. Two
+  icons in the title bar switch between that and hidden ones first, and the rows glide to their new places. The order holds still after a flip, so a
+  row never moves from under the finger.
+- Other pages that collect apps list only those they hold. Add app opens `PickAppPage`, the picker.
   Each row acts on its own: there's no multi-select. Its search ranks like the drawer's (`rankApps`),
   and results rise from the bar (`ListPageScaffold(fromBottom)`) with the best one lowest,
-  highlighted. Enter picks it.
+  highlighted. Enter picks it. A setting that holds one app uses the same picker. It leaves out the
+  current choice and starts with System default once an app is chosen. The setting's row leads with the
+  chosen app's icon.
 - **Welcome** shows once, on a new install. It's a checklist of `SetupRow`s and Done.
 
 ## Icons
@@ -288,8 +299,8 @@ Rules:
   same haptic itself.
 - Menus spring out of their arrow, or from the finger's side on home, and close without a bounce.
 - Rows and apps that join, leave or move use `animateItem` with the default spatial spring. The fast
-  one overshoots, so search results bounced on every keystroke. On Hidden apps, a row that was just
-  added glows (`settings/Arrival.kt`).
+  one overshoots, so search results bounced on every keystroke. The row that a menu entry
+  leads to glows (`settings/Arrival.kt`).
 - The launcher's own screens open with `startWithPlainSplash`, so no splash icon shows.
 - Only animate what people see. During the home gesture the system fades the launcher out within about
   150 ms, then back in. Anything animated in between is invisible. Record the real path on the phone
@@ -298,7 +309,7 @@ Rules:
 ## Writing
 
 - Sentence case: "Hidden apps", "Set as default launcher".
-- Short, plain labels. Buttons and menu items are verbs: "Add app", "Unhide". A toggle keeps one label.
+- Short, plain labels. Buttons and menu items are verbs: "Add app", "Unhide app". A toggle keeps one label.
 - Messages say what happened in a few words: "Settings reset". No "successfully", no error codes.
 - Name things the way the system does (Quick Settings, Notification badges).
 
@@ -334,7 +345,7 @@ Don't bring these back without a new reason.
 | A shadow on the search bar | Too heavy at 6dp and wrong even at 1dp; the top edge stays bare. |
 | A tinted or grey search bar in use | `tertiaryContainer` brought in a new hue; greys looked disabled. |
 | FABs in settings | Hid the last row. |
-| Several entries, or hide and edit actions, in the icon menu | Rare, and easy to hit by accident. |
+| Icon menu entries that hide or remove right away | Rare, and easy to hit by accident. |
 | Launcher settings in search results, as one row or one per setting | Home's long-press menu already opens them. |
 | A placeholder in the search bar | Noise. |
 | Contact buttons with the phone and messaging apps' own icons | Often solid, so they clash with our outlined glyphs. |

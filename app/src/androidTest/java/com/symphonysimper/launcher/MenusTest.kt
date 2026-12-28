@@ -17,7 +17,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.regex.Pattern
 
+private const val CHROME = "com.android.chrome/com.google.android.apps.chrome.Main"
 private const val OTHER_APP = "com.google.android.youtube"
 
 @RunWith(AndroidJUnit4::class)
@@ -26,11 +28,13 @@ class MenusTest : HomeTest() {
     private val launcherSettings = text(R.string.settings_label)
     private val chrome = By.pkg(app).longClickable(true).hasDescendant(By.text("Chrome"))
     private val clock = By.pkg(app).longClickable(true).hasDescendant(By.text("Clock"))
+    private val time = By.pkg(app).text(Pattern.compile("\\d{1,2}:\\d{2}"))
+    private val prefs get() = LauncherApp.instance.prefs
     private val chromeInDock = By.pkg(app).desc("Chrome")
 
     @Before
     fun putChromeInTheDock() {
-        instrumentation.runOnMainSync { LauncherApp.instance.prefs.dock = listOf("com.android.chrome/com.google.android.apps.chrome.Main") }
+        instrumentation.runOnMainSync { prefs.dock = listOf(CHROME) }
         find(chromeInDock)
     }
 
@@ -89,6 +93,8 @@ class MenusTest : HomeTest() {
             .firstNotNullOf { node -> node.actionList.find { it.label == label }?.let { node to it } }
         assertTrue(node.performAction(action.id))
         find(text(R.string.style))
+        find(text(R.string.hidden_in_search))
+        screenshot("settings-main")
     }
 
     @Test
@@ -128,6 +134,108 @@ class MenusTest : HomeTest() {
         } finally {
             reloadAppsWith("pm enable $OTHER_APP")
         }
+    }
+
+    @Test
+    fun theDrawerMenuLeadsToTheAppsSwitch() {
+        instrumentation.runOnMainSync { prefs.hidden = emptySet() }
+        openDrawer()
+        longPress(chrome)
+        find(text(R.string.hide_app)).click()
+        find(text(R.string.hidden_apps))
+        waitUntilStill(chromeSwitch(on = false))
+        screenshot("menu-to-hide")
+        assertEquals(emptySet<String>(), prefs.hidden)
+        val place = find(chromeSwitch(on = false)).visibleBounds
+        find(chromeSwitch(on = false)).click()
+        find(chromeSwitch(on = true))
+        screenshot("menu-hidden")
+        assertEquals(setOf(CHROME), prefs.hidden)
+        assertEquals("The row moved", place, find(chromeSwitch(on = true)).visibleBounds)
+        find(chromeSwitch(on = true)).click()
+        find(chromeSwitch(on = false))
+        assertEquals(emptySet<String>(), prefs.hidden)
+    }
+
+    @Test
+    fun aHiddenAppsMenuLeadsToItsRow() {
+        instrumentation.runOnMainSync {
+            prefs.hidden = setOf(CHROME)
+            prefs.hiddenInSearch = true
+        }
+        find(searchField).click()
+        waitForKeyboard()
+        find(searchField).text = "chr"
+        longPress(chrome)
+        find(text(R.string.unhide_app)).click()
+        waitUntilStill(chromeSwitch(on = true))
+        assertFalse("The apps start out grouped", device.hasObject(text(R.string.hidden)))
+        screenshot("hidden-list")
+        find(By.pkg(app).desc(context.getString(R.string.hidden_first))).click()
+        waitUntilStill(text(R.string.hidden))
+        screenshot("hidden-group")
+        assertTrue(find(chromeSwitch(on = true)).visibleBounds.bottom <= find(text(R.string.other_apps)).visibleBounds.top)
+        find(By.pkg(app).desc(context.getString(R.string.one_list))).click()
+        assertGone(text(R.string.hidden))
+        assertEquals(setOf(CHROME), prefs.hidden)
+        find(searchField).click()
+        find(searchField).text = "chr"
+        waitUntilStill(chromeSwitch(on = true))
+        screenshot("hidden-search")
+        find(chromeSwitch(on = true)).click()
+        find(chromeSwitch(on = false))
+        assertEquals(emptySet<String>(), prefs.hidden)
+        instrumentation.runOnMainSync {
+            prefs.hidden = emptySet()
+            prefs.hiddenInSearch = false
+        }
+    }
+
+    @Test
+    fun theDockMenuLeadsToTheDockPage() {
+        longPress(chromeInDock)
+        find(text(R.string.edit_dock)).click()
+        waitUntilStill(By.pkg(app).desc(context.getString(R.string.remove_app, "Chrome")))
+        screenshot("menu-dock-page")
+        assertEquals(listOf(CHROME), prefs.dock)
+    }
+
+    @Test
+    fun holdingTheClockLeadsToChoosingItsApp() {
+        waitUntilStill(time)
+        find(time).longClick()
+        find(text(R.string.clock_settings))
+        device.waitForIdle()
+        screenshot("clock-menu")
+        find(text(R.string.clock_settings)).click()
+        find(text(R.string.clock_app)).click()
+        find(By.pkg(app).clickable(true).hasDescendant(By.text("Chrome"))).click()
+        waitUntilStill(By.pkg(app).desc("Chrome"))
+        screenshot("clock-page")
+        assertEquals(CHROME, prefs.clockApp)
+        find(text(R.string.clock_app)).click()
+        waitUntilStill(text(R.string.system_default))
+        screenshot("clock-app-picker")
+        goHome()
+        find(time).click()
+        waitForApp("com.android.chrome")
+        goHome()
+        instrumentation.runOnMainSync { prefs.clockApp = "gone/.App" }
+        find(time).click()
+        waitForApp("com.google.android.deskclock")
+        instrumentation.runOnMainSync { prefs.clockApp = "" }
+    }
+
+    @Test
+    fun holdingTheDateOpensItsMenu() {
+        val date = By.pkg(app).text(Pattern.compile(".*day.*"))
+        waitUntilStill(date)
+        find(date).longClick()
+        find(text(R.string.clock_settings))
+        device.waitForIdle()
+        screenshot("date-menu")
+        device.pressBack()
+        assertGone(text(R.string.clock_settings))
     }
 
     @Test
@@ -178,6 +286,8 @@ class MenusTest : HomeTest() {
         waitFor("the apps to reload") { LauncherApp.instance.apps.all !== before }
         device.waitForIdle()
     }
+
+    private fun chromeSwitch(on: Boolean) = By.pkg(app).checkable(true).checked(on).hasDescendant(By.text("Chrome"))
 
     private fun openDrawer() {
         swipeUp()

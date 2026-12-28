@@ -296,7 +296,7 @@ fun splitShape(top: Boolean = true, bottom: Boolean = true, start: Boolean = tru
     )
 }
 
-private val SplitJoint = 4.dp
+val SplitJoint = 4.dp
 
 val SplitGap = 2.dp
 

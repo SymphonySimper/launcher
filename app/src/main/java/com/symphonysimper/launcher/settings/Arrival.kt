@@ -19,12 +19,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Stable
-internal class Arrivals {
-    private var next: Any? = null
-
-    fun land(key: Any) {
-        next = key
-    }
+internal class Arrivals(first: String?) {
+    private var next: Any? = first
 
     fun take(): Any? = next.also { next = null }
 }

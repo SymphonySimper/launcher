@@ -26,6 +26,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
             row { NavRow(it, Ic.dock, stringResource(R.string.dock)) { open(Page.Dock) } }
             row { NavRow(it, Ic.hide, stringResource(R.string.hidden_apps)) { open(Page.Hidden) } }
             row { NavRow(it, Ic.shortcut, stringResource(R.string.shortcuts)) { open(Page.Shortcuts) } }
+            row { NavRow(it, Ic.clock, stringResource(R.string.clock_date)) { open(Page.Clock) } }
             row { NavRow(it, Ic.palette, stringResource(R.string.style)) { open(Page.Style) } }
             row {
                 SwitchRow(it, Ic.bell, stringResource(R.string.notification_badges), access.badgesOn, { on ->
@@ -38,7 +39,7 @@ internal fun MainPage(resumes: Int, open: (Page) -> Unit) {
         Group(stringResource(R.string.search)) {
             row { NavRow(it, Ic.globe, stringResource(R.string.search_engine)) { open(Page.Engine) } }
             row { NavRow(it, Ic.person, stringResource(R.string.contacts)) { open(Page.Contacts) } }
-            row { SwitchRow(it, Ic.unhide, stringResource(R.string.show_hidden_apps), prefs.hiddenInSearch, { on -> prefs.hiddenInSearch = on }) }
+            row { SwitchRow(it, Ic.unhide, stringResource(R.string.hidden_in_search), prefs.hiddenInSearch, { on -> prefs.hiddenInSearch = on }) }
         }
         Spacer(Modifier.height(24.dp))
         Group {

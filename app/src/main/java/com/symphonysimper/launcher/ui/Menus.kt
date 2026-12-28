@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
@@ -83,9 +84,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.symphonysimper.launcher.App
+import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
+import com.symphonysimper.launcher.Shortcut
 import com.symphonysimper.launcher.appInfo
+import com.symphonysimper.launcher.openClockSettings
+import com.symphonysimper.launcher.openDockSettings
+import com.symphonysimper.launcher.openHiddenSettings
 import com.symphonysimper.launcher.openLauncherSettings
+import com.symphonysimper.launcher.openShortcutSettings
 import com.symphonysimper.launcher.openSystemSettings
 import com.symphonysimper.launcher.openWallpaperPicker
 import com.symphonysimper.launcher.ui.theme.Elevation
@@ -143,20 +150,26 @@ sealed class Menu(private val host: MenuHost) {
     }
 }
 
-class AppMenu(host: MenuHost, app: App) : Menu(host) {
-    var app by mutableStateOf(app)
-
+sealed class ItemMenu(host: MenuHost) : Menu(host) {
     fun show() = showAt(null)
 }
+
+enum class AppPlace { Dock, Drawer }
+
+class AppMenu(host: MenuHost, app: App, val place: AppPlace) : ItemMenu(host) {
+    var app by mutableStateOf(app)
+}
+
+class ClockMenu(host: MenuHost) : ItemMenu(host)
 
 class HomeMenu(host: MenuHost) : Menu(host) {
     fun show(finger: Offset) = showAt(IntRect(finger.round(), IntSize.Zero))
 }
 
 @Composable
-fun rememberAppMenu(app: App): AppMenu {
+fun rememberAppMenu(app: App, place: AppPlace): AppMenu {
     val host = LocalMenuHost.current
-    val menu = remember(host, app.key) { AppMenu(host, app) }
+    val menu = remember(host, app.key, place) { AppMenu(host, app, place) }
     SideEffect { menu.app = app }
     DisposableEffect(menu) { onDispose { menu.dismiss() } }
     return menu
@@ -168,7 +181,13 @@ fun rememberHomeMenu(): HomeMenu {
     return remember(host) { HomeMenu(host) }
 }
 
-fun Modifier.menuAnchor(menu: AppMenu) =
+@Composable
+fun rememberClockMenu(): ClockMenu {
+    val host = LocalMenuHost.current
+    return remember(host) { ClockMenu(host) }
+}
+
+fun Modifier.menuAnchor(menu: ItemMenu) =
     if (menu.open) onGloballyPositioned { menu.anchor = IntRect(it.positionInRoot().round(), it.size) } else this
 
 fun Modifier.launchOrShowMenu(menu: AppMenu, onLaunch: () -> Unit) =
@@ -191,29 +210,26 @@ private fun MenuLayer(host: MenuHost) {
     val anchor = menu.anchor ?: return
     key(menu) {
         when (menu) {
-            is AppMenu -> MenuPopup(menu, anchor, menu.app.label, gap = 2.dp, hug = true) { AppCard(menu, it) }
+            is AppMenu -> MenuPopup(menu, anchor, menu.app.label, gap = 2.dp, hug = true) { ItemCards(menu, appEntries(menu), it) }
+            is ClockMenu -> MenuPopup(menu, anchor, stringResource(R.string.clock_date), gap = 2.dp, hug = true) { ItemCards(menu, ClockEntries, it) }
             is HomeMenu -> MenuPopup(menu, anchor, stringResource(R.string.app_name), gap = FingerGap, hug = false) { HomeCards(menu, it) }
         }
     }
 }
 
-@Composable
-private fun AppCard(menu: AppMenu, position: MenuPosition) {
-    val context = LocalContext.current
-    val shape = remember(position.below, position.arrowX) { MenuShape(position.arrowX.toFloat(), arrowUp = position.below) }
-    MenuCard(
-        icon = Ic.info,
-        label = stringResource(R.string.app_info),
-        shape = shape,
-        arrowRoom = if (position.below) PaddingValues(top = ArrowSize.height) else PaddingValues(bottom = ArrowSize.height),
-        enabled = menu.open,
-    ) {
-        menu.dismiss()
-        context.appInfo(menu.app)
+private class MenuEntry(val icon: () -> ImageVector, @param:StringRes val label: Int, val open: Context.() -> Unit)
+
+private fun appEntries(menu: AppMenu): List<MenuEntry> {
+    val edit = when {
+        menu.place == AppPlace.Dock -> MenuEntry(Ic::dock, R.string.edit_dock) { openDockSettings(menu.app) }
+        menu.app is Shortcut -> MenuEntry(Ic::remove, R.string.remove_shortcut) { openShortcutSettings(menu.app) }
+        menu.app.key in LauncherApp.instance.prefs.hidden -> MenuEntry(Ic::unhide, R.string.unhide_app) { openHiddenSettings(menu.app) }
+        else -> MenuEntry(Ic::hide, R.string.hide_app) { openHiddenSettings(menu.app) }
     }
+    return listOf(edit, MenuEntry(Ic::info, R.string.app_info) { appInfo(menu.app) })
 }
 
-private class MenuEntry(val icon: () -> ImageVector, @param:StringRes val label: Int, val open: Context.() -> Unit)
+private val ClockEntries = listOf(MenuEntry(Ic::clock, R.string.clock_settings) { openClockSettings() })
 
 private val HomeEntries = listOf(
     MenuEntry(Ic::settings, R.string.system_settings) { openSystemSettings() },
@@ -234,17 +250,26 @@ fun Modifier.homeMenuActions(): Modifier {
 }
 
 @Composable
-private fun HomeCards(menu: HomeMenu, position: MenuPosition) {
+private fun ItemCards(menu: ItemMenu, entries: List<MenuEntry>, position: MenuPosition) {
+    val below = position.below
+    val arrowRoom = if (below) PaddingValues(top = ArrowSize.height) else PaddingValues(bottom = ArrowSize.height)
+    val pointed = remember(below, position.arrowX, entries.size) { MenuShape(position.arrowX.toFloat(), arrowUp = below, joined = entries.size > 1) }
+    EntryCards(menu, entries, below) { top, bottom ->
+        if (if (below) top else bottom) pointed to arrowRoom else splitShape(top, bottom) to PaddingValues()
+    }
+}
+
+@Composable
+private fun HomeCards(menu: HomeMenu, position: MenuPosition) =
+    EntryCards(menu, HomeEntries, position.below) { top, bottom -> splitShape(top, bottom) to PaddingValues() }
+
+@Composable
+private fun EntryCards(menu: Menu, entries: List<MenuEntry>, below: Boolean, look: (top: Boolean, bottom: Boolean) -> Pair<Shape, PaddingValues>) {
     val context = LocalContext.current
-    val ordered = if (position.below) HomeEntries.asReversed() else HomeEntries
+    val ordered = if (below) entries.asReversed() else entries
     ordered.forEachIndexed { i, entry ->
-        MenuCard(
-            icon = entry.icon(),
-            label = stringResource(entry.label),
-            shape = splitShape(top = i == 0, bottom = i == ordered.lastIndex),
-            arrowRoom = PaddingValues(),
-            enabled = menu.open,
-        ) {
+        val (shape, arrowRoom) = look(i == 0, i == ordered.lastIndex)
+        MenuCard(entry.icon(), stringResource(entry.label), shape, arrowRoom, enabled = menu.open) {
             menu.dismiss()
             entry.open(context)
         }
@@ -390,14 +415,17 @@ private fun MenuCard(icon: ImageVector, label: String, shape: Shape, arrowRoom: 
 
 private val MenuCorner = 16.dp
 
-private class MenuShape(private val arrowX: Float, private val arrowUp: Boolean) : Shape {
+private class MenuShape(private val arrowX: Float, private val arrowUp: Boolean, private val joined: Boolean) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val w = with(density) { ArrowSize.width.toPx() } / 2
         val h = with(density) { ArrowSize.height.toPx() }
         val fillet = with(density) { 4.dp.toPx() }
         val corner = CornerRadius(with(density) { MenuCorner.toPx() })
         val cardTop = if (arrowUp) h else 0f
-        val card = Path().apply { addRoundRect(RoundRect(0f, cardTop, size.width, cardTop + size.height - h, corner)) }
+        val joint = if (joined) CornerRadius(with(density) { SplitJoint.toPx() }) else corner
+        val top = if (arrowUp) corner else joint
+        val bottom = if (arrowUp) joint else corner
+        val card = Path().apply { addRoundRect(RoundRect(Rect(0f, cardTop, size.width, cardTop + size.height - h), top, top, bottom, bottom)) }
         val out = if (arrowUp) -1f else 1f
         val edge = if (arrowUp) h else size.height - h
         val tip = Offset(arrowX, edge + out * h)

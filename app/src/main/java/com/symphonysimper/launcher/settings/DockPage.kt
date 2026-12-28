@@ -98,11 +98,12 @@ private fun Modifier.movable(at: Int, count: Int, move: (Int) -> Boolean): Modif
 private val LiftedShape = RoundedCornerShape(16.dp)
 
 @Composable
-internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
+internal fun DockPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Unit) {
     val repo = LauncherApp.instance.apps
     val list = rememberLazyListState()
     val drag = remember(repo.all) { DockReorder(repo.dock, list) { repo.dock = it } }
     val order = drag.order
+    val arrival = rememberArrival(arrivals, list, order::indexOf)
     val motion = MaterialTheme.motionScheme
 
     ListPageScaffold(
@@ -141,6 +142,7 @@ internal fun DockPage(onBack: () -> Unit, onAdd: () -> Unit) {
                             onDragCancel = drag::end,
                         )
                     },
+                inner = Modifier.arrivalGlow(arrival, key, MaterialTheme.colorScheme.highlight),
             ) {
                 Icon(
                     Ic.drag, null,

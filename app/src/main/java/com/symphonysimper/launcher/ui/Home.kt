@@ -7,7 +7,7 @@ import android.content.IntentFilter
 import android.text.format.DateFormat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
@@ -145,7 +145,7 @@ fun Home(
 @Composable
 private fun DockIcon(app: App, squish: Squish) {
     val source = rememberLaunchSource()
-    val menu = rememberAppMenu(app)
+    val menu = rememberAppMenu(app, AppPlace.Dock)
     AppIcon(
         app, Sizes.AppIcon, source.modifier.menuAnchor(menu).indication(menu.press, squish),
         iconModifier = Modifier.semantics { contentDescription = app.label }.launchOrShowMenu(menu) { source.launch(app) },
@@ -211,8 +211,13 @@ private fun Clock(modifier: Modifier) {
     val tone = LauncherApp.instance.wallpaper.clockTone
     val clockSource = rememberLaunchSource()
     val calendarSource = rememberLaunchSource()
+    val menu = rememberClockMenu()
+    val prefs = LauncherApp.instance.prefs
+    val apps = LauncherApp.instance.apps
+    fun open(source: LaunchSource, chosen: String, candidates: () -> Sequence<Intent>) =
+        apps.find(chosen)?.let(source::launch) ?: source.open(candidates())
     // Skia keeps the text's glyphs once per scale. In an offscreen layer they're drawn once while home scales.
-    Column(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+    Column(modifier.menuAnchor(menu).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         WallpaperText(
             time.format(now),
             tone,
@@ -220,7 +225,7 @@ private fun Clock(modifier: Modifier) {
             modifier = Modifier
                 .then(clockSource.modifier)
                 .clip(ClockTapShape)
-                .clickable { clockSource.open(context.clockIntents()) }
+                .combinedClickable(onLongClick = menu::show) { open(clockSource, prefs.clockApp, context::clockIntents) }
                 .homeMenuActions()
                 .padding(horizontal = ClockTapPadding),
         )
@@ -232,7 +237,7 @@ private fun Clock(modifier: Modifier) {
                 .padding(start = DateIndent)
                 .then(calendarSource.modifier)
                 .clip(ClockTapShape)
-                .clickable { calendarSource.open(context.calendarIntents(System.currentTimeMillis())) }
+                .combinedClickable(onLongClick = menu::show) { open(calendarSource, prefs.calendarApp) { context.calendarIntents(System.currentTimeMillis()) } }
                 // Compose widens the touch area of small targets to 48dp, so this only sizes the highlight.
                 .padding(horizontal = ClockTapPadding, vertical = 4.dp),
         )

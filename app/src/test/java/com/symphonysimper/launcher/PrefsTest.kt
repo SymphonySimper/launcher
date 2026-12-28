@@ -25,6 +25,8 @@ class PrefsTest {
             customUrl = "https://example.com/?q=%s"
             portraitOnly = false
             clockColor = ClockColor.Dark
+            clockApp = "clock/.A"
+            calendarApp = "calendar/.A"
             themedIcons = true
             layoutScale = 0.85f
             shortcutNames = mapOf("a/shortcut:1" to "News")
@@ -42,6 +44,8 @@ class PrefsTest {
         assertEquals("https://example.com/?q=%s", prefs.customUrl)
         assertEquals(false, prefs.portraitOnly)
         assertEquals(ClockColor.Dark, prefs.clockColor)
+        assertEquals("clock/.A", prefs.clockApp)
+        assertEquals("calendar/.A", prefs.calendarApp)
         assertEquals(true, prefs.themedIcons)
         assertEquals(0.85f, prefs.layoutScale)
         assertEquals(mapOf("a/shortcut:1" to "News"), prefs.shortcutNames)
@@ -64,6 +68,8 @@ class PrefsTest {
             customUrl = "custom url"
             portraitOnly = false
             clockColor = ClockColor.Light
+            clockApp = "clock app"
+            calendarApp = "calendar app"
             themedIcons = true
             appUses.record("used app")
             contactUses.record("used contact")
@@ -87,6 +93,8 @@ class PrefsTest {
                 "custom_url" to "custom url",
                 "portrait_only" to false,
                 "clock_color" to "Light",
+                "clock_app" to "clock app",
+                "calendar_app" to "calendar app",
                 "themed_icons" to true,
                 "app_uses" to """["used app"]""",
                 "contact_uses" to """["used contact"]""",
@@ -113,6 +121,8 @@ class PrefsTest {
         val prefs = prefs().apply {
             themedIcons = true
             clockColor = ClockColor.Dark
+            clockApp = "clock/.A"
+            calendarApp = "calendar/.A"
             layoutScale = MIN_SCALE
             hiddenInSearch = true
             badges = false
@@ -132,6 +142,8 @@ class PrefsTest {
         assertEquals(false, prefs.hiddenInSearch)
         assertEquals(false, prefs.themedIcons)
         assertEquals(ClockColor.Auto, prefs.clockColor)
+        assertEquals("", prefs.clockApp)
+        assertEquals("", prefs.calendarApp)
         assertEquals(DEFAULT_SCALE, prefs.layoutScale)
     }
 
@@ -158,6 +170,8 @@ class PrefsTest {
             customUrl = "https://example.com/?q=%s"
             portraitOnly = false
             clockColor = ClockColor.Dark
+            clockApp = "clock/.A"
+            calendarApp = "calendar/.A"
             themedIcons = true
             appUses.record("a/.A")
             appUses.record("a/.A")
@@ -168,7 +182,7 @@ class PrefsTest {
         assertEquals(true, "\"a/.A\"" in text)
         val backup = Backup.parse(text)
         assertEquals("Google Pixel 8", backup.phone)
-        assertEquals(setOf("a/.A", "b/.B#10", "c/.C", "d/.D"), backup.apps)
+        assertEquals(setOf("a/.A", "b/.B#10", "c/.C", "d/.D", "clock/.A", "calendar/.A"), backup.apps)
         val restored = FakePreferences()
         Prefs(restored).restore(backup.settings)
         assertEquals(stored.all + ("initialized" to true), restored.all)

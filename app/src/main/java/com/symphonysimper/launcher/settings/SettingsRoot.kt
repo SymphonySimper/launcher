@@ -23,13 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import com.symphonysimper.launcher.InstalledApp
+import androidx.compose.ui.res.stringResource
 import com.symphonysimper.launcher.LauncherApp
+import com.symphonysimper.launcher.R
 
-internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), HideApp(Hidden), Shortcuts(Main), Engine(Main), Contacts(Main), Style(Main), Backup(Main), About(Main) }
+internal enum class Page(val parent: Page?) { Main(null), Welcome(null), Dock(Main), AddApp(Dock), Hidden(Main), Shortcuts(Main), Clock(Main), ClockApp(Clock), CalendarApp(Clock), Engine(Main), Contacts(Main), Style(Main), Backup(Main), About(Main) }
 
 @Composable
-internal fun SettingsRoot(resumes: Int, start: Page) {
+internal fun SettingsRoot(resumes: Int, start: Page, heldApp: String?) {
     val prefs = LauncherApp.instance.prefs
     val repo = LauncherApp.instance.apps
     var trail by rememberSaveable { mutableStateOf(listOf(start)) }
@@ -40,7 +41,7 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
     }
     val page = trail.last()
     val open = { next: Page -> go(trail + next) }
-    val arrivals = remember { Arrivals() }
+    val arrivals = remember { Arrivals(heldApp) }
     val scope = rememberCoroutineScope()
     val back = { go(if (trail.size > 1) trail.dropLast(1) else listOf(page.parent ?: page)) }
     BackHandler(trail.size > 1 || page.parent != null, back)
@@ -56,16 +57,23 @@ internal fun SettingsRoot(resumes: Int, start: Page) {
                     when (shownPage) {
                         Page.Main -> MainPage(resumes, open)
                         Page.Welcome -> WelcomePage(resumes)
-                        Page.Dock -> DockPage(back) { open(Page.AddApp) }
-                        Page.AddApp -> AddAppPage(back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
+                        Page.Dock -> DockPage(back, arrivals) { open(Page.AddApp) }
+                        Page.AddApp -> PickAppPage(stringResource(R.string.add_app), back, offer = { it.key !in prefs.dock && it.key !in prefs.hidden }) {
                             repo.dock += it.key
                         }
-                        Page.Hidden -> HiddenPage(back, arrivals) { open(Page.HideApp) }
-                        Page.HideApp -> AddAppPage(back, offer = { it is InstalledApp && it.key !in prefs.hidden }) {
-                            prefs.hidden += it.key
-                            arrivals.land(it.key)
-                        }
-                        Page.Shortcuts -> ShortcutsPage(back)
+                        Page.Hidden -> HiddenPage(back, arrivals)
+                        Page.Shortcuts -> ShortcutsPage(back, arrivals)
+                        Page.Clock -> ClockPage(back, open)
+                        Page.ClockApp -> PickAppPage(
+                            stringResource(R.string.clock_app), back,
+                            offer = { it.key != prefs.clockApp },
+                            onDefault = { prefs.clockApp = "" }.takeIf { repo.find(prefs.clockApp) != null },
+                        ) { prefs.clockApp = it.key }
+                        Page.CalendarApp -> PickAppPage(
+                            stringResource(R.string.calendar_app), back,
+                            offer = { it.key != prefs.calendarApp },
+                            onDefault = { prefs.calendarApp = "" }.takeIf { repo.find(prefs.calendarApp) != null },
+                        ) { prefs.calendarApp = it.key }
                         Page.Engine -> EnginePage(back)
                         Page.Contacts -> ContactsPage(resumes, back)
                         Page.Style -> StylePage(back)

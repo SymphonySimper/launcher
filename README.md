@@ -20,7 +20,8 @@
   opens the best match.
 - **Contacts** with call and message buttons, the ones you use most first.
 - **Pick a search engine** for web searches, or set your own.
-- **A quiet home screen.** A clock, the date and a dock of up to four apps.
+- **A quiet home screen.** A clock, the date and a dock of up to four apps. You pick what the clock
+  and date open.
 - **App drawer.** Swipe up anywhere to open it.
 - **Pinned shortcuts.** "Add to home screen" in a browser or another app puts the shortcut in the
   drawer and search, and it can go in the dock.

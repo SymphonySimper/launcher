@@ -16,7 +16,8 @@ fun phoneName(maker: String, brand: String, model: String) =
     if (maker.equals(brand, ignoreCase = true)) "$maker $model" else "$maker $brand $model"
 
 class Backup(val phone: String, val settings: JSONObject) {
-    val apps get() = listOf("dock", "hidden").flatMapTo(mutableSetOf()) { settings.optJSONArray(it)?.strings().orEmpty() }
+    val apps get() = listOf("dock", "hidden").flatMapTo(mutableSetOf()) { settings.optJSONArray(it)?.strings().orEmpty() } +
+        listOf("clock_app", "calendar_app").map(settings::optString).filter { it.isNotEmpty() }
 
     fun holds(uses: Prefs.RecentUses) = settings.has(uses.key)
 

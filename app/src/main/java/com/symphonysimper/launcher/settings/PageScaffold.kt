@@ -70,7 +70,7 @@ internal fun PageScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
-    PageFrame(title, onBack, bottom, bottomShown = true) { end ->
+    PageFrame(title, onBack, bottom, bottomShown = true, actions = {}) { end ->
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(end.padding()), content = content)
     }
 }
@@ -83,9 +83,10 @@ internal fun ListPageScaffold(
     bottomShown: Boolean = true,
     state: LazyListState,
     fromBottom: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {},
     list: LazyListScope.() -> Unit,
 ) {
-    PageFrame(title, onBack, bottom, bottomShown) { end ->
+    PageFrame(title, onBack, bottom, bottomShown, actions) { end ->
         LazyColumn(
             Modifier.fillMaxSize(),
             state = state,
@@ -113,6 +114,7 @@ private fun PageFrame(
     onBack: (() -> Unit)?,
     bottom: (@Composable RowScope.() -> Unit)?,
     bottomShown: Boolean,
+    actions: @Composable RowScope.() -> Unit,
     body: @Composable (PageEnd) -> Unit,
 ) {
     val background = MaterialTheme.colorScheme.pageBackground
@@ -139,6 +141,7 @@ private fun PageFrame(
                 navigationIcon = {
                     if (onBack != null) InlineIconButton(Ic.back, stringResource(R.string.back), onBack)
                 },
+                actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
                 scrollBehavior = bar,
             )

@@ -41,6 +41,8 @@ class Prefs(private val sp: SharedPreferences) {
     var shortcutNames by stringMap("shortcut_names")
     var portraitOnly by bool("portrait_only", true).setting()
     var clockColor by enum("clock_color", ClockColor.Auto).setting()
+    var clockApp by string("clock_app", "").setting()
+    var calendarApp by string("calendar_app", "").setting()
     var themedIcons by bool("themed_icons", false).setting()
     val appUses = RecentUses("app_uses")
     val contactUses = RecentUses("contact_uses")

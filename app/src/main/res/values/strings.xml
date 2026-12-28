@@ -7,6 +7,11 @@
 
     <!-- Home and drawer -->
     <string name="app_info">App info</string>
+    <string name="edit_dock">Edit dock</string>
+    <string name="hide_app">Hide app</string>
+    <string name="unhide_app">Unhide app</string>
+    <string name="remove_shortcut">Remove shortcut</string>
+    <string name="clock_settings">Clock settings</string>
     <string name="clear">Clear</string>
     <string name="close_menu">Close menu</string>
     <string name="private_space">Private space</string>
@@ -35,6 +40,11 @@
     <string name="themed_icons">Themed icons</string>
     <string name="lawnicons">Lawnicons</string>
     <string name="lawnicons_about">For apps without a themed icon</string>
+    <string name="clock_date">Clock &amp; date</string>
+    <string name="opens_on_tap">Opens on tap</string>
+    <string name="clock_app">Clock app</string>
+    <string name="calendar_app">Calendar app</string>
+    <string name="system_default">System default</string>
     <string name="clock_color">Clock color</string>
     <string name="clock_color_auto">Auto</string>
     <string name="clock_color_light">Light</string>
@@ -104,8 +114,11 @@
     <string name="move_down">Move down</string>
     <string name="dock_position">%1$d of %2$d</string>
     <string name="add_app">Add app</string>
-    <string name="unhide_app">Unhide %1$s</string>
-    <string name="show_hidden_apps">Show hidden apps</string>
+    <string name="one_list">One list</string>
+    <string name="hidden_first">Hidden first</string>
+    <string name="hidden">Hidden</string>
+    <string name="other_apps">Other apps</string>
+    <string name="hidden_in_search">Hidden apps in search</string>
 
     <!-- Shortcuts -->
     <string name="shortcuts_empty">To add one, look for Add to home screen in another app, like your browser</string>

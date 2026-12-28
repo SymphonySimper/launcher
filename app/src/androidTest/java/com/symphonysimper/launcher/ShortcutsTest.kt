@@ -94,6 +94,21 @@ class ShortcutsTest : HomeTest() {
     }
 
     @Test
+    fun theMenuLeadsToTheShortcutsPage() {
+        waitUntilStill(searchField)
+        swipeUp()
+        waitUntilStill(cell)
+        find(cell).longClick()
+        find(text(R.string.remove_shortcut))
+        device.waitForIdle()
+        screenshot("shortcut-menu")
+        find(text(R.string.remove_shortcut)).click()
+        waitUntilStill(By.pkg(app).desc(context.getString(R.string.remove_app, LABEL)))
+        screenshot("shortcut-menu-page")
+        assertEquals(1, shortcuts.size)
+    }
+
+    @Test
     fun aShortcutKeepsTheNameItIsGiven() {
         pin("Stripes")
         assertEquals(listOf("Stripes"), prefs.shortcutNames.values.toList())
