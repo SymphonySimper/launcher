@@ -85,7 +85,7 @@ class UseCounts(private val byKey: Map<String, Int>) {
     operator fun get(item: SearchItem) = byKey[item.useKey] ?: 0
 }
 
-class RankedMatch<T>(
+private class RankedMatch<T>(
     val item: T,
     val matchKind: Match,
     private val at: Int,
@@ -102,7 +102,7 @@ class RankedMatch<T>(
     }
 }
 
-class BestMatches<T>(private val limit: Int) {
+private class BestMatches<T>(private val limit: Int) {
     private val kept = ArrayList<RankedMatch<T>>(limit + 1)
 
     fun canTake(matchKind: Match) = kept.size < limit || matchKind <= kept.last().matchKind
@@ -131,10 +131,7 @@ fun <T : SearchItem> bestNameMatches(items: List<T>, query: String, uses: UseCou
 
 fun rankApps(apps: List<App>, query: String, uses: UseCounts) = bestNameMatches(apps, query, uses, MAX_APPS)
 
-fun <T> Iterable<T>.sortedByName(name: (T) -> String): List<T> {
-    val collator = Collator.getInstance()
-    return sortedWith { a, b -> collator.compare(name(a), name(b)) }
-}
+fun <T> Iterable<T>.sortedByName(name: (T) -> String): List<T> = sortedWith(compareBy(Collator.getInstance(), name))
 
 sealed interface TopResult {
     data class Link(val url: Uri) : TopResult
