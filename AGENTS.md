@@ -30,7 +30,7 @@ launcher fast, lean and idle when nothing is happening:
 - **Build for the heaviest phones.** Assume 3,000 contacts and 300 apps, not the test phone's few.
   Nothing waits for a whole list when its first part is enough.
 - **Measure on the heavy emulator.** `just bench` runs `LauncherBenchmarks` on an emulator with 300
-  made-up apps and 3,000 made-up contacts. Never judge speed on the user's phone or an empty emulator.
+  made-up apps, 3,000 made-up contacts and 20 made-up pinned shortcuts. Never judge speed on the user's phone or an empty emulator.
   Both have too little on them to show slow code. Run it before and after any change to loading,
   search, the drawer or the menus. It prints each number next to the last trusted run's. `just bench <test>`
   runs one test.
@@ -57,8 +57,8 @@ launcher fast, lean and idle when nothing is happening:
 - **Check smoothness on the heavy emulator too**, after `just bench`. The dev build (`just install`)
   is optimized like release. Compare its `just stats` before and after anything that might cost
   memory or frames, alternating the old and new build for three rounds.
-- **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer and
-  search run, so it's compiled ahead of time; the result is committed in `app/src/release/generated`.
+- **Keep the baseline profile current.** `baselineprofile/` records the code home, the drawer,
+  search and pinning a shortcut run, so it's compiled ahead of time; the result is committed in `app/src/release/generated`.
   After adding a screen or reworking a main path, extend `Journeys.kt` and regenerate with
   `just profile`. It records the release build on an API 36 emulator that Gradle starts. Below API 34,
   Macrobenchmark resets the app by reinstalling it, which wipes its data. So never record on the

@@ -21,6 +21,7 @@ import org.junit.runner.RunWith
 
 private const val LOADING = 4_000L
 private const val SEARCHING = 1_500L
+private const val SHORTCUTS = 20
 private const val UPDATING = 2_000L
 private const val MADE_UP_APP = "com.example.fake0"
 
@@ -33,7 +34,10 @@ class LauncherBenchmarks {
     companion object {
         @BeforeClass
         @JvmStatic
-        fun setUp() = turnOnContactSearch()
+        fun setUp() {
+            turnOnContactSearch()
+            pinShortcuts(SHORTCUTS)
+        }
     }
 
     @Test fun startupNoProfile() = startup(CompilationMode.None())
@@ -41,7 +45,7 @@ class LauncherBenchmarks {
     @Test fun openDrawerNoProfile() = frames(CompilationMode.None()) { openDrawer() }
     @Test fun openDrawerProfile() = frames { openDrawer() }
     @Test fun scrollDrawerProfile() = frames(before = { openDrawer() }) { scrollDrawer() }
-    @Test fun appMenuProfile() = frames(before = { openDrawer(); openAndCloseAppMenu() }) { openAndCloseAppMenu() }
+    @Test fun appMenuProfile() = frames(before = { openDrawer(); repeat(2) { openAndCloseAppMenu() } }) { openAndCloseAppMenu() }
     @Test fun homeMenuProfile() = frames(before = { openHomeMenu() }) { openHomeMenu() }
     @Test fun firstLetterProfile() = frames(before = { openSearch(); findContacts(); clearSearch() }) { findContacts() }
 
@@ -119,7 +123,8 @@ class LauncherBenchmarks {
         iterations = 8,
         // Start a fresh process each time, while uncompiled code is still interpreted. StartupMode.COLD
         // would kill it after this block. An emulator also compiles shaders again in each process, which
-        // hides everything else, so the menus and search are used once before they're measured.
+        // hides everything else, so the menus and search are used before they're measured. The app menu needs a
+        // second shader when it opens again, so it opens twice.
         setupBlock = {
             killProcess()
             goHome()

@@ -46,7 +46,7 @@ log:
 profile:
     ./gradlew :app:generateReleaseBaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=com.symphonysimper.launcher.baselineprofile.BaselineProfileGenerator
 
-# Measure speed and memory on an emulator with 300 made-up apps and 3,000 made-up contacts, next to the last run
+# Measure speed and memory on an emulator with 300 made-up apps, 3,000 made-up contacts and 20 pinned shortcuts, next to the last run
 bench *tests:
     scripts/bench "$@"
 

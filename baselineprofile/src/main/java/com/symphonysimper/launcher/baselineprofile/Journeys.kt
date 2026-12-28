@@ -4,14 +4,21 @@ import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+
+private const val FIND_ATTEMPTS = 5
 
 val PACKAGE: String = InstrumentationRegistry.getArguments().getString("targetAppId")!!
 
 // Installing the app makes Android forget the default home app. Home then shows a picker.
-fun MacrobenchmarkScope.goHome() {
+fun setAsHome(device: UiDevice) {
     device.executeShellCommand("cmd package set-home-activity $PACKAGE/com.symphonysimper.launcher.MainActivity")
+}
+
+fun MacrobenchmarkScope.goHome() {
+    setAsHome(device)
     pressHome()
 }
 
@@ -30,6 +37,8 @@ fun turnOnContactSearch() {
 }
 
 fun MacrobenchmarkScope.useLauncher() {
+    pinShortcuts(1)
+    pressHome()
     openDrawer()
     openAndCloseAppMenu()
     scrollDrawer()
@@ -55,10 +64,22 @@ fun MacrobenchmarkScope.openDrawer() {
 }
 
 fun MacrobenchmarkScope.openAndCloseAppMenu() {
-    device.findObjects(By.longClickable(true)).first { it.visibleCenter.y < device.displayHeight / 2 }.longClick()
+    holdAnApp()
     device.waitForIdle()
     device.pressBack()
     device.waitForIdle()
+}
+
+private fun MacrobenchmarkScope.holdAnApp() {
+    repeat(FIND_ATTEMPTS) {
+        try {
+            return device.findObjects(By.longClickable(true)).first { it.visibleCenter.y < device.displayHeight / 2 }.longClick()
+        } catch (_: StaleObjectException) {
+            // The drawer can replace an icon between finding it and holding it.
+            device.waitForIdle()
+        }
+    }
+    error("The drawer's icons never settled")
 }
 
 fun MacrobenchmarkScope.scrollDrawer() {
