@@ -4,9 +4,11 @@ Type a few letters and press Enter to open the best match. Apps, contacts, sums 
 
 • Home shows the time, the date and up to four apps
 • Swipe up anywhere for every app
+• Keep shortcuts from your browser and other apps in the drawer, search or dock
 • Colors from your wallpaper, in light and dark
 • Themed icons, notification dots, work profile and private space
 • Hide apps, and choose whether search still finds them
+• Back up and restore your settings with one file
 
 No internet access, no ads, no tracking. Needs Android 13 or newer.
 
