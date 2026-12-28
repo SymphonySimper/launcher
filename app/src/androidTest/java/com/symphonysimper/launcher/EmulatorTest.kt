@@ -27,6 +27,8 @@ abstract class EmulatorTest {
     fun wakeTheEmulator() {
         check(Build.HARDWARE == "ranchu") { "This test changes the phone's settings, so it only runs on an emulator" }
         instrumentation.runOnMainSync { prefs.welcomed = true }
+        // Play Store updates its apps on a new emulator. That slows it enough to break gestures.
+        shell("pm disable-user com.android.vending")
         device.wakeUp()
         shell("wm dismiss-keyguard")
     }
