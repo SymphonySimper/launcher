@@ -58,7 +58,8 @@ and the Gradle files, `flake.nix`, `justfile` and `scripts/`, in full. Note each
 
 **Workarounds**
 - A hand-rolled version of something Compose, AndroidX or the platform provides.
-- A catch-all `try` or `runCatching` where a check fits. Booleans an enum or derived state would
+- A catch-all `try` or `runCatching` where a check fits. Around a suspend call it also catches the
+  cancellation, so leaving a page looks like a failure. Booleans an enum or derived state would
   express. Wrapper types whose fields always hold the same value. `!!` and `@Suppress`.
 - Deprecated APIs. Read the replacement's signature from its jar in the Gradle cache with `javap`,
   not from memory.
@@ -70,9 +71,10 @@ and the Gradle files, `flake.nix`, `justfile` and `scripts/`, in full. Note each
   Branches that can't run.
 - Unused imports. The compiler doesn't flag them. `getValue` and `setValue` serve `by` delegates.
 - Comments that explain our own code.
-- Lint test stubs for APIs no rule checks any more, and rules in `lint/` with no test. A rule that
-  matches one of our own names stops working when that name changes, and its test still passes. Try
-  each such rule on a line in `app/` that breaks it.
+- Lint test stubs for APIs no rule checks any more, and rules in `lint/` with no test. A rule can stop
+  working while its test still passes: one of our own names changed, or the stub lacks the compiled
+  name of the real API (`ModalBottomSheet-dYc4hso`). Try every rule on a file in `app/` that breaks
+  it, in the "before" worktree.
 
 **Docs that no longer match the app**
 - `PRIVACY.md`: compare it with the manifest, `Prefs.kt`, and what the code reads, stores or hands to
