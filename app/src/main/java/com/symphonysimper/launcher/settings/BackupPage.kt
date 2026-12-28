@@ -8,12 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.symphonysimper.launcher.Backup
 import com.symphonysimper.launcher.LauncherApp
 import com.symphonysimper.launcher.R
@@ -21,6 +22,7 @@ import com.symphonysimper.launcher.thisPhone
 import com.symphonysimper.launcher.readBackup
 import com.symphonysimper.launcher.saveBackup
 import com.symphonysimper.launcher.ui.Ic
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 @Composable
@@ -30,7 +32,7 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
     val repo = LauncherApp.instance.apps
     val access = rememberAccess(resumes)
     val notify = LocalNotify.current
-    val scope = rememberCoroutineScope()
+    val screen = LocalLifecycleOwner.current.lifecycleScope
     var confirmBackup by rememberSaveable { mutableStateOf(false) }
     var withApps by rememberSaveable { mutableStateOf(true) }
     var withContacts by rememberSaveable { mutableStateOf(true) }
@@ -40,13 +42,14 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
         value = null
         value = chosen?.let { file ->
             runCatching { context.readBackup(file) }.onFailure {
+                ensureActive()
                 chosen = null
                 notify(R.string.not_a_backup, failed = true)
             }.getOrNull()
         }
     }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { file ->
-        if (file != null) scope.launch {
+        if (file != null) screen.launch {
             val leaveOut = listOfNotNull(prefs.appUses.takeIf { !withApps }, prefs.contactUses.takeIf { !withContacts || !prefs.contacts })
             runCatching { context.saveBackup(file, Backup(thisPhone, prefs.toJson(access.badgesOn, leaveOut))) }
                 .onSuccess { notify(R.string.backup_saved) }
