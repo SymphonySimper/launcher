@@ -36,9 +36,8 @@ class ThemedIconPack private constructor(
         fun version(context: Context, pack: String): String =
             "$pack ${runCatching { context.packageManager.getPackageInfo(pack, 0).lastUpdateTime }.getOrDefault(0L)}"
 
-        fun load(context: Context, pack: String, packages: Set<String>): ThemedIconPack? {
+        fun load(context: Context, pack: String, version: String, packages: Set<String>): ThemedIconPack? {
             val resources = runCatching { context.packageManager.getResourcesForApplication(pack) }.getOrNull() ?: return null
-            val version = version(context, pack)
             val cache = cacheFile(context)
             val cached = read(cache, version)
             if (cached != null && cached.keys.containsAll(packages)) return ThemedIconPack(version, resources, cached)

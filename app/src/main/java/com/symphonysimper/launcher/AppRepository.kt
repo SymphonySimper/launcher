@@ -124,6 +124,8 @@ private class PackSource(val version: String?, load: () -> ThemedIconPack?) {
     fun glyph(pkg: String, density: Int) = pack.value?.glyph(pkg, density)
 }
 
+private val NoPack = PackSource(version = null) { null }
+
 class AppRepository(private val context: Context, private val prefs: Prefs) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val pinnedShortcuts = PinnedShortcuts(launcherApps)
@@ -211,7 +213,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
             val apps = listed.map { it.app }
             val pack = packSource(packName, apps, lastPack)
             listed.forEach { it.picture = cache.picture(it.app.key, themed, pack.version) }
-            val inDock = listed.map { it.app }.filter { it.key in dock }.flatMapTo(HashSet()) { listOfNotNull(it, it.owner) }
+            val inDock = apps.filter { it.key in dock }.flatMapTo(HashSet()) { listOfNotNull(it, it.owner) }
             val (docked, others) = listed.filter { it.picture == null }.partition { it.app in inDock }
             fun show() = Snapshot.withMutableSnapshot {
                 ensureActive()
@@ -345,7 +347,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
         return withContext(Dispatchers.Default) {
             val cache = IconCache()
             val listed = shortcut(info, ownerOf(info, apps), space = null, cache, shown = emptyMap())
-            listed.app.also { it.picture = draw(listed, cache, prefs.themedIcons, PackSource(null) { null }) }
+            listed.app.also { it.picture = draw(listed, cache, prefs.themedIcons, NoPack) }
         }
     }
 
@@ -389,10 +391,11 @@ class AppRepository(private val context: Context, private val prefs: Prefs) {
     }
 
     private fun packSource(name: String?, apps: List<App>, last: ThemedIconPack?): PackSource {
-        val version = name?.let { ThemedIconPack.version(context, it) }
+        if (name == null) return NoPack
+        val version = ThemedIconPack.version(context, name)
         return PackSource(version) {
             val packages = apps.mapTo(HashSet()) { it.pkg }
-            name?.let { last?.takeIf { it.version == version && it.covers(packages) } ?: ThemedIconPack.load(context, name, packages) }
+            last?.takeIf { it.version == version && it.covers(packages) } ?: ThemedIconPack.load(context, name, version, packages)
         }
     }
 
