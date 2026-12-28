@@ -5,8 +5,7 @@
 <h1 align="center">Launcher</h1>
 
 <p align="center">
-  A small, fast Android home screen where search is how you open things.<br>
-  Material 3 Expressive, Material You colors, built for one hand.
+  A small, fast, opinionated Android home screen built around search.
 </p>
 
 <p align="center">

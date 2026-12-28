@@ -1,4 +1,4 @@
-A small, fast home screen built around search.
+A small, fast, opinionated home screen built around search.
 
 Type a few letters and press Enter to open the best match. Apps, contacts, sums and web searches all come from one bar at the bottom.
 
