@@ -125,6 +125,6 @@ private val REFERENCES = listOf(
 private fun List<Ban>.find(context: JavaContext, target: PsiElement): Ban? {
     val member = target as? PsiMember ?: return null
     val pkg = context.evaluator.getPackage(member)?.qualifiedName
-    val name = if (member is PsiMethod) member.name.removePrefix("get") else member.name
+    val name = if (member is PsiMethod) member.name.removePrefix("get").substringBefore('-') else member.name
     return firstOrNull { it.pkg == pkg && name in it.names }
 }

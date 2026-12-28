@@ -194,7 +194,13 @@ private val STUBS: Array<TestFile> = arrayOf(
         class Dp(val value: Float)
         """,
     ),
-    kotlin("package androidx.compose.material3\nfun ModalBottomSheet(content: () -> Unit) = Unit"),
+    kotlin(
+        // Kotlin mangles the compiled name of a function that takes a value class, like the real one's Color.
+        """
+        package androidx.compose.material3
+        @JvmName("ModalBottomSheet-dYc4hso") fun ModalBottomSheet(content: () -> Unit) = Unit
+        """,
+    ),
     kotlin(
         """
         package androidx.compose.foundation.layout
