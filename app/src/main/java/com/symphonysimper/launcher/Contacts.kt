@@ -54,7 +54,7 @@ private const val CACHED_PHOTOS = 16
 class ContactIndex(val entries: Map<Long, Contact>) {
     private val sortedEntries = entries.values.sortedByName { it.name }
 
-    fun search(query: String, uses: UseCounts): List<Contact> = bestNameMatches(sortedEntries, query, uses, MAX_CONTACTS, loosest = Match.Initials)
+    fun search(query: String, uses: UseCounts): List<Contact> = bestNameMatches(sortedEntries, query, uses, MAX_CONTACTS, reach = Reach.WordStarts)
 
     fun patched(edits: List<Contact>, gone: Collection<Long>) =
         ContactIndex(LinkedHashMap(entries).apply {

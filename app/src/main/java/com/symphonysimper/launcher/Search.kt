@@ -16,7 +16,9 @@ private fun stripAccents(text: String) =
 
 fun searchQuery(query: String) = stripAccents(query.trim()).lowercase()
 
-enum class Match { WordStart, Initials, Inside, Fuzzy }
+enum class Match { WholeName, WordStart, Initials, Inside, WordPieces, Fuzzy }
+
+enum class Reach { WordStarts, Anywhere }
 
 class Hit(val match: Match, val at: Int)
 
@@ -36,14 +38,32 @@ class SearchName(label: String) {
         initials = starts.map { text[it] }.joinToString("")
     }
 
-    fun match(query: String, loosest: Match = Match.Fuzzy): Hit? {
+    fun match(query: String, reach: Reach = Reach.Anywhere): Hit? {
         if (query.isEmpty()) return null
+        if (text == query) return Hit(Match.WholeName, 0)
         for (start in starts) if (text.startsWith(query, start)) return Hit(Match.WordStart, start)
         if (query.length > 1 && initials.startsWith(query)) return Hit(Match.Initials, 0)
-        if (loosest <= Match.Initials) return null
-        text.indexOf(query).takeIf { it >= 0 }?.let { return Hit(Match.Inside, it) }
-        if (query.length < MIN_FUZZY || loosest < Match.Fuzzy) return null
+        if (reach == Reach.Anywhere) text.indexOf(query).takeIf { it >= 0 }?.let { return Hit(Match.Inside, it) }
+        if (query.length < MIN_FUZZY) return null
+        if (isWordPieces(query)) return Hit(Match.WordPieces, 0)
+        if (reach == Reach.WordStarts) return null
         return starts.firstOrNull { text[it] == query[0] && isSubsequence(query, it) }?.let { Hit(Match.Fuzzy, it) }
+    }
+
+    private fun isWordPieces(query: String, from: Int = 0, word: Int = 0): Boolean {
+        var q = from
+        while (q < query.length && query[q] == ' ') q++
+        if (q == query.length) return true
+        if (word == starts.size) return false
+        val start = starts[word]
+        val end = if (word == starts.lastIndex) text.length else starts[word + 1]
+        var length = 0
+        while (q + length < query.length && start + length < end && query[q + length] == text[start + length]) length++
+        while (length > 0) {
+            if (isWordPieces(query, q + length, word + 1)) return true
+            length--
+        }
+        return false
     }
 
     private fun isSubsequence(query: String, from: Int): Boolean {
@@ -98,12 +118,12 @@ class BestMatches<T>(private val limit: Int) {
     fun items(): List<T> = kept.map { it.item }
 }
 
-fun <T : SearchItem> bestNameMatches(items: List<T>, query: String, uses: UseCounts, limit: Int, loosest: Match = Match.Fuzzy): List<T> {
+fun <T : SearchItem> bestNameMatches(items: List<T>, query: String, uses: UseCounts, limit: Int, reach: Reach = Reach.Anywhere): List<T> {
     val q = searchQuery(query)
     if (q.isEmpty()) return emptyList()
     val best = BestMatches<T>(limit)
     items.forEachIndexed { order, item ->
-        val hit = item.searchName.match(q, loosest) ?: return@forEachIndexed
+        val hit = item.searchName.match(q, reach) ?: return@forEachIndexed
         if (best.canTake(hit.match)) best.offer(RankedMatch(item, hit.match, hit.at, uses[item], item.starred, order))
     }
     return best.items()
@@ -133,5 +153,5 @@ fun topResult(query: String, apps: List<App>, contacts: List<Contact>): TopResul
     val q = searchQuery(query)
     val contactFits = contact.searchName.match(q)?.match ?: Match.Fuzzy
     val appFits = app.searchName.match(q)?.match ?: Match.Fuzzy
-    return if (contactFits < appFits) TopResult.BestContact(contact) else TopResult.BestApp(app)
+    return if (contactFits < minOf(appFits, Match.WordPieces)) TopResult.BestContact(contact) else TopResult.BestApp(app)
 }

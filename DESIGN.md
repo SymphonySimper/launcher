@@ -204,9 +204,10 @@ extra parts like the menu's arrow into one path.
   then the best app, unless the best contact matched more strongly. With no other match, that's the
   web search.
 - **Apps and contacts rank by match, then by use** in the last 100 launches (`rankApps`,
-  `bestNameMatches`): start of a word, initials, inside a word, then letters in order.
-- **Contacts** match names, not numbers, and only by the start of a word or initials. Up to four show.
-  Starred ones break ties.
+  `bestNameMatches`): the whole name, start of a word, initials, inside a word, the start of each word
+  ("fu2" for Fu 2, "laudev" for Launcher Dev), then letters in order.
+- **Contacts** match names, not numbers, and never from inside a word. Up to four show.
+  Starred ones break ties. One that only matched by the start of each word never takes Enter from an app.
 - Results are keyed items with `animateItem`, so tiles that stay slide to their new places as you type.
 - **A contact row is always contact | WhatsApp | Message | Call**, in that order, and pieces that are off
   or missing drop out. Its buttons are our outlined glyphs in `onSurface` with no tile.

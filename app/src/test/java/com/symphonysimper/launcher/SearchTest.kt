@@ -28,18 +28,32 @@ class SearchTest {
         assertNull(match("Calendar", "lndr"))
     }
 
-    @Test fun stopsAtTheLoosestMatchAllowed() {
-        fun match(query: String, loosest: Match) = SearchName("Play Store").match(query, loosest)?.match
-        assertEquals(Match.Initials, match("ps", Match.Initials))
-        assertNull(match("lay", Match.Initials))
-        assertEquals(Match.Inside, match("lay", Match.Inside))
-        assertNull(match("plst", Match.Inside))
-        assertEquals(Match.Fuzzy, match("plst", Match.Fuzzy))
+    @Test fun wholeName() {
+        assertEquals(Match.WholeName, match("Launcher", "launcher"))
+        assertEquals(Match.WholeName, match("Café", " cafe "))
+        assertEquals(Match.WordStart, match("Launcher Dev", "launcher"))
+    }
+
+    @Test fun wordPieces() {
+        assertEquals(Match.WordPieces, match("Launcher Dev", "laudev"))
+        assertEquals(Match.WordPieces, match("Launcher Dev", "la d"))
+        assertEquals(Match.WordPieces, match("Fu 2", "fu2"))
+        assertEquals(Match.WordPieces, match("Anna Nair", "annana"))
+        assertEquals(Match.WordPieces, match("Mama Max", "mamax"))
+        assertNull(match("Fu 1", "fu2"))
+    }
+
+    @Test fun wordStartsReachSkipsMatchesInsideWords() {
+        fun match(query: String) = SearchName("Play Store").match(query, Reach.WordStarts)?.match
+        assertEquals(Match.Initials, match("ps"))
+        assertEquals(Match.WordPieces, match("plst"))
+        assertNull(match("lay"))
+        assertNull(match("pyst"))
     }
 
     @Test fun ignoresAccentsAndCase() {
-        assertEquals(Match.WordStart, match("Café", "CAFE"))
-        assertEquals(Match.WordStart, match("Cafe", "café"))
+        assertEquals(Match.WholeName, match("Café", "CAFE"))
+        assertEquals(Match.WholeName, match("Cafe", "café"))
     }
 
     @Test fun noMatch() {
@@ -62,14 +76,14 @@ class SearchTest {
         uses: Map<String, Int> = emptyMap(),
         limit: Int = 8,
         starred: Set<String> = emptySet(),
-        loosest: Match = Match.Fuzzy,
-    ) = bestNameMatches(names.map { Item(it, it in starred) }, query, UseCounts(uses), limit, loosest).map { it.useKey }
+        reach: Reach = Reach.Anywhere,
+    ) = bestNameMatches(names.map { Item(it, it in starred) }, query, UseCounts(uses), limit, reach).map { it.useKey }
 
-    @Test fun loosestDropsWeakerMatches() {
+    @Test fun wordStartsReachDropsWeakerMatches() {
         val names = listOf("Amelia Brooks", "Maya Lopez", "Sam Carter")
         assertEquals(listOf("Maya Lopez", "Amelia Brooks", "Sam Carter"), bestNames(names, "m"))
-        assertEquals(listOf("Maya Lopez"), bestNames(names, "m", loosest = Match.Initials))
-        assertEquals(listOf("Maya Lopez"), bestNames(names, "ml", loosest = Match.Initials))
+        assertEquals(listOf("Maya Lopez"), bestNames(names, "m", reach = Reach.WordStarts))
+        assertEquals(listOf("Maya Lopez"), bestNames(names, "ml", reach = Reach.WordStarts))
     }
 
     @Test fun betterMatchesComeFirst() {
@@ -86,5 +100,11 @@ class SearchTest {
 
     @Test fun keepsOnlyTheBestUpToTheLimit() {
         assertEquals(listOf("Ravi C", "Ravi A"), bestNames(listOf("Ravi A", "Ravi B", "Ravi C"), "ravi", mapOf("Ravi C" to 1), limit = 2))
+    }
+
+    @Test fun wholeNameBeatsUse() {
+        val names = listOf("Launcher", "Launcher Dev")
+        assertEquals(names, bestNames(names, "launcher", mapOf("Launcher Dev" to 50)))
+        assertEquals(names.reversed(), bestNames(names, "launch", mapOf("Launcher Dev" to 50)))
     }
 }

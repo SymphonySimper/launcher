@@ -27,6 +27,13 @@ class ContactIndexTest {
         assertEquals(listOf("Rajesh Kumar"), names("rk"))
     }
 
+    @Test fun tellsNumberedNamesApart() {
+        val numbered = ContactIndex((1L..3L).associateWith { entry(it, "Fu $it") } + (4L to entry(4, "Fu")))
+        assertEquals("Fu", numbered.search("fu", mapOf("key1" to 9)).first().name)
+        assertEquals(listOf("Fu 2"), numbered.search("fu2").map { it.name })
+        assertEquals(listOf("Fu 2"), numbered.search("f2").map { it.name })
+    }
+
     @Test fun ignoresNumbers() {
         assertTrue(index.search("98765").isEmpty())
     }
