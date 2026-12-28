@@ -18,12 +18,10 @@ internal fun ContactsPage(resumes: Int, onBack: () -> Unit) {
                 })
             }
         }
-        if (access.contactsOn) {
-            Group(stringResource(R.string.contact_buttons)) {
-                row { SwitchRow(it, Ic.whatsApp, "WhatsApp", prefs.contactWhatsApp, { on -> prefs.contactWhatsApp = on }) }
-                row { SwitchRow(it, Ic.sms, stringResource(R.string.message), prefs.contactMessage, { on -> prefs.contactMessage = on }) }
-                row { SwitchRow(it, Ic.phone, stringResource(R.string.call), prefs.contactCall, { on -> prefs.contactCall = on }) }
-            }
+        Group(stringResource(R.string.contact_buttons)) {
+            row { SwitchRow(it, Ic.whatsApp, "WhatsApp", prefs.contactWhatsApp, { on -> prefs.contactWhatsApp = on }, access.contactsOn) }
+            row { SwitchRow(it, Ic.sms, stringResource(R.string.message), prefs.contactMessage, { on -> prefs.contactMessage = on }, access.contactsOn) }
+            row { SwitchRow(it, Ic.phone, stringResource(R.string.call), prefs.contactCall, { on -> prefs.contactCall = on }, access.contactsOn) }
         }
     }
 }

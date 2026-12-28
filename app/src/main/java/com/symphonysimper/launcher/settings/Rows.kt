@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -64,7 +65,7 @@ import com.symphonysimper.launcher.ui.Lead
 import com.symphonysimper.launcher.ui.SplitGap
 import com.symphonysimper.launcher.ui.theme.Sizes
 
-internal val itemColors @Composable get() = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.raised)
+internal val itemColors @Composable get() = MaterialTheme.colorScheme.raised.let { ListItemDefaults.segmentedColors(containerColor = it, disabledContainerColor = it) }
 
 @Composable
 internal fun SectionHeader(text: String, modifier: Modifier) =
@@ -149,7 +150,14 @@ internal fun SwitchRow(
     title: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
-) = SwitchRow(shapes, { Lead(icon) }, title, checked, onChange, Modifier, itemColors, highlight = false)
+    enabled: Boolean = true,
+) = SwitchRow(
+    shapes,
+    { Box(if (enabled) Modifier else Modifier.alpha(DisabledAlpha)) { Lead(icon) } },
+    title, checked, onChange, Modifier, itemColors, highlight = false, enabled,
+)
+
+private const val DisabledAlpha = 0.38f
 
 @Composable
 internal fun SwitchRow(
@@ -161,10 +169,12 @@ internal fun SwitchRow(
     modifier: Modifier,
     colors: ListItemColors,
     highlight: Boolean,
+    enabled: Boolean = true,
 ) {
     // The checked variant tints the whole row when on. The plain one needs the switch's semantics added.
     SegmentedListItem(
         onClick = { onChange(!checked) },
+        enabled = enabled,
         shapes = shapes,
         modifier = modifier.semantics {
             role = Role.Switch
@@ -172,7 +182,7 @@ internal fun SwitchRow(
         },
         colors = colors,
         leadingContent = lead,
-        trailingContent = { MonoSwitch(checked, highlight) },
+        trailingContent = { MonoSwitch(checked, highlight, enabled) },
     ) { Text(title) }
 }
 
@@ -224,7 +234,8 @@ internal fun <T> ChoiceRow(options: List<Pair<T, String>>, chosen: T, onChoose: 
 }
 
 @Composable
-private fun MonoSwitch(checked: Boolean, highlight: Boolean) = Switch(
+private fun MonoSwitch(checked: Boolean, highlight: Boolean, enabled: Boolean) = Switch(
+    enabled = enabled,
     checked = checked,
     onCheckedChange = null,
     colors = SwitchDefaults.colors(uncheckedTrackColor = plateColors(highlight).first),

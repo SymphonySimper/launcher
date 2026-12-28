@@ -47,7 +47,7 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
     }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { file ->
         if (file != null) scope.launch {
-            val leaveOut = listOfNotNull(prefs.appUses.takeIf { !withApps }, prefs.contactUses.takeIf { !withContacts })
+            val leaveOut = listOfNotNull(prefs.appUses.takeIf { !withApps }, prefs.contactUses.takeIf { !withContacts || !prefs.contacts })
             runCatching { context.saveBackup(file, Backup(thisPhone, prefs.toJson(access.badgesOn, leaveOut))) }
                 .onSuccess { notify(R.string.backup_saved) }
                 .onFailure { notify(R.string.backup_not_saved, failed = true) }
@@ -82,8 +82,11 @@ internal fun BackupPage(resumes: Int, onBack: () -> Unit) {
         ) {
             SegmentedRows {
                 row { SwitchRow(it, Ic.apps, stringResource(R.string.most_used_apps), withApps, { on -> withApps = on }) }
-                if (prefs.contacts) {
-                    row { SwitchRow(it, Ic.person, stringResource(R.string.most_used_contacts), withContacts, { on -> withContacts = on }) }
+                row {
+                    SwitchRow(
+                        it, Ic.person, stringResource(R.string.most_used_contacts),
+                        withContacts && prefs.contacts, { on -> withContacts = on }, prefs.contacts,
+                    )
                 }
             }
         }

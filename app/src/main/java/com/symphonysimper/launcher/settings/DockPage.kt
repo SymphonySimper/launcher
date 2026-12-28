@@ -109,8 +109,7 @@ internal fun DockPage(onBack: () -> Unit, arrivals: Arrivals, onAdd: () -> Unit)
     ListPageScaffold(
         stringResource(R.string.dock),
         onBack,
-        bottom = { BottomButton(Ic.add, stringResource(R.string.add_app), onClick = onAdd) },
-        bottomShown = order.size < MAX_DOCK,
+        bottom = { BottomButton(Ic.add, stringResource(R.string.add_app), enabled = order.size < MAX_DOCK, onClick = onAdd) },
         state = list,
     ) {
         itemsIndexed(order, key = { _, key -> key }) { i, key ->

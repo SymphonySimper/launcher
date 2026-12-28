@@ -144,6 +144,50 @@ class SettingsTest {
     }
 
     @Test
+    fun contactButtonsAreDisabledWhileContactsAreOff() {
+        shell("pm grant $app android.permission.READ_CONTACTS")
+        instrumentation.runOnMainSync { prefs.contacts = false }
+        open("Contacts")
+        val call = By.pkg(app).checkable(true).hasDescendant(By.text(context.getString(R.string.call)))
+        val before = prefs.contactCall
+        assertFalse(device.findObject(call).isEnabled)
+        device.findObject(call).click()
+        device.waitForIdle()
+        assertEquals(before, prefs.contactCall)
+        instrumentation.runOnMainSync { prefs.contacts = true }
+        waitFor("the button to be enabled") { device.findObject(call)?.isEnabled == true }
+        device.findObject(call).click()
+        waitFor("the button to change") { prefs.contactCall == !before }
+        instrumentation.runOnMainSync {
+            prefs.contactCall = before
+            prefs.contacts = false
+        }
+    }
+
+    @Test
+    fun aFullDockDisablesAddApp() {
+        val apps = LauncherApp.instance.apps.all.take(MAX_DOCK)
+        instrumentation.runOnMainSync { prefs.dock = apps.map { it.key } }
+        open("Dock")
+        val disabled = By.pkg(app).enabled(false).hasDescendant(By.text(context.getString(R.string.add_app)))
+        assertTrue(device.hasObject(disabled))
+        device.findObject(By.pkg(app).desc(context.getString(R.string.remove_app, apps.first().label))).click()
+        assertTrue("Add app is still disabled", device.wait(Until.gone(disabled), TIMEOUT))
+    }
+
+    @Test
+    fun backupsOfferContactsOnlyWhileTheyAreOn() {
+        instrumentation.runOnMainSync { prefs.contacts = false }
+        open("Backup")
+        device.findObject(By.pkg(app).text(context.getString(R.string.back_up_settings))).click()
+        val contacts = By.pkg(app).checkable(true).hasDescendant(By.text(context.getString(R.string.most_used_contacts)))
+        val row = checkNotNull(device.wait(Until.findObject(contacts), TIMEOUT))
+        assertFalse(row.isEnabled)
+        assertFalse(row.isChecked)
+        device.pressBack()
+    }
+
+    @Test
     fun turningBadgesOffDisconnectsFromNotifications() {
         open("Main")
         instrumentation.runOnMainSync { prefs.badges = true }
@@ -203,7 +247,14 @@ class SettingsTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 .putExtra("page", page),
         )
-        val title = context.getString(if (page == "Main") R.string.app_name else R.string.dock)
+        val title = context.getString(
+            when (page) {
+                "Main" -> R.string.app_name
+                "Contacts" -> R.string.contacts
+                "Backup" -> R.string.backup_reset
+                else -> R.string.dock
+            },
+        )
         checkNotNull(device.wait(Until.findObject(By.pkg(app).text(title)), TIMEOUT)) { "$page didn't open" }
         device.waitForIdle()
     }

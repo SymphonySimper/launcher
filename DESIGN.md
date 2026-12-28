@@ -146,7 +146,7 @@ extra parts like the menu's arrow into one path.
   keyboard or system bar insets (`RawBottomInset`). A settings page uses `PageScaffold`'s `bottom`
   slot, and a sheet is a `PageSheet` (`RawBottomSheet`).
 - **Lists end in a straight cut**, halfway down the bottom control: `barCut()` is the cut and
-  `barTop()` is where the last row ends. A page whose bottom bar comes and goes uses `pageCut()`. The top is cut straight at the status bar.
+  `barTop()` is where the last row ends. A settings page uses `pageCut()`, which also covers one with no bar. The top is cut straight at the status bar.
   No fades or gradients over content.
 - **System bar icons** follow what's behind them (`SystemBarIcons`).
 - **Orientation.** Upright by default ("Portrait only"), but Android ignores that on wide screens, so
@@ -254,7 +254,10 @@ Rules:
   stands at the top while it isn't. Backup & reset and About, two pages, close it as a pair with no
   header, set apart by 24dp. No "More" or "General" group, and no two rows with the same title. A
   destructive action asks first in a `ConfirmSheet`.
-- A feature with several settings gets its own page, with its switch first.
+- A feature with several settings gets its own page, with its switch first. While it's off, the rows that
+  need it stay in place, greyed out and keeping their state, so people can see what they'd get.
+- **Grey out what can't be used now. Never make it come and go**, like Add app on a full dock. Only a step
+  that's done goes away, like Set as default launcher.
 - **Shortcuts** lists every pinned shortcut as an `EditRow` with Remove. It has no bottom button, since
   only other apps can add one. When empty, it says how.
 - **Hidden apps** lists every app with a switch, on when hidden, in one A to Z list. Two

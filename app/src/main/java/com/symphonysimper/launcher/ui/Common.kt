@@ -301,9 +301,10 @@ val SplitJoint = 4.dp
 val SplitGap = 2.dp
 
 @Composable
-fun RowScope.ControlButton(label: String, colors: ButtonColors, icon: ImageVector? = null, border: BorderStroke? = null, onClick: () -> Unit) {
+fun RowScope.ControlButton(label: String, colors: ButtonColors, icon: ImageVector? = null, border: BorderStroke? = null, enabled: Boolean = true, onClick: () -> Unit) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.weight(1f).heightIn(min = Sizes.Control),
         shapes = ButtonDefaults.shapesFor(Sizes.Control),
         colors = colors,

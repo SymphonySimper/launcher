@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.symphonysimper.launcher.ui.theme.Sizes
 
@@ -67,11 +66,6 @@ private class Floor(private val bars: WindowInsets, private val ime: WindowInset
     }
 }
 
-@Stable
-private class Blend(private val from: WindowInsets, private val to: WindowInsets, private val amount: State<Float>) : BottomInset() {
-    override fun getBottom(density: Density) = lerp(from.getBottom(density), to.getBottom(density), amount.value)
-}
-
 @Immutable
 private class BottomEdge(val floor: WindowInsets, val barTop: WindowInsets, val barCut: WindowInsets, val bare: WindowInsets)
 
@@ -104,10 +98,7 @@ fun barTop(): WindowInsets = LocalBottomEdge.current.barTop
 fun barCut(): WindowInsets = LocalBottomEdge.current.barCut
 
 @Composable
-fun pageCut(barShown: State<Float>): WindowInsets {
-    val edge = LocalBottomEdge.current
-    return remember(edge, barShown) { Blend(edge.bare, edge.barCut, barShown) }
-}
+fun pageCut(hasBar: Boolean): WindowInsets = LocalBottomEdge.current.run { if (hasBar) barCut else bare }
 
 @Composable
 fun rememberKeyboardOpen(): State<Boolean> = rememberHasBottom(WindowInsets.ime)
