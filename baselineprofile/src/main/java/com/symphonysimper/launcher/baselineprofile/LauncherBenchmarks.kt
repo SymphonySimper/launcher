@@ -48,6 +48,7 @@ class LauncherBenchmarks {
     @Test fun appMenuProfile() = frames(before = { openDrawer(); repeat(2) { openAndCloseAppMenu() } }) { openAndCloseAppMenu() }
     @Test fun homeMenuProfile() = frames(before = { openHomeMenu() }) { openHomeMenu() }
     @Test fun firstLetterProfile() = frames(before = { openSearch(); findContacts(); clearSearch() }) { findContacts() }
+    @Test fun wholeWordProfile() = frames(before = { openSearch(); findContacts("kumar"); clearSearch() }) { findContacts("kumar") }
 
     // An update that changes nothing on the screen draws no frame, and FrameTimingMetric fails without one.
     @Test fun appUpdateProfile() = afterStart(
@@ -62,8 +63,8 @@ class LauncherBenchmarks {
         SystemClock.sleep(UPDATING)
     }
 
-    private fun MacrobenchmarkScope.findContacts() {
-        enter("k")
+    private fun MacrobenchmarkScope.findContacts(query: String = "k") {
+        enter(query)
         // waitForIdle returns at once when the screen was still before the letter, which is too early for results.
         SystemClock.sleep(SEARCHING)
         check(device.hasObject(By.descStartsWith("Call "))) { "The search found no contacts" }
