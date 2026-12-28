@@ -6,7 +6,6 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.MotionEvent.PointerCoords
 import android.view.MotionEvent.PointerProperties
-import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -20,7 +19,6 @@ import org.junit.runner.RunWith
 import java.util.regex.Pattern
 
 private const val CHROME = "com.android.chrome/com.google.android.apps.chrome.Main"
-private const val OTHER_APP = "com.google.android.youtube"
 
 @RunWith(AndroidJUnit4::class)
 class MenusTest : HomeTest() {
@@ -29,7 +27,6 @@ class MenusTest : HomeTest() {
     private val chrome = By.pkg(app).longClickable(true).hasDescendant(By.text("Chrome"))
     private val clock = By.pkg(app).longClickable(true).hasDescendant(By.text("Clock"))
     private val time = By.pkg(app).text(Pattern.compile("\\d{1,2}:\\d{2}"))
-    private val prefs get() = LauncherApp.instance.prefs
     private val chromeInDock = By.pkg(app).desc("Chrome")
 
     @Before
@@ -89,7 +86,7 @@ class MenusTest : HomeTest() {
     @Test
     fun screenReadersOpenLauncherSettingsFromTheClock() {
         val label = context.getString(R.string.settings_label)
-        val (node, action) = nodes(instrumentation.uiAutomation.rootInActiveWindow)
+        val (node, action) = nodes()
             .firstNotNullOf { node -> node.actionList.find { it.label == label }?.let { node to it } }
         assertTrue(node.performAction(action.id))
         find(text(R.string.style))
@@ -308,9 +305,4 @@ class MenusTest : HomeTest() {
         find(launcherSettings)
         device.waitForIdle()
     }
-}
-
-internal fun nodes(node: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
-    yield(node)
-    for (i in 0 until node.childCount) node.getChild(i)?.let { yieldAll(nodes(it)) }
 }

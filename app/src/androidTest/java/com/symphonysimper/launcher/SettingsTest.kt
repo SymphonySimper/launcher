@@ -8,9 +8,7 @@ import android.service.notification.NotificationListenerService
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -22,24 +20,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-private const val TIMEOUT = 10_000L
-private const val OTHER_APP = "com.google.android.youtube"
-
 @RunWith(AndroidJUnit4::class)
-class SettingsTest {
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val device = UiDevice.getInstance(instrumentation)
-    private val context = instrumentation.targetContext
-    private val app = context.packageName
+class SettingsTest : EmulatorTest() {
     private val listener = "$app/${BadgeService::class.java.name}"
-    private val prefs get() = LauncherApp.instance.prefs
 
     @Before
-    fun startOnAnEmulator() {
-        check(Build.HARDWARE == "ranchu") { "This test changes settings, so it only runs on an emulator" }
-        instrumentation.runOnMainSync { prefs.welcomed = true }
-        device.wakeUp()
-        shell("wm dismiss-keyguard")
+    fun waitForTheApps() {
         waitFor("the apps") { LauncherApp.instance.apps.all.size > 3 }
     }
 
@@ -139,7 +125,7 @@ class SettingsTest {
     @Test
     fun screenReadersFindTheSections() {
         open("Main")
-        val headings = nodes(instrumentation.uiAutomation.rootInActiveWindow).filter { it.isHeading }.map { it.text.toString() }.toList()
+        val headings = nodes().filter { it.isHeading }.map { it.text.toString() }.toList()
         assertTrue("$headings", headings.contains(context.getString(R.string.home_drawer)))
     }
 
@@ -181,7 +167,7 @@ class SettingsTest {
         open("Backup")
         device.findObject(By.pkg(app).text(context.getString(R.string.back_up_settings))).click()
         val contacts = By.pkg(app).checkable(true).hasDescendant(By.text(context.getString(R.string.most_used_contacts)))
-        val row = checkNotNull(device.wait(Until.findObject(contacts), TIMEOUT))
+        val row = find(contacts)
         assertFalse(row.isEnabled)
         assertFalse(row.isChecked)
         device.pressBack()
@@ -232,7 +218,7 @@ class SettingsTest {
         device.swipe(handle, row.centerY(), handle, row.centerY() + rows * row.height(), 30)
     }
 
-    private fun rowOf(app: App): AccessibilityNodeInfo? = nodes(instrumentation.uiAutomation.rootInActiveWindow).firstOrNull { node ->
+    private fun rowOf(app: App): AccessibilityNodeInfo? = nodes().firstOrNull { node ->
         node.stateDescription != null && nodes(node).any { it.text?.toString() == app.label }
     }
 
@@ -247,20 +233,13 @@ class SettingsTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 .putExtra("page", page),
         )
-        val title = context.getString(
-            when (page) {
-                "Main" -> R.string.app_name
-                "Contacts" -> R.string.contacts
-                "Backup" -> R.string.backup_reset
-                else -> R.string.dock
-            },
-        )
-        checkNotNull(device.wait(Until.findObject(By.pkg(app).text(title)), TIMEOUT)) { "$page didn't open" }
+        val title = when (page) {
+            "Main" -> R.string.app_name
+            "Contacts" -> R.string.contacts
+            "Backup" -> R.string.backup_reset
+            else -> R.string.dock
+        }
+        find(text(title))
         device.waitForIdle()
     }
-
-    private fun waitFor(what: String, condition: () -> Boolean) =
-        assertTrue("Still waiting for $what", device.wait({ condition() }, TIMEOUT))
-
-    private fun shell(command: String) = device.executeShellCommand(command)
 }

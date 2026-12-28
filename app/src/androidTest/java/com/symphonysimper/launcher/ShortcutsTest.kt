@@ -22,7 +22,6 @@ private const val LABEL = "Zebra crossing"
 @RunWith(AndroidJUnit4::class)
 class ShortcutsTest : HomeTest() {
     private val apps get() = LauncherApp.instance.apps
-    private val prefs get() = LauncherApp.instance.prefs
     private val shortcuts get() = apps.all.filterIsInstance<Shortcut>()
     private val manager = context.getSystemService(ShortcutManager::class.java)
     private val cell = By.pkg(app).longClickable(true).hasDescendant(By.text(LABEL))
