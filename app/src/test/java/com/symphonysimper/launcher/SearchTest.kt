@@ -1,7 +1,9 @@
 package com.symphonysimper.launcher
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SearchTest {
@@ -106,5 +108,17 @@ class SearchTest {
         val names = listOf("Launcher", "Launcher Dev")
         assertEquals(names, bestNames(names, "launcher", mapOf("Launcher Dev" to 50)))
         assertEquals(names.reversed(), bestNames(names, "launch", mapOf("Launcher Dev" to 50)))
+    }
+
+    @Test fun contactMatchedByWordPiecesLeavesEnterToAnApp() {
+        assertEquals(Match.WordPieces, match("Chitra Thomas", "cht"))
+        assertEquals(Match.Fuzzy, match("Chat", "cht"))
+        assertFalse(contactTakesEnter("cht", Item("Chitra Thomas"), Item("Chat")))
+        assertTrue(contactTakesEnter("fu2", Item("Fu 2"), app = null))
+    }
+
+    @Test fun contactWithTheWholeNameTakesEnter() {
+        assertTrue(contactTakesEnter("fu", Item("Fu"), Item("Fun")))
+        assertFalse(contactTakesEnter("fu", Item("Fu 1"), Item("Fun")))
     }
 }

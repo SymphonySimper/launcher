@@ -148,10 +148,18 @@ fun topResult(query: String, apps: List<App>, contacts: List<Contact>): TopResul
     webUrl(query)?.let { return TopResult.Link(it) }
     calculate(query)?.let { return TopResult.Answer(it) }
     val app = apps.firstOrNull()
-    val contact = contacts.firstOrNull() ?: return app?.let(TopResult::BestApp) ?: TopResult.WebSearch
-    if (app == null) return TopResult.BestContact(contact)
+    val contact = contacts.firstOrNull()
+    return when {
+        contact != null && contactTakesEnter(query, contact, app) -> TopResult.BestContact(contact)
+        app != null -> TopResult.BestApp(app)
+        else -> TopResult.WebSearch
+    }
+}
+
+fun contactTakesEnter(query: String, contact: SearchItem, app: SearchItem?): Boolean {
+    if (app == null) return true
     val q = searchQuery(query)
     val contactFits = contact.searchName.match(q)?.match ?: Match.Fuzzy
     val appFits = app.searchName.match(q)?.match ?: Match.Fuzzy
-    return if (contactFits < minOf(appFits, Match.WordPieces)) TopResult.BestContact(contact) else TopResult.BestApp(app)
+    return contactFits < minOf(appFits, Match.WordPieces)
 }
